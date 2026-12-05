@@ -1,0 +1,380 @@
+# fiber_services
+
+The services side of a Fiber app in one dependency. `fiber_services` re-exports the packages your services use (service_core, preferences, logan, jobs, database, analytika, money, measure, observable and daemon), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
+
+It always comes with its sibling, [fiber_app](../app/README.md). Together they are the whole runtime of an app.
+
+## Why
+
+Every app needs the same things before its first frame: an encrypted database, the logs, the preferences, the analytics storage, then its own services, created in the order their constructors need. Done by hand, that is a long `main` that has to change each time a constructor does.
+
+With `fiber_services`, you write each service as a class marked `@Service()`, run one command, and `main` awaits one generated call. Your services import one library:
+
+```dart
+import 'package:fiber_services/fiber_services.dart';
+```
+
+## Set up a project
+
+A Fiber project is a small monorepo with two packages:
+
+- `services/`, a Dart package that holds your `@Service` classes and the generated `lib/gen/services.g.dart`. It depends on `fiber_services` and nothing else.
+- `app/`, the Flutter app. It depends on `fiber_app` and on `../services`.
+
+The app reads `Services` and `FiberServices` from `package:services/gen/services.g.dart`, or from the library of the services package when it exports the generated file, as the [example](../../example/services/README.md) does in `lib/services.dart`.
+
+### services/pubspec.yaml
+
+This is the whole file: the build and test tools all come through `fiber_services`.
+
+```yaml
+name: services
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+dependencies:
+  fiber_services:
+    git:
+      url: https://github.com/<organization>/caleb.git
+      path: fiber/services
+      ref: v1.0.0
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+```
+
+### app/pubspec.yaml
+
+```yaml
+dependencies:
+  fiber_app:
+    git:
+      url: https://github.com/<organization>/caleb.git
+      path: fiber/app
+      ref: v1.0.0
+  flutter:
+    sdk: flutter
+  services:
+    path: ../services
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+```
+
+Give `fiber_app` and `fiber_services` the same `ref`. They share packages, and pub refuses one package coming from two different refs. The repository has a single release tag, such as `v1.0.0`, for both packages, which always have the same version.
+
+### Why the hooks block is in both pubspecs
+
+The `hooks` block picks the encrypted build of SQLite that the database of the app needs. Dart reads `hooks` only from the package you run `flutter run` or `flutter test` in, so each of them carries it.
+
+- In `app/`, the app is the root. Without the block, the app ships the plain SQLite and `FiberServices.initialize()` throws a `DatabaseNotEncryptedError`.
+- In `services/`, the block makes the tests of the services run on the same database as your users.
+
+### Lints
+
+`fiber_services` ships `lib/lints.yaml`: the lint rules of this repository, package imports, and the [services_lints](../../packages/lints/services/README.md) analyzer plugin with the rules of Fiber services. The `analysis_options.yaml` of `services/` starts with one line:
+
+```yaml
+include: package:fiber_services/lints.yaml
+```
+
+After the first `pub get`, restart the analysis server once so it loads the plugin.
+
+## Write a service
+
+A service is an interface the rest of the app reads, and a class marked `@Service()` that extends `ServiceImpl`:
+
+```dart
+import 'package:fiber_services/fiber_services.dart';
+
+abstract interface class LaunchService {
+  int get launchCount;
+}
+
+@Service()
+final class LaunchServiceImpl extends ServiceImpl implements LaunchService {
+  late final int _launchCount;
+
+  @override
+  int get launchCount => _launchCount;
+
+  @override
+  Future<void> init() async {
+    await AppPreferences.launchCount.update((count) => count + 1);
+    _launchCount = AppPreferences.launchCount.value;
+  }
+}
+```
+
+Then generate `lib/gen/services.g.dart`, from the `services/` folder:
+
+```sh
+dart run fiber_services:build
+```
+
+While you work, keep it writing the file again on each change:
+
+```sh
+dart run fiber_services:watch
+```
+
+Your services package lists nothing else for them. Extra arguments are passed on, for example `dart run fiber_services:build --verbose`.
+
+The file sits in `lib/src/app/`, so the service is read as `Services.app.launch`. The folder gives the group, and the interface name without `Service` gives the getter.
+
+`ServiceImpl` hands every service four getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`), `preferences` and `daemon`. A service logs with `logan.info(...)` and records with `analytika.track(...)`, with nothing to inject.
+
+The [service_core README](../../packages/services/service_core/README.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and the [preferences README](../../packages/data/preferences/README.md) every preference type.
+
+## Start the app
+
+`FiberServices` is not a class of this package. The command writes it into your services package, so `main` imports it from there:
+
+```dart
+import 'package:app/app.dart';
+import 'package:fiber_app/fiber_app.dart';
+import 'package:services/services.dart';
+
+Future<void> main() async {
+  await FiberServices.initialize();
+  await FiberApp.initialize();
+  runApp(const App());
+}
+```
+
+Keep this order. `FiberApp.initialize()` throws a `FiberServicesNotInitializedError` if the services are not ready yet.
+
+### What `FiberServices.initialize()` does, in order
+
+1. Makes sure the Flutter binding exists.
+2. Opens the shared encrypted database of the [database](../../packages/data/database/README.md) package.
+3. Starts `Logan` (with `logan`), the preferences and `Analytika` (with `analytika`), together. `Analytika` starts its capture of the taps, scrolls and screens right away, before its database is open.
+4. Starts the queue of [jobs](../../packages/services/jobs/README.md) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, and your services can enqueue jobs in their `init()`.
+5. Creates your services with `Services.initialize()`. Each service is created after the ones it needs, and its `init()` is awaited. Services that do not need each other run their `init()` at the same time. Every preference is already loaded, so a service reads its preferences in `init()`.
+6. Lets the jobs run, now that every service a task may read exists.
+
+Log entries written before the database opens are kept in memory and written once it does. Taps captured while the database opens are kept too, and written only if the user gave consent.
+
+```dart
+await FiberServices.initialize(
+  logan: const LoganOptions(),
+  jobs: const JobsOptions(concurrency: 2),
+  analytika: const AnalytikaOptions(
+    capture: CapturePart.every,
+    rageTaps: RageTapOptions(),
+  ),
+  analytikaSender: null,
+);
+```
+
+`AnalytikaOptions.capture` is the set of parts of the capture that start: every part by default, `{CapturePart.screens}` to watch only the screens. `Analytika.capture` stops and starts them later, all at once or one by one.
+
+`JobsOptions` also sets the worker isolates of the `@Job.background` tasks, the jobs that compute rather than wait: `workers: JobWorkers(3)` for three of them, `JobWorkers.none()` to run them on the main isolate, and `workerSetup`, a top-level function each worker runs first. See [where tasks run](../../packages/services/jobs/README.md#where-tasks-run).
+
+`analytikaSender` is what `Analytika.share.send()` uses to send the analytics to a server you choose. With `null`, they stay on the device.
+
+Calling `initialize` again returns the future of the first call. If it throws, what it started is released, and a later call tries again. It lets the `DatabaseSetupError`s of the database package through unchanged, the `LoganException` of logan (an invalid `keepFor`, for example), the `AnalytikaException` of analytika (an invalid `retentionDays`, for example), and the `JobsException` of jobs (a `concurrency` of 0, for example).
+
+### Stopping
+
+`FiberServices.dispose()` stops the jobs first, so that no task runs on a service being released, then releases your services (the last created first), then the preferences, then ends the session of `Analytika` and the run of `Logan`. Your services can still read preferences, track and log while they release. Call it after `FiberApp.dispose()`.
+
+`FiberServices.isInitialized` tells you where you are. It is an `Observable<bool>`: `true` once `initialize` completed, `false` again once `dispose` started, and `false` after a failed `initialize`. The generated `Services.isInitialized` does the same for your services alone.
+
+```dart
+FiberServices.isInitialized.value;               // false
+await FiberServices.initialize();
+FiberServices.isInitialized.value;               // true
+FiberServices.isInitialized.stream.listen(show); // true, then false after dispose
+```
+
+## What you get from one import
+
+| Package | What it gives a service |
+| --- | --- |
+| [service_core](../../packages/services/service_core/README.md) | `@Service`, `ServiceImpl` |
+| [preferences](../../packages/data/preferences/README.md) | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue`, through service_core |
+| [logan](../../packages/core/logan/README.md) | `Logan`, `LogTag`, `LogWriter`, `LoganOptions` |
+| [jobs](../../packages/services/jobs/README.md) | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |
+| [database](../../packages/data/database/README.md) | `Database`, `DatabaseModule`, `DatabaseLease`, `DatabaseKeyStore`, and the typed tables: `@Table`, `@ColumnName`, `@Unique`, `@Indexed`, `@MigrationStep`, `TableClient`, the joins, `WriteResult` |
+| The database types | `CommonDatabase`, `ResultSet`, `CommonPreparedStatement`, `SqliteException`, `SqliteUpdate`, `SqliteUpdateKind`, what a `DatabaseModule` reads and writes with |
+| [analytika](../../packages/services/analytika/README.md) | `Analytika`, `AnalytikaEvent`, `AnalytikaEventName`, `AnalytikaOptions`, `AnalytikaSender` |
+| [money](../../packages/app/kit/money/README.md) | `Money`, `Currency`, `RoundingMode` |
+| [measure](../../packages/app/kit/measure/README.md) | `Length`, `Mass`, `Volume`, `Area`, `Speed`, `Temperature`, `DataSize` and the other measures with their units, `MeasureError`, so a service computes and parses measures; a screen writes them with `Format.unit` of fiber_app |
+| [observable](../../packages/core/observable/README.md) | `Observable`, `ObservableValue`, `ObservableList`, `ObservableMap`, `ObservableSet` |
+| [daemon](../../packages/core/daemon/README.md) | `Daemon` and every part of the device, its eight enums included |
+
+The type of one row is left out on purpose: its name would clash with the `Row` widget of Flutter. Read the rows of a `ResultSet` without naming their type, as in `for (final row in result)`.
+
+## The generated files
+
+`dart run fiber_services:build` writes, in your services package:
+
+- `lib/gen/services.g.dart`, with `Services` and `FiberServices`;
+- `lib/gen/jobs.g.dart`, the list of your `@Job` tasks;
+- for your `@Table` models, `lib/database.tables.g.dart` and `lib/database.schema.g.dart`, the history of your tables. Commit the history.
+
+### Keep service_core out of your pubspec
+
+If your services package also lists service_core, its generator runs a second time on the same file and the build stops. If you really need it, turn it off in your `build.yaml`:
+
+```yaml
+targets:
+  $default:
+    builders:
+      service_core|services:
+        enabled: false
+      service_core|locator:
+        enabled: false
+```
+
+## Testing
+
+Your tests import one more library, `package:fiber_services/testing.dart`. It exports `flutter_test` and everything a test of the services needs, so the services package lists nothing else.
+
+### The real services, in memory
+
+`FiberServicesTestBed.start` runs the generated `FiberServices.initialize` on a database in memory, a key store in memory and no device, then releases everything at the end of the test. `fiber_services` cannot see the class the command writes into your package, so you hand it `FiberServices.initialize` and `FiberServices.dispose`:
+
+```dart
+import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_services/testing.dart';
+import 'package:services/gen/services.g.dart';
+
+void main() {
+  test('the cart counts the launches', () async {
+    final bed = await FiberServicesTestBed.start(
+      initialize: FiberServices.initialize,
+      dispose: FiberServices.dispose,
+    );
+
+    expect(Services.cart.cart.launches, 1);
+    expect(
+      Logan.logs.ofCurrentRun.value.map((entry) => entry.message),
+      contains('Cart ready.'),
+    );
+    expect(
+      bed.database.select(
+        "SELECT value FROM preferences_values WHERE key = 'launches'",
+      ),
+      hasLength(1),
+    );
+  });
+}
+```
+
+A few tips:
+
+- Keep the bed: `bed.database` is the database in memory, to read what your services wrote, and `bed.keys` is the `MemoryKeyStore`.
+- Pass `preferences: MemoryPreferencesStorage({'launches': '4'})` to start with stored preferences, and read `preferences.values` afterwards.
+- `logan` prints nothing to the console by default. `analytika`, `jobs` and `analytikaSender` are passed as they are.
+- The jobs run on the real clock and read their requirements from `daemon`: set the network with `Daemon.instance.debugOverride` for a job that requires it, and await `Jobs.idle` to let the queue settle.
+- `Logan.logs.ofCurrentRun.value` lists what was logged (the newest first), and `Analytika.events.ofSession(Analytika.sessions.currentId!).value` what was tracked, once consent is granted.
+
+### In a widget test
+
+The app does not depend on `fiber_services`, so its tests reach the test bed through the services package: a `lib/testing.dart` there that exports `package:fiber_services/testing.dart`. Opening the database and the preferences waits for real futures, so start and release inside `tester.runAsync`:
+
+```dart
+testWidgets('the app opens on the tasks', (tester) async {
+  final bed = await tester.runAsync(
+    () => FiberServicesTestBed.start(
+      initialize: FiberServices.initialize,
+      dispose: () async => tester.runAsync(FiberServices.dispose),
+    ),
+  );
+  await tester.runAsync(() => FiberApp.initialize(language: () => 'fr'));
+  addTearDown(() => tester.runAsync(FiberApp.dispose));
+
+  await tester.pumpWidget(const App());
+  await tester.pumpAndSettle();
+});
+```
+
+Tear downs run the last added first, so `FiberApp.dispose()` runs before `FiberServices.dispose()`, as it should.
+
+### Fake services
+
+A widget test that only needs services can put fakes in place. `Services.register` puts a fake behind the same getter the app reads:
+
+```dart
+final class _FakeTasks implements TaskService {
+  @override
+  Observable<List<String>> get titles =>
+      const Observable(value: ['Buy bread'], stream: Stream.empty());
+
+  @override
+  Future<bool> add(String title) async => false;
+}
+
+testWidgets('a test shows the app with fake services', (tester) async {
+  Services.register<TaskService>(_FakeTasks());
+  addTearDown(Services.dispose);
+
+  await tester.pumpWidget(const App());
+  await tester.pumpAndSettle();
+
+  expect(find.text('Buy bread'), findsOneWidget);
+});
+```
+
+`register` throws a `ServiceNotRegistrableError` for a type no service is read as, and a `ServiceAlreadyRegisteredError` if that service is already there.
+
+When such a test also calls `FiberApp.initialize()`, tell it the services are ready with `FiberApp.debugServicesInitialized = true`, and give the real check back with `null` in a tear down.
+
+The app itself only sees the writing of logan, through `fiber_app`. A test of the app that checks what its views logged reads them with `Logan.logs`, which `testing.dart` exports for that purpose.
+
+### Starting by hand
+
+If you call `FiberServices.initialize` yourself, `testing.dart` has every piece: `openInMemoryDatabase()` for `database`, `MemoryKeyStore()` for `keys`, `MemoryPreferencesStorage()` for `preferences`, and `LoganDeviceSource.none()` and `AnalytikaDeviceSource.none()` for the devices.
+
+The [example](../../example/services/README.md) at the root of the repository is a services package tested this way, and its [app](../../example/app/README.md) starts it in widget tests and puts fakes in place with `Services.register`.
+
+## FAQ
+
+### Where is `FiberServices`? My import does not find it.
+
+It is generated into your services package. Run `dart run fiber_services:build` in `services/`, then import `package:services/gen/services.g.dart`.
+
+### Why does my services package not list build_runner?
+
+`dart run fiber_services:build` and `dart run fiber_services:watch` do the generation, so the services package needs nothing more.
+
+### Why does my services package not list flutter_test?
+
+`package:fiber_services/testing.dart` exports it, and `openInMemoryDatabase()` opens the database in memory for you.
+
+### Can a service read a preference in its constructor?
+
+Read it in `init()`. `FiberServices.initialize()` loads every preference before the first `init()` runs, so a preference read there always has its stored value.
+
+### Can a file import both fiber_app and fiber_services?
+
+Yes. The types both libraries export, such as `NetworkKind` or `BatteryState`, are the same ones, so nothing clashes.
+
+### Does my app need to depend on logan or analytika?
+
+No. Both come through this package, and `FiberServices.initialize()` starts them. A service uses the `logan` and `analytika` getters of `ServiceImpl`, a provider gets the same getters from `fiber_app`, and a view uses `Logan` and `Analytika` through `fiber_app`.
+
+## Reference
+
+| Name | What it is |
+| --- | --- |
+| `FiberServices.initialize(...)` | Generated. Opens the database, starts `Logan`, the preferences, `Analytika` and the jobs, paused, then creates the services and runs the jobs |
+| `FiberServices.dispose()` | Generated. Stops the jobs, releases the services, the preferences, `Analytika` and `Logan` |
+| `Services.<folder>.<name>` | Generated getter of one service |
+| `Services.register<T>(service)` | Puts a fake behind a getter, for a test |
+| `Services.dispose()` | Releases every service and every fake |
+| `dart run fiber_services:build` | Writes `lib/gen/services.g.dart` once |
+| `dart run fiber_services:watch` | Writes it again on each change |
+| `dart run fiber_services:fix [files]` | Applies the quick fixes of the lint rules to the services, or to the files and folders given |
+| `FiberServicesTestBed.start(...)` | Starts the generated services on doubles for a test, and releases them at its end |
+| `openInMemoryDatabase()` | A new database in memory |
+| `@Service()` | Marks a class the builder creates |
+| `ServiceImpl` | Base of a service, with `init()`, `dispose()`, `logan`, `analytika`, `preferences` and `daemon` |

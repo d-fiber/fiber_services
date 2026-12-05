@@ -1,0 +1,57 @@
+name: fiber_services
+description: >-
+  The services of a Fiber app in one dependency: service_core, logan,
+  jobs, json, database, analytika, money, measure, observable, daemon
+  and parity, re-exported,
+  the builders of service_core, database, jobs and json that write
+  FiberServices, Services, the tables, the registry of the jobs and the
+  fromJson and toJson of the models,
+  the commands that run them, and the doubles a test starts them with.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.41.0"
+
+dependencies:
+  build_runner: ^2.16.2
+  fiber_analytika:
+    path: ../../packages/services/analytika
+  fiber_common_lints:
+    path: ../../packages/lints/common
+  fiber_daemon:
+    path: ../../packages/core/daemon
+  fiber_database:
+    path: ../../packages/data/database
+  fiber_jobs:
+    path: ../../packages/services/jobs
+  fiber_json:
+    path: ../../packages/gen/json
+  fiber_logan:
+    path: ../../packages/core/logan
+  fiber_measure:
+    path: ../../packages/app/kit/measure
+  fiber_money:
+    path: ../../packages/app/kit/money
+  fiber_observable:
+    path: ../../packages/core/observable
+  fiber_parity:
+    path: ../../packages/core/parity
+  fiber_service_core:
+    path: ../../packages/services/service_core
+  fiber_services_lints:
+    path: ../../packages/lints/services
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  sqlite3: ^3.9.2
+
+dev_dependencies:
+  yaml: ^3.1.3
+
+executables:
+  build: build
+  fix: fix
+  watch: watch
