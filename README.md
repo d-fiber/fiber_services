@@ -130,7 +130,7 @@ The file sits in `lib/src/app/`, so the service is read as `Services.app.launch`
 
 `ServiceImpl` hands every service four getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`), `preferences` and `daemon`. A service logs with `logan.info(...)` and records with `analytika.track(...)`, with nothing to inject.
 
-The [service_core README](../../packages/services/service_core/README.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and the [preferences README](../../packages/data/preferences/README.md) every preference type.
+The [service_core README](../../packages/services/core/README.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and the [preferences README](../../packages/data/preferences/README.md) every preference type.
 
 ## Start the app
 
@@ -198,7 +198,7 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 
 | Package | What it gives a service |
 | --- | --- |
-| [service_core](../../packages/services/service_core/README.md) | `@Service`, `ServiceImpl` |
+| [service_core](../../packages/services/core/README.md) | `@Service`, `ServiceImpl` |
 | [preferences](../../packages/data/preferences/README.md) | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue`, through service_core |
 | [logan](../../packages/core/logan/README.md) | `Logan`, `LogTag`, `LogWriter`, `LoganOptions` |
 | [jobs](../../packages/services/jobs/README.md) | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |

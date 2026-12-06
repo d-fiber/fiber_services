@@ -51,7 +51,7 @@ void main() {
   test('each builder reuses the factory and the outputs of its package', () {
     // Arrange
     final services = _builders(
-      '../../packages/services/service_core/build.yaml',
+      '../../packages/services/core/build.yaml',
     );
     final tables = _builders('../../packages/data/database/build.yaml');
     final jobs = _builders('../../packages/services/jobs/build.yaml');

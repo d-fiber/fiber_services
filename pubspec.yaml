@@ -39,7 +39,7 @@ dependencies:
   fiber_parity:
     path: ../../packages/core/parity
   fiber_service_core:
-    path: ../../packages/services/service_core
+    path: ../../packages/services/core
   fiber_services_lints:
     path: ../../packages/lints/services
   flutter:
