@@ -141,20 +141,18 @@ import 'package:app/app.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
-Future<void> main() async {
-  await FiberServices.initialize();
-  await FiberApp.initialize();
-  runApp(const App());
-}
+Future<void> main() => runApp(
+  FiberApp(services: FiberServices.initialize, router: router),
+);
 ```
 
-Keep this order. `FiberApp.initialize()` does not check it: what the capture and the logs record before the services start is kept in memory until they do, but the first screen reads services that are not there yet.
+`runApp` keeps this order for you: it awaits `FiberServices.initialize` before it starts the app side and shows the first screen, which reads your services.
 
 ### What `FiberServices.initialize()` does, in order
 
 1. Makes sure the Flutter binding exists.
 2. Opens the shared encrypted database of the [database](../../packages/data/database/README.md) package.
-3. Starts `Logan` (with `logan`), the preferences and `Analytika` (with `analytika`), together. `Analytika` captures nothing on the screen itself: `FiberApp.initialize()` starts that capture on the app side.
+3. Starts `Logan` (with `logan`), the preferences and `Analytika` (with `analytika`), together. `Analytika` captures nothing on the screen itself: the `runApp` of fiber_app starts that capture on the app side.
 4. Starts the queue of [jobs](../../packages/services/jobs/README.md) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, the tasks marked `@Job('name', every: ...)` are scheduled, and your services can enqueue jobs in their `init()`.
 5. Creates your services with `Services.initialize()`. Each service is created after the ones it needs, and its `init()` is awaited. Services that do not need each other run their `init()` at the same time. Every preference is already loaded, so a service reads its preferences in `init()`.
 6. Lets the jobs run, now that every service a task may read exists.
@@ -173,7 +171,7 @@ await FiberServices.initialize(
 );
 ```
 
-`AnalytikaOptions` says how long the sessions are kept and when a return from the background starts a new session. The capture of the taps, scrolls and screens is not a service: `FiberApp.initialize()` starts it on the app side, with its own `capture` and `rageTaps`.
+`AnalytikaOptions` says how long the sessions are kept and when a return from the background starts a new session. The capture of the taps, scrolls and screens is not a service: the `runApp` of fiber_app starts it on the app side, with its own `capture` and `rageTaps`.
 
 `JobsOptions` also sets the worker isolates of the `@Job.background` tasks, the jobs that compute rather than wait: `workers: JobWorkers(3)` for three of them, `JobWorkers.none()` to run them on the main isolate, and `workerSetup`, a top-level function each worker runs first. See [where tasks run](../../packages/services/jobs/README.md#where-tasks-run).
 
@@ -289,15 +287,12 @@ testWidgets('the app opens on the tasks', (tester) async {
       dispose: () async => tester.runAsync(FiberServices.dispose),
     ),
   );
-  await tester.runAsync(FiberApp.initialize);
-  addTearDown(() => tester.runAsync(FiberApp.dispose));
-
-  await tester.pumpWidget(const App());
+  await tester.pumpFiberApp(app());
   await tester.pumpAndSettle();
 });
 ```
 
-Tear downs run the last added first, so `FiberApp.dispose()` runs before `FiberServices.dispose()`, as it should.
+`pumpFiberApp` starts the app side as `runApp` does, without calling `FiberServices.initialize`. Tear downs run the last added first, so the `FiberApp.dispose()` it adds runs before `FiberServices.dispose()`, as it should.
 
 ### Fake services
 
@@ -317,7 +312,7 @@ testWidgets('a test shows the app with fake services', (tester) async {
   Services.register<TaskService>(_FakeTasks());
   addTearDown(Services.dispose);
 
-  await tester.pumpWidget(const App());
+  await tester.pumpWidget(app());
   await tester.pumpAndSettle();
 
   expect(find.text('Buy bread'), findsOneWidget);
@@ -326,7 +321,7 @@ testWidgets('a test shows the app with fake services', (tester) async {
 
 `register` throws a `ServiceNotRegistrableError` for a type no service is read as, and a `ServiceAlreadyRegisteredError` if that service is already there.
 
-Such a test may also call `FiberApp.initialize()`, which needs nothing from the services.
+Such a test may also start the app side with `tester.pumpFiberApp(app())`, which needs nothing from the services.
 
 The app itself only sees the writing of logan, through `fiber_app`. A test of the app that checks what its views logged reads them with `Logan.logs`, which `testing.dart` exports for that purpose. In the same way, the app only has the capture of the analytics, and a test of the app reads what was recorded, or grants the consent, with `Analytika` from `testing.dart`.
 

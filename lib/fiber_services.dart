@@ -45,11 +45,9 @@
 /// ```dart
 /// import 'package:my_app/gen/services.g.dart';
 ///
-/// Future<void> main() async {
-///   await FiberServices.initialize();
-///   await FiberApp.initialize();
-///   runApp(const App());
-/// }
+/// Future<void> main() => runApp(
+///   FiberApp(services: FiberServices.initialize, router: router),
+/// );
 ///
 /// // In a service.
 /// logan.info(message: 'Cart synced.', tag: AppTags.sync);
