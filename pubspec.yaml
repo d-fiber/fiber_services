@@ -27,7 +27,7 @@ dependencies:
   fiber_jobs:
     path: ../../packages/services/jobs
   fiber_json:
-    path: ../../packages/gen/json
+    path: ../../packages/core/json
   fiber_logan:
     path: ../../packages/core/logan
   fiber_measure:
