@@ -38,6 +38,9 @@
 ///   `LoganDeviceSource.none()` and `AnalytikaDeviceSource.none()`, for a
 ///   test that calls `FiberServices.initialize` itself.
 /// - `Logan`, for a test of the app that checks what its views logged.
+/// - `Analytika` and the values it records, for a test of the app that
+///   checks what the capture recorded or sets the consent: the app gets
+///   only the capture from `fiber_app`.
 /// - `Daemon` and the values `Daemon.instance.debugOverride` takes
 ///   (`DeviceState`, `DeviceNetwork`, `DeviceBattery`...), for a test of the
 ///   app that plays an offline phone: the app has no access to the device
@@ -62,7 +65,7 @@
 /// ```
 library;
 
-export 'package:fiber_analytika/analytika.dart' show AnalytikaDeviceSource;
+export 'package:fiber_analytika/analytika.dart';
 export 'package:fiber_database/database.dart' show MemoryKeyStore;
 export 'package:fiber_logan/logan.dart' show Logan, LoganDeviceSource;
 export 'package:fiber_service_core/service_core.dart'

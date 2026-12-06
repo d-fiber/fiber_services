@@ -128,7 +128,7 @@ Your services package lists nothing else for them. Extra arguments are passed on
 
 The file sits in `lib/src/app/`, so the service is read as `Services.app.launch`. The folder gives the group, and the interface name without `Service` gives the getter.
 
-`ServiceImpl` hands every service three getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`) and `daemon`, the device. A service logs with `logan.info(...)`, records with `analytika.track(...)` and reads the network with `daemon.network.read()`, with nothing to inject. `daemon` is the only way to the device: no other package of Fiber reads it, and the app gets what it shows of it from a service.
+`ServiceImpl` hands every service three getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`) and `daemon`, the device. A service logs with `logan.info(...)`, records with `analytika.track(...)` and reads the network with `daemon.network.read()`, with nothing to inject. `daemon` is the only way to the device: no other package of Fiber reads it, and the app gets what it shows of it from a service. The same goes for the analytics: the app only has their capture, so a custom event, an error shown or a retry is recorded by a service with `analytika`, and the consent is read and set through a service that calls `Analytika.consent`.
 
 The [service_core README](../../packages/services/core/README.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and the [preferences README](../../packages/services/preferences/README.md) every preference type.
 
@@ -148,7 +148,7 @@ Future<void> main() async {
 }
 ```
 
-Keep this order. `FiberApp.initialize()` throws a `FiberServicesNotInitializedError` if the services are not ready yet.
+Keep this order. `FiberApp.initialize()` does not check it: what the capture and the logs record before the services start is kept in memory until they do, but the first screen reads services that are not there yet.
 
 ### What `FiberServices.initialize()` does, in order
 
@@ -326,9 +326,9 @@ testWidgets('a test shows the app with fake services', (tester) async {
 
 `register` throws a `ServiceNotRegistrableError` for a type no service is read as, and a `ServiceAlreadyRegisteredError` if that service is already there.
 
-When such a test also calls `FiberApp.initialize()`, tell it the services are ready with `FiberApp.debugServicesInitialized = true`, and give the real check back with `null` in a tear down.
+Such a test may also call `FiberApp.initialize()`, which needs nothing from the services.
 
-The app itself only sees the writing of logan, through `fiber_app`. A test of the app that checks what its views logged reads them with `Logan.logs`, which `testing.dart` exports for that purpose.
+The app itself only sees the writing of logan, through `fiber_app`. A test of the app that checks what its views logged reads them with `Logan.logs`, which `testing.dart` exports for that purpose. In the same way, the app only has the capture of the analytics, and a test of the app reads what was recorded, or grants the consent, with `Analytika` from `testing.dart`.
 
 ### Starting by hand
 
