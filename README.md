@@ -1,6 +1,6 @@
 # fiber_services
 
-The services side of a Fiber app in one dependency. `fiber_services` re-exports the packages your services use (service_core, preferences, logan, jobs, database, analytika, money, measure, observable and daemon), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
+The services side of a Fiber app in one dependency. `fiber_services` re-exports the packages your services use (service_core with the device, preferences, logan, jobs, database, analytika, money, measure and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
 
 It always comes with its sibling, [fiber_app](../app/README.md). Together they are the whole runtime of an app.
 
@@ -128,7 +128,7 @@ Your services package lists nothing else for them. Extra arguments are passed on
 
 The file sits in `lib/src/app/`, so the service is read as `Services.app.launch`. The folder gives the group, and the interface name without `Service` gives the getter.
 
-`ServiceImpl` hands every service three getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`) and `daemon`. A service logs with `logan.info(...)` and records with `analytika.track(...)`, with nothing to inject.
+`ServiceImpl` hands every service three getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`) and `daemon`, the device. A service logs with `logan.info(...)`, records with `analytika.track(...)` and reads the network with `daemon.network.read()`, with nothing to inject. `daemon` is the only way to the device: no other package of Fiber reads it, and the app gets what it shows of it from a service.
 
 The [service_core README](../../packages/services/core/README.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and the [preferences README](../../packages/services/preferences/README.md) every preference type.
 
@@ -208,7 +208,7 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 | [money](../../packages/app/kit/money/README.md) | `Money`, `Currency`, `RoundingMode` |
 | [measure](../../packages/app/kit/measure/README.md) | `Length`, `Mass`, `Volume`, `Area`, `Speed`, `Temperature`, `DataSize` and the other measures with their units, `MeasureError`, so a service computes and parses measures; a screen writes them with `Format.unit` of fiber_app |
 | [observable](../../packages/core/observable/README.md) | `Observable`, `ObservableValue`, `ObservableList`, `ObservableMap`, `ObservableSet` |
-| [daemon](../../packages/core/daemon/README.md) | `Daemon` and every part of the device, its eight enums included |
+| [daemon](../../packages/services/daemon/README.md) | `Daemon` and every part of the device, its eight enums included, through service_core |
 
 The type of one row is left out on purpose: its name would clash with the `Row` widget of Flutter. Read the rows of a `ResultSet` without naming their type, as in `for (final row in result)`.
 
@@ -274,7 +274,7 @@ A few tips:
 - Keep the bed: `bed.database` is the database in memory, to read what your services wrote, and `bed.keys` is the `MemoryKeyStore`.
 - Pass `preferences: MemoryPreferencesStorage({'launches': '4'})` to start with stored preferences, and read `preferences.values` afterwards.
 - `logan` prints nothing to the console by default. `analytika`, `jobs` and `analytikaSender` are passed as they are.
-- The jobs run on the real clock and read their requirements from `daemon`: set the network with `Daemon.instance.debugOverride` for a job that requires it, and await `Jobs.idle` to let the queue settle.
+- The jobs run on the real clock and read their requirements from the device, through service_core: set the network with `Daemon.instance.debugOverride` for a job that requires it, and await `Jobs.idle` to let the queue settle.
 - `Logan.logs.ofCurrentRun.value` lists what was logged (the newest first), and `Analytika.events.ofSession(Analytika.sessions.currentId!).value` what was tracked, once consent is granted.
 
 ### In a widget test
@@ -356,7 +356,7 @@ Read it in `init()`. `FiberServices.initialize()` loads every preference before 
 
 ### Can a file import both fiber_app and fiber_services?
 
-Yes. The types both libraries export, such as `NetworkKind` or `BatteryState`, are the same ones, so nothing clashes.
+Yes. The types both libraries export, such as `Observable` or `AnalytikaEvent`, are the same ones, so nothing clashes.
 
 ### Does my app need to depend on logan or analytika?
 

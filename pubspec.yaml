@@ -1,7 +1,7 @@
 name: fiber_services
 description: >-
   The services of a Fiber app in one dependency: service_core, logan,
-  jobs, json, database, analytika, money, measure, observable, daemon
+  jobs, json, database, analytika, money, measure, observable, the device
   and parity, re-exported,
   the builders of service_core, database, jobs and json that write
   FiberServices, Services, the tables, the registry of the jobs and the
@@ -20,8 +20,6 @@ dependencies:
     path: ../../packages/services/analytika
   fiber_common_lints:
     path: ../../packages/lints/common
-  fiber_daemon:
-    path: ../../packages/core/daemon
   fiber_database:
     path: ../../packages/data/database
   fiber_jobs:

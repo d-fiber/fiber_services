@@ -33,7 +33,9 @@
 /// library: the `@Service` classes and the preferences, the logs, the jobs,
 /// the `@Json` models, the encrypted database and its rows, the local
 /// analytics, money, measures, observables, the device, and `Parity` for the
-/// value equality of the models. `dart run fiber_services:build` writes
+/// value equality of the models. The device comes from service_core, which
+/// hands it to each service through the `daemon` getter of `ServiceImpl`,
+/// with the types a service needs to read it. `dart run fiber_services:build` writes
 /// `lib/gen/services.g.dart`, with `FiberServices` and `Services`, and the
 /// tests import `package:fiber_services/testing.dart`.
 ///
@@ -55,12 +57,11 @@
 /// ```
 ///
 /// A file can import this library and `package:fiber_app/fiber_app.dart`
-/// together: the types they both export, such as `NetworkKind`, are the
+/// together: the types they both export, such as `Observable`, are the
 /// same.
 library;
 
 export 'package:fiber_analytika/analytika.dart';
-export 'package:fiber_daemon/daemon.dart';
 export 'package:fiber_database/database.dart';
 export 'package:fiber_jobs/jobs.dart';
 export 'package:fiber_json/json.dart';
