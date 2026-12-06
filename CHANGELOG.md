@@ -1,5 +1,6 @@
 ## Unreleased
 
+- **Breaking**: the jobs it re-exports take lists instead of sets: `List<JobRequirement> get requires => const [JobRequirement.network]` on a task, `Jobs.enqueue(task: ..., after: [upload])`, and `JobInfo.requirements` is a list. See the [jobs changelog](../../packages/services/jobs/CHANGELOG.md).
 - **Breaking**: the jobs it re-exports take how a task runs from the task. `JobTask` has the getters `priority`, `requires`, `retry` and `unique`, `Jobs.enqueue` keeps only `after` and `runAt`, and `Jobs.every` is replaced by `@Job('name', every: ...)`, which `FiberServices.initialize()` schedules at each start. See the [jobs changelog](../../packages/services/jobs/CHANGELOG.md), and rebuild with `dart run fiber_services:build`.
 
 ## 1.0.0
