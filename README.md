@@ -128,7 +128,7 @@ Your services package lists nothing else for them. Extra arguments are passed on
 
 The file sits in `lib/src/app/`, so the service is read as `Services.app.launch`. The folder gives the group, and the interface name without `Service` gives the getter.
 
-`ServiceImpl` hands every service four getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`), `preferences` and `daemon`. A service logs with `logan.info(...)` and records with `analytika.track(...)`, with nothing to inject.
+`ServiceImpl` hands every service three getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`) and `daemon`. A service logs with `logan.info(...)` and records with `analytika.track(...)`, with nothing to inject.
 
 The [service_core README](../../packages/services/core/README.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and the [preferences README](../../packages/data/preferences/README.md) every preference type.
 
