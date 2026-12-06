@@ -1,5 +1,6 @@
 ## Unreleased
 
+- logan reads and writes its tables through `fiber_logan_d`, a new package of `packages/data/logan`, which comes with it. The API it re-exports and the logs already on a device do not change.
 - The preferences it re-exports are split in two packages: `fiber_preferences`, the typed preferences, now in `packages/services/preferences`, and `fiber_preferences_d`, their table, DAO and storages, in `packages/data/preferences`. A project imports the same names from `package:fiber_services/fiber_services.dart` and `package:fiber_services/testing.dart`, and its stored values read back as they were.
 - **Breaking**: the jobs it re-exports take lists instead of sets: `List<JobRequirement> get requires => const [JobRequirement.network]` on a task, `Jobs.enqueue(task: ..., after: [upload])`, and `JobInfo.requirements` is a list. See the [jobs changelog](../../packages/services/jobs/CHANGELOG.md).
 - **Breaking**: the jobs it re-exports take how a task runs from the task. `JobTask` has the getters `priority`, `requires`, `retry` and `unique`, `Jobs.enqueue` keeps only `after` and `runAt`, and `Jobs.every` is replaced by `@Job('name', every: ...)`, which `FiberServices.initialize()` schedules at each start. See the [jobs changelog](../../packages/services/jobs/CHANGELOG.md), and rebuild with `dart run fiber_services:build`.
