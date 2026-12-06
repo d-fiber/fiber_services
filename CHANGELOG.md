@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Breaking**: the jobs it re-exports take how a task runs from the task. `JobTask` has the getters `priority`, `requires`, `retry` and `unique`, `Jobs.enqueue` keeps only `after` and `runAt`, and `Jobs.every` is replaced by `@Job('name', every: ...)`, which `FiberServices.initialize()` schedules at each start. See the [jobs changelog](../../packages/services/jobs/CHANGELOG.md), and rebuild with `dart run fiber_services:build`.
+
 ## 1.0.0
 
 - Re-exports the new package [parity](../../packages/core/parity/README.md): `Parity`, `ParityProps`, `ParityIgnore` and `DeepEquality`, so a model compares by its fields, and `parity_missing_prop` and `parity_unknown_prop` of common_lints report a field that its `props` leaves out or a prop that is not a field.

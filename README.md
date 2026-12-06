@@ -155,7 +155,7 @@ Keep this order. `FiberApp.initialize()` throws a `FiberServicesNotInitializedEr
 1. Makes sure the Flutter binding exists.
 2. Opens the shared encrypted database of the [database](../../packages/data/database/README.md) package.
 3. Starts `Logan` (with `logan`), the preferences and `Analytika` (with `analytika`), together. `Analytika` starts its capture of the taps, scrolls and screens right away, before its database is open.
-4. Starts the queue of [jobs](../../packages/services/jobs/README.md) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, and your services can enqueue jobs in their `init()`.
+4. Starts the queue of [jobs](../../packages/services/jobs/README.md) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, the tasks marked `@Job('name', every: ...)` are scheduled, and your services can enqueue jobs in their `init()`.
 5. Creates your services with `Services.initialize()`. Each service is created after the ones it needs, and its `init()` is awaited. Services that do not need each other run their `init()` at the same time. Every preference is already loaded, so a service reads its preferences in `init()`.
 6. Lets the jobs run, now that every service a task may read exists.
 
