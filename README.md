@@ -289,7 +289,7 @@ testWidgets('the app opens on the tasks', (tester) async {
       dispose: () async => tester.runAsync(FiberServices.dispose),
     ),
   );
-  await tester.runAsync(() => FiberApp.initialize(language: () => 'fr'));
+  await tester.runAsync(FiberApp.initialize);
   addTearDown(() => tester.runAsync(FiberApp.dispose));
 
   await tester.pumpWidget(const App());
