@@ -28,7 +28,6 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const LogTag _syncTag = LogTag('sync');
@@ -102,10 +101,8 @@ void main() {
     expect(sync, returnsNormally);
     expect(service.logan.tag, isNull);
     expect(const LogWriter(_syncTag).tag, _syncTag);
-    expect(
-      const Tracked(id: AnalytikaId('pay'), child: SizedBox()).id,
-      const AnalytikaId('pay'),
-    );
+    expect(service.analytika, isA<AnalytikaWriter>());
+    expect(const AnalytikaId('pay').name, 'pay');
   });
 
   test('the one import gives the value equality of parity', () {

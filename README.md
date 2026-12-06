@@ -154,26 +154,26 @@ Keep this order. `FiberApp.initialize()` throws a `FiberServicesNotInitializedEr
 
 1. Makes sure the Flutter binding exists.
 2. Opens the shared encrypted database of the [database](../../packages/data/database/README.md) package.
-3. Starts `Logan` (with `logan`), the preferences and `Analytika` (with `analytika`), together. `Analytika` starts its capture of the taps, scrolls and screens right away, before its database is open.
+3. Starts `Logan` (with `logan`), the preferences and `Analytika` (with `analytika`), together. `Analytika` captures nothing on the screen itself: `FiberApp.initialize()` starts that capture on the app side.
 4. Starts the queue of [jobs](../../packages/services/jobs/README.md) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, the tasks marked `@Job('name', every: ...)` are scheduled, and your services can enqueue jobs in their `init()`.
 5. Creates your services with `Services.initialize()`. Each service is created after the ones it needs, and its `init()` is awaited. Services that do not need each other run their `init()` at the same time. Every preference is already loaded, so a service reads its preferences in `init()`.
 6. Lets the jobs run, now that every service a task may read exists.
 
-Log entries written before the database opens are kept in memory and written once it does. Taps captured while the database opens are kept too, and written only if the user gave consent.
+Log entries written before the database opens are kept in memory and written once it does. Events tracked while the database opens are kept too, and written only if the user gave consent.
 
 ```dart
 await FiberServices.initialize(
   logan: const LoganOptions(),
   jobs: const JobsOptions(concurrency: 2),
   analytika: const AnalytikaOptions(
-    capture: CapturePart.every,
-    rageTaps: RageTapOptions(),
+    retentionDays: 30,
+    sessionTimeout: Duration(minutes: 30),
   ),
   analytikaSender: null,
 );
 ```
 
-`AnalytikaOptions.capture` is the set of parts of the capture that start: every part by default, `{CapturePart.screens}` to watch only the screens. `Analytika.capture` stops and starts them later, all at once or one by one.
+`AnalytikaOptions` says how long the sessions are kept and when a return from the background starts a new session. The capture of the taps, scrolls and screens is not a service: `FiberApp.initialize()` starts it on the app side, with its own `capture` and `rageTaps`.
 
 `JobsOptions` also sets the worker isolates of the `@Job.background` tasks, the jobs that compute rather than wait: `workers: JobWorkers(3)` for three of them, `JobWorkers.none()` to run them on the main isolate, and `workerSetup`, a top-level function each worker runs first. See [where tasks run](../../packages/services/jobs/README.md#where-tasks-run).
 
