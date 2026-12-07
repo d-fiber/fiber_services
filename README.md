@@ -141,12 +141,13 @@ import 'package:app/app.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
-Future<void> main() => runApp(
-  FiberApp(services: FiberServices.initialize, router: router),
-);
+Future<void> main() async {
+  await FiberServices.initialize();
+  await runApp(FiberApp(router: router));
+}
 ```
 
-`runApp` keeps this order for you: it awaits `FiberServices.initialize` before it starts the app side and shows the first screen, which reads your services.
+Keep this order: `main` awaits `FiberServices.initialize` before `runApp` starts the app side and shows the first screen, which reads your services. `FiberServices.initialize` makes sure the Flutter binding exists, so `main` needs nothing before it.
 
 ### What `FiberServices.initialize()` does, in order
 
@@ -181,7 +182,7 @@ Calling `initialize` again returns the future of the first call. If it throws, w
 
 ### Stopping
 
-`FiberServices.dispose()` stops the jobs first, so that no task runs on a service being released, then releases your services (the last created first), then the preferences, then ends the session of `Analytika` and the run of `Logan`. Your services can still read preferences, track and log while they release. Call it after `FiberApp.dispose()`.
+`FiberServices.dispose()` stops the jobs first, so that no task runs on a service being released, then releases your services (the last created first), then the preferences, then ends the session of `Analytika` and the run of `Logan`. Your services can still read preferences, track and log while they release. In a test, call it after the app side stopped: start the services before `tester.pumpFiberApp`, whose tear down then runs first.
 
 `FiberServices.isInitialized` tells you where you are. It is an `Observable<bool>`: `true` once `initialize` completed, `false` again once `dispose` started, and `false` after a failed `initialize`. The generated `Services.isInitialized` does the same for your services alone.
 
@@ -292,7 +293,7 @@ testWidgets('the app opens on the tasks', (tester) async {
 });
 ```
 
-`pumpFiberApp` starts the app side as `runApp` does, without calling `FiberServices.initialize`. Tear downs run the last added first, so the `FiberApp.dispose()` it adds runs before `FiberServices.dispose()`, as it should.
+`pumpFiberApp` starts the app side as `runApp` does, and never starts the services. Tear downs run the last added first, so the stop of the app side it adds runs before `FiberServices.dispose()`, as it should.
 
 ### Fake services
 
