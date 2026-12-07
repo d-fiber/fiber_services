@@ -1,6 +1,6 @@
 # fiber_services
 
-The services side of a Fiber app in one dependency. `fiber_services` re-exports the packages your services use (service_core with the device, preferences, logan, jobs, database, analytika, money, measure and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
+The services side of a Fiber app in one dependency. `fiber_services` re-exports the packages your services use (service_core with the device, preferences, logan, jobs, database, analytika and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
 
 It always comes with its sibling, [fiber_app](../app/README.md). Together they are the whole runtime of an app.
 
@@ -204,10 +204,10 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 | [database](../../packages/data/database/README.md) | `Database`, `DatabaseModule`, `DatabaseLease`, `DatabaseKeyStore`, and the typed tables: `@Table`, `@ColumnName`, `@Unique`, `@Indexed`, `@MigrationStep`, `TableClient`, the joins, `WriteResult` |
 | The database types | `CommonDatabase`, `ResultSet`, `CommonPreparedStatement`, `SqliteException`, `SqliteUpdate`, `SqliteUpdateKind`, what a `DatabaseModule` reads and writes with |
 | [analytika](../../packages/services/analytika/README.md) | `Analytika`, `AnalytikaEvent`, `AnalytikaEventName`, `AnalytikaOptions`, `AnalytikaSender` |
-| [money](../../packages/app/kit/money/README.md) | `Money`, `Currency`, `RoundingMode` |
-| [measure](../../packages/app/kit/measure/README.md) | `Length`, `Mass`, `Volume`, `Area`, `Speed`, `Temperature`, `DataSize` and the other measures with their units, `MeasureError`, so a service computes and parses measures; a screen writes them with `Format.unit` of fiber_app |
 | [observable](../../packages/core/observable/README.md) | `Observable`, `ObservableValue`, `ObservableList`, `ObservableMap`, `ObservableSet` |
 | [daemon](../../packages/services/daemon/README.md) | `Daemon` and every part of the device, its eight enums included, through service_core |
+
+money and measure are left out too: they are packages of the app, which fiber_app gives through `format`. A service keeps an amount or a measure in plain values, such as the minor units and the currency code of a price, and the app turns them into `Money` or a measure to write them. The CI fails when a package of the services side declares format, money, measure or common_kit.
 
 The type of one row is left out on purpose: its name would clash with the `Row` widget of Flutter. Read the rows of a `ResultSet` without naming their type, as in `for (final row in result)`.
 

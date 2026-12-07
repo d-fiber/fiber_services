@@ -68,17 +68,13 @@ final class _CartLine with Parity {
 void main() {
   test('one import gives the types of every package', () {
     // Arrange
-    const price = Money.minor(minorUnits: 1250, currency: Currency.eur);
+    final onboardingDone = PreferenceBoolean(key: 'onboarding_done');
 
     // Act
-    final halves = price.allocate([1, 1]);
+    final key = onboardingDone.key;
 
     // Assert
-    expect(
-      halves.first,
-      const Money.minor(minorUnits: 625, currency: Currency.eur),
-    );
-    expect(PreferenceBoolean(key: 'onboarding_done').key, 'onboarding_done');
+    expect(key, 'onboarding_done');
     expect(Database.fileName, 'app.sqlite');
     expect(const LoganOptions().keepFor, LoganOptions.defaultKeepFor);
     expect(

@@ -32,8 +32,8 @@
 /// A services package depends on this package alone and imports this
 /// library: the `@Service` classes and the preferences, the logs, the jobs,
 /// the `@Json` models, the encrypted database and its rows, the local
-/// analytics, money, measures, observables, the device, and `Parity` for the
-/// value equality of the models. The device comes from service_core, which
+/// analytics, observables, the device, and `Parity` for the value equality
+/// of the models. The device comes from service_core, which
 /// hands it to each service through the `daemon` getter of `ServiceImpl`,
 /// with the types a service needs to read it. `dart run fiber_services:build` writes
 /// `lib/gen/services.g.dart`, with `FiberServices` and `Services`, and the
@@ -65,8 +65,6 @@ export 'package:fiber_database/database.dart';
 export 'package:fiber_jobs/jobs.dart';
 export 'package:fiber_json/json.dart';
 export 'package:fiber_logan/logan.dart';
-export 'package:fiber_measure/measure.dart';
-export 'package:fiber_money/money.dart';
 export 'package:fiber_observable/observable.dart';
 export 'package:fiber_parity/parity.dart';
 export 'package:fiber_service_core/service_core.dart';
