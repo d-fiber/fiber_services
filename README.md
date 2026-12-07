@@ -143,7 +143,7 @@ import 'package:services/services.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(FiberApp(router: router));
+  await runApp(app());
 }
 ```
 
@@ -172,7 +172,7 @@ await FiberServices.initialize(
 );
 ```
 
-`AnalytikaOptions` says how long the sessions are kept and when a return from the background starts a new session. The capture of the taps, scrolls and screens is not a service: the `runApp` of fiber_app starts it on the app side, with its own `capture`, an `AnalytikaCaptureOptions`.
+`AnalytikaOptions` says how long the sessions are kept and when a return from the background starts a new session. The capture of the taps, scrolls and screens is not a service: the `runApp` of fiber_app starts it on the app side, as `AnalytikaCapture.configure` sets it in `main`.
 
 `JobsOptions` also sets the worker isolates of the `@Job.background` tasks, the jobs that compute rather than wait: `workers: JobWorkers(3)` for three of them, `JobWorkers.none()` to run them on the main isolate, and `workerSetup`, a top-level function each worker runs first. See [where tasks run](../../packages/services/jobs/README.md#where-tasks-run).
 
