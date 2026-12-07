@@ -53,7 +53,7 @@ void main() {
     final services = _builders('../../packages/services/core/build.yaml');
     final tables = _builders('../../packages/data/database/build.yaml');
     final jobs = _builders('../../packages/services/jobs/build.yaml');
-    final json = _builders('../../packages/core/json/build.yaml');
+    final json = _builders('../../packages/services/json/build.yaml');
 
     // Act
     final own = _builders('build.yaml');
