@@ -2,4 +2,4 @@ include: ../../../analysis_options.yaml
 
 plugins:
   fiber_services_lints:
-    path: ../../../packages/lints/services
+    path: ../lints

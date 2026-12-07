@@ -78,13 +78,15 @@ The `hooks` block picks the encrypted build of SQLite that the database of the a
 
 ### Lints
 
-`fiber_services` ships `lib/lints.yaml`: the lint rules of this repository, package imports, and the [services_lints](../../packages/lints/services/README.md) analyzer plugin with the rules of Fiber services. The `analysis_options.yaml` of `services/` starts with one line:
+`fiber_services` ships `lib/lints.yaml`: the lint rules of this repository, package imports, and the [services_lints](lints/README.md) analyzer plugin with the rules of Fiber services. The `analysis_options.yaml` of `services/` starts with one line:
 
 ```yaml
 include: package:fiber_services/lints.yaml
 ```
 
 After the first `pub get`, restart the analysis server once so it loads the plugin.
+
+The plugin is the package `fiber_services_lints`, nested in `fiber_services` at `fiber/services/lints`. It ships with `fiber_services` and a project never declares it. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_services` needs both. `fiber_services_lints` is pure Dart, and the CI fails as soon as it reaches Flutter or a package with build hooks, even through another package.
 
 ## Write a service
 
