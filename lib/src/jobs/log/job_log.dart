@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_log/logan.dart';
+import 'package:fiber_log/log.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_name.dart';
@@ -62,7 +62,7 @@ final class JobLog {
     required String action,
     required Object failure,
     required StackTrace stackTrace,
-  }) => Logan.error(
+  }) => Log.error(
     message: 'The jobs could not $action.',
     error: failure,
     stackTrace: stackTrace,
@@ -70,14 +70,14 @@ final class JobLog {
   );
 
   /// Writes that the job was enqueued.
-  void enqueued() => Logan.debug(message: '$_label queued.', tag: tag);
+  void enqueued() => Log.debug(message: '$_label queued.', tag: tag);
 
   /// Writes that its [attempt]th attempt started.
   void started(int attempt) =>
-      Logan.debug(message: '$_label: attempt $attempt started.', tag: tag);
+      Log.debug(message: '$_label: attempt $attempt started.', tag: tag);
 
   /// Writes that its [attempt]th attempt ended the job, after [elapsed].
-  void done({required int attempt, required Duration elapsed}) => Logan.info(
+  void done({required int attempt, required Duration elapsed}) => Log.info(
     message: '$_label: attempt $attempt done in ${elapsed.inMilliseconds} ms.',
     tag: tag,
   );
@@ -91,7 +91,7 @@ final class JobLog {
     required Duration delay,
     Object? thrown,
     StackTrace? stackTrace,
-  }) => Logan.warning(
+  }) => Log.warning(
     message:
         '$_label: attempt $attempt ended with ${error.kind.name}, '
         'next attempt in ${delay.inSeconds} s.',
@@ -106,7 +106,7 @@ final class JobLog {
     required JobError error,
     Object? thrown,
     StackTrace? stackTrace,
-  }) => Logan.error(
+  }) => Log.error(
     message: '$_label failed for good: ${error.kind.name}.',
     error: thrown,
     stackTrace: stackTrace,
@@ -114,7 +114,7 @@ final class JobLog {
   );
 
   /// Writes that the job was cancelled, and the [waiting] jobs with it.
-  void cancelled(int waiting) => Logan.info(
+  void cancelled(int waiting) => Log.info(
     message:
         '$_label cancelled'
         '${waiting == 0 ? '' : ', with $waiting jobs waiting for it'}.',

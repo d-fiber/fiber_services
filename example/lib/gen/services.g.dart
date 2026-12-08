@@ -12,8 +12,8 @@ import 'package:fiber_services/fiber_services.dart'
         DatabaseKeyStore,
         JobRegistry,
         JobsOptions,
-        LoganDeviceSource,
-        LoganOptions,
+        LogDeviceSource,
+        LogOptions,
         Observable,
         PreferencesStorage,
         ServiceAlreadyRegisteredError,
@@ -179,7 +179,7 @@ final class StatsServices {
 ///
 /// `main` awaits it first, before `runApp`. It makes sure the binding of
 /// Flutter exists, which the plugins of the services need. Once it
-/// completes, `Logan`, `Analytika`, `Jobs`, every preference and every
+/// completes, `Log`, `Analytika`, `Jobs`, every preference and every
 /// getter of `Services` can be read from anywhere.
 ///
 /// ```dart
@@ -197,49 +197,49 @@ abstract final class FiberServices {
   /// service is created. What is logged or captured before the start
   /// completes is not lost.
   ///
-  /// [logan], [analytika] and [jobs] set how the logs, the analytics and the
+  /// [log], [analytika] and [jobs] set how the logs, the analytics and the
   /// jobs behave. [analytikaSender] is what `Analytika.share.send()` sends
   /// the analytics with, to a server the app chooses; without it they stay on
   /// the device.
   ///
   /// Calling it again gives the same future. When it throws, what it started
   /// is released and a later call tries again. It throws the
-  /// `DatabaseSetupError` of the database, the `LoganException`, the
+  /// `DatabaseSetupError` of the database, the `LogException`, the
   /// `AnalytikaException` or the `JobsException` of the part that failed.
   ///
   /// A test replaces the stored data and the device with [database], [keys],
-  /// [preferences], [loganDevice] and [analytikaDevice]:
+  /// [preferences], [logDevice] and [analytikaDevice]:
   ///
   /// ```dart
   /// await FiberServices.initialize(
-  ///   logan: const LoganOptions(printToConsole: false),
+  ///   log: const LogOptions(printToConsole: false),
   ///   database: sqlite3.openInMemory(),
-  ///   loganDevice: const LoganDeviceSource.none(),
+  ///   logDevice: const LogDeviceSource.none(),
   ///   analytikaDevice: const AnalytikaDeviceSource.none(),
   /// );
   /// addTearDown(FiberServices.dispose);
   /// ```
   static Future<void> initialize({
-    LoganOptions logan = const LoganOptions(),
+    LogOptions log = const LogOptions(),
     AnalytikaOptions analytika = const AnalytikaOptions(),
     JobsOptions jobs = const JobsOptions(),
     AnalytikaSender? analytikaSender,
     @visibleForTesting CommonDatabase? database,
     @visibleForTesting DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-    @visibleForTesting LoganDeviceSource? loganDevice,
+    @visibleForTesting LogDeviceSource? logDevice,
     @visibleForTesting AnalytikaDeviceSource? analytikaDevice,
     @visibleForTesting PreferencesStorage? preferences,
   }) => ServicesStartup.initialize(
     createServices: Services.initialize,
     disposeServices: Services.dispose,
-    logan: logan,
+    log: log,
     analytika: analytika,
     jobs: jobs,
     jobRegistry: FiberServicesExampleJobs.registry,
     analytikaSender: analytikaSender,
     database: database,
     keys: keys,
-    loganDevice: loganDevice,
+    logDevice: logDevice,
     analytikaDevice: analytikaDevice,
     preferences: preferences,
   );

@@ -46,9 +46,9 @@ final class _CartSynced extends AnalytikaEvent {
 
 final class _CartService extends ServiceImpl {
   void sync() {
-    logan.info(message: 'Cart synced.', tag: _syncTag);
+    log.info(message: 'Cart synced.', tag: _syncTag);
     analytika.track(const _CartSynced());
-    Logan.debug(message: 'Sync done.');
+    Log.debug(message: 'Sync done.');
     Analytika.events.track(const _CartSynced());
   }
 }
@@ -76,7 +76,7 @@ void main() {
     // Assert
     expect(key, 'onboarding_done');
     expect(Database.fileName, 'app.sqlite');
-    expect(const LoganOptions().keepFor, LoganOptions.defaultKeepFor);
+    expect(const LogOptions().keepFor, LogOptions.defaultKeepFor);
     expect(
       const AnalytikaOptions().retentionDays,
       AnalytikaOptions.defaultRetentionDays,
@@ -86,7 +86,7 @@ void main() {
     expect(const JsonString().decode('a'), 'a');
   });
 
-  test('one import gives logan and analytika to a service', () {
+  test('one import gives log and analytika to a service', () {
     // Arrange
     final service = _CartService();
 
@@ -95,7 +95,7 @@ void main() {
 
     // Assert
     expect(sync, returnsNormally);
-    expect(service.logan.tag, isNull);
+    expect(service.log.tag, isNull);
     expect(const LogWriter(_syncTag).tag, _syncTag);
     expect(service.analytika, isA<AnalytikaWriter>());
     expect(const AnalytikaId('pay').name, 'pay');

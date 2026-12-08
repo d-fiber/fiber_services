@@ -14,11 +14,11 @@ service_core reads your classes instead and writes all of that for you:
 - the getters are grouped like your folders: a service in `lib/src/app/` is read with `Services.app`;
 - a mistake in the graph (a missing service, two services that need each other) stops the build with a message that says what to write, instead of crashing at run time.
 
-It also starts what every Fiber app needs before its first frame: the shared database of [database](../../../packages/database/README.md), the logs of [logan](../../../packages/core/log/README.md), the analytics of [analytika](../../../packages/shared/analytika/services/README.md), the typed [preferences](#preferences), and the queue of [jobs](#jobs).
+It also starts what every Fiber app needs before its first frame: the shared database of [database](../../../packages/database/README.md), the logs of [log](../../../packages/core/log/README.md), the analytics of [analytika](../../../packages/shared/analytika/services/README.md), the typed [preferences](#preferences), and the queue of [jobs](#jobs).
 
 ## Install
 
-Your services live in their own package, `services/`, next to the app. That package gets service_core through [fiber_services](../README.md), which holds it and re-exports it with logan, jobs, database, analytika and observable, declares its builders, runs them for you and gives your tests their doubles. You depend on nothing else. Here is the whole `services/pubspec.yaml`:
+Your services live in their own package, `services/`, next to the app. That package gets service_core through [fiber_services](../README.md), which holds it and re-exports it with log, jobs, database, analytika and observable, declares its builders, runs them for you and gives your tests their doubles. You depend on nothing else. Here is the whole `services/pubspec.yaml`:
 
 ```yaml
 name: services
@@ -121,13 +121,13 @@ Future<void> main() async {
 }
 ```
 
-`FiberServices.initialize()` makes sure the Flutter binding exists, opens the shared database, starts `Logan`, the preferences and `Analytika` together, starts the queue of the jobs paused, and then creates your services. So every service can log, record analytics, read its preferences and enqueue jobs already in its `init()`. Once every service is created, the jobs start to run, so that no task reads a service that does not exist yet.
+`FiberServices.initialize()` makes sure the Flutter binding exists, opens the shared database, starts `Log`, the preferences and `Analytika` together, starts the queue of the jobs paused, and then creates your services. So every service can log, record analytics, read its preferences and enqueue jobs already in its `init()`. Once every service is created, the jobs start to run, so that no task reads a service that does not exist yet.
 
 Calling it a second time gives you the future of the first call. If it throws, what it started is released and a later call tries again. If you call it while `FiberServices.dispose()` is still running, it waits for that dispose to finish first.
 
-`FiberServices.dispose()` does the opposite, in the reverse order: the jobs first, so that no task runs on a service being released, then your services, then the preferences, `Analytika` and `Logan`. That way a service can still log and read its preferences while it releases. If one of those steps throws, the next ones still run, and the first error is thrown at the end.
+`FiberServices.dispose()` does the opposite, in the reverse order: the jobs first, so that no task runs on a service being released, then your services, then the preferences, `Analytika` and `Log`. That way a service can still log and read its preferences while it releases. If one of those steps throws, the next ones still run, and the first error is thrown at the end.
 
-`FiberServices.initialize()` also takes `logan` (`LoganOptions`), `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `@Job.background` tasks and what each runs first), `analytika` (`AnalytikaOptions`: the retention, the session timeout, the parts of the capture that start, and the rage taps) and `analytikaSender`, the `AnalytikaSender` that sends the analytics to a server you choose. Leave `analytikaSender` out to keep the analytics on the device.
+`FiberServices.initialize()` also takes `log` (`LogOptions`), `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `@Job.background` tasks and what each runs first), `analytika` (`AnalytikaOptions`: the retention, the session timeout, the parts of the capture that start, and the rage taps) and `analytikaSender`, the `AnalytikaSender` that sends the analytics to a server you choose. Leave `analytikaSender` out to keep the analytics on the device.
 
 ### init() and dispose()
 
@@ -170,7 +170,7 @@ final class ErrorReportingServiceImpl extends ServiceImpl
 
   @override
   void log(String message) =>
-      logan.info(message: message, data: {'version': _packageInfo.version});
+      log.info(message: message, data: {'version': _packageInfo.version});
 }
 ```
 
@@ -184,7 +184,7 @@ A required parameter whose type is not a service stops the build. An optional on
 
 | Getter | What it is |
 |---|---|
-| `logan` | Writes to the logs of the app: `logan.info(message: 'Cart synced.', tag: AppTags.sync)`. |
+| `log` | Writes to the logs of the app: `log.info(message: 'Cart synced.', tag: AppTags.sync)`. |
 | `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until the user grants the consent. |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 
@@ -193,7 +193,7 @@ Stream<bool> get canSync => daemon.network.stream
     .map((network) => network.isOnline && network.isMetered != true);
 ```
 
-`daemon` is the only way to the device in a Fiber app. The device is read by the native code of service_core, described in [Daemon](#daemon), and service_core exports the types a service needs to read it (`DeviceNetwork`, `DeviceBattery`, `NetworkKind`, `BatteryState`...). The app has no access to it: a screen that shows the network reads it from a service. Logan, the analytics and the jobs do not read the device either: each one declares what it needs of it in an interface of its own (`LoganDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), and `FiberServices.initialize()` fills them from `Daemon`. A test sets what the device reports with `Daemon.instance.debugOverride`.
+`daemon` is the only way to the device in a Fiber app. The device is read by the native code of service_core, described in [Daemon](#daemon), and service_core exports the types a service needs to read it (`DeviceNetwork`, `DeviceBattery`, `NetworkKind`, `BatteryState`...). The app has no access to it: a screen that shows the network reads it from a service. Log, the analytics and the jobs do not read the device either: each one declares what it needs of it in an interface of its own (`LogDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), and `FiberServices.initialize()` fills them from `Daemon`. A test sets what the device reports with `Daemon.instance.debugOverride`.
 
 ### The start order, step by step
 
@@ -310,7 +310,7 @@ static final PreferenceStringOrNull refreshToken =
 
 Every preference has the same members, `value`, `stream`, `set`, `update` and `reset` among them. A change that depends on the value now is an `update`, such as `launchCount.update((count) => count + 1)`.
 
-`FiberServices.initialize()` loads them all before the first `init()`, so a service reads its preferences already in its `init()`, and `FiberServices.dispose()` releases them after the services. When an encrypted value cannot be read, such as after its key was lost, the preference reads its default value and `FiberServices.initialize()` writes the `PreferenceEncryptionIssue` to `Logan` as a warning, which names the key and never the value. A service reads every preference at once through `Preferences.store`. The types, the errors and the edge cases are in [Preferences](#preferences).
+`FiberServices.initialize()` loads them all before the first `init()`, so a service reads its preferences already in its `init()`, and `FiberServices.dispose()` releases them after the services. When an encrypted value cannot be read, such as after its key was lost, the preference reads its default value and `FiberServices.initialize()` writes the `PreferenceEncryptionIssue` to `Log` as a warning, which names the key and never the value. A service reads every preference at once through `Preferences.store`. The types, the errors and the edge cases are in [Preferences](#preferences).
 
 ### Testing
 
@@ -334,7 +334,7 @@ void main() {
 }
 ```
 
-Without `preferences`, the preferences go to the database in memory, which the bed hands back as `bed.database`. A test that calls `FiberServices.initialize()` itself finds every double in `testing.dart`: `openInMemoryDatabase()`, `MemoryKeyStore()`, `MemoryPreferencesStorage()`, `LoganDeviceSource.none()` and `AnalytikaDeviceSource.none()`.
+Without `preferences`, the preferences go to the database in memory, which the bed hands back as `bed.database`. A test that calls `FiberServices.initialize()` itself finds every double in `testing.dart`: `openInMemoryDatabase()`, `MemoryKeyStore()`, `MemoryPreferencesStorage()`, `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()`.
 
 **Replace one service with a fake.** `Services.register<T>()` puts your fake in place of the service read as `T`, so the code under test reads it through the very same getter as the app:
 
@@ -423,7 +423,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
 The app has no access to the device: `fiber_app` does not export it, and
 the `services_only_import` rule reports an app that imports service_core. A
-screen gets what it shows of the device from a service. logan, analytika
+screen gets what it shows of the device from a service. log, analytika
 and jobs do not read the device either: each one declares what it needs in
 an interface of its own, which service_core fills when the services start.
 The CI of the repository fails when another package declares native code.
@@ -1124,7 +1124,7 @@ lib/src/device/
   models/            the values, one folder per family of parts, and the families of systems
   hub/ sources/      what decides which parts the device watches
   network/           what the requests of the app teach: quality, stalls, debounce
-  adapters/          the device handed to logan, the analytics and the jobs
+  adapters/          the device handed to log, the analytics and the jobs
   native/            phones and desktops, one file per part in parts/
   web/               the browsers
 pigeons/daemon/          the contract of each bridge
@@ -1580,7 +1580,7 @@ Nothing else changes: it is enqueued, retried, cancelled and read like any other
 | Right for | a task that mostly waits: requests, files, the database | a task that computes: images, hashing, parsing, compression |
 | Its fields, `JobContext` (`progress`, `isCancelled`, `cancelled`) | yes | yes |
 | `dart:io`, `http`, pure Dart packages, plugins | yes | yes |
-| `Services`, `Jobs`, `Logan`, `Analytika`, other singletons of the app | yes | no, and the generator refuses the first four |
+| `Services`, `Jobs`, `Log`, `Analytika`, other singletons of the app | yes | no, and the generator refuses the first four |
 | Widgets, `BuildContext` | no, a task has no screen | no, and the generator refuses them |
 | A timeout | cancels the context; the task runs on until it returns | stops the task: the job can run again at once |
 | On the web | next to the screens | next to the screens too |
@@ -1696,7 +1696,7 @@ its result is ignored, and its job does not start again before it returns.
 
 ### Logs
 
-The queue logs to [logan](../../../packages/core/log/README.md) under the tag `jobs` (`Jobs.logTag`): each
+The queue logs to [log](../../../packages/core/log/README.md) under the tag `jobs` (`Jobs.logTag`): each
 job enqueued, each attempt started, done or failed with its next wait, each job failed
 for good or cancelled. An entry names the job by its kind and its id, never by its
 parameters.
@@ -1743,7 +1743,7 @@ Each refusal names the class and what to change:
   two libraries;
 - a `@Job.background` class whose code names a widget or another class of the widgets,
   material, cupertino, rendering or scheduler layers of Flutter, or `Services`, `Jobs`,
-  `Logan` or `Analytika`: a background task has none of them.
+  `Log` or `Analytika`: a background task has none of them.
 
 ### Storage
 
@@ -1927,7 +1927,7 @@ tasks and the helpers they share.
 ### Related packages
 
 - [database](../../../packages/database/README.md): the encrypted database those tables live in.
-- [logan](../../../packages/core/log/README.md): where each attempt is logged.
+- [log](../../../packages/core/log/README.md): where each attempt is logged.
 
 `FiberServices.initialize()` starts the queue paused until the services are created, with
 the requirements read from the device (see [The start order, step by step](#the-start-order-step-by-step)).
@@ -2198,7 +2198,7 @@ None of these cases throws, and none of them deletes anything. The way the datab
 
 A key store can fail for a moment, such as the Android Keystore right after a boot. Before it reports anything, the store is read three times, half a second in all; a key given at the second or third read opens every value as usual.
 
-What could not be read is told by `Preferences.store.issues`, a list of `PreferenceEncryptionIssue` that `FiberServices.initialize()` writes to the logs of `Logan` as a warning. An issue names the keys, never the values. Read it once the preferences are loaded, to ask the user to sign in again when the token is gone, for instance:
+What could not be read is told by `Preferences.store.issues`, a list of `PreferenceEncryptionIssue` that `FiberServices.initialize()` writes to the logs of `Log` as a warning. An issue names the keys, never the values. Read it once the preferences are loaded, to ask the user to sign in again when the token is gone, for instance:
 
 ```dart
 final lost = Preferences.store.issues.whereType<PreferenceValueKeyLost>();
@@ -2409,7 +2409,7 @@ The builder checks your services while it reads them. Each problem stops the bui
 | Two folders that give the same class, such as `app_sync/` and `app/sync/` | Rename one of them. |
 | A generic `@Service` class | Give it no type parameter: the builder cannot choose them. |
 | Two types of the same name, from two libraries, both written in the generated file | Rename one of them. |
-| A type of a service named like a type the generated file uses, such as `LoganOptions` or `AppServices` | Rename it. |
+| A type of a service named like a type the generated file uses, such as `LogOptions` or `AppServices` | Rename it. |
 | A service outside the `root` folder | Move it, or change `root`. |
 
 At run time, the mistakes of setup throw a `ServiceSetupError` that says what to write:
@@ -2438,12 +2438,12 @@ These are the corners we tested on purpose, and what happens there. None of them
 
 ### The start and the release
 
-- **A service whose `init()` throws.** `Services.initialize()` releases the services that already started, the last started first, empties every getter and throws the error. The service that threw is not released: release what its `init()` started before it throws. A later call starts from scratch. Through `FiberServices.initialize()`, the preferences, `Analytika` and `Logan` are released too, `FiberServices.isInitialized.value` stays `false`, and a later call tries again.
+- **A service whose `init()` throws.** `Services.initialize()` releases the services that already started, the last started first, empties every getter and throws the error. The service that threw is not released: release what its `init()` started before it throws. A later call starts from scratch. Through `FiberServices.initialize()`, the preferences, `Analytika` and `Log` are released too, `FiberServices.isInitialized.value` stays `false`, and a later call tries again.
 - **A constructor that throws** behaves the same way.
 - **`Services.initialize()` called twice.** While the first call runs, the second one completes with it. Once it ran, the second one throws a `ServiceAlreadyRegisteredError` before it creates anything. The same goes after a `Services.register()`.
 - **`Services.dispose()` while `Services.initialize()` runs.** It waits for the start, then releases everything.
 - **`dispose()` twice, or before any start.** Nothing happens.
-- **A service whose `dispose()` throws.** The other services are still released, and so are the preferences, `Analytika` and `Logan` through `FiberServices.dispose()`. The first error is thrown once everything ran.
+- **A service whose `dispose()` throws.** The other services are still released, and so are the preferences, `Analytika` and `Log` through `FiberServices.dispose()`. The first error is thrown once everything ran.
 - **A service whose `init()` reads a lazy service through its getter.** The lazy service is created then, so the services it needs must already be started. The builder only sees the needs of the constructors, so give the reader a larger `order` when it does this.
 - **A slow `init()`.** The start waits for it, and the services of the same stage run meanwhile.
 
@@ -2465,7 +2465,7 @@ A few words mean one thing everywhere in the code:
 | scope | The `ServiceScope` that hands out the slots and releases the services, the last created first. |
 | create | Call the constructor of a service. |
 | start | Create a service and await its `init()`. |
-| release | Call the `dispose()` of a service, or of `Logan`, `Analytika`, the preferences and the jobs. |
+| release | Call the `dispose()` of a service, or of `Log`, `Analytika`, the preferences and the jobs. |
 | lazy | Created the first time its getter is read, rather than by `Services.initialize()`. |
 | internal | Given to the services that need it, with no getter. |
 | order | The number of `@Service(order:)`, `0` when it has none: every `init()` of a smaller order completes before any of a larger one starts. |
@@ -2480,8 +2480,8 @@ service/          @Service and ServiceImpl, the base of every service
                   their callbacks, releaseAll
   errors/         the sealed ServiceSetupError
   startup/        ServicesStartup, which the generated FiberServices runs, its StartupPlan,
-                  and the link that adds the breadcrumbs of Analytika to the errors of Logan
-device/           Daemon, the device, read by the native code, and the device handed to logan,
+                  and the link that adds the breadcrumbs of Analytika to the errors of Log
+device/           Daemon, the device, read by the native code, and the device handed to log,
                   the analytics and the jobs in adapters/: see Daemon above
 jobs/             Jobs, the queue of @Job tasks and its tables: see Jobs above
 preferences/      Preferences, the typed values and their table: see Preferences above
@@ -2504,7 +2504,7 @@ Every mistake the builder finds is a class of one of three sealed families, by t
 
 The generated file imports `src/service/scope/service_scope.dart` and `src/service/startup/services_startup.dart`, so those two paths stay where they are: moving them means generating every services package again.
 
-`test/src/` follows the same tree, `test/support/` holds the helpers of the daemon, of the jobs and of the preferences, and `test/scenarios/` holds the end-to-end cases: the builder run on real files with the real analyzer, and the generated startup run with the real database, `Logan`, `Analytika` and preferences.
+`test/src/` follows the same tree, `test/support/` holds the helpers of the daemon, of the jobs and of the preferences, and `test/scenarios/` holds the end-to-end cases: the builder run on real files with the real analyzer, and the generated startup run with the real database, `Log`, `Analytika` and preferences.
 
 ## FAQ
 
@@ -2545,7 +2545,7 @@ No. `FiberServices.dispose()` releases every service that overrides `dispose()`,
 | Name | What it is |
 |---|---|
 | `@Service()` | Marks a class as a service, with `name`, `lazy`, `order` and `internal`. |
-| `ServiceImpl` | The base of every service: `init()`, `dispose()`, and the `logan`, `analytika`, `preferences` and `daemon` getters. |
+| `ServiceImpl` | The base of every service: `init()`, `dispose()`, and the `log`, `analytika`, `preferences` and `daemon` getters. |
 | `Services` (generated) | `initialize()`, `dispose()`, `register<T>()`, `isInitialized` (an `Observable<bool>`), and one group per folder. |
 | `FiberServices` (generated) | `initialize()`, `dispose()` and `isInitialized`, an `Observable<bool>`, for the whole service layer. |
 | `Preference<T>` and its subclasses | Typed, observable preferences stored in database: see [Preferences](#preferences). |
@@ -2557,4 +2557,4 @@ No. `FiberServices.dispose()` releases every service that overrides `dispose()`,
 | `startJobsForTest`, `JobsTestClock`, `FakeJobRequirements` | The queue in a test, from `package:fiber_services/testing.dart`. |
 | `jobsBuilder`, `servicesBuilder`, `serviceCollector` | The builders of `package:fiber_services/builder.dart`. |
 
-service_core also re-exports [logan](../../../packages/core/log/README.md), [analytika](../../../packages/shared/analytika/services/README.md) and [observable](../../../packages/core/observable/README.md), so a service uses them without importing them. It exports `Daemon` and the types of the device too: the `daemon` getter of `ServiceImpl` is how the rest of the app reaches the device.
+service_core also re-exports [log](../../../packages/core/log/README.md), [analytika](../../../packages/shared/analytika/services/README.md) and [observable](../../../packages/core/observable/README.md), so a service uses them without importing them. It exports `Daemon` and the types of the device too: the `daemon` getter of `ServiceImpl` is how the rest of the app reaches the device.

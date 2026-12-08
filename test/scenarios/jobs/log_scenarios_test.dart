@@ -58,7 +58,7 @@ void main() {
     await bed.advance(const Duration(seconds: 1));
 
     // Assert
-    final entries = Logan.logs.tagged(Jobs.logTag).value.reversed.toList();
+    final entries = Log.logs.tagged(Jobs.logTag).value.reversed.toList();
     expect(entries.map((entry) => entry.message), [
       'scripted #${id.value} queued.',
       'scripted #${id.value}: attempt 1 started.',
@@ -98,7 +98,7 @@ void main() {
     await Jobs.cancel(cancelled);
 
     // Assert
-    final messages = Logan.logs
+    final messages = Log.logs
         .tagged(Jobs.logTag)
         .value
         .map((entry) => entry.message)
@@ -109,7 +109,7 @@ void main() {
     );
     expect(messages, contains('other #${cancelled.value} cancelled.'));
     expect(
-      Logan.logs
+      Log.logs
           .tagged(Jobs.logTag)
           .value
           .firstWhere((entry) => entry.message.contains('failed for good'))

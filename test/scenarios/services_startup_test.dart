@@ -40,9 +40,9 @@ import 'support/startup/startup_services.g.dart';
 import 'support/startup/startup_specs.dart';
 
 Future<void> _startFiber() => FiberServices.initialize(
-  logan: const LoganOptions(printToConsole: false),
+  log: const LogOptions(printToConsole: false),
   database: sqlite3.openInMemory(),
-  loganDevice: const LoganDeviceSource.none(),
+  logDevice: const LogDeviceSource.none(),
   analytikaDevice: const AnalytikaDeviceSource.none(),
   preferences: MemoryPreferencesStorage(),
 );
@@ -371,7 +371,7 @@ void main() {
       // Assert
       expect(started, isTrue);
       expect(FiberServices.isInitialized.value, isFalse);
-      expect(Logan.isInitialized.value, isFalse);
+      expect(Log.isInitialized.value, isFalse);
       expect(Analytika.isInitialized.value, isFalse);
       expect(Preferences.isInitialized.value, isFalse);
     });
@@ -452,10 +452,10 @@ void main() {
         'release what it started', () async {
       // Arrange
       Future<void> start() => FiberServices.initialize(
-        logan: const LoganOptions(printToConsole: false),
+        log: const LogOptions(printToConsole: false),
         jobs: const JobsOptions(concurrency: 0),
         database: sqlite3.openInMemory(),
-        loganDevice: const LoganDeviceSource.none(),
+        logDevice: const LogDeviceSource.none(),
         analytikaDevice: const AnalytikaDeviceSource.none(),
         preferences: MemoryPreferencesStorage(),
       );
@@ -475,7 +475,7 @@ void main() {
         ),
       );
       expect(FiberServices.isInitialized.value, isFalse);
-      expect(Logan.isInitialized.value, isFalse);
+      expect(Log.isInitialized.value, isFalse);
       expect(StartupJournal.events, isEmpty);
     });
 
@@ -491,7 +491,7 @@ void main() {
       await expectLater(failed, throwsA(isA<StartupFailure>()));
       expect(FiberServices.isInitialized.value, isFalse);
       expect(Jobs.isInitialized.value, isFalse);
-      expect(Logan.isInitialized.value, isFalse);
+      expect(Log.isInitialized.value, isFalse);
       expect(Analytika.isInitialized.value, isFalse);
       expect(Preferences.isInitialized.value, isFalse);
       StartupJournal.failFlakyInit = false;
@@ -526,7 +526,7 @@ void main() {
 
         // Assert
         expect(FiberServices.isInitialized.value, isTrue);
-        expect(Logan.isInitialized.value, isTrue);
+        expect(Log.isInitialized.value, isTrue);
         expect(StartupJournal.created['first'], 2);
         expect(
           StartupJournal.events.lastIndexOf('dispose:first'),
@@ -547,7 +547,7 @@ void main() {
       // Assert
       await start;
       expect(FiberServices.isInitialized.value, isFalse);
-      expect(Logan.isInitialized.value, isFalse);
+      expect(Log.isInitialized.value, isFalse);
       expect(StartupJournal.events, contains('dispose:first'));
     });
 
@@ -577,7 +577,7 @@ void main() {
 
       // Assert
       await expectLater(dispose, throwsA(isA<StartupFailure>()));
-      expect(Logan.isInitialized.value, isFalse);
+      expect(Log.isInitialized.value, isFalse);
       expect(Analytika.isInitialized.value, isFalse);
       expect(Preferences.isInitialized.value, isFalse);
       expect(FiberServices.isInitialized.value, isFalse);
@@ -605,7 +605,7 @@ void main() {
         final service = Services.first;
 
         // Assert
-        expect(service.logan, isA<LogWriter>());
+        expect(service.log, isA<LogWriter>());
         expect(service.daemon, same(Daemon.instance));
       },
     );
@@ -617,7 +617,7 @@ void main() {
 
       // Assert
       expect(FiberServices.isInitialized.value, isTrue);
-      expect(Logan.isInitialized.value, isTrue);
+      expect(Log.isInitialized.value, isTrue);
       expect(Analytika.isInitialized.value, isTrue);
     });
   });

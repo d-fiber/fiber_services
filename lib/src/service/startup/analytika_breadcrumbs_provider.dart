@@ -28,11 +28,11 @@
 // in legal action.
 
 import 'package:fiber_analytika_services/analytika_services.dart';
-import 'package:fiber_log/logan.dart';
+import 'package:fiber_log/log.dart';
 import 'package:meta/meta.dart';
 
 /// Adds the breadcrumbs of `Analytika` to each error and fatal entry of
-/// `Logan`, under [dataKey]: the last screens with their times and the
+/// `Log`, under [dataKey]: the last screens with their times and the
 /// last taps with their targets, never a text nor a position.
 ///
 /// It lives here because this is the one place that starts both packages,

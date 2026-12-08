@@ -3,7 +3,7 @@ description: >-
   The services of a Fiber app in one dependency: services built from their
   classes with their own locator, a persistent, typed job queue, typed
   preferences in the encrypted database and the device read by the native
-  code of the plugin, with logan, json, database, analytika, observable
+  code of the plugin, with fiber_log, json, database, analytika, observable
   and parity re-exported,
   the builders that write FiberServices, Services, the tables, the registry
   of the jobs and the fromJson and toJson of the models,

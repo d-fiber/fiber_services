@@ -620,7 +620,7 @@ final class ClockService implements ServiceImpl {
   void dispose() {}
 
   @override
-  LogWriter get logan => const LogWriter();
+  LogWriter get log => const LogWriter();
 
   @override
   AnalytikaWriter get analytika => const AnalytikaWriter();

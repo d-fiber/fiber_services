@@ -30,14 +30,14 @@
 import 'dart:async';
 
 import 'package:fiber_analytika_services/analytika_services.dart';
-import 'package:fiber_log/logan.dart';
+import 'package:fiber_log/log.dart';
 import 'package:fiber_services/src/device/daemon.dart';
 
 /// The base of every class annotated with `@Service()`.
 ///
 /// It gives a service two moments to override: [init], to get ready before
 /// anything reads it, and [dispose], to release what it holds. It also hands
-/// it the tools every service uses: [logan], [analytika] and [daemon].
+/// it the tools every service uses: [log], [analytika] and [daemon].
 ///
 /// Each service exists once, and is read through the type it implements,
 /// never as a `ServiceImpl`: the class below is read as a `NetworkService`.
@@ -91,13 +91,13 @@ abstract class ServiceImpl {
   /// Writes to the logs of the app from this service:
   ///
   /// ```dart
-  /// logan.info(message: 'Cart synced.', tag: AppTags.sync, data: {'items': 3});
-  /// logan.error(message: 'Sync failed.', error: error, stackTrace: stackTrace);
+  /// log.info(message: 'Cart synced.', tag: AppTags.sync, data: {'items': 3});
+  /// log.error(message: 'Sync failed.', error: error, stackTrace: stackTrace);
   /// ```
   ///
   /// An entry written before the logs are started, as in a test that creates
   /// the services alone, is kept until they are.
-  LogWriter get logan => const LogWriter();
+  LogWriter get log => const LogWriter();
 
   /// Records to the analytics of the app what only this service knows: its
   /// custom events, the errors it shows and its retries.

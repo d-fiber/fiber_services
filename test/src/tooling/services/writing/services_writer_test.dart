@@ -292,7 +292,7 @@ void main() {
     // Assert
     final flat = source.replaceAll(RegExp(r'\s+'), ' ');
     expect(source, contains('abstract final class FiberServices {'));
-    expect(flat, contains('LoganOptions logan = const LoganOptions()'));
+    expect(flat, contains('LogOptions log = const LogOptions()'));
     expect(
       flat,
       contains('AnalytikaOptions analytika = const AnalytikaOptions()'),
@@ -316,7 +316,7 @@ void main() {
     // Assert
     final flat = source.replaceAll(RegExp(r'\s+'), ' ');
     expect(flat, contains('@visibleForTesting CommonDatabase? database'));
-    expect(flat, contains('@visibleForTesting LoganDeviceSource? loganDevice'));
+    expect(flat, contains('@visibleForTesting LogDeviceSource? logDevice'));
     expect(
       flat,
       contains('@visibleForTesting AnalytikaDeviceSource? analytikaDevice'),
@@ -350,7 +350,7 @@ void main() {
       ),
     );
     expect(code, isNot(contains('Preferences.initialize')));
-    expect(code, isNot(contains('Logan.initialize')));
+    expect(code, isNot(contains('Log.initialize')));
     expect(code, isNot(contains('Analytika.initialize')));
   });
 

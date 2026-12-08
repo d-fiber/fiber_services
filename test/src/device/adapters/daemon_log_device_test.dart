@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/device/adapters/daemon_logan_device.dart';
+import 'package:fiber_services/src/device/adapters/daemon_log_device.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,7 +77,7 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   tearDown(() => Daemon.instance.debugOverride(null));
 
-  test('each network kind maps to the one of logan with its name', () {
+  test('each network kind maps to the one of log with its name', () {
     // Arrange
     const kinds = NetworkKind.values;
 
@@ -88,7 +88,7 @@ void main() {
     expect(mapped, [for (final kind in kinds) kind.name]);
   });
 
-  test('each thermal state maps to the one of logan with its name', () {
+  test('each thermal state maps to the one of log with its name', () {
     // Arrange
     const states = ThermalState.values;
 
@@ -99,7 +99,7 @@ void main() {
     expect(mapped, [for (final state in states) state.name]);
   });
 
-  test('each architecture maps to the one of logan with its name', () {
+  test('each architecture maps to the one of log with its name', () {
     // Arrange
     const architectures = CpuArchitecture.values;
 
@@ -117,7 +117,7 @@ void main() {
 
   test('the description of a run is read field by field', () async {
     // Arrange
-    final device = DaemonLoganDevice(daemon: Daemon.instance);
+    final device = DaemonLogDevice(daemon: Daemon.instance);
     Daemon.instance.debugOverride(_state);
 
     // Act
@@ -170,7 +170,7 @@ void main() {
 
   test('the changes of the device are read field by field', () async {
     // Arrange
-    const device = DaemonLoganDevice();
+    const device = DaemonLogDevice();
     Daemon.instance.debugOverride(_state);
 
     // Act
@@ -195,7 +195,7 @@ void main() {
 
   test('a network of no known kind keeps its kind unknown', () async {
     // Arrange
-    const device = DaemonLoganDevice();
+    const device = DaemonLogDevice();
     Daemon.instance.debugOverride(
       const DeviceState(
         app: _app,

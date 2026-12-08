@@ -30,12 +30,12 @@
 import 'package:fiber_analytika_services/analytika_services.dart';
 import 'package:fiber_analytika_services/testing.dart';
 import 'package:fiber_database/database.dart';
-import 'package:fiber_log/logan.dart';
+import 'package:fiber_log/log.dart';
 import 'package:fiber_log/testing.dart';
 import 'package:fiber_observable/observable.dart';
 import 'package:fiber_services/src/device/adapters/daemon_analytika_device.dart';
 import 'package:fiber_services/src/device/adapters/daemon_job_requirements.dart';
-import 'package:fiber_services/src/device/adapters/daemon_logan_device.dart';
+import 'package:fiber_services/src/device/adapters/daemon_log_device.dart';
 import 'package:fiber_services/src/jobs/jobs.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
@@ -51,7 +51,7 @@ import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
 /// What the generated `FiberServices` runs: the start of the database,
-/// `Logan`, the preferences, `Analytika`, the jobs and the services, and
+/// `Log`, the preferences, `Analytika`, the jobs and the services, and
 /// their release in the reverse order.
 @internal
 // The app starts once, from the generated code, so its members are static.
@@ -71,11 +71,11 @@ abstract final class ServicesStartup {
   /// and as it changes; a failed [initialize] leaves it `false`.
   static final Observable<bool> isInitialized = _isInitialized.asObservable();
 
-  /// Opens the database, starts `Logan`, the preferences and `Analytika`,
+  /// Opens the database, starts `Log`, the preferences and `Analytika`,
   /// starts the jobs of [jobRegistry] paused, runs [createServices], then
   /// resumes the jobs.
   ///
-  /// Logan, `Analytika` and the jobs read the device through interfaces of
+  /// Log, `Analytika` and the jobs read the device through interfaces of
   /// their own; this is where they get `Daemon`, which no other package
   /// reaches.
   ///
@@ -89,28 +89,28 @@ abstract final class ServicesStartup {
   static Future<void> initialize({
     required CreateServices createServices,
     required DisposeServices disposeServices,
-    required LoganOptions logan,
+    required LogOptions log,
     required AnalytikaOptions analytika,
     required JobsOptions jobs,
     required JobRegistry jobRegistry,
     required AnalytikaSender? analytikaSender,
     required CommonDatabase? database,
     required DatabaseKeyStore keys,
-    required LoganDeviceSource? loganDevice,
+    required LogDeviceSource? logDevice,
     required AnalytikaDeviceSource? analytikaDevice,
     required PreferencesStorage? preferences,
   }) {
     if (_initializing case final running?) return running;
     final plan = StartupPlan(
       createServices: createServices,
-      logan: logan,
+      log: log,
       analytika: analytika,
       jobs: jobs,
       jobRegistry: jobRegistry,
       analytikaSender: analytikaSender,
       database: database,
       keys: keys,
-      loganDevice: loganDevice,
+      logDevice: logDevice,
       analytikaDevice: analytikaDevice,
       preferences: preferences,
     );
@@ -132,7 +132,7 @@ abstract final class ServicesStartup {
 
   /// Stops the jobs, so that no task runs on a service being released, runs
   /// [disposeServices], then releases the preferences, `Analytika` and
-  /// `Logan`, which the services can still use while they release.
+  /// `Log`, which the services can still use while they release.
   ///
   /// Each step runs even when one before it throws, and the first error is
   /// thrown once they all ran. Does nothing before [initialize]. Calling it
@@ -171,12 +171,12 @@ abstract final class ServicesStartup {
     // ignore: invalid_use_of_visible_for_testing_member
     await Database.initialize(database: plan.database, keys: plan.keys);
     await Future.wait([
-      _startLogan(plan),
+      _startLog(plan),
       // ignore: invalid_use_of_visible_for_testing_member
       Preferences.initialize(storage: plan.preferences, keys: plan.keys),
       _startAnalytika(plan),
     ]);
-    Logan.contextProviders.add(const AnalytikaBreadcrumbsProvider());
+    Log.contextProviders.add(const AnalytikaBreadcrumbsProvider());
     Preferences.store.issues.forEach(_report);
     // ignore: invalid_use_of_internal_member
     await Jobs.initializePaused(
@@ -189,18 +189,18 @@ abstract final class ServicesStartup {
     _isInitialized.setTrue();
   }
 
-  /// Starts `Logan` with the options of [plan], on the device a test
+  /// Starts `Log` with the options of [plan], on the device a test
   /// describes when it gives one, and on the device read through `daemon`
   /// otherwise.
-  static Future<void> _startLogan(StartupPlan plan) {
-    if (plan.loganDevice case final device?) {
+  static Future<void> _startLog(StartupPlan plan) {
+    if (plan.logDevice case final device?) {
       // ignore: invalid_use_of_visible_for_testing_member
-      return startLoganForTest(options: plan.logan, device: device);
+      return startLogForTest(options: plan.log, device: device);
     }
-    return Logan.initialize(
-      device: const DaemonLoganDevice(),
-      keepFor: plan.logan.keepFor,
-      printToConsole: plan.logan.printToConsole,
+    return Log.initialize(
+      device: const DaemonLogDevice(),
+      keepFor: plan.log.keepFor,
+      printToConsole: plan.log.printToConsole,
     );
   }
 
@@ -228,7 +228,7 @@ abstract final class ServicesStartup {
   /// Writes [issue] to the logs; it names keys of preferences, never their
   /// values.
   static void _report(PreferenceEncryptionIssue issue) =>
-      Logan.warning(message: issue.message, data: {'issue': issue.name});
+      Log.warning(message: issue.message, data: {'issue': issue.name});
 
   /// Waits for [initializing] when it has not completed, then releases
   /// what it started with [disposeServices] for the services; does nothing
@@ -248,17 +248,17 @@ abstract final class ServicesStartup {
   }
 
   /// Releases the jobs, the services with [disposeServices], the
-  /// preferences, `Analytika` and `Logan`, each one even when one before it
+  /// preferences, `Analytika` and `Log`, each one even when one before it
   /// throws.
   static Future<void> _release(DisposeServices disposeServices) {
     _isInitialized.setFalse();
-    Logan.contextProviders.remove(const AnalytikaBreadcrumbsProvider());
+    Log.contextProviders.remove(const AnalytikaBreadcrumbsProvider());
     return releaseAll([
       Jobs.dispose,
       disposeServices,
       Preferences.dispose,
       Analytika.dispose,
-      Logan.dispose,
+      Log.dispose,
     ]);
   }
 }

@@ -29,7 +29,7 @@
 
 import 'package:fiber_analytika_services/analytika_services.dart';
 import 'package:fiber_database/database.dart';
-import 'package:fiber_log/logan.dart';
+import 'package:fiber_log/log.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
@@ -45,8 +45,8 @@ final class StartupPlan {
   /// Creates the services, the generated `Services.initialize()`.
   final CreateServices createServices;
 
-  /// How `Logan` keeps and prints its entries.
-  final LoganOptions logan;
+  /// How `Log` keeps and prints its entries.
+  final LogOptions log;
 
   /// How `Analytika` keeps and captures what the user does.
   final AnalytikaOptions analytika;
@@ -69,9 +69,9 @@ final class StartupPlan {
   /// Where the keys of the encrypted database and preferences are kept.
   final DatabaseKeyStore keys;
 
-  /// The device a test describes to `Logan`, `null` to read it through
-  /// `daemon`, with `DaemonLoganDevice`.
-  final LoganDeviceSource? loganDevice;
+  /// The device a test describes to `Log`, `null` to read it through
+  /// `daemon`, with `DaemonLogDevice`.
+  final LogDeviceSource? logDevice;
 
   /// The device a test describes to `Analytika`, `null` to read it
   /// through `daemon`, with `DaemonAnalytikaDevice`.
@@ -83,14 +83,14 @@ final class StartupPlan {
   /// The plan of one start.
   const StartupPlan({
     required this.createServices,
-    required this.logan,
+    required this.log,
     required this.analytika,
     required this.jobs,
     required this.jobRegistry,
     required this.analytikaSender,
     required this.database,
     required this.keys,
-    required this.loganDevice,
+    required this.logDevice,
     required this.analytikaDevice,
     required this.preferences,
   });

@@ -35,9 +35,9 @@ import 'package:sqlite3/sqlite3.dart';
 import 'support/startup/startup_services.g.dart';
 
 Future<void> _startFiber() => FiberServices.initialize(
-  logan: const LoganOptions(printToConsole: false),
+  log: const LogOptions(printToConsole: false),
   database: sqlite3.openInMemory(),
-  loganDevice: const LoganDeviceSource.none(),
+  logDevice: const LogDeviceSource.none(),
   analytikaDevice: const AnalytikaDeviceSource.none(),
   preferences: MemoryPreferencesStorage(),
 );
@@ -113,7 +113,7 @@ Future<void> _show(String name) async {
 }
 
 /// The data of the entry written last.
-Map<String, Object?>? _lastData() => Logan.logs.latest(1).value.single.data;
+Map<String, Object?>? _lastData() => Log.logs.latest(1).value.single.data;
 
 void main() {
   tearDown(FiberServices.dispose);
@@ -125,7 +125,7 @@ void main() {
     await _show('/cart');
 
     // Act
-    Logan.error(message: 'The payment failed.');
+    Log.error(message: 'The payment failed.');
 
     // Assert
     final trail = _lastData()!['analytika']! as Map<String, Object?>;
@@ -141,7 +141,7 @@ void main() {
     await _show('/home');
 
     // Act
-    Logan.fatal(message: 'The app cannot go on.');
+    Log.fatal(message: 'The app cannot go on.');
 
     // Assert
     expect(_lastData(), contains('analytika'));
@@ -154,7 +154,7 @@ void main() {
     await _show('/home');
 
     // Act
-    Logan.info(message: 'Saved.');
+    Log.info(message: 'Saved.');
 
     // Assert
     expect(_lastData(), isNull);
@@ -166,7 +166,7 @@ void main() {
     await _show('/home');
 
     // Act
-    Logan.error(message: 'The payment failed.');
+    Log.error(message: 'The payment failed.');
 
     // Assert
     expect(_lastData(), isNull);
@@ -180,6 +180,6 @@ void main() {
     await FiberServices.dispose();
 
     // Assert
-    expect(Logan.contextProviders, isEmpty);
+    expect(Log.contextProviders, isEmpty);
   });
 }

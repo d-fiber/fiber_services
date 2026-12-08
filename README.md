@@ -1,6 +1,6 @@
 # fiber_services
 
-The services side of a Fiber app in one dependency. `fiber_services` holds service_core, with the device, the jobs and the preferences, re-exports the packages your services use (logan, database, analytika and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
+The services side of a Fiber app in one dependency. `fiber_services` holds service_core, with the device, the jobs and the preferences, re-exports the packages your services use (log, database, analytika and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
 
 It always comes with its sibling, [fiber_app](../app/README.md). Together they are the whole runtime of an app.
 
@@ -130,7 +130,7 @@ Your services package lists nothing else for them. Extra arguments are passed on
 
 The file sits in `lib/src/app/`, so the service is read as `Services.app.launch`. The folder gives the group, and the interface name without `Service` gives the getter.
 
-`ServiceImpl` hands every service three getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`) and `daemon`, the device. A service logs with `logan.info(...)`, records with `analytika.track(...)` and reads the network with `daemon.network.read()`, with nothing to inject. `daemon` is the only way to the device: no other package of Fiber reads it, and the app gets what it shows of it from a service. The same goes for the analytics: the app only has their capture, so a custom event, an error shown or a retry is recorded by a service with `analytika`, and the consent is read and set through a service that calls `Analytika.consent`.
+`ServiceImpl` hands every service three getters: `log` (a `LogWriter`), `analytika` (an `AnalytikaWriter`) and `daemon`, the device. A service logs with `log.info(...)`, records with `analytika.track(...)` and reads the network with `daemon.network.read()`, with nothing to inject. `daemon` is the only way to the device: no other package of Fiber reads it, and the app gets what it shows of it from a service. The same goes for the analytics: the app only has their capture, so a custom event, an error shown or a retry is recorded by a service with `analytika`, and the consent is read and set through a service that calls `Analytika.consent`.
 
 The [service_core guide](doc/service_core.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and every preference type in its [Preferences section](doc/service_core.md#preferences).
 
@@ -155,7 +155,7 @@ Keep this order: `main` awaits `FiberServices.initialize` before `runApp` starts
 
 1. Makes sure the Flutter binding exists.
 2. Opens the shared encrypted database of the [database](../../packages/database/README.md) package.
-3. Starts `Logan` (with `logan`), the preferences and `Analytika` (with `analytika`), together. `Analytika` captures nothing on the screen itself: the `runApp` of fiber_app starts that capture on the app side.
+3. Starts `Log` (with `log`), the preferences and `Analytika` (with `analytika`), together. `Analytika` captures nothing on the screen itself: the `runApp` of fiber_app starts that capture on the app side.
 4. Starts the queue of [jobs](doc/service_core.md#jobs) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, the tasks marked `@Job('name', every: ...)` are scheduled, and your services can enqueue jobs in their `init()`.
 5. Creates your services with `Services.initialize()`. Each service is created after the ones it needs, and its `init()` is awaited. Services that do not need each other run their `init()` at the same time. Every preference is already loaded, so a service reads its preferences in `init()`.
 6. Lets the jobs run, now that every service a task may read exists.
@@ -164,7 +164,7 @@ Log entries written before the database opens are kept in memory and written onc
 
 ```dart
 await FiberServices.initialize(
-  logan: const LoganOptions(),
+  log: const LogOptions(),
   jobs: const JobsOptions(concurrency: 2),
   analytika: const AnalytikaOptions(
     retentionDays: 30,
@@ -180,11 +180,11 @@ await FiberServices.initialize(
 
 `analytikaSender` is what `Analytika.share.send()` uses to send the analytics to a server you choose. With `null`, they stay on the device.
 
-Calling `initialize` again returns the future of the first call. If it throws, what it started is released, and a later call tries again. It lets the `DatabaseSetupError`s of the database package through unchanged, the `LoganException` of logan (an invalid `keepFor`, for example), the `AnalytikaException` of analytika (an invalid `retentionDays`, for example), and the `JobsException` of jobs (a `concurrency` of 0, for example).
+Calling `initialize` again returns the future of the first call. If it throws, what it started is released, and a later call tries again. It lets the `DatabaseSetupError`s of the database package through unchanged, the `LogException` of log (an invalid `keepFor`, for example), the `AnalytikaException` of analytika (an invalid `retentionDays`, for example), and the `JobsException` of jobs (a `concurrency` of 0, for example).
 
 ### Stopping
 
-`FiberServices.dispose()` stops the jobs first, so that no task runs on a service being released, then releases your services (the last created first), then the preferences, then ends the session of `Analytika` and the run of `Logan`. Your services can still read preferences, track and log while they release. In a test, call it after the app side stopped: start the services before `tester.pumpFiberApp`, whose tear down then runs first.
+`FiberServices.dispose()` stops the jobs first, so that no task runs on a service being released, then releases your services (the last created first), then the preferences, then ends the session of `Analytika` and the run of `Log`. Your services can still read preferences, track and log while they release. In a test, call it after the app side stopped: start the services before `tester.pumpFiberApp`, whose tear down then runs first.
 
 `FiberServices.isInitialized` tells you where you are. It is an `Observable<bool>`: `true` once `initialize` completed, `false` again once `dispose` started, and `false` after a failed `initialize`. The generated `Services.isInitialized` does the same for your services alone.
 
@@ -201,7 +201,7 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 | --- | --- |
 | [service_core](doc/service_core.md) | `@Service`, `ServiceImpl`, and `Daemon` with every part of the device, its eight enums included |
 | [preferences](doc/service_core.md#preferences), through service_core | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue` |
-| [logan](../../packages/core/log/README.md) | `Logan`, `LogTag`, `LogWriter`, `LoganOptions` |
+| [log](../../packages/core/log/README.md) | `Log`, `LogTag`, `LogWriter`, `LogOptions` |
 | [jobs](doc/service_core.md#jobs), through service_core | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |
 | [database](../../packages/database/README.md) | `Database`, `DatabaseModule`, `DatabaseLease`, `DatabaseKeyStore`, and the typed tables: `@Table`, `@ColumnName`, `@Unique`, `@Indexed`, `@MigrationStep`, `TableClient`, the joins, `WriteResult` |
 | The database types | `CommonDatabase`, `ResultSet`, `CommonPreparedStatement`, `SqliteException`, `SqliteUpdate`, `SqliteUpdateKind`, what a `DatabaseModule` reads and writes with |
@@ -248,7 +248,7 @@ void main() {
 
     expect(Services.cart.cart.launches, 1);
     expect(
-      Logan.logs.ofCurrentRun.value.map((entry) => entry.message),
+      Log.logs.ofCurrentRun.value.map((entry) => entry.message),
       contains('Cart ready.'),
     );
     expect(
@@ -265,9 +265,9 @@ A few tips:
 
 - Keep the bed: `bed.database` is the database in memory, to read what your services wrote, and `bed.keys` is the `MemoryKeyStore`.
 - Pass `preferences: MemoryPreferencesStorage({'launches': '4'})` to start with stored preferences, and read `preferences.values` afterwards.
-- `logan` prints nothing to the console by default. `analytika`, `jobs` and `analytikaSender` are passed as they are.
+- `log` prints nothing to the console by default. `analytika`, `jobs` and `analytikaSender` are passed as they are.
 - The jobs run on the real clock and read their requirements from the device, through service_core: set the network with `Daemon.instance.debugOverride` for a job that requires it, and await `Jobs.idle` to let the queue settle.
-- `Logan.logs.ofCurrentRun.value` lists what was logged (the newest first), and `Analytika.events.ofSession(Analytika.sessions.currentId!).value` what was tracked, once consent is granted.
+- `Log.logs.ofCurrentRun.value` lists what was logged (the newest first), and `Analytika.events.ofSession(Analytika.sessions.currentId!).value` what was tracked, once consent is granted.
 
 ### In a widget test
 
@@ -317,11 +317,11 @@ testWidgets('a test shows the app with fake services', (tester) async {
 
 Such a test may also start the app side with `tester.pumpFiberApp(app())`, which needs nothing from the services.
 
-The app itself only sees the writing of logan, through `fiber_app`. A test of the app that checks what its views logged reads them with `Logan.logs`, which `testing.dart` exports for that purpose. In the same way, the app only has the capture of the analytics, and a test of the app reads what was recorded, or grants the consent, with `Analytika` from `testing.dart`.
+The app itself only sees the writing of log, through `fiber_app`. A test of the app that checks what its views logged reads them with `Log.logs`, which `testing.dart` exports for that purpose. In the same way, the app only has the capture of the analytics, and a test of the app reads what was recorded, or grants the consent, with `Analytika` from `testing.dart`.
 
 ### Starting by hand
 
-If you call `FiberServices.initialize` yourself, `testing.dart` has every piece: `openInMemoryDatabase()` for `database`, `MemoryKeyStore()` for `keys`, `MemoryPreferencesStorage()` for `preferences`, and `LoganDeviceSource.none()` and `AnalytikaDeviceSource.none()` for the devices.
+If you call `FiberServices.initialize` yourself, `testing.dart` has every piece: `openInMemoryDatabase()` for `database`, `MemoryKeyStore()` for `keys`, `MemoryPreferencesStorage()` for `preferences`, and `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()` for the devices.
 
 The [example](../../example/services) at the root of the repository is a services package tested this way, and its [app](../../example/app) starts it in widget tests and puts fakes in place with `Services.register`.
 
@@ -347,9 +347,9 @@ Read it in `init()`. `FiberServices.initialize()` loads every preference before 
 
 Yes. The types both libraries export, such as `Observable` or `AnalytikaEvent`, are the same ones, so nothing clashes.
 
-### Does my app need to depend on logan or analytika?
+### Does my app need to depend on log or analytika?
 
-No. Both come through this package, and `FiberServices.initialize()` starts them. A service uses the `logan` and `analytika` getters of `ServiceImpl`, a provider gets the same getters from `fiber_app`, and a view uses `Logan` and `Analytika` through `fiber_app`.
+No. Both come through this package, and `FiberServices.initialize()` starts them. A service uses the `log` and `analytika` getters of `ServiceImpl`, a provider gets the same getters from `fiber_app`, and a view uses `Log` and `Analytika` through `fiber_app`.
 
 ## Layout
 
@@ -359,7 +359,7 @@ No. Both come through this package, and `FiberServices.initialize()` starts them
 lib/src/
   service/       @Service and ServiceImpl, scope/ (what the generated Services runs on), startup/, errors/
   device/        Daemon: models/ (one folder per family of parts), follow/, hub/, sources/, network/,
-                 adapters/ (the device handed to logan, analytika and the jobs), native/, web/
+                 adapters/ (the device handed to log, analytika and the jobs), native/, web/
   jobs/          the queue: annotations/ (@Job), task/, models/, errors/, options/, engine/, host/,
                  worker/, store/, read/, registry/, requirement/, clock/, log/
   preferences/   Preferences: preference/ (numbers/, text/, time/), codecs/, store/, storage/,
@@ -420,8 +420,8 @@ Adding a group, `camera` here:
 
 | Name | What it is |
 | --- | --- |
-| `FiberServices.initialize(...)` | Generated. Opens the database, starts `Logan`, the preferences, `Analytika` and the jobs, paused, then creates the services and runs the jobs |
-| `FiberServices.dispose()` | Generated. Stops the jobs, releases the services, the preferences, `Analytika` and `Logan` |
+| `FiberServices.initialize(...)` | Generated. Opens the database, starts `Log`, the preferences, `Analytika` and the jobs, paused, then creates the services and runs the jobs |
+| `FiberServices.dispose()` | Generated. Stops the jobs, releases the services, the preferences, `Analytika` and `Log` |
 | `Services.<folder>.<name>` | Generated getter of one service |
 | `Services.register<T>(service)` | Puts a fake behind a getter, for a test |
 | `Services.dispose()` | Releases every service and every fake |
@@ -431,4 +431,4 @@ Adding a group, `camera` here:
 | `FiberServicesTestBed.start(...)` | Starts the generated services on doubles for a test, and releases them at its end |
 | `openInMemoryDatabase()` | A new database in memory |
 | `@Service()` | Marks a class the builder creates |
-| `ServiceImpl` | Base of a service, with `init()`, `dispose()`, `logan`, `analytika`, `preferences` and `daemon` |
+| `ServiceImpl` | Base of a service, with `init()`, `dispose()`, `log`, `analytika`, `preferences` and `daemon` |

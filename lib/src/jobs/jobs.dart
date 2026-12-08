@@ -29,7 +29,7 @@
 
 import 'dart:async';
 
-import 'package:fiber_log/logan.dart';
+import 'package:fiber_log/log.dart';
 import 'package:fiber_observable/observable.dart';
 import 'package:fiber_services/src/jobs/engine/admission/job_request.dart';
 import 'package:fiber_services/src/jobs/engine/current_engine.dart';
@@ -77,7 +77,7 @@ import 'package:meta/meta.dart';
 /// answers `JobOutcome.retry()` is tried again later, as its `RetryPolicy`
 /// says; a job that fails for good cancels the jobs that wait for it. A
 /// task marked `@Job('name', every: ...)` is periodic: the queue schedules
-/// it at each start, without any call. Each attempt is logged to `Logan` under [logTag], without the
+/// it at each start, without any call. Each attempt is logged to `Log` under [logTag], without the
 /// parameters of the task.
 ///
 /// `FiberServices.initialize()` starts the queue for you. An app without it
@@ -96,7 +96,7 @@ abstract final class Jobs {
   /// The tag of the log entries of the queue.
   ///
   /// ```dart
-  /// Logan.logs.tagged(Jobs.logTag);
+  /// Log.logs.tagged(Jobs.logTag);
   /// ```
   static const LogTag logTag = JobLog.tag;
 

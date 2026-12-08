@@ -47,16 +47,16 @@ void main() {
 
       // Act
       await FiberServices.initialize(
-        logan: const LoganOptions(printToConsole: false),
+        log: const LogOptions(printToConsole: false),
         database: sqlite3.openInMemory(),
         keys: MemoryKeyStore(),
-        loganDevice: const LoganDeviceSource.none(),
+        logDevice: const LogDeviceSource.none(),
         analytikaDevice: const AnalytikaDeviceSource.none(),
         preferences: storage,
       );
 
       // Assert
-      final entry = Logan.logs.latest(1).value.single;
+      final entry = Log.logs.latest(1).value.single;
       expect(entry.severity, LogSeverity.warning);
       expect(entry.message, contains('token'));
       expect(entry.data, {'issue': 'PreferenceValueKeyLost'});
@@ -70,16 +70,16 @@ void main() {
 
     // Act
     await FiberServices.initialize(
-      logan: const LoganOptions(printToConsole: false),
+      log: const LogOptions(printToConsole: false),
       database: sqlite3.openInMemory(),
       keys: MemoryKeyStore(),
-      loganDevice: const LoganDeviceSource.none(),
+      logDevice: const LogDeviceSource.none(),
       analytikaDevice: const AnalytikaDeviceSource.none(),
       preferences: storage,
     );
 
     // Assert
-    final warnings = Logan.logs
+    final warnings = Log.logs
         .latest(50)
         .value
         .where((entry) => entry.severity == LogSeverity.warning);

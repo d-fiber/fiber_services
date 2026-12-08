@@ -31,24 +31,24 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
 
 final class _Initialization {
-  final LoganOptions logan;
+  final LogOptions log;
   final AnalytikaOptions analytika;
   final JobsOptions jobs;
   final AnalytikaSender? analytikaSender;
   final CommonDatabase? database;
   final DatabaseKeyStore keys;
-  final LoganDeviceSource? loganDevice;
+  final LogDeviceSource? logDevice;
   final AnalytikaDeviceSource? analytikaDevice;
   final PreferencesStorage? preferences;
 
   _Initialization({
-    required this.logan,
+    required this.log,
     required this.analytika,
     required this.jobs,
     required this.analytikaSender,
     required this.database,
     required this.keys,
-    required this.loganDevice,
+    required this.logDevice,
     required this.analytikaDevice,
     required this.preferences,
   });
@@ -59,25 +59,25 @@ final class _FakeFiberServices {
   int disposals = 0;
 
   Future<void> initialize({
-    LoganOptions logan = const LoganOptions(),
+    LogOptions log = const LogOptions(),
     AnalytikaOptions analytika = const AnalytikaOptions(),
     JobsOptions jobs = const JobsOptions(),
     AnalytikaSender? analytikaSender,
     CommonDatabase? database,
     DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-    LoganDeviceSource? loganDevice,
+    LogDeviceSource? logDevice,
     AnalytikaDeviceSource? analytikaDevice,
     PreferencesStorage? preferences,
   }) async {
     initializations.add(
       _Initialization(
-        logan: logan,
+        log: log,
         analytika: analytika,
         jobs: jobs,
         analytikaSender: analytikaSender,
         database: database,
         keys: keys,
-        loganDevice: loganDevice,
+        logDevice: logDevice,
         analytikaDevice: analytikaDevice,
         preferences: preferences,
       ),
@@ -102,10 +102,10 @@ void main() {
     final initialization = fake.initializations.single;
     expect(initialization.database, same(bed.database));
     expect(initialization.keys, same(bed.keys));
-    expect(initialization.loganDevice, isNotNull);
+    expect(initialization.logDevice, isNotNull);
     expect(initialization.analytikaDevice, isNotNull);
     expect(initialization.preferences, isNull);
-    expect(initialization.logan.printToConsole, isFalse);
+    expect(initialization.log.printToConsole, isFalse);
     expect(initialization.analytikaSender, isNull);
     expect(bed.keys.key, isNull);
   });
@@ -114,10 +114,7 @@ void main() {
     // Arrange
     final fake = _FakeFiberServices();
     final preferences = MemoryPreferencesStorage({'theme': '"dark"'});
-    const logan = LoganOptions(
-      keepFor: Duration(days: 2),
-      printToConsole: false,
-    );
+    const log = LogOptions(keepFor: Duration(days: 2), printToConsole: false);
     const jobs = JobsOptions(concurrency: 1);
 
     // Act
@@ -125,7 +122,7 @@ void main() {
       initialize: fake.initialize,
       dispose: fake.dispose,
       preferences: preferences,
-      logan: logan,
+      log: log,
       jobs: jobs,
     );
 
@@ -133,7 +130,7 @@ void main() {
     final initialization = fake.initializations.single;
     expect(initialization.preferences, same(preferences));
     expect(bed.preferences, same(preferences));
-    expect(initialization.logan, same(logan));
+    expect(initialization.log, same(log));
     expect(initialization.jobs, same(jobs));
   });
 

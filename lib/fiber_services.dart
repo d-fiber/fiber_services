@@ -42,7 +42,7 @@
 /// tests import `package:fiber_services/testing.dart`.
 ///
 /// Once `main` awaited the two lines below, every service logs and tracks
-/// with its `logan` and `analytika` getters, with nothing to set up:
+/// with its `log` and `analytika` getters, with nothing to set up:
 ///
 /// ```dart
 /// import 'package:my_app/gen/services.g.dart';
@@ -53,7 +53,7 @@
 /// }
 ///
 /// // In a service.
-/// logan.info(message: 'Cart synced.', tag: AppTags.sync);
+/// log.info(message: 'Cart synced.', tag: AppTags.sync);
 /// analytika.track(const CartSynced(items: 3));
 /// ```
 ///
@@ -65,7 +65,7 @@ library;
 export 'package:fiber_analytika_services/analytika_services.dart';
 export 'package:fiber_database/database.dart';
 export 'package:fiber_json/json.dart';
-export 'package:fiber_log/logan.dart';
+export 'package:fiber_log/log.dart';
 export 'package:fiber_network_media_services/network_media_services.dart';
 export 'package:fiber_observable/observable.dart';
 export 'package:fiber_parity/parity.dart';

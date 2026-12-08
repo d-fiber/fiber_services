@@ -68,7 +68,7 @@ final class FiberServicesTestBed {
   /// them with [dispose] at the end of the test.
   ///
   /// Give [preferences] to start with stored values. The logs are not
-  /// printed unless [logan] says so. The jobs run on the real clock: set
+  /// printed unless [log] says so. The jobs run on the real clock: set
   /// the network they wait for with `Daemon.instance.debugOverride`.
   ///
   /// In a widget test, call it inside `tester.runAsync`, with a [dispose]
@@ -86,7 +86,7 @@ final class FiberServicesTestBed {
     required FiberServicesInitialize initialize,
     required FiberServicesDispose dispose,
     MemoryPreferencesStorage? preferences,
-    LoganOptions logan = const LoganOptions(printToConsole: false),
+    LogOptions log = const LogOptions(printToConsole: false),
     AnalytikaOptions analytika = const AnalytikaOptions(),
     JobsOptions jobs = const JobsOptions(),
     AnalytikaSender? analytikaSender,
@@ -94,14 +94,14 @@ final class FiberServicesTestBed {
     final bed = FiberServicesTestBed._(preferences);
     addTearDown(dispose);
     await initialize(
-      logan: logan,
+      log: log,
       analytika: analytika,
       jobs: jobs,
       analytikaSender: analytikaSender,
       database: bed.database,
       keys: bed.keys,
       // ignore: invalid_use_of_visible_for_testing_member
-      loganDevice: const LoganDeviceSource.none(),
+      logDevice: const LogDeviceSource.none(),
       // ignore: invalid_use_of_visible_for_testing_member
       analytikaDevice: const AnalytikaDeviceSource.none(),
       preferences: preferences,

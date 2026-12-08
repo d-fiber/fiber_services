@@ -104,14 +104,14 @@ final class KeyImpl extends ServiceImpl implements Key {}
         'refused', () async {
       // Arrange
       final files = {
-        'logan_options.dart': simpleService(className: 'LoganOptions'),
+        'log_options.dart': simpleService(className: 'LogOptions'),
       };
 
       // Act
       final outcome = await fixture.build(scenario: 'own_names', files: files);
 
       // Assert
-      expect(outcome.error, contains('LoganOptions'));
+      expect(outcome.error, contains('LogOptions'));
       expect(outcome.error, contains('package:fiber_services'));
     });
 

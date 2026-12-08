@@ -41,7 +41,7 @@ import 'package:fiber_services/src/preferences/preference/preference_key.dart';
 ///
 /// ```dart
 /// for (final issue in Preferences.store.issues) {
-///   Logan.warning(issue.message);
+///   Log.warning(issue.message);
 /// }
 /// ```
 sealed class PreferenceEncryptionIssue {

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_log/logan.dart';
+import 'package:fiber_log/log.dart';
 import 'package:fiber_services/src/device/daemon.dart';
 import 'package:fiber_services/src/device/models/network/network_kind.dart';
 import 'package:fiber_services/src/device/models/power/thermal_state.dart';
@@ -35,26 +35,26 @@ import 'package:fiber_services/src/device/models/resources/cpu_architecture.dart
 import 'package:fiber_services/src/device/models/resources/device_memory.dart';
 import 'package:meta/meta.dart';
 
-/// The device as `daemon` reports it, in the types of logan, which
-/// `FiberServices.initialize()` gives `Logan.initialize`.
+/// The device as `daemon` reports it, in the types of log, which
+/// `FiberServices.initialize()` gives `Log.initialize`.
 ///
-/// logan owns no access to the device: fiber_services, the only package that
+/// log owns no access to the device: fiber_services, the only package that
 /// reads [Daemon], hands it this. Each value is copied field by field, and
-/// each enum is mapped value by value to the one of logan with the same
+/// each enum is mapped value by value to the one of log with the same
 /// name, which is the name the logs store.
 ///
 /// ```dart
-/// await Logan.initialize(device: DaemonLoganDevice());
+/// await Log.initialize(device: DaemonLogDevice());
 /// ```
 @internal
-final class DaemonLoganDevice implements LoganDeviceSource {
+final class DaemonLogDevice implements LogDeviceSource {
   final Daemon? _daemon;
 
   /// The device of [daemon], `Daemon.instance` when it is `null`.
-  const DaemonLoganDevice({this._daemon});
+  const DaemonLogDevice({this._daemon});
 
   /// The device the values are read from, created on the first read
-  /// rather than when Logan starts.
+  /// rather than when Log starts.
   Daemon get daemon => _daemon ?? Daemon.instance;
 
   @override
@@ -147,7 +147,7 @@ final class DaemonLoganDevice implements LoganDeviceSource {
   );
 }
 
-/// The kind of network of logan that has the name of [kind].
+/// The kind of network of log that has the name of [kind].
 @internal
 LogNetworkKind logNetworkKindOf(NetworkKind kind) => switch (kind) {
   NetworkKind.none => LogNetworkKind.none,
@@ -157,7 +157,7 @@ LogNetworkKind logNetworkKindOf(NetworkKind kind) => switch (kind) {
   NetworkKind.other => LogNetworkKind.other,
 };
 
-/// The heat of logan that has the name of [state].
+/// The heat of log that has the name of [state].
 @internal
 LogThermalState logThermalStateOf(ThermalState state) => switch (state) {
   ThermalState.unknown => LogThermalState.unknown,
@@ -167,7 +167,7 @@ LogThermalState logThermalStateOf(ThermalState state) => switch (state) {
   ThermalState.critical => LogThermalState.critical,
 };
 
-/// The processor architecture of logan that has the name of
+/// The processor architecture of log that has the name of
 /// [architecture].
 @internal
 LogCpuArchitecture logCpuArchitectureOf(CpuArchitecture architecture) =>

@@ -46,6 +46,6 @@ final class LaunchCounterServiceImpl extends ServiceImpl
   Future<void> init() async {
     await AppPreferences.launchCount.update((count) => count + 1);
     _count = AppPreferences.launchCount.value;
-    logan.info(message: 'Launch $_count.');
+    log.info(message: 'Launch $_count.');
   }
 }

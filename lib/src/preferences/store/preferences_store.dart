@@ -78,7 +78,7 @@ final class PreferencesStore {
   ///
   /// ```dart
   /// for (final issue in Preferences.store.issues) {
-  ///   Logan.warning(issue.message);
+  ///   Log.warning(issue.message);
   /// }
   /// ```
   final List<PreferenceEncryptionIssue> issues;
