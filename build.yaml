@@ -2,7 +2,7 @@ builders:
   tables:
     import: "package:fiber_database/builder.dart"
     builder_factories: ["tablesBuilder"]
-    build_extensions: {"$lib$": ["database.tables.g.dart"]}
+    build_extensions: {"$lib$": ["gen/database/tables.g.dart"]}
     auto_apply: dependents
     build_to: source
     runs_before: ["fiber_services|services"]
@@ -42,7 +42,6 @@ targets:
         enabled: false
       fiber_database:tables:
         options:
-          output: lib/gen/
           modules:
             jobs: lib/src/jobs/
             preferences: lib/src/preferences/

@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_database/database.dart';
-import 'package:fiber_services/gen/database.jobs.tables.g.dart';
+import 'package:fiber_services/gen/database/jobs.tables.g.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_attempt_result.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_id.dart';

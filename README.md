@@ -223,7 +223,7 @@ service_core, the services built from their classes, the device, the jobs and th
 
 - `lib/gen/services.g.dart`, with `Services` and `FiberServices`;
 - `lib/gen/jobs.g.dart`, the list of your `@Job` tasks;
-- for your `@Table` models, `lib/database.tables.g.dart` and `lib/database.schema.g.dart`, the history of your tables. Commit the history;
+- for your `@Table` models, `lib/gen/database/tables.g.dart` and `lib/gen/database/schema.g.dart`, the history of your tables. Commit the history;
 - for your `@Json` models, the part of each file under `lib/gen/json/`, in the same tree as `lib/`: `lib/src/task.dart` declares `part '../gen/json/src/task.g.dart';`.
 
 ## Testing
@@ -368,12 +368,12 @@ lib/src/
   tooling/       what only runs at build time: services/ and jobs/ (the builders), build/ (the commands)
 ```
 
-Every generated file of the package is in `lib/gen/`, away from the code written by hand: the tables and the histories of the jobs and of the preferences, `database.<module>.tables.g.dart` and `database.<module>.schema.g.dart` (the option `output: lib/gen/` of `fiber_database:tables` in `build.yaml`), and in `bridge/<group>/` the Dart side of each native bridge, which `dart run tool/generate_bridge.dart` writes from its contract in `pigeons/<group>/`. No library of the package exports them: `lib/src` imports them, and an app reads the jobs and the preferences through `package:fiber_services/fiber_services.dart`.
+Every generated file of the package is in `lib/gen/`, away from the code written by hand: the tables and the histories of the jobs and of the preferences in `database/`, `<module>.tables.g.dart` and `<module>.schema.g.dart` (one module per entry of the option `modules` of `fiber_database:tables` in `build.yaml`), and in `bridge/<group>/` the Dart side of each native bridge, which `dart run tool/generate_bridge.dart` writes from its contract in `pigeons/<group>/`. No library of the package exports them: `lib/src` imports them, and an app reads the jobs and the preferences through `package:fiber_services/fiber_services.dart`.
 
 ```
 lib/gen/
-  database.jobs.tables.g.dart          database.jobs.schema.g.dart
-  database.preferences.tables.g.dart   database.preferences.schema.g.dart
+  database/                            jobs.tables.g.dart, jobs.schema.g.dart,
+                                       preferences.tables.g.dart, preferences.schema.g.dart
   bridge/daemon/                       <part>.g.dart, one per contract of pigeons/daemon/
 ```
 

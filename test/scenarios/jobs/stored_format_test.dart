@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/gen/database.jobs.schema.g.dart';
+import 'package:fiber_services/gen/database/jobs.schema.g.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error_kind.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_key.dart';
