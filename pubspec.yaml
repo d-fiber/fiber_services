@@ -62,18 +62,18 @@ flutter:
   plugin:
     platforms:
       android:
-        package: dev.caleb.daemon
-        pluginClass: DaemonPlugin
+        package: dev.caleb
+        pluginClass: FiberServicesPlugin
       ios:
-        pluginClass: DaemonPlugin
+        pluginClass: FiberServicesPlugin
         sharedDarwinSource: true
       macos:
-        pluginClass: DaemonPlugin
+        pluginClass: FiberServicesPlugin
         sharedDarwinSource: true
       windows:
-        pluginClass: DaemonPluginCApi
+        pluginClass: FiberServicesPluginCApi
       linux:
-        pluginClass: DaemonPlugin
+        pluginClass: FiberServicesPlugin
 
 hooks:
   user_defines:

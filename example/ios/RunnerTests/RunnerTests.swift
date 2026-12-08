@@ -1771,13 +1771,13 @@ class IOSTests: XCTestCase {
   }
 
   func testThePluginRegistersOnAnEngine() throws {
-    let engine = FlutterEngine(name: "daemon-test")
+    let engine = FlutterEngine(name: "fiber-services-test")
     XCTAssertTrue(engine.run())
     defer { engine.destroyContext() }
-    let registrar = try XCTUnwrap(engine.registrar(forPlugin: "DaemonPluginTest"))
+    let registrar = try XCTUnwrap(engine.registrar(forPlugin: "FiberServicesPluginTest"))
 
-    DaemonPlugin.register(with: registrar)
+    FiberServicesPlugin.register(with: registrar)
 
-    XCTAssertTrue(engine.valuePublished(byPlugin: "DaemonPluginTest") is DaemonPlugin)
+    XCTAssertTrue(engine.valuePublished(byPlugin: "FiberServicesPluginTest") is FiberServicesPlugin)
   }
 }

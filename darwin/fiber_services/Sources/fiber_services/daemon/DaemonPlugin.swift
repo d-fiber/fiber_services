@@ -1,0 +1,73 @@
+#if os(iOS)
+  import Flutter
+#elseif os(macOS)
+  import FlutterMacOS
+#endif
+
+final class DaemonPlugin {
+  private let parts: [BridgePart]
+
+  private init(registrar: FlutterPluginRegistrar) {
+    let messenger = Self.messenger(of: registrar)
+    let bridges: [BridgePart]
+    #if os(iOS)
+      bridges = [
+        NetworkBridge(messenger: messenger),
+        BatteryBridge(messenger: messenger),
+        StorageBridge(messenger: messenger),
+        MemoryBridge(messenger: messenger),
+        PeripheralsBridge(messenger: messenger),
+        RegionBridge(messenger: messenger),
+        IdentityBridge(messenger: messenger),
+        ThermalBridge(messenger: messenger),
+        AudioBridge(messenger: messenger),
+        DataSaverBridge(messenger: messenger),
+        HdrBridge(messenger: messenger),
+        ShakeBridge(messenger: messenger),
+        AccessBridge(messenger: messenger),
+        ClockEventsBridge(messenger: messenger),
+      ]
+    #elseif os(macOS)
+      bridges = [
+        NetworkBridge(messenger: messenger),
+        BatteryBridge(messenger: messenger),
+        StorageBridge(messenger: messenger),
+        MemoryBridge(messenger: messenger),
+        RegionBridge(messenger: messenger),
+        IdentityBridge(messenger: messenger),
+        WindowBridge(messenger: messenger, registrar: registrar),
+        CpuBridge(messenger: messenger),
+        PowerEventsBridge(messenger: messenger),
+      ]
+    #endif
+    parts = bridges + [LifecycleBridge(messenger: messenger, parts: { bridges })]
+  }
+
+  deinit {
+    for part in parts {
+      part.reset()
+    }
+  }
+
+  static func attach(to registrar: FlutterPluginRegistrar) -> DaemonPlugin {
+    let plugin = DaemonPlugin(registrar: registrar)
+    for part in plugin.parts {
+      part.setUp()
+    }
+    return plugin
+  }
+
+  func detach() {
+    for part in parts {
+      part.tearDown()
+    }
+  }
+
+  private static func messenger(of registrar: FlutterPluginRegistrar) -> FlutterBinaryMessenger {
+    #if os(iOS)
+      return registrar.messenger()
+    #else
+      return registrar.messenger
+    #endif
+  }
+}

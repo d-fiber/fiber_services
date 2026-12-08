@@ -33,11 +33,11 @@ library;
 import 'dart:async';
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/gen/bridge/battery.g.dart';
-import 'package:fiber_services/gen/bridge/cpu.g.dart';
-import 'package:fiber_services/gen/bridge/identity.g.dart';
-import 'package:fiber_services/gen/bridge/memory.g.dart';
-import 'package:fiber_services/gen/bridge/network.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/battery.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/cpu.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/identity.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/memory.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/network.g.dart';
 import 'package:fiber_services/src/device/hub/topic_hub.dart';
 import 'package:fiber_services/src/device/native/pigeon_device_source.dart';
 import 'package:fiber_services/src/device/sources/device_source.dart';

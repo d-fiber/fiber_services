@@ -214,7 +214,7 @@ The type of one row is left out on purpose: its name would clash with the `Row` 
 
 ## service_core
 
-service_core, the services built from their classes, the device, the jobs and the preferences, is part of `fiber_services`, in `lib/src` (see [Layout](#layout)), and its builders are those of `lib/builder.dart`, declared in `build.yaml` as `fiber_services|services`, `fiber_services|locator` and `fiber_services|jobs`. The device is read by the native code of this package, in `android/`, `darwin/`, `windows/` and `linux/`: `fiber_services` is the one Flutter plugin of Fiber. The tables of the jobs and of the preferences are the modules `jobs` and `preferences` of `fiber_database:tables`, generated in `lib/gen/database.jobs.tables.g.dart` and `lib/gen/database.preferences.tables.g.dart`, with their history in `lib/gen/database.jobs.schema.g.dart` and `lib/gen/database.preferences.schema.g.dart`. The guide is [doc/service_core.md](doc/service_core.md), and its history before the move [doc/service_core_changelog.md](doc/service_core_changelog.md). A small app that shows it, with a page of the device, of the jobs and of the preferences, runs in [example](example/README.md) on Android, iOS, macOS, Windows and Linux.
+service_core, the services built from their classes, the device, the jobs and the preferences, is part of `fiber_services`, in `lib/src` (see [Layout](#layout)), and its builders are those of `lib/builder.dart`, declared in `build.yaml` as `fiber_services|services`, `fiber_services|locator` and `fiber_services|jobs`. The device is read by the native code of this package, the `daemon` group of `android/`, `darwin/`, `windows/` and `linux/` (see [Native code](#native-code)): `fiber_services` is the one Flutter plugin of Fiber. The tables of the jobs and of the preferences are the modules `jobs` and `preferences` of `fiber_database:tables`, generated in `lib/gen/database.jobs.tables.g.dart` and `lib/gen/database.preferences.tables.g.dart`, with their history in `lib/gen/database.jobs.schema.g.dart` and `lib/gen/database.preferences.schema.g.dart`. The guide is [doc/service_core.md](doc/service_core.md), and its history before the move [doc/service_core_changelog.md](doc/service_core_changelog.md). A small app that shows it, with a page of the device, of the jobs and of the preferences, runs in [example](example/README.md) on Android, iOS, macOS, Windows and Linux.
 
 ## The generated files
 
@@ -366,14 +366,51 @@ lib/src/
   tooling/       what only runs at build time: services/ and jobs/ (the builders), build/ (the commands)
 ```
 
-Every generated file of the package is in `lib/gen/`, away from the code written by hand: the tables and the histories of the jobs and of the preferences, `database.<module>.tables.g.dart` and `database.<module>.schema.g.dart` (the option `output: lib/gen/` of `fiber_database:tables` in `build.yaml`), and in `bridge/` the Dart side of each native bridge, which `dart run tool/generate_bridge.dart` writes from its contract in `pigeons/`. No library of the package exports them: `lib/src` imports them, and an app reads the jobs and the preferences through `package:fiber_services/fiber_services.dart`.
+Every generated file of the package is in `lib/gen/`, away from the code written by hand: the tables and the histories of the jobs and of the preferences, `database.<module>.tables.g.dart` and `database.<module>.schema.g.dart` (the option `output: lib/gen/` of `fiber_database:tables` in `build.yaml`), and in `bridge/<group>/` the Dart side of each native bridge, which `dart run tool/generate_bridge.dart` writes from its contract in `pigeons/<group>/`. No library of the package exports them: `lib/src` imports them, and an app reads the jobs and the preferences through `package:fiber_services/fiber_services.dart`.
 
 ```
 lib/gen/
   database.jobs.tables.g.dart          database.jobs.schema.g.dart
   database.preferences.tables.g.dart   database.preferences.schema.g.dart
-  bridge/                              <part>.g.dart, one per contract of pigeons/
+  bridge/daemon/                       <part>.g.dart, one per contract of pigeons/daemon/
 ```
+
+### Native code
+
+The native code and the Pigeon contracts are grouped by feature. Today there is one group, `daemon`, which reads the device. A new group, such as `camera`, sits next to it with the same shape, so that it never touches the daemon:
+
+```
+pigeons/daemon/                                   the contract of each part (battery.dart, network.dart...)
+lib/gen/bridge/daemon/                            the Dart side of each bridge, generated
+android/src/main/kotlin/dev/caleb/
+  FiberServicesPlugin.kt                          the plugin Flutter registers
+  daemon/                                         package dev.caleb.daemon: DaemonPlugin, core/, identity/,
+                                                  lifecycle/, parts/, events/, bridge/ (generated)
+android/src/test/kotlin/dev/caleb/daemon/         the Kotlin tests of the daemon
+darwin/fiber_services/Sources/fiber_services/
+  FiberServicesPlugin.swift                       the plugin Flutter registers, on iOS and macOS
+  daemon/                                         DaemonPlugin.swift, core/, identity/, parts/, events/,
+                                                  bridge/ (generated)
+linux/
+  fiber_services_plugin.cc                        the plugin Flutter registers
+  include/fiber_services/fiber_services_plugin.h
+  daemon/                                         daemon_plugin.cc, core/, identity/, parts/, events/,
+                                                  bridge/ (generated), test/
+windows/
+  fiber_services_plugin_c_api.cpp                 the plugin Flutter registers
+  include/fiber_services/fiber_services_plugin_c_api.h
+  daemon/                                         daemon_plugin.cpp, core/, identity/, lifecycle/, parts/,
+                                                  events/, bridge/ (generated), test/
+```
+
+Flutter registers one plugin class per platform, `FiberServicesPlugin` (`FiberServicesPluginCApi` on Windows), which only starts each group: today `DaemonPlugin`. The C and C++ files include each other from the root of their platform, `#include "daemon/parts/battery/battery_bridge.h"`, so two groups may both have a `core/`. The Pigeon channels keep their names, `dev.flutter.pigeon.daemon.*`.
+
+Adding a group, `camera` here:
+
+1. Write its contracts in `pigeons/camera/`, with the paths of the group: `lib/gen/bridge/camera/`, `android/src/main/kotlin/dev/caleb/camera/bridge/` (package `dev.caleb.camera.bridge`), `darwin/fiber_services/Sources/fiber_services/camera/bridge/`, `windows/camera/bridge/` and `linux/camera/bridge/`.
+2. Run `dart run tool/generate_bridge.dart`: it finds every folder of `pigeons/` by itself.
+3. Write its native code in the `camera` folder of each platform, with a `CameraPlugin` that sets its bridges up, add its sources to `linux/CMakeLists.txt` and `windows/CMakeLists.txt`, and its C++ tests in `linux/camera/test/` and `windows/camera/test/`.
+4. Start it from the plugin of each platform, next to the daemon: in `FiberServicesPlugin.kt` and `FiberServicesPlugin.swift`, keep it next to `daemon` and forward the attach and the detach to it; in `fiber_services_plugin.cc` and `fiber_services_plugin_c_api.cpp`, call its register function after the one of the daemon.
 
 `tooling` uses `dart:io` and the analyzer, so no other family imports it: an app never ships the code of a builder or of `dart run fiber_services:build`. The annotations an app writes, `@Service` and `@Job`, stay with the code that reads them at run time, in `service` and `jobs`. The tables of the jobs and of the preferences are the modules of `lib/src/jobs/` and `lib/src/preferences/` in `build.yaml`. `test/src` follows the same tree, file by file. `dart run bin/check_services_sources.dart`, from `tool/ci` at the root of the repository, fails on a folder outside these families, on a folder deeper than three levels, on a runtime file that imports `tooling`, and on a generated `.g.dart` outside `lib/gen/`.
 

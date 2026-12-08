@@ -406,8 +406,9 @@ There is nothing to set up in `main`. The plugin registers itself, and
 ### Where it lives
 
 `Daemon` is part of service_core: its Dart code is in `lib/src/device/`
-of fiber_services, its native code in `android/`, `darwin/`, `windows/` and
-`linux/`, so fiber_services is the Flutter plugin of Fiber. A service reads the device
+of fiber_services, its native code in the `daemon` group of `android/`,
+`darwin/`, `windows/` and `linux/`, so fiber_services is the Flutter plugin
+of Fiber. A service reads the device
 through the `daemon` getter of `ServiceImpl`, with the types that
 `fiber_services` exports:
 
@@ -1111,7 +1112,8 @@ The code and this README use these words, each with one meaning:
 | state | Every followed part at once, a `DeviceState`. |
 | follow | Listen to a part, an event or a set of topics; the device only watches what is followed. |
 | family | The systems a value must work on, all of them, to be reported: mobile, desktop or web. |
-| bridge | The contract between Dart and the native code of one part, in `pigeons/`. |
+| bridge | The contract between Dart and the native code of one part, in `pigeons/daemon/`. |
+| group | A feature of the native code with its own folder on each platform and in `pigeons/`: `daemon` reads the device. |
 
 ### How the code is organized
 
@@ -1125,22 +1127,27 @@ lib/src/device/
   adapters/          the device handed to logan, the analytics and the jobs
   native/            phones and desktops, one file per part in parts/
   web/               the browsers
-pigeons/             the contract of each bridge
-lib/gen/bridge/      the Dart side of each bridge, generated
-tool/                generate_bridge.dart regenerates every bridge
-android/ darwin/ windows/ linux/   the native code
+pigeons/daemon/          the contract of each bridge
+lib/gen/bridge/daemon/   the Dart side of each bridge, generated
+tool/                    generate_bridge.dart regenerates every bridge of every group
+android/src/main/kotlin/dev/caleb/daemon/          the Kotlin code (package dev.caleb.daemon)
+darwin/fiber_services/Sources/fiber_services/daemon/   the Swift code, iOS and macOS
+windows/daemon/ linux/daemon/                      the C++ and the GObject code
 ```
 
-Adding a native part takes a contract in `pigeons/`, a run of
+Adding a native part takes a contract in `pigeons/daemon/`, a run of
 `dart run tool/generate_bridge.dart`, a `NativePart` subclass in
 `native/parts/`, a field of `DeviceState`, a `DaemonTopic` and a
-`DaemonPart` of `Daemon`. Generated files are never edited by hand.
+`DaemonPart` of `Daemon`. Its native code goes in the `daemon` folder of
+each platform, started by `DaemonPlugin`, which `FiberServicesPlugin`
+starts: [Native code](../README.md#native-code) shows the groups. Generated
+files are never edited by hand.
 
 The tests mirror `lib/src/device/` under `test/src/device/`,
 `test/scenarios/daemon/` covers whole paths (native messages, events,
 lifecycles, the web), and their fakes are in `test/support/daemon/`. The
-native unit tests are in `android/src/test/`, `windows/test/` and
-`linux/test/`, and in `ios/RunnerTests/` and `macos/RunnerTests/` of the
+native unit tests are in `android/src/test/kotlin/dev/caleb/daemon/`,
+`windows/daemon/test/` and `linux/daemon/test/`, and in `ios/RunnerTests/` and `macos/RunnerTests/` of the
 example, whose `integration_test/` reads the real device on each platform.
 
 ### Main classes

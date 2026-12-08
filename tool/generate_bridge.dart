@@ -29,7 +29,14 @@
 
 import 'dart:io';
 
-/// Regenerates the bridge of every part from its contract in `pigeons/`.
+/// Regenerates the bridge of every part from its contract in
+/// `pigeons/<group>/`.
+///
+/// The native code is grouped by feature: `daemon` reads the device, and a
+/// new group sits next to it with the same shape, its contracts in
+/// `pigeons/<group>/` and its native files in the `<group>` folder of each
+/// platform. The script finds every group by itself: adding one only takes
+/// its folder in `pigeons/`.
 ///
 /// Run it from the package folder after changing or adding a contract. The
 /// output follows the rules of the repository: no comment in the native
@@ -39,17 +46,33 @@ import 'dart:io';
 /// dart run tool/generate_bridge.dart
 /// ```
 Future<void> main() async {
-  for (final part in _parts()) {
-    await _generateBridgeOf(part);
-    stdout.writeln('Generated the bridge of $part');
+  for (final contract in _contracts()) {
+    await _generateBridgeOf(contract);
+    stdout.writeln('Generated the bridge of $contract');
   }
   await _runDart(['format', 'lib/gen/bridge']);
 }
 
-/// The name of every part with a contract in `pigeons/`, sorted
-/// (`battery`, `clock_events`...).
-List<String> _parts() =>
+/// Every contract of `pigeons/`, sorted by group then by part
+/// (`daemon/battery`, `daemon/clock_events`...).
+List<Contract> _contracts() => <Contract>[
+  for (final group in _groups())
+    for (final part in _partsOf(group)) Contract(group: group, part: part),
+];
+
+/// The name of every folder of `pigeons/`, sorted (`daemon`...).
+List<String> _groups() =>
     Directory('pigeons')
+        .listSync()
+        .whereType<Directory>()
+        .map((folder) => folder.uri.pathSegments.reversed.skip(1).first)
+        .toList()
+      ..sort();
+
+/// The name of every contract of `pigeons/[group]/`, sorted (`battery`,
+/// `clock_events`...).
+List<String> _partsOf(String group) =>
+    Directory('pigeons/$group')
         .listSync()
         .whereType<File>()
         .where((file) => file.path.endsWith('.dart'))
@@ -57,17 +80,12 @@ List<String> _parts() =>
         .toList()
       ..sort();
 
-/// Runs Pigeon on the contract of [part], then removes the comments of
-/// the native files it wrote and the records of its Dart file.
-Future<void> _generateBridgeOf(String part) async {
-  final pigeon = await _runDart([
-    'run',
-    'pigeon',
-    '--input',
-    'pigeons/$part.dart',
-  ]);
+/// Runs Pigeon on [contract], then removes the comments of the native files
+/// it wrote and the records of its Dart file.
+Future<void> _generateBridgeOf(Contract contract) async {
+  final pigeon = await _runDart(['run', 'pigeon', '--input', contract.input]);
   stdout.write(pigeon.stdout);
-  for (final path in nativeOutputsOf(part)) {
+  for (final path in contract.nativeOutputs) {
     final file = File(path);
     if (file.existsSync()) {
       file.writeAsStringSync(
@@ -78,8 +96,56 @@ Future<void> _generateBridgeOf(String part) async {
       );
     }
   }
-  final dartFile = File(dartOutputOf(part));
+  final dartFile = File(contract.dartOutput);
   dartFile.writeAsStringSync(withoutRecords(dartFile.readAsStringSync()));
+}
+
+/// The contract of one part of one group, in `pigeons/<group>/<part>.dart`.
+///
+/// The paths below follow the ones the contract configures, so that the
+/// script finds the files Pigeon wrote.
+///
+/// ```dart
+/// const contract = Contract(group: 'daemon', part: 'battery');
+/// contract.dartOutput; // 'lib/gen/bridge/daemon/battery.g.dart'
+/// ```
+final class Contract {
+  /// The group of the part, `daemon` for the device.
+  final String group;
+
+  /// The part, `battery` or `clock_events`.
+  final String part;
+
+  /// The contract of [part] in [group].
+  const Contract({required this.group, required this.part});
+
+  /// The file of the contract, the input of Pigeon.
+  String get input => 'pigeons/$group/$part.dart';
+
+  /// The Dart file Pigeon writes.
+  String get dartOutput => 'lib/gen/bridge/$group/$part.g.dart';
+
+  /// The native files Pigeon may write. A contract only writes the
+  /// platforms of its family (no Kotlin for a desktop part, no C++ or
+  /// GObject for a phone part), so a missing file is skipped.
+  List<String> get nativeOutputs {
+    final type = part
+        .split('_')
+        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+        .join();
+    const swiftSources = 'darwin/fiber_services/Sources/fiber_services';
+    return [
+      'android/src/main/kotlin/dev/caleb/$group/bridge/$type.g.kt',
+      '$swiftSources/$group/bridge/$type.g.swift',
+      'windows/$group/bridge/$part.g.h',
+      'windows/$group/bridge/$part.g.cpp',
+      'linux/$group/bridge/$part.g.h',
+      'linux/$group/bridge/$part.g.cc',
+    ];
+  }
+
+  @override
+  String toString() => '$group/$part';
 }
 
 /// Runs the `dart` command with [arguments], printing its errors, and
@@ -92,10 +158,6 @@ Future<ProcessResult> _runDart(List<String> arguments) async {
   }
   return result;
 }
-
-/// The Dart file Pigeon writes for the bridge of [part], following the path
-/// every file of `pigeons/` configures.
-String dartOutputOf(String part) => 'lib/gen/bridge/$part.g.dart';
 
 /// The list comparison Pigeon writes in every Dart bridge, which walks the
 /// list with `indexed` and a `(int, dynamic)` record.
@@ -143,25 +205,6 @@ final class RecordLeftException implements Exception {
   String toString() =>
       'RecordLeftException: Pigeon wrote a record this script does not '
       'rewrite.';
-}
-
-/// The native files Pigeon may write for the bridge of [part], following
-/// the paths every file of `pigeons/` configures. A contract only writes
-/// the platforms of its family (no Kotlin for a desktop part, no C++ or
-/// GObject for a phone part), so a missing file is skipped.
-List<String> nativeOutputsOf(String part) {
-  final type = part
-      .split('_')
-      .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
-      .join();
-  return [
-    'android/src/main/kotlin/dev/caleb/daemon/bridge/$type.g.kt',
-    'darwin/fiber_services/Sources/fiber_services/Bridge/$type.g.swift',
-    'windows/bridge/$part.g.h',
-    'windows/bridge/$part.g.cpp',
-    'linux/bridge/$part.g.h',
-    'linux/bridge/$part.g.cc',
-  ];
 }
 
 /// The comment and string syntax of a native file.

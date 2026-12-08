@@ -1638,11 +1638,11 @@ class MacOSTests: XCTestCase {
   }
 
   func testThePluginRegistersOnAnEngine() throws {
-    let engine = FlutterEngine(name: "daemon-test", project: nil, allowHeadlessExecution: true)
-    let registrar = engine.registrar(forPlugin: "DaemonPluginTest")
+    let engine = FlutterEngine(name: "fiber-services-test", project: nil, allowHeadlessExecution: true)
+    let registrar = engine.registrar(forPlugin: "FiberServicesPluginTest")
 
-    DaemonPlugin.register(with: registrar)
+    FiberServicesPlugin.register(with: registrar)
 
-    XCTAssertTrue(engine.valuePublished(byPlugin: "DaemonPluginTest") is DaemonPlugin)
+    XCTAssertTrue(engine.valuePublished(byPlugin: "FiberServicesPluginTest") is FiberServicesPlugin)
   }
 }

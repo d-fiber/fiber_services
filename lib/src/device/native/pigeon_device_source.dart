@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/gen/bridge/lifecycle.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/lifecycle.g.dart';
 import 'package:fiber_services/src/device/hub/topic_mask.dart';
 import 'package:fiber_services/src/device/models/daemon_topic.dart';
 import 'package:fiber_services/src/device/models/device_state.dart';

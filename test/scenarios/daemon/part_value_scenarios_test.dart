@@ -31,14 +31,14 @@
 library;
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/gen/bridge/audio.g.dart';
-import 'package:fiber_services/gen/bridge/cpu.g.dart';
-import 'package:fiber_services/gen/bridge/identity.g.dart';
-import 'package:fiber_services/gen/bridge/memory.g.dart';
-import 'package:fiber_services/gen/bridge/network.g.dart';
-import 'package:fiber_services/gen/bridge/region.g.dart';
-import 'package:fiber_services/gen/bridge/storage.g.dart';
-import 'package:fiber_services/gen/bridge/window.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/audio.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/cpu.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/identity.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/memory.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/network.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/region.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/storage.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/window.g.dart';
 import 'package:fiber_services/src/device/native/pigeon_device_source.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

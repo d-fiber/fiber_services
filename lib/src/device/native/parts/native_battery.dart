@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/gen/bridge/battery.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/battery.g.dart';
 import 'package:fiber_services/src/device/models/daemon_topic.dart';
 import 'package:fiber_services/src/device/models/power/battery_state.dart';
 import 'package:fiber_services/src/device/models/power/device_battery.dart';

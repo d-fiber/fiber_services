@@ -6,36 +6,37 @@ project(${PROJECT_NAME} LANGUAGES CXX)
 set(PLUGIN_NAME "fiber_services_plugin")
 
 list(APPEND PLUGIN_SOURCES
-  "daemon_plugin.cc"
-  "core/dbus_service.cc"
-  "core/file_text.cc"
-  "identity/device_info.cc"
-  "identity/identity_bridge.cc"
-  "parts/network/network_bridge.cc"
-  "parts/network/internet_probe.cc"
-  "parts/network/network_reachability.cc"
-  "parts/network/probe_rules.cc"
-  "parts/battery/battery_bridge.cc"
-  "parts/window/window_bridge.cc"
-  "parts/storage/storage_bridge.cc"
-  "parts/storage/storage_state.cc"
-  "parts/memory/memory_bridge.cc"
-  "parts/region/region_bridge.cc"
-  "parts/cpu/cpu_bridge.cc"
-  "events/power_events/power_events_bridge.cc"
-  "bridge/network.g.cc"
-  "bridge/battery.g.cc"
-  "bridge/window.g.cc"
-  "bridge/storage.g.cc"
-  "bridge/identity.g.cc"
-  "bridge/lifecycle.g.cc"
-  "bridge/memory.g.cc"
-  "bridge/region.g.cc"
-  "bridge/cpu.g.cc"
-  "bridge/power_events.g.cc"
+  "daemon/daemon_plugin.cc"
+  "daemon/core/dbus_service.cc"
+  "daemon/core/file_text.cc"
+  "daemon/identity/device_info.cc"
+  "daemon/identity/identity_bridge.cc"
+  "daemon/parts/network/network_bridge.cc"
+  "daemon/parts/network/internet_probe.cc"
+  "daemon/parts/network/network_reachability.cc"
+  "daemon/parts/network/probe_rules.cc"
+  "daemon/parts/battery/battery_bridge.cc"
+  "daemon/parts/window/window_bridge.cc"
+  "daemon/parts/storage/storage_bridge.cc"
+  "daemon/parts/storage/storage_state.cc"
+  "daemon/parts/memory/memory_bridge.cc"
+  "daemon/parts/region/region_bridge.cc"
+  "daemon/parts/cpu/cpu_bridge.cc"
+  "daemon/events/power_events/power_events_bridge.cc"
+  "daemon/bridge/network.g.cc"
+  "daemon/bridge/battery.g.cc"
+  "daemon/bridge/window.g.cc"
+  "daemon/bridge/storage.g.cc"
+  "daemon/bridge/identity.g.cc"
+  "daemon/bridge/lifecycle.g.cc"
+  "daemon/bridge/memory.g.cc"
+  "daemon/bridge/region.g.cc"
+  "daemon/bridge/cpu.g.cc"
+  "daemon/bridge/power_events.g.cc"
 )
 
 add_library(${PLUGIN_NAME} SHARED
+  "fiber_services_plugin.cc"
   ${PLUGIN_SOURCES}
 )
 
@@ -77,7 +78,7 @@ set(INSTALL_GTEST OFF CACHE BOOL "Disable installation of googletest" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 add_executable(${TEST_RUNNER}
-  test/daemon_plugin_test.cc
+  daemon/test/daemon_plugin_test.cc
   ${PLUGIN_SOURCES}
 )
 apply_standard_settings(${TEST_RUNNER})

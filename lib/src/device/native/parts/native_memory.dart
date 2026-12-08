@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/gen/bridge/memory.g.dart';
+import 'package:fiber_services/gen/bridge/daemon/memory.g.dart';
 import 'package:fiber_services/src/device/models/daemon_topic.dart';
 import 'package:fiber_services/src/device/models/resources/device_memory.dart';
 import 'package:fiber_services/src/device/models/resources/memory_pressure.dart';

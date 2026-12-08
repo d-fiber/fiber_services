@@ -6,13 +6,13 @@
 
 #include "generated_plugin_registrant.h"
 
-#include <fiber_services/daemon_plugin.h>
+#include <fiber_services/fiber_services_plugin.h>
 #include <flutter_secure_storage_linux/flutter_secure_storage_linux_plugin.h>
 
 void fl_register_plugins(FlPluginRegistry* registry) {
   g_autoptr(FlPluginRegistrar) fiber_services_registrar =
-      fl_plugin_registry_get_registrar_for_plugin(registry, "DaemonPlugin");
-  daemon_plugin_register_with_registrar(fiber_services_registrar);
+      fl_plugin_registry_get_registrar_for_plugin(registry, "FiberServicesPlugin");
+  fiber_services_plugin_register_with_registrar(fiber_services_registrar);
   g_autoptr(FlPluginRegistrar) flutter_secure_storage_linux_registrar =
       fl_plugin_registry_get_registrar_for_plugin(registry, "FlutterSecureStorageLinuxPlugin");
   flutter_secure_storage_linux_plugin_register_with_registrar(flutter_secure_storage_linux_registrar);
