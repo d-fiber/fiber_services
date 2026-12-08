@@ -1,5 +1,6 @@
 ## Unreleased
 
+- **Breaking**, through `fiber_observable`: `ObservableValue` is no longer exported and `ObservableNullable` is gone. Hold a value in its typed class, `ObservableBoolean`, `ObservableInt`, `ObservableObject<T>`..., or its `OrNull` variant, such as `ObservableObjectOrNull<T>` for `ObservableNullable<T>`; `map`, `combineWith`, `Combined` and `select` give a read-only `ObservableDerived`.
 - Depends on `fiber_log`, in `packages/core/log`, the new name of `fiber_logan`, and re-exports `package:fiber_log/logan.dart`: the same names, `Logan`, `LogTag`, `LogWriter` and `LoganOptions` included, so a service changes nothing. The jobs builder recognizes `Logan` from `package:fiber_log/`.
 - Internal: the `fix` executable takes the shared lint rules from `fiber_lint_foundation`, in `packages/lint`, the new name of `fiber_common_lints`. `dart run fiber_services:fix` does not change.
 - The links to database follow its move to `packages/database`.
