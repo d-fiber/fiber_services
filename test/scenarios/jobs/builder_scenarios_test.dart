@@ -616,7 +616,7 @@ final class Stalled extends JobTask {
     // Arrange
     final task = backgroundTask(
       body: "Logan.info(message: 'resized');",
-      imports: ['package:fiber_logan/logan.dart'],
+      imports: ['package:fiber_log/logan.dart'],
     );
 
     // Act
@@ -667,7 +667,7 @@ final class Log extends JobTask {
   }
 }
 ''',
-      imports: ['package:fiber_logan/logan.dart'],
+      imports: ['package:fiber_log/logan.dart'],
     );
 
     // Act

@@ -201,7 +201,7 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 | --- | --- |
 | [service_core](doc/service_core.md) | `@Service`, `ServiceImpl`, and `Daemon` with every part of the device, its eight enums included |
 | [preferences](doc/service_core.md#preferences), through service_core | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue` |
-| [logan](../../packages/core/logan/README.md) | `Logan`, `LogTag`, `LogWriter`, `LoganOptions` |
+| [logan](../../packages/core/log/README.md) | `Logan`, `LogTag`, `LogWriter`, `LoganOptions` |
 | [jobs](doc/service_core.md#jobs), through service_core | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |
 | [database](../../packages/database/README.md) | `Database`, `DatabaseModule`, `DatabaseLease`, `DatabaseKeyStore`, and the typed tables: `@Table`, `@ColumnName`, `@Unique`, `@Indexed`, `@MigrationStep`, `TableClient`, the joins, `WriteResult` |
 | The database types | `CommonDatabase`, `ResultSet`, `CommonPreparedStatement`, `SqliteException`, `SqliteUpdate`, `SqliteUpdateKind`, what a `DatabaseModule` reads and writes with |

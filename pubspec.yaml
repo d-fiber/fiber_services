@@ -29,8 +29,8 @@ dependencies:
     path: ../../packages/database
   fiber_json:
     path: ../../packages/core/json
-  fiber_logan:
-    path: ../../packages/core/logan
+  fiber_log:
+    path: ../../packages/core/log
   fiber_network_media_services:
     path: ../../packages/shared/network_media/services
   fiber_observable:

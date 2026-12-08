@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Depends on `fiber_log`, in `packages/core/log`, the new name of `fiber_logan`, and re-exports `package:fiber_log/logan.dart`: the same names, `Logan`, `LogTag`, `LogWriter` and `LoganOptions` included, so a service changes nothing. The jobs builder recognizes `Logan` from `package:fiber_log/`.
 - Internal: the `fix` executable takes the shared lint rules from `fiber_lint_foundation`, in `packages/lint`, the new name of `fiber_common_lints`. `dart run fiber_services:fix` does not change.
 - The links to database follow its move to `packages/database`.
 - `package:fiber_services/fiber_services.dart` exports `fiber_analytika_services`, in `packages/shared/analytika/services`, in place of `fiber_analytika`: the same names, `Analytika` and its reads included. `fiber_services` no longer depends on `fiber_analytika`. The sessions it starts are where the app writes the visits of its screens, through `fiber_analytika_foundation`; without an app, as in a test of the services, the sessions and the events are recorded with no visit.

@@ -52,7 +52,7 @@ final class MainOnlyFinder extends RecursiveAstVisitor<void> {
   /// The singletons the app starts on the main isolate, by the package
   /// that declares them.
   static const Map<String, String> _singletons = {
-    'Logan': 'package:fiber_logan/',
+    'Logan': 'package:fiber_log/',
     'Analytika': 'package:fiber_analytika_services/',
     'Jobs': 'package:fiber_services/src/jobs/',
   };

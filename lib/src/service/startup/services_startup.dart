@@ -30,8 +30,8 @@
 import 'package:fiber_analytika_services/analytika_services.dart';
 import 'package:fiber_analytika_services/testing.dart';
 import 'package:fiber_database/database.dart';
-import 'package:fiber_logan/logan.dart';
-import 'package:fiber_logan/testing.dart';
+import 'package:fiber_log/logan.dart';
+import 'package:fiber_log/testing.dart';
 import 'package:fiber_observable/observable.dart';
 import 'package:fiber_services/src/device/adapters/daemon_analytika_device.dart';
 import 'package:fiber_services/src/device/adapters/daemon_job_requirements.dart';

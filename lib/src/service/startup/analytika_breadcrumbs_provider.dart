@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_analytika_services/analytika_services.dart';
-import 'package:fiber_logan/logan.dart';
+import 'package:fiber_log/logan.dart';
 import 'package:meta/meta.dart';
 
 /// Adds the breadcrumbs of `Analytika` to each error and fatal entry of

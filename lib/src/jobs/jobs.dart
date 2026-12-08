@@ -29,7 +29,7 @@
 
 import 'dart:async';
 
-import 'package:fiber_logan/logan.dart';
+import 'package:fiber_log/logan.dart';
 import 'package:fiber_observable/observable.dart';
 import 'package:fiber_services/src/jobs/engine/admission/job_request.dart';
 import 'package:fiber_services/src/jobs/engine/current_engine.dart';
