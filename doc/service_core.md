@@ -184,7 +184,7 @@ A required parameter whose type is not a service stops the build. An optional on
 
 | Getter | What it is |
 |---|---|
-| `log` | Writes to the logs of the app: `log.info(message: 'Cart synced.', tag: AppTags.sync)`, or a typed message of a `@LogMessages` group, `log.cart.synced(items: 3)`, which `dart run fiber_services:build` writes in `lib/gen/log/` (see [log messages](../../../packages/core/log/README.md#log-messages)). |
+| `log` | Writes to the logs of the app: `log.info(message: 'Cart synced.', tag: AppTags.sync)`, or a typed message of a `@LogMessages` group, `log.cart.synced(items: 3)`, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_logs.dart` gets `lib/gen/log/cart/cart_logs.g.dart`; see [log messages](../../../packages/core/log/README.md#log-messages)). |
 | `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until the user grants the consent. |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 
