@@ -52,7 +52,7 @@ void _expectSameBuilders({required YamlMap own, required YamlMap source}) {
 void main() {
   test('the tables and the models reuse the builders of their package', () {
     // Arrange
-    final tables = _builders('../../packages/data/database/build.yaml');
+    final tables = _builders('../../packages/database/build.yaml');
     final json = _builders('../../packages/core/json/build.yaml');
 
     // Act

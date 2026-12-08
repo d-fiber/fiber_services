@@ -154,7 +154,7 @@ Keep this order: `main` awaits `FiberServices.initialize` before `runApp` starts
 ### What `FiberServices.initialize()` does, in order
 
 1. Makes sure the Flutter binding exists.
-2. Opens the shared encrypted database of the [database](../../packages/data/database/README.md) package.
+2. Opens the shared encrypted database of the [database](../../packages/database/README.md) package.
 3. Starts `Logan` (with `logan`), the preferences and `Analytika` (with `analytika`), together. `Analytika` captures nothing on the screen itself: the `runApp` of fiber_app starts that capture on the app side.
 4. Starts the queue of [jobs](doc/service_core.md#jobs) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, the tasks marked `@Job('name', every: ...)` are scheduled, and your services can enqueue jobs in their `init()`.
 5. Creates your services with `Services.initialize()`. Each service is created after the ones it needs, and its `init()` is awaited. Services that do not need each other run their `init()` at the same time. Every preference is already loaded, so a service reads its preferences in `init()`.
@@ -203,7 +203,7 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 | [preferences](doc/service_core.md#preferences), through service_core | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue` |
 | [logan](../../packages/core/logan/README.md) | `Logan`, `LogTag`, `LogWriter`, `LoganOptions` |
 | [jobs](doc/service_core.md#jobs), through service_core | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |
-| [database](../../packages/data/database/README.md) | `Database`, `DatabaseModule`, `DatabaseLease`, `DatabaseKeyStore`, and the typed tables: `@Table`, `@ColumnName`, `@Unique`, `@Indexed`, `@MigrationStep`, `TableClient`, the joins, `WriteResult` |
+| [database](../../packages/database/README.md) | `Database`, `DatabaseModule`, `DatabaseLease`, `DatabaseKeyStore`, and the typed tables: `@Table`, `@ColumnName`, `@Unique`, `@Indexed`, `@MigrationStep`, `TableClient`, the joins, `WriteResult` |
 | The database types | `CommonDatabase`, `ResultSet`, `CommonPreparedStatement`, `SqliteException`, `SqliteUpdate`, `SqliteUpdateKind`, what a `DatabaseModule` reads and writes with |
 | [analytika_services](../../packages/shared/analytika/services/README.md) | `Analytika`, `AnalytikaEvent`, `AnalytikaEventName`, `AnalytikaOptions`, `AnalytikaSender` |
 | [network_media_services](../../packages/shared/network_media/services/README.md) | `NetworkMediaStore` to list, measure and delete the media the app keeps from the network, `StoredMedia`, `MediaUsage`, `MediaKind` |

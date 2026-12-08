@@ -14,7 +14,7 @@ service_core reads your classes instead and writes all of that for you:
 - the getters are grouped like your folders: a service in `lib/src/app/` is read with `Services.app`;
 - a mistake in the graph (a missing service, two services that need each other) stops the build with a message that says what to write, instead of crashing at run time.
 
-It also starts what every Fiber app needs before its first frame: the shared database of [database](../../../packages/data/database/README.md), the logs of [logan](../../../packages/core/logan/README.md), the analytics of [analytika](../../../packages/shared/analytika/services/README.md), the typed [preferences](#preferences), and the queue of [jobs](#jobs).
+It also starts what every Fiber app needs before its first frame: the shared database of [database](../../../packages/database/README.md), the logs of [logan](../../../packages/core/logan/README.md), the analytics of [analytika](../../../packages/shared/analytika/services/README.md), the typed [preferences](#preferences), and the queue of [jobs](#jobs).
 
 ## Install
 
@@ -1260,7 +1260,7 @@ import 'package:fiber_services/fiber_services.dart';
 
 The jobs are saved in the encrypted database of the app (see [Storage](#storage)), so the
 pubspec of the app needs the `hooks` block described in the
-[database README](../../../packages/data/database/README.md#the-sqlite3mc-hooks-block).
+[database README](../../../packages/database/README.md#the-sqlite3mc-hooks-block).
 
 ### Getting started
 
@@ -1926,7 +1926,7 @@ tasks and the helpers they share.
 
 ### Related packages
 
-- [database](../../../packages/data/database/README.md): the encrypted database those tables live in.
+- [database](../../../packages/database/README.md): the encrypted database those tables live in.
 - [logan](../../../packages/core/logan/README.md): where each attempt is logged.
 
 `FiberServices.initialize()` starts the queue paused until the services are created, with
@@ -1946,7 +1946,7 @@ AppPreferences.onboardingDone.value; // false
 await AppPreferences.onboardingDone.set(true);
 ```
 
-The values live in a table of the encrypted database of [database](../../../packages/data/database/README.md), and each preference is an `Observable` of [observable](../../../packages/core/observable/README.md), so a screen follows it like any other value of the app.
+The values live in a table of the encrypted database of [database](../../../packages/database/README.md), and each preference is an `Observable` of [observable](../../../packages/core/observable/README.md), so a screen follows it like any other value of the app.
 
 ### Words
 
@@ -2215,7 +2215,7 @@ if (lost.any((issue) => issue.keys.contains(AppPreferences.refreshToken.key))) {
 
 #### On the web
 
-On the web, the database is not encrypted either: a key would have to sit in the browser, next to the data it protects, so it would protect nothing (see [database](../../../packages/data/database/README.md#on-the-web)). The encrypted preferences follow the same rule: the declarations are the same, `isEncrypted` stays `true`, but the values are kept as plain JSON, and the key store is never read. Do not keep on the web a secret that the browser of the user must not hold.
+On the web, the database is not encrypted either: a key would have to sit in the browser, next to the data it protects, so it would protect nothing (see [database](../../../packages/database/README.md#on-the-web)). The encrypted preferences follow the same rule: the declarations are the same, `isEncrypted` stays `true`, but the values are kept as plain JSON, and the key store is never read. Do not keep on the web a secret that the browser of the user must not hold.
 
 ### Every preference at once
 
@@ -2353,7 +2353,7 @@ It was read before `Preferences.initialize()` (or `FiberServices.initialize()`) 
 
 ### How the code is organized
 
-`lib/fiber_services.dart` exports what an app uses of the preferences. The generator of [database](../../../packages/data/database/README.md) writes `lib/gen/database.preferences.tables.g.dart`, the table, and `lib/gen/database.preferences.schema.g.dart`, its history; both are committed and never edited. Everything else is under `lib/src/preferences/`:
+`lib/fiber_services.dart` exports what an app uses of the preferences. The generator of [database](../../../packages/database/README.md) writes `lib/gen/database.preferences.tables.g.dart`, the table, and `lib/gen/database.preferences.schema.g.dart`, its history; both are committed and never edited. Everything else is under `lib/src/preferences/`:
 
 ```
 lib/src/preferences/
@@ -2382,7 +2382,7 @@ The tests follow the same layout under `test/src/preferences/`, `test/scenarios/
 
 ### Related packages
 
-- [database](../../../packages/data/database/README.md) keeps the table of the values, encrypted, and generates it from its model.
+- [database](../../../packages/database/README.md) keeps the table of the values, encrypted, and generates it from its model.
 - [observable](../../../packages/core/observable/README.md) gives every preference its `value` and its `stream`.
 
 ## What the build reports
