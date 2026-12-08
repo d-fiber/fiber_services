@@ -52,7 +52,6 @@ void main() {
     // Arrange
     final services = _builders('../../packages/services/core/build.yaml');
     final tables = _builders('../../packages/data/database/build.yaml');
-    final jobs = _builders('../../packages/services/jobs/build.yaml');
     final json = _builders('../../packages/services/json/build.yaml');
 
     // Act
@@ -61,16 +60,10 @@ void main() {
     // Assert
     expect(
       own.keys,
-      unorderedEquals([
-        ...services.keys,
-        ...tables.keys,
-        ...jobs.keys,
-        ...json.keys,
-      ]),
+      unorderedEquals([...services.keys, ...tables.keys, ...json.keys]),
     );
     _expectSameBuilders(own: own, source: services);
     _expectSameBuilders(own: own, source: tables);
-    _expectSameBuilders(own: own, source: jobs);
     _expectSameBuilders(own: own, source: json);
   });
 

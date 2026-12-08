@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Follows the merge of jobs into service_core: `fiber_jobs` is no longer a dependency, and the library exports the same names, now through `package:fiber_service_core/service_core.dart`. The builder `fiber_services|jobs` imports `package:fiber_service_core/builder.dart`, and the generated `lib/gen/jobs.g.dart` imports `package:fiber_service_core/service_core.dart`: run `dart run fiber_services:build` once.
 - Ships its analyzer plugin, `fiber_services_lints`, nested in `fiber/services/lints` instead of `packages/lints/services`. `lib/lints.yaml` turns it on as before, and a project keeps `include: package:fiber_services/lints.yaml`.
 - `fiber_logan_d` is merged back into `fiber_logan`, which keeps the tables of the logs in its own `storage/` folder. The API it re-exports and the logs already on a device do not change.
 - **Breaking**: no longer exports measure and money, and no longer depends on them: they are packages of the app, which `fiber_app` gives through `format`. A service keeps an amount or a measure in plain values, such as the minor units and the currency code of a price, and the app turns them into `Money` or a measure to write them on screen.

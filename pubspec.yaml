@@ -22,8 +22,6 @@ dependencies:
     path: ../../packages/lints/common
   fiber_database:
     path: ../../packages/data/database
-  fiber_jobs:
-    path: ../../packages/services/jobs
   fiber_json:
     path: ../../packages/services/json
   fiber_logan:

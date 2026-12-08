@@ -14,7 +14,7 @@ builders:
     build_to: source
     runs_before: ["fiber_services|services"]
   jobs:
-    import: "package:fiber_jobs/builder.dart"
+    import: "package:fiber_service_core/builder.dart"
     builder_factories: ["jobsBuilder"]
     build_extensions: {"$lib$": ["gen/jobs.g.dart"]}
     auto_apply: dependents

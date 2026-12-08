@@ -1,6 +1,6 @@
 # fiber_services
 
-The services side of a Fiber app in one dependency. `fiber_services` re-exports the packages your services use (service_core with the device, preferences, logan, jobs, database, analytika and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
+The services side of a Fiber app in one dependency. `fiber_services` re-exports the packages your services use (service_core with the device and the jobs, preferences, logan, database, analytika and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
 
 It always comes with its sibling, [fiber_app](../app/README.md). Together they are the whole runtime of an app.
 
@@ -156,7 +156,7 @@ Keep this order: `main` awaits `FiberServices.initialize` before `runApp` starts
 1. Makes sure the Flutter binding exists.
 2. Opens the shared encrypted database of the [database](../../packages/data/database/README.md) package.
 3. Starts `Logan` (with `logan`), the preferences and `Analytika` (with `analytika`), together. `Analytika` captures nothing on the screen itself: the `runApp` of fiber_app starts that capture on the app side.
-4. Starts the queue of [jobs](../../packages/services/jobs/README.md) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, the tasks marked `@Job('name', every: ...)` are scheduled, and your services can enqueue jobs in their `init()`.
+4. Starts the queue of [jobs](../../packages/services/core/README.md#jobs) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, the tasks marked `@Job('name', every: ...)` are scheduled, and your services can enqueue jobs in their `init()`.
 5. Creates your services with `Services.initialize()`. Each service is created after the ones it needs, and its `init()` is awaited. Services that do not need each other run their `init()` at the same time. Every preference is already loaded, so a service reads its preferences in `init()`.
 6. Lets the jobs run, now that every service a task may read exists.
 
@@ -176,7 +176,7 @@ await FiberServices.initialize(
 
 `AnalytikaOptions` says how long the sessions are kept and when a return from the background starts a new session. The capture of the taps, scrolls and screens is not a service: the `runApp` of fiber_app starts it on the app side, as `AnalytikaCapture.configure` sets it in `main`.
 
-`JobsOptions` also sets the worker isolates of the `@Job.background` tasks, the jobs that compute rather than wait: `workers: JobWorkers(3)` for three of them, `JobWorkers.none()` to run them on the main isolate, and `workerSetup`, a top-level function each worker runs first. See [where tasks run](../../packages/services/jobs/README.md#where-tasks-run).
+`JobsOptions` also sets the worker isolates of the `@Job.background` tasks, the jobs that compute rather than wait: `workers: JobWorkers(3)` for three of them, `JobWorkers.none()` to run them on the main isolate, and `workerSetup`, a top-level function each worker runs first. See [where tasks run](../../packages/services/core/README.md#where-tasks-run).
 
 `analytikaSender` is what `Analytika.share.send()` uses to send the analytics to a server you choose. With `null`, they stay on the device.
 
@@ -202,7 +202,7 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 | [service_core](../../packages/services/core/README.md) | `@Service`, `ServiceImpl`, and `Daemon` with every part of the device, its eight enums included |
 | [preferences](../../packages/services/preferences/README.md) | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue`, through service_core |
 | [logan](../../packages/core/logan/README.md) | `Logan`, `LogTag`, `LogWriter`, `LoganOptions` |
-| [jobs](../../packages/services/jobs/README.md) | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |
+| [jobs](../../packages/services/core/README.md#jobs), through service_core | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |
 | [database](../../packages/data/database/README.md) | `Database`, `DatabaseModule`, `DatabaseLease`, `DatabaseKeyStore`, and the typed tables: `@Table`, `@ColumnName`, `@Unique`, `@Indexed`, `@MigrationStep`, `TableClient`, the joins, `WriteResult` |
 | The database types | `CommonDatabase`, `ResultSet`, `CommonPreparedStatement`, `SqliteException`, `SqliteUpdate`, `SqliteUpdateKind`, what a `DatabaseModule` reads and writes with |
 | [analytika](../../packages/services/analytika/README.md) | `Analytika`, `AnalytikaEvent`, `AnalytikaEventName`, `AnalytikaOptions`, `AnalytikaSender` |
