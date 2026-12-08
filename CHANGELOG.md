@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Follows the merge of preferences into service_core: the library exports the same names, now from `package:fiber_service_core/service_core.dart` alone, and the guide of the preferences moves to the Preferences section of the README of service_core.
 - Follows the merge of jobs into service_core: `fiber_jobs` is no longer a dependency, and the library exports the same names, now through `package:fiber_service_core/service_core.dart`. The builder `fiber_services|jobs` imports `package:fiber_service_core/builder.dart`, and the generated `lib/gen/jobs.g.dart` imports `package:fiber_service_core/service_core.dart`: run `dart run fiber_services:build` once.
 - Ships its analyzer plugin, `fiber_services_lints`, nested in `fiber/services/lints` instead of `packages/lints/services`. `lib/lints.yaml` turns it on as before, and a project keeps `include: package:fiber_services/lints.yaml`.
 - `fiber_logan_d` is merged back into `fiber_logan`, which keeps the tables of the logs in its own `storage/` folder. The API it re-exports and the logs already on a device do not change.

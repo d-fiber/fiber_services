@@ -1,6 +1,6 @@
 # fiber_services
 
-The services side of a Fiber app in one dependency. `fiber_services` re-exports the packages your services use (service_core with the device and the jobs, preferences, logan, database, analytika and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
+The services side of a Fiber app in one dependency. `fiber_services` re-exports the packages your services use (service_core with the device, the jobs and the preferences, logan, database, analytika and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
 
 It always comes with its sibling, [fiber_app](../app/README.md). Together they are the whole runtime of an app.
 
@@ -132,7 +132,7 @@ The file sits in `lib/src/app/`, so the service is read as `Services.app.launch`
 
 `ServiceImpl` hands every service three getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`) and `daemon`, the device. A service logs with `logan.info(...)`, records with `analytika.track(...)` and reads the network with `daemon.network.read()`, with nothing to inject. `daemon` is the only way to the device: no other package of Fiber reads it, and the app gets what it shows of it from a service. The same goes for the analytics: the app only has their capture, so a custom event, an error shown or a retry is recorded by a service with `analytika`, and the consent is read and set through a service that calls `Analytika.consent`.
 
-The [service_core README](../../packages/services/core/README.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and the [preferences README](../../packages/services/preferences/README.md) every preference type.
+The [service_core README](../../packages/services/core/README.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and every preference type in its [Preferences section](../../packages/services/core/README.md#preferences).
 
 ## Start the app
 
@@ -200,7 +200,7 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 | Package | What it gives a service |
 | --- | --- |
 | [service_core](../../packages/services/core/README.md) | `@Service`, `ServiceImpl`, and `Daemon` with every part of the device, its eight enums included |
-| [preferences](../../packages/services/preferences/README.md) | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue`, through service_core |
+| [preferences](../../packages/services/core/README.md#preferences), through service_core | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue` |
 | [logan](../../packages/core/logan/README.md) | `Logan`, `LogTag`, `LogWriter`, `LoganOptions` |
 | [jobs](../../packages/services/core/README.md#jobs), through service_core | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |
 | [database](../../packages/data/database/README.md) | `Database`, `DatabaseModule`, `DatabaseLease`, `DatabaseKeyStore`, and the typed tables: `@Table`, `@ColumnName`, `@Unique`, `@Indexed`, `@MigrationStep`, `TableClient`, the joins, `WriteResult` |
