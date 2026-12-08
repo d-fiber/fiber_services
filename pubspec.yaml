@@ -23,7 +23,7 @@ dependencies:
   fiber_database:
     path: ../../packages/data/database
   fiber_json:
-    path: ../../packages/services/json
+    path: ../../packages/core/json
   fiber_logan:
     path: ../../packages/core/logan
   fiber_observable:
