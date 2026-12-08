@@ -23,8 +23,8 @@ dependencies:
   dart_style: ^3.1.13
   fiber_analytika_services:
     path: ../../packages/shared/analytika/services
-  fiber_common_lints:
-    path: ../../packages/lints/common
+  fiber_lint_foundation:
+    path: ../../packages/lint_foundation
   fiber_database:
     path: ../../packages/database
   fiber_json:

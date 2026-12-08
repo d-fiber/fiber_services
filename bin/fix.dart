@@ -29,8 +29,8 @@
 
 import 'dart:io';
 
-import 'package:fiber_common_lints/common_lints.dart';
-import 'package:fiber_common_lints/fixer.dart';
+import 'package:fiber_lint_foundation/fixer.dart';
+import 'package:fiber_lint_foundation/lint_foundation.dart';
 import 'package:fiber_services_lints/services_lints.dart';
 
 /// Applies the quick fixes of the Fiber lint rules to the services package, or to
