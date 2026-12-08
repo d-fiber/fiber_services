@@ -199,7 +199,7 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 
 | Package | What it gives a service |
 | --- | --- |
-| [service_core](../../packages/services/core/README.md) | `@Service`, `ServiceImpl` |
+| [service_core](../../packages/services/core/README.md) | `@Service`, `ServiceImpl`, and `Daemon` with every part of the device, its eight enums included |
 | [preferences](../../packages/services/preferences/README.md) | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue`, through service_core |
 | [logan](../../packages/core/logan/README.md) | `Logan`, `LogTag`, `LogWriter`, `LoganOptions` |
 | [jobs](../../packages/services/jobs/README.md) | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |
@@ -207,7 +207,6 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 | The database types | `CommonDatabase`, `ResultSet`, `CommonPreparedStatement`, `SqliteException`, `SqliteUpdate`, `SqliteUpdateKind`, what a `DatabaseModule` reads and writes with |
 | [analytika](../../packages/services/analytika/README.md) | `Analytika`, `AnalytikaEvent`, `AnalytikaEventName`, `AnalytikaOptions`, `AnalytikaSender` |
 | [observable](../../packages/core/observable/README.md) | `Observable`, `ObservableValue`, `ObservableList`, `ObservableMap`, `ObservableSet` |
-| [daemon](../../packages/services/daemon/README.md) | `Daemon` and every part of the device, its eight enums included, through service_core |
 
 money and measure are left out too: they are packages of the app, which fiber_app gives through `format`. A service keeps an amount or a measure in plain values, such as the minor units and the currency code of a price, and the app turns them into `Money` or a measure to write them. The CI fails when a package of the services side declares format, money, measure or common_kit.
 
