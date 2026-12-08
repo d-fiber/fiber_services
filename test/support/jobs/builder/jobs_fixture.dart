@@ -35,9 +35,9 @@ import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
-import 'package:fiber_services/src/core/jobs/builder/jobs_builder.dart';
-import 'package:fiber_services/src/core/jobs/builder/reading/job_reader.dart';
-import 'package:fiber_services/src/core/jobs/builder/writing/jobs_writer.dart';
+import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
+import 'package:fiber_services/src/tooling/jobs/reading/job_reader.dart';
+import 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
 

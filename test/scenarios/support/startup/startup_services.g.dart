@@ -19,9 +19,9 @@ import 'package:fiber_services/fiber_services.dart'
         ServiceAlreadyRegisteredError,
         ServiceNotRegistrableError,
         ServicesNotInitializedError;
-import 'package:fiber_services/src/core/scope/service_scope.dart'
+import 'package:fiber_services/src/service/scope/service_scope.dart'
     show CreatedService, ServiceDispose, ServiceScope, ServiceSlot;
-import 'package:fiber_services/src/core/startup/services_startup.dart'
+import 'package:fiber_services/src/service/startup/services_startup.dart'
     show ServicesStartup;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 

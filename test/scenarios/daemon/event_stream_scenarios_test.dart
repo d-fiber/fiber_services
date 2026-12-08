@@ -33,12 +33,12 @@ library;
 import 'dart:async';
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/clock_events.g.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/power_events.g.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/shake.g.dart';
-import 'package:fiber_services/src/core/daemon/native/events/clock_event_source.dart';
-import 'package:fiber_services/src/core/daemon/native/events/shake_event_source.dart';
-import 'package:fiber_services/src/core/daemon/native/events/wake_event_source.dart';
+import 'package:fiber_services/src/device/native/bridge/clock_events.g.dart';
+import 'package:fiber_services/src/device/native/bridge/power_events.g.dart';
+import 'package:fiber_services/src/device/native/bridge/shake.g.dart';
+import 'package:fiber_services/src/device/native/events/clock_event_source.dart';
+import 'package:fiber_services/src/device/native/events/shake_event_source.dart';
+import 'package:fiber_services/src/device/native/events/wake_event_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/daemon/fake_device_source.dart';

@@ -29,14 +29,14 @@
 
 import 'package:fiber_database/database.dart';
 import 'package:fiber_services/database.jobs.tables.g.dart';
-import 'package:fiber_services/src/core/jobs/model/identity/job_id.dart';
-import 'package:fiber_services/src/core/jobs/model/identity/job_key.dart';
-import 'package:fiber_services/src/core/jobs/model/identity/job_name.dart';
-import 'package:fiber_services/src/core/jobs/model/job/job_priority.dart';
-import 'package:fiber_services/src/core/jobs/model/job/job_requirement.dart';
-import 'package:fiber_services/src/core/jobs/model/job/job_state.dart';
-import 'package:fiber_services/src/core/jobs/store/jobs_dao.dart';
-import 'package:fiber_services/src/core/jobs/store/table/job_row.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_key.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_name.dart';
+import 'package:fiber_services/src/jobs/models/job/job_priority.dart';
+import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
+import 'package:fiber_services/src/jobs/models/job/job_state.dart';
+import 'package:fiber_services/src/jobs/store/jobs_dao.dart';
+import 'package:fiber_services/src/jobs/store/table/job_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/common.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;

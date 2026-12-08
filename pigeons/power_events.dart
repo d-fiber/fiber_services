@@ -31,7 +31,7 @@ import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(
   PigeonOptions(
-    dartOut: 'lib/src/core/daemon/native/bridge/power_events.g.dart',
+    dartOut: 'lib/src/device/native/bridge/power_events.g.dart',
     dartOptions: DartOptions(),
     dartPackageName: 'daemon',
     swiftOut: 'darwin/fiber_services/Sources/fiber_services/Bridge/PowerEvents.g.swift',

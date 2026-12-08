@@ -30,7 +30,7 @@
 import 'dart:io';
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/core/builder/writing/services_writer.dart';
+import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 

@@ -31,15 +31,15 @@
 library;
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/audio.g.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/cpu.g.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/identity.g.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/memory.g.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/network.g.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/region.g.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/storage.g.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/window.g.dart';
-import 'package:fiber_services/src/core/daemon/native/pigeon_device_source.dart';
+import 'package:fiber_services/src/device/native/bridge/audio.g.dart';
+import 'package:fiber_services/src/device/native/bridge/cpu.g.dart';
+import 'package:fiber_services/src/device/native/bridge/identity.g.dart';
+import 'package:fiber_services/src/device/native/bridge/memory.g.dart';
+import 'package:fiber_services/src/device/native/bridge/network.g.dart';
+import 'package:fiber_services/src/device/native/bridge/region.g.dart';
+import 'package:fiber_services/src/device/native/bridge/storage.g.dart';
+import 'package:fiber_services/src/device/native/bridge/window.g.dart';
+import 'package:fiber_services/src/device/native/pigeon_device_source.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

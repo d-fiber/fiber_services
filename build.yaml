@@ -43,5 +43,5 @@ targets:
       fiber_database:tables:
         options:
           modules:
-            jobs: lib/src/core/jobs/
-            preferences: lib/src/core/preferences/
+            jobs: lib/src/jobs/
+            preferences: lib/src/preferences/

@@ -31,9 +31,9 @@
 library;
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/battery.g.dart';
-import 'package:fiber_services/src/core/daemon/native/bridge/identity.g.dart';
-import 'package:fiber_services/src/core/daemon/native/pigeon_device_source.dart';
+import 'package:fiber_services/src/device/native/bridge/battery.g.dart';
+import 'package:fiber_services/src/device/native/bridge/identity.g.dart';
+import 'package:fiber_services/src/device/native/pigeon_device_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/daemon/fake_device_source.dart';

@@ -214,7 +214,7 @@ The type of one row is left out on purpose: its name would clash with the `Row` 
 
 ## service_core
 
-service_core, the services built from their classes, the device, the jobs and the preferences, is part of `fiber_services`, in `lib/src/core`, and its builders are those of `lib/builder.dart`, declared in `build.yaml` as `fiber_services|services`, `fiber_services|locator` and `fiber_services|jobs`. The device is read by the native code of this package, in `android/`, `darwin/`, `windows/` and `linux/`: `fiber_services` is the one Flutter plugin of Fiber. The tables of the jobs and of the preferences are the modules `jobs` and `preferences` of `fiber_database:tables`, generated in `lib/database.jobs.tables.g.dart` and `lib/database.preferences.tables.g.dart`, with their history in `lib/database.jobs.schema.g.dart` and `lib/database.preferences.schema.g.dart`. The guide is [doc/service_core.md](doc/service_core.md), and its history before the move [doc/service_core_changelog.md](doc/service_core_changelog.md). A small app that shows it, with a page of the device, of the jobs and of the preferences, runs in [example](example/README.md) on Android, iOS, macOS, Windows and Linux.
+service_core, the services built from their classes, the device, the jobs and the preferences, is part of `fiber_services`, in `lib/src` (see [Layout](#layout)), and its builders are those of `lib/builder.dart`, declared in `build.yaml` as `fiber_services|services`, `fiber_services|locator` and `fiber_services|jobs`. The device is read by the native code of this package, in `android/`, `darwin/`, `windows/` and `linux/`: `fiber_services` is the one Flutter plugin of Fiber. The tables of the jobs and of the preferences are the modules `jobs` and `preferences` of `fiber_database:tables`, generated in `lib/database.jobs.tables.g.dart` and `lib/database.preferences.tables.g.dart`, with their history in `lib/database.jobs.schema.g.dart` and `lib/database.preferences.schema.g.dart`. The guide is [doc/service_core.md](doc/service_core.md), and its history before the move [doc/service_core_changelog.md](doc/service_core_changelog.md). A small app that shows it, with a page of the device, of the jobs and of the preferences, runs in [example](example/README.md) on Android, iOS, macOS, Windows and Linux.
 
 ## The generated files
 
@@ -348,6 +348,25 @@ Yes. The types both libraries export, such as `Observable` or `AnalytikaEvent`, 
 ### Does my app need to depend on logan or analytika?
 
 No. Both come through this package, and `FiberServices.initialize()` starts them. A service uses the `logan` and `analytika` getters of `ServiceImpl`, a provider gets the same getters from `fiber_app`, and a view uses `Logan` and `Analytika` through `fiber_app`.
+
+## Layout
+
+`lib/src` holds one folder per family, the way `packages/flutter/lib/src` of Flutter has `widgets`, `material` and `services`. A family says what its code is for. Inside it, the folders say what their files are, such as `models/`, `errors/`, `sources/` and `annotations/`, or which part of the family they hold, and no folder is deeper than three levels under `lib/src`:
+
+```
+lib/src/
+  service/       @Service and ServiceImpl, scope/ (what the generated Services runs on), startup/, errors/
+  device/        Daemon: models/ (one folder per family of parts), follow/, hub/, sources/, network/,
+                 adapters/ (the device handed to logan, analytika and the jobs), native/, web/
+  jobs/          the queue: annotations/ (@Job), task/, models/, errors/, options/, engine/, host/,
+                 worker/, store/, read/, registry/, requirement/, clock/, log/
+  preferences/   Preferences: preference/ (numbers/, text/, time/), codecs/, store/, storage/,
+                 database/, encryption/, errors/
+  testing/       the test kit that lib/testing.dart exports, with jobs/ for the queue
+  tooling/       what only runs at build time: services/ and jobs/ (the builders), build/ (the commands)
+```
+
+`tooling` uses `dart:io` and the analyzer, so no other family imports it: an app never ships the code of a builder or of `dart run fiber_services:build`. The annotations an app writes, `@Service` and `@Job`, stay with the code that reads them at run time, in `service` and `jobs`. The tables of the jobs and of the preferences are the modules of `lib/src/jobs/` and `lib/src/preferences/` in `build.yaml`. `test/src` follows the same tree, file by file. `dart run bin/check_services_sources.dart`, from `tool/ci` at the root of the repository, fails on a folder outside these families, on a folder deeper than three levels, and on a runtime file that imports `tooling`.
 
 ## Reference
 

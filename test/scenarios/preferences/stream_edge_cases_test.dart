@@ -29,16 +29,16 @@
 
 import 'dart:async';
 
-import 'package:fiber_services/src/core/preferences/errors/preference_setup_error.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/numbers/preference_double.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/numbers/preference_int.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/preference_object.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/text/preference_string.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/text/preference_string_list.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/text/preference_string_or_null.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/time/preference_date_time.dart';
-import 'package:fiber_services/src/core/preferences/preferences.dart';
-import 'package:fiber_services/src/core/preferences/storage/memory_preferences_storage.dart';
+import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
+import 'package:fiber_services/src/preferences/preference/numbers/preference_double.dart';
+import 'package:fiber_services/src/preferences/preference/numbers/preference_int.dart';
+import 'package:fiber_services/src/preferences/preference/preference_object.dart';
+import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
+import 'package:fiber_services/src/preferences/preference/text/preference_string_list.dart';
+import 'package:fiber_services/src/preferences/preference/text/preference_string_or_null.dart';
+import 'package:fiber_services/src/preferences/preference/time/preference_date_time.dart';
+import 'package:fiber_services/src/preferences/preferences.dart';
+import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/preferences/preferences_support.dart';

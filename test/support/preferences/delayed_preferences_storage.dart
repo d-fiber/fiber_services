@@ -29,8 +29,8 @@
 
 import 'dart:async';
 
-import 'package:fiber_services/src/core/preferences/storage/memory_preferences_storage.dart';
-import 'package:fiber_services/src/core/preferences/storage/preferences_storage.dart';
+import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
+import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
 
 /// A [MemoryPreferencesStorage] whose writes take [delay] and fail while
 /// [failWrites] is `true`, and whose reads fail while [failReads] is

@@ -29,7 +29,7 @@
 
 import 'dart:io';
 
-import 'package:fiber_services/src/core/jobs/builder/writing/jobs_writer.dart';
+import 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/jobs/builder/jobs_fixture.dart';

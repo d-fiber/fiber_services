@@ -1,0 +1,142 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'dart:async';
+
+import 'package:fiber_analytika/analytika.dart';
+import 'package:fiber_logan/logan.dart';
+import 'package:fiber_services/src/device/daemon.dart';
+
+/// The base of every class annotated with `@Service()`.
+///
+/// It gives a service two moments to override: [init], to get ready before
+/// anything reads it, and [dispose], to release what it holds. It also hands
+/// it the tools every service uses: [logan], [analytika] and [daemon].
+///
+/// Each service exists once, and is read through the type it implements,
+/// never as a `ServiceImpl`: the class below is read as a `NetworkService`.
+///
+/// ```dart
+/// @Service()
+/// final class NetworkServiceImpl extends ServiceImpl
+///     implements NetworkService {
+///   StreamSubscription<DeviceNetwork>? _subscription;
+///
+///   @override
+///   Future<void> init() async {
+///     _subscription = daemon.network.stream.listen(_onChange);
+///   }
+///
+///   @override
+///   Future<void> dispose() async => _subscription?.cancel();
+/// }
+/// ```
+///
+/// A value that has to be awaited, such as the version of the app, is read
+/// in [init] into a `late final` field. Nothing reads the service before its
+/// [init] completes, so the rest of the app reads that value without
+/// `await`:
+///
+/// ```dart
+/// @Service()
+/// final class PackageInfoService extends ServiceImpl {
+///   late final PackageInfo _info;
+///
+///   @override
+///   Future<void> init() async => _info = await PackageInfo.fromPlatform();
+///
+///   String get version => _info.version;
+/// }
+/// ```
+abstract class ServiceImpl {
+  /// A service with nothing to prepare nor to release, until a subclass
+  /// overrides [init] or [dispose].
+  const ServiceImpl();
+
+  /// Prepares this service, once, before anything reads it: loads its data,
+  /// adds its listeners, starts its timers.
+  ///
+  /// The services that need this one are created only once it completes.
+  /// Services that do not need one another run their [init] at the same
+  /// time, so one must not count on another having run; `@Service(order:)`
+  /// sets that order when it matters. A lazy service cannot override it.
+  Future<void> init() async {}
+
+  /// Writes to the logs of the app from this service:
+  ///
+  /// ```dart
+  /// logan.info(message: 'Cart synced.', tag: AppTags.sync, data: {'items': 3});
+  /// logan.error(message: 'Sync failed.', error: error, stackTrace: stackTrace);
+  /// ```
+  ///
+  /// An entry written before the logs are started, as in a test that creates
+  /// the services alone, is kept until they are.
+  LogWriter get logan => const LogWriter();
+
+  /// Records to the analytics of the app what only this service knows: its
+  /// custom events, the errors it shows and its retries.
+  ///
+  /// ```dart
+  /// analytika.track(const CartPaid(items: 3, method: PaymentMethod.card));
+  /// analytika.errorShown(AppIds.syncFailed);
+  /// ```
+  ///
+  /// Nothing is recorded while the user has not granted the consent.
+  AnalytikaWriter get analytika => const AnalytikaWriter();
+
+  /// The device this app runs on: network, battery, memory, window and the
+  /// other parts of [Daemon].
+  ///
+  /// It is the one way to the device in a Fiber app: the device is read by
+  /// the native code of fiber_services, and the app has no access to it. A screen that shows the network gets it from a service, which
+  /// reads it here and hands out what the screen needs. The types of the
+  /// device, such as `DeviceNetwork`, `NetworkKind` or `BatteryState`, come
+  /// with `package:fiber_services/fiber_services.dart`.
+  ///
+  /// Each part is an `Observable`: `value` is the last state known, `stream`
+  /// follows each change, and `read()` asks the device now.
+  ///
+  /// ```dart
+  /// Stream<bool> get canSync => daemon.network.stream
+  ///     .map((network) => network.isOnline && network.isMetered != true);
+  ///
+  /// final battery = await daemon.battery.read();
+  /// ```
+  ///
+  /// A test sets what the device reports with
+  /// `Daemon.instance.debugOverride`, which this getter reads.
+  Daemon get daemon => Daemon.instance;
+
+  /// Releases what this service holds, once, when the app or the test stops
+  /// the services.
+  ///
+  /// The services this one needs are released after it, so it can still use
+  /// them here. A lazy service that was never read is never released.
+  FutureOr<void> dispose() {}
+}

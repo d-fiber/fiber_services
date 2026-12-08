@@ -141,8 +141,8 @@ void main() {
 
     // Assert
     expect(modules, {
-      'jobs': 'lib/src/core/jobs/',
-      'preferences': 'lib/src/core/preferences/',
+      'jobs': 'lib/src/jobs/',
+      'preferences': 'lib/src/preferences/',
     });
   });
 

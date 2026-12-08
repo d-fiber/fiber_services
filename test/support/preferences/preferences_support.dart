@@ -27,10 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/core/preferences/encryption/value_vault.dart';
-import 'package:fiber_services/src/core/preferences/storage/memory_preferences_storage.dart';
-import 'package:fiber_services/src/core/preferences/storage/preferences_storage.dart';
-import 'package:fiber_services/src/core/preferences/store/preferences_store.dart';
+import 'package:fiber_services/src/preferences/encryption/value_vault.dart';
+import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
+import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
+import 'package:fiber_services/src/preferences/store/preferences_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<PreferencesStorage> loadPreferences([

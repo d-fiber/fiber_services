@@ -28,15 +28,15 @@
 // in legal action.
 
 import 'package:fiber_database/database.dart';
-import 'package:fiber_services/src/core/preferences/errors/preference_setup_error.dart';
-import 'package:fiber_services/src/core/preferences/preference/preference_key.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/numbers/preference_double.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/numbers/preference_double_or_null.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/numbers/preference_int.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/numbers/preference_int_or_null.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/numbers/web_safe_int.dart';
-import 'package:fiber_services/src/core/preferences/preferences.dart';
-import 'package:fiber_services/src/core/preferences/storage/memory_preferences_storage.dart';
+import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
+import 'package:fiber_services/src/preferences/preference/numbers/preference_double.dart';
+import 'package:fiber_services/src/preferences/preference/numbers/preference_double_or_null.dart';
+import 'package:fiber_services/src/preferences/preference/numbers/preference_int.dart';
+import 'package:fiber_services/src/preferences/preference/numbers/preference_int_or_null.dart';
+import 'package:fiber_services/src/preferences/preference/numbers/web_safe_int.dart';
+import 'package:fiber_services/src/preferences/preference/preference_key.dart';
+import 'package:fiber_services/src/preferences/preferences.dart';
+import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 

@@ -28,9 +28,9 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/core/daemon/hub/topic_hub.dart';
-import 'package:fiber_services/src/core/daemon/source/accessibility_device_source.dart';
-import 'package:fiber_services/src/core/daemon/source/routed_device_source.dart';
+import 'package:fiber_services/src/device/hub/topic_hub.dart';
+import 'package:fiber_services/src/device/sources/accessibility_device_source.dart';
+import 'package:fiber_services/src/device/sources/routed_device_source.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

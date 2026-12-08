@@ -5,20 +5,20 @@
 
 import 'package:fiber_database/database.dart' as db;
 import 'package:sqlite3/common.dart' as sql;
-import 'package:fiber_services/src/core/jobs/model/attempt/job_attempt_result.dart';
-import 'package:fiber_services/src/core/jobs/model/attempt/job_error_kind.dart';
-import 'package:fiber_services/src/core/jobs/model/identity/job_id.dart';
-import 'package:fiber_services/src/core/jobs/model/identity/job_key.dart';
-import 'package:fiber_services/src/core/jobs/model/identity/job_name.dart';
-import 'package:fiber_services/src/core/jobs/model/job/job_priority.dart';
-import 'package:fiber_services/src/core/jobs/model/job/job_requirement.dart';
-import 'package:fiber_services/src/core/jobs/model/job/job_state.dart';
-import 'package:fiber_services/src/core/jobs/store/columns/attempt_id.dart';
-import 'package:fiber_services/src/core/jobs/store/columns/requirements_converter.dart';
-import 'package:fiber_services/src/core/jobs/store/table/attempt_row.dart';
-import 'package:fiber_services/src/core/jobs/store/table/dependency_row.dart';
-import 'package:fiber_services/src/core/jobs/store/table/job_row.dart';
-import 'package:fiber_services/src/core/jobs/store/table/jobs_queries.dart';
+import 'package:fiber_services/src/jobs/models/attempt/job_attempt_result.dart';
+import 'package:fiber_services/src/jobs/models/attempt/job_error_kind.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_key.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_name.dart';
+import 'package:fiber_services/src/jobs/models/job/job_priority.dart';
+import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
+import 'package:fiber_services/src/jobs/models/job/job_state.dart';
+import 'package:fiber_services/src/jobs/store/columns/attempt_id.dart';
+import 'package:fiber_services/src/jobs/store/columns/requirements_converter.dart';
+import 'package:fiber_services/src/jobs/store/table/attempt_row.dart';
+import 'package:fiber_services/src/jobs/store/table/dependency_row.dart';
+import 'package:fiber_services/src/jobs/store/table/job_row.dart';
+import 'package:fiber_services/src/jobs/store/table/jobs_queries.dart';
 
 /// The tables of this package: open them once with [open], then read and write each table through its getter.
 final class JobsTables extends db.ModuleDatabase {

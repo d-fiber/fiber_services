@@ -405,7 +405,7 @@ There is nothing to set up in `main`. The plugin registers itself, and
 
 ### Where it lives
 
-`Daemon` is part of service_core: its Dart code is in `lib/src/core/daemon/`
+`Daemon` is part of service_core: its Dart code is in `lib/src/device/`
 of fiber_services, its native code in `android/`, `darwin/`, `windows/` and
 `linux/`, so fiber_services is the Flutter plugin of Fiber. A service reads the device
 through the `daemon` getter of `ServiceImpl`, with the types that
@@ -1116,13 +1116,13 @@ The code and this README use these words, each with one meaning:
 ### How the code is organized
 
 ```
-lib/src/core/daemon/
+lib/src/device/
   daemon.dart        Daemon, where every caller starts
   follow/            what a caller holds: DaemonPart, DaemonEvent, DaemonSubscription
-  model/             the values, one folder per family of parts
-  hub/ source/       what decides which parts the device watches
+  models/            the values, one folder per family of parts, and the families of systems
+  hub/ sources/      what decides which parts the device watches
   network/           what the requests of the app teach: quality, stalls, debounce
-  platform/          the families of systems
+  adapters/          the device handed to logan, the analytics and the jobs
   native/            phones and desktops, one file per part in parts/
   web/               the browsers
 pigeons/             the contract of each bridge
@@ -1135,7 +1135,7 @@ Adding a native part takes a contract in `pigeons/`, a run of
 `native/parts/`, a field of `DeviceState`, a `DaemonTopic` and a
 `DaemonPart` of `Daemon`. Generated files are never edited by hand.
 
-The tests mirror `lib/src/core/daemon/` under `test/src/core/daemon/`,
+The tests mirror `lib/src/device/` under `test/src/device/`,
 `test/scenarios/daemon/` covers whole paths (native messages, events,
 lifecycles, the web), and their fakes are in `test/support/daemon/`. The
 native unit tests are in `android/src/test/`, `windows/test/` and
@@ -1232,7 +1232,7 @@ launch.
 
 ### Where it lives
 
-The queue is part of service_core: its code is in `lib/src/core/jobs/`, its tables in
+The queue is part of service_core: its code is in `lib/src/jobs/`, its tables in
 `lib/database.jobs.tables.g.dart` and `lib/database.jobs.schema.g.dart`, and its code generator in
 `lib/builder.dart`, next to the one of the services. It comes with `fiber_services`, which
 also generates the registry and starts the queue in `FiberServices.initialize()`:
@@ -1880,37 +1880,39 @@ last attempt is saved with the job.
 
 `lib/fiber_services.dart` exports what an app uses of the jobs, `lib/testing.dart` what its
 tests use, and `lib/builder.dart` the code generator. Everything else is under
-`lib/src/core/jobs/`, one public concept per file:
+`lib/src/jobs/`, one public concept per file:
 
 ```
-lib/src/core/jobs/
+lib/src/jobs/
   jobs.dart       Jobs, the one entry of the queue
-  annotation/     @Job, @Job.background and JobRunner
+  annotations/    @Job, @Job.background and JobRunner
   task/           JobTask, JobContext and JobOutcome: what a task writes
-  model/          what the reads give: JobInfo and JobAttempt, and the values the rows
+  models/         what the reads give: JobInfo and JobAttempt, and the values the rows
                   keep: JobId, JobKey, JobName, JobPriority, JobRequirement, JobState,
                   JobAttemptResult, JobError and JobErrorKind
   options/        JobsOptions, RetryPolicy and JobWorkers
-  exception/      JobsException and JobsErrorCode
+  errors/         JobsException and JobsErrorCode
   registry/       JobRegistry, JobType and JobParams
   read/           JobsObservable and JobGroup
   engine/         the scheduler: admission, picking, attempts, state changes
   host/           where attempts run: next to the screens or in the background
+  worker/         the background isolates: the pool, the worker and their messages
   store/          JobStore: the writes of the JobsDao, told to the reads
     table/        JobRow, AttemptRow, DependencyRow and the SQL of the pick
     columns/      AttemptId and RequirementsConverter
   requirement/    JobRequirements, where the queue reads the device
   clock/  log/
-  builder/        the code generator, never in the app
-  testing/        startJobsForTest, JobsTestClock and FakeJobRequirements
 ```
+
+The code generator is in `lib/src/tooling/jobs/`, never in the app, and
+`startJobsForTest`, `JobsTestClock` and `FakeJobRequirements` in `lib/src/testing/jobs/`.
 
 `lib/database.jobs.tables.g.dart` is the generated code of the tables, never edited, and
 `lib/database.jobs.schema.g.dart` their history, committed. Only `store/` holds SQL: the
 engine reads and writes the rows through `JobStore`, which calls `JobsDao` and tells the
 reads.
 
-The tests follow the same layout under `test/src/core/jobs/`, `test/scenarios/jobs/` runs the
+The tests follow the same layout under `test/src/jobs/`, `test/scenarios/jobs/` runs the
 whole queue, or the whole generator, on real tasks, and `test/support/jobs/` holds the
 tasks and the helpers they share.
 
@@ -1971,7 +1973,7 @@ Here each value gets a declaration instead:
 
 ### Where it lives
 
-The preferences are part of service_core: their code is in `lib/src/core/preferences/`,
+The preferences are part of service_core: their code is in `lib/src/preferences/`,
 their table in `lib/database.preferences.tables.g.dart` and its history in
 `lib/database.preferences.schema.g.dart`. They come with `fiber_services`, and a service
 finds every class of this section in the one library it imports:
@@ -2226,7 +2228,7 @@ A stored value that cannot be read any more (after a change of type, for example
 
 #### The table
 
-The table has two text columns: `key`, the primary key, and `value`, the JSON text. Its name and its columns must stay the same across every version of the app, or a phone that updates loses its values. The module of the table is named `preferences` in the option `modules` of `build.yaml`, with the folder `lib/src/core/preferences/`, which is why the table is `preferences_values`, and the history of its versions is kept in `lib/database.preferences.schema.g.dart`. The jobs are the other module of the package, with their own history.
+The table has two text columns: `key`, the primary key, and `value`, the JSON text. Its name and its columns must stay the same across every version of the app, or a phone that updates loses its values. The module of the table is named `preferences` in the option `modules` of `build.yaml`, with the folder `lib/src/preferences/`, which is why the table is `preferences_values`, and the history of its versions is kept in `lib/database.preferences.schema.g.dart`. The jobs are the other module of the package, with their own history.
 
 Only one class reads and writes the table, and the rest of the preferences never writes SQL: the preferences load and save through a `PreferencesStorage`, one JSON text per key. `Preferences.initialize()` opens the one on the database, or takes the one a test gives.
 
@@ -2343,20 +2345,21 @@ It was read before `Preferences.initialize()` (or `FiberServices.initialize()`) 
 
 ### How the code is organized
 
-`lib/fiber_services.dart` exports what an app uses of the preferences. The generator of [database](../../../packages/data/database/README.md) writes `lib/database.preferences.tables.g.dart`, the table, and `lib/database.preferences.schema.g.dart`, its history; both are committed and never edited. Everything else is under `lib/src/core/preferences/`:
+`lib/fiber_services.dart` exports what an app uses of the preferences. The generator of [database](../../../packages/data/database/README.md) writes `lib/database.preferences.tables.g.dart`, the table, and `lib/database.preferences.schema.g.dart`, its history; both are committed and never edited. Everything else is under `lib/src/preferences/`:
 
 ```
-lib/src/core/preferences/
+lib/src/preferences/
   preferences.dart             Preferences: initialize, dispose, store
   preference/                  what an app declares
     preference.dart            Preference<T>: read, follow, write one value
     preference_key.dart        the key of a preference
     keyed_preference.dart      a preference as the store knows it
     preference_nullable.dart   what the OrNull preferences share
-    types/                     the typed preferences, each next to its OrNull twin
-      numbers/                 PreferenceInt, PreferenceDouble, their OrNull twins, their bounds
-      text/                    PreferenceString, PreferenceStringList and their OrNull twins
-      time/                    PreferenceDateTime, PreferenceDuration and their OrNull twins
+    preference_boolean.dart    the typed preferences, each next to its OrNull twin, with the
+                               enumeration and object ones beside it
+    numbers/                   PreferenceInt, PreferenceDouble, their OrNull twins, their bounds
+    text/                      PreferenceString, PreferenceStringList and their OrNull twins
+    time/                      PreferenceDateTime, PreferenceDuration and their OrNull twins
   codecs/                      a value turned into JSON and back, one codec per type
   store/                       PreferencesStore: every value in memory, the writes in order
   encryption/                  the encrypted values, and the issues of a load
@@ -2367,7 +2370,7 @@ lib/src/core/preferences/
 
 A read never touches the storage. A write is saved to the storage first, then reaches the value in memory and the streams.
 
-The tests follow the same layout under `test/src/core/preferences/`, `test/scenarios/preferences/` runs the preferences on a real database, and `test/support/preferences/` holds the helpers they share.
+The tests follow the same layout under `test/src/preferences/`, `test/scenarios/preferences/` runs the preferences on a real database, and `test/support/preferences/` holds the helpers they share.
 
 ### Related packages
 
@@ -2461,35 +2464,39 @@ A few words mean one thing everywhere in the code:
 | stage | The services `Services.initialize()` starts together, since none of them needs another. |
 | spec | What the first pass of the builder reads of a service or of a parameter, saved as JSON for the second pass. |
 
-`lib/src/core/` of fiber_services is sorted by what each part is:
+`lib/src/` of fiber_services is sorted by family, then by what each part is:
 
 ```
-annotation/       @Service
-service/          ServiceImpl, the base of every service
-daemon/           Daemon, the device, read by the native code: see Daemon above
-jobs/             Jobs, the queue of @Job tasks, its tables and its code generator: see Jobs above
-preferences/      Preferences, the typed values and their table: see Preferences above
-device/           the device handed to logan, the analytics and the jobs
-scope/            what the generated Services runs on: ServiceScope, ServiceSlot, CreatedService,
-                  their callbacks, the sealed ServiceSetupError, releaseAll
-startup/          ServicesStartup, which the generated FiberServices runs, its StartupPlan,
+service/          @Service and ServiceImpl, the base of every service
+  scope/          what the generated Services runs on: ServiceScope, ServiceSlot, CreatedService,
+                  their callbacks, releaseAll
+  errors/         the sealed ServiceSetupError
+  startup/        ServicesStartup, which the generated FiberServices runs, its StartupPlan,
                   and the link that adds the breadcrumbs of Analytika to the errors of Logan
-builder/          the two passes, ServiceCollector and ServicesBuilder, and the names of Dart
-  model/          ServiceSpec, DependencySpec, TypeReference and TypeKey: what the first pass saves
-  reading/        ServiceReader, ServiceClass and ServiceOptions: a @Service class read with the
+device/           Daemon, the device, read by the native code, and the device handed to logan,
+                  the analytics and the jobs in adapters/: see Daemon above
+jobs/             Jobs, the queue of @Job tasks and its tables: see Jobs above
+preferences/      Preferences, the typed values and their table: see Preferences above
+testing/          the helpers of lib/testing.dart, with those of the queue in jobs/
+tooling/          what only runs at build time, never imported by the families above
+  build/          the build and watch commands of `dart run fiber_services:build`
+  jobs/           the code generator of the registry of the jobs
+  services/       the two passes, ServiceCollector and ServicesBuilder, and the names of Dart
+    models/       ServiceSpec, DependencySpec, TypeReference and TypeKey: what the first pass saves
+    reading/      ServiceReader, ServiceClass and ServiceOptions: a @Service class read with the
                   analyzer, and the sealed ServiceDeclarationError
-  graph/          ServiceGraph, ServiceIndex and ServiceNeeds: the parameters matched to services,
+    graph/        ServiceGraph, ServiceIndex and ServiceNeeds: the parameters matched to services,
                   sorted and cut into stages, and the sealed ServiceGraphError
-  writing/        writeServices and its parts: the imports, the slots, Services and its
+    writing/      writeServices and its parts: the imports, the slots, Services and its
                   CreationWriter, the facades of the folders, FiberServices, and the sealed
                   GeneratedNameError
 ```
 
 Every mistake the builder finds is a class of one of three sealed families, by the step that finds it: `ServiceDeclarationError` while a class is read, `ServiceGraphError` once every service is known, and `GeneratedNameError` when two names would meet in the generated file.
 
-The generated file imports `src/core/scope/service_scope.dart` and `src/core/startup/services_startup.dart`, so those two paths stay where they are: moving them means generating every services package again.
+The generated file imports `src/service/scope/service_scope.dart` and `src/service/startup/services_startup.dart`, so those two paths stay where they are: moving them means generating every services package again.
 
-`test/src/core/` follows the same tree, `test/support/` holds the helpers of the daemon, of the jobs and of the preferences, and `test/scenarios/` holds the end-to-end cases: the builder run on real files with the real analyzer, and the generated startup run with the real database, `Logan`, `Analytika` and preferences.
+`test/src/` follows the same tree, `test/support/` holds the helpers of the daemon, of the jobs and of the preferences, and `test/scenarios/` holds the end-to-end cases: the builder run on real files with the real analyzer, and the generated startup run with the real database, `Logan`, `Analytika` and preferences.
 
 ## FAQ
 

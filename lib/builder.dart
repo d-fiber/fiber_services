@@ -33,12 +33,13 @@
 library;
 
 import 'package:build/build.dart';
-import 'package:fiber_services/src/core/builder/service_collector.dart';
-import 'package:fiber_services/src/core/builder/services_builder.dart';
-import 'package:fiber_services/src/core/jobs/builder/jobs_builder.dart';
-export 'package:fiber_services/src/core/jobs/builder/jobs_builder.dart'
+import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
+import 'package:fiber_services/src/tooling/services/service_collector.dart';
+import 'package:fiber_services/src/tooling/services/services_builder.dart';
+
+export 'package:fiber_services/src/tooling/jobs/jobs_builder.dart'
     show jobsFile;
-export 'package:fiber_services/src/core/jobs/builder/writing/jobs_writer.dart'
+export 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart'
     show registryClassOf;
 
 /// The first pass, which reads the `@Service` classes of each library.

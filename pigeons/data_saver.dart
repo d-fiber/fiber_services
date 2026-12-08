@@ -31,7 +31,7 @@ import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(
   PigeonOptions(
-    dartOut: 'lib/src/core/daemon/native/bridge/data_saver.g.dart',
+    dartOut: 'lib/src/device/native/bridge/data_saver.g.dart',
     dartOptions: DartOptions(),
     dartPackageName: 'daemon',
     kotlinOut: 'android/src/main/kotlin/dev/caleb/daemon/bridge/DataSaver.g.kt',

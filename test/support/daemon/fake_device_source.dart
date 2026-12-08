@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/core/daemon/source/device_source.dart';
+import 'package:fiber_services/src/device/sources/device_source.dart';
 import 'package:flutter/foundation.dart';
 
 /// An app the fake device reports.

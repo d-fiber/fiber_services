@@ -1,7 +1,7 @@
 # The history of service_core
 
 service_core was the package `fiber_service_core`, in `packages/services/core`, until it moved into `fiber_services`,
-under `lib/src/core`. Its changes from then on are in the
+under `lib/src`. Its changes from then on are in the
 [CHANGELOG of fiber_services](../CHANGELOG.md). Below is its own changelog as
 it was when it moved: the paths, the imports and the package names it
 gives are those of the former package.

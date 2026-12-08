@@ -31,7 +31,7 @@ import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(
   PigeonOptions(
-    dartOut: 'lib/src/core/daemon/native/bridge/window.g.dart',
+    dartOut: 'lib/src/device/native/bridge/window.g.dart',
     dartOptions: DartOptions(),
     dartPackageName: 'daemon',
     swiftOut:

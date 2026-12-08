@@ -29,15 +29,15 @@
 
 import 'dart:async';
 
-import 'package:fiber_services/src/core/preferences/encryption/value_vault.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/numbers/preference_int.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/preference_boolean.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/preference_enumeration.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/text/preference_string.dart';
-import 'package:fiber_services/src/core/preferences/preference/types/text/preference_string_list.dart';
-import 'package:fiber_services/src/core/preferences/preferences.dart';
-import 'package:fiber_services/src/core/preferences/storage/memory_preferences_storage.dart';
-import 'package:fiber_services/src/core/preferences/store/preferences_store.dart';
+import 'package:fiber_services/src/preferences/encryption/value_vault.dart';
+import 'package:fiber_services/src/preferences/preference/numbers/preference_int.dart';
+import 'package:fiber_services/src/preferences/preference/preference_boolean.dart';
+import 'package:fiber_services/src/preferences/preference/preference_enumeration.dart';
+import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
+import 'package:fiber_services/src/preferences/preference/text/preference_string_list.dart';
+import 'package:fiber_services/src/preferences/preferences.dart';
+import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
+import 'package:fiber_services/src/preferences/store/preferences_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 

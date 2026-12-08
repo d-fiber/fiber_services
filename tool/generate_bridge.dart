@@ -43,7 +43,7 @@ Future<void> main() async {
     await _generateBridgeOf(part);
     stdout.writeln('Generated the bridge of $part');
   }
-  await _runDart(['format', 'lib/src/core/daemon/native/bridge']);
+  await _runDart(['format', 'lib/src/device/native/bridge']);
 }
 
 /// The name of every part with a contract in `pigeons/`, sorted
@@ -95,8 +95,7 @@ Future<ProcessResult> _runDart(List<String> arguments) async {
 
 /// The Dart file Pigeon writes for the bridge of [part], following the path
 /// every file of `pigeons/` configures.
-String dartOutputOf(String part) =>
-    'lib/src/core/daemon/native/bridge/$part.g.dart';
+String dartOutputOf(String part) => 'lib/src/device/native/bridge/$part.g.dart';
 
 /// The list comparison Pigeon writes in every Dart bridge, which walks the
 /// list with `indexed` and a `(int, dynamic)` record.
