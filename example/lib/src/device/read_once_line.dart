@@ -29,19 +29,13 @@
 
 import 'package:flutter/material.dart';
 
-/// A line showing a part read once, `<label>: reading` until the read
-/// answers, and when the platform does not report the part.
 final class ReadOnceLine<T extends Object> extends StatelessWidget {
-  /// The read of the part, `null` when the platform does not report it.
   final Future<T?> future;
 
-  /// The name of the part, before its value.
   final String label;
 
-  /// The text of the value of the part.
   final String Function(T value) describe;
 
-  /// A line waiting for [future], showing its value as [describe] tells.
   const ReadOnceLine({
     required this.future,
     required this.label,

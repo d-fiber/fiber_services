@@ -1330,7 +1330,7 @@ Future<void> main() async {
 `requirements` is where the queue reads the network and the battery of the device; see
 [Requirements](#requirements) to give a real one when a job requires them.
 
-The Jobs page of the [example](../example/README.md) enqueues the tasks of this section; the
+The Jobs page of the [example](../example/lib/src/jobs) enqueues the tasks of this section; the
 example starts the queue through `FiberServices.initialize()`.
 
 ### Annotations at a glance

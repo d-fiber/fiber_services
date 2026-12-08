@@ -30,21 +30,13 @@
 import 'package:fiber_services/fiber_services.dart';
 import 'package:flutter/material.dart';
 
-/// A line showing a followed part, `<label>: waiting` until a first value is
-/// known.
-///
-/// It shows the last value known of [part] at once, then each change.
 final class WatchedLine<T extends Object> extends StatelessWidget {
-  /// The part shown, followed while this line is shown.
   final Observable<T?> part;
 
-  /// The name of the part, before its value.
   final String label;
 
-  /// The text of a value of the part.
   final String Function(T value) describe;
 
-  /// A line following [part], showing each value as [describe] tells.
   const WatchedLine({
     required this.part,
     required this.label,

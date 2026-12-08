@@ -29,16 +29,9 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-/// The preferences of the preferences page, kept between two launches.
-// The preferences are declared once and read from anywhere, so the members
-// are static.
-// ignore: avoid_classes_with_only_static_members
 abstract final class PagePreferences {
-  /// How many times the button was tapped, never below zero.
   static final PreferenceInt taps = PreferenceInt(key: 'taps', min: 0);
 
-  /// The nickname the user typed, `null` until they type one, kept
-  /// encrypted with a key of its own.
   static final PreferenceStringOrNull nickname = PreferenceStringOrNull(
     key: 'nickname',
     encrypted: true,

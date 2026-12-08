@@ -55,75 +55,60 @@ Future<void> _pumpUntil({
 
 void main() {
   testWidgets('a job runs to the end', (tester) async {
-    // Arrange
     await _start(tester);
 
-    // Act
     await tester.tap(find.text('Count to 5'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
 
-    // Assert
     expect(find.text('Done: 1'), findsOneWidget);
     expect(find.text('Pending: 0'), findsOneWidget);
   });
 
   testWidgets('a unique key keeps one job for two taps', (tester) async {
-    // Arrange
     await _start(tester);
 
-    // Act
     await tester.tap(find.text('Count to 5, once'));
     await tester.tap(find.text('Count to 5, once'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
 
-    // Assert
     expect(find.text('Done: 1'), findsOneWidget);
   });
 
   testWidgets('a failed attempt is tried again after its wait', (tester) async {
-    // Arrange
     await _start(tester);
     await tester.tap(find.text('Count to 3 after a failure'));
     await tester.pump();
     await tester.pump();
     final waiting = find.text('Pending: 1').evaluate().length;
 
-    // Act
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
 
-    // Assert
     expect(waiting, 1);
     expect(find.text('Done: 1'), findsOneWidget);
   });
 
   testWidgets('a job due later waits for its time', (tester) async {
-    // Arrange
     await _start(tester);
     await tester.tap(find.text('Count to 3 in 10 seconds'));
     await tester.pump(const Duration(seconds: 5));
     final early = find.text('Done: 0').evaluate().length;
 
-    // Act
     await tester.pump(const Duration(seconds: 6));
     await tester.pump();
 
-    // Assert
     expect(early, 1);
     expect(find.text('Done: 1'), findsOneWidget);
   });
 
   testWidgets('a job that computes runs in a worker', (tester) async {
-    // Arrange
     await _start(tester);
 
-    // Act
     await tester.tap(find.text('Hash 8 MB in the background'));
     await _pumpUntil(tester: tester, finder: find.text('Done: 1'));
 
-    // Assert
     expect(find.text('Done: 1'), findsOneWidget);
   });
 }

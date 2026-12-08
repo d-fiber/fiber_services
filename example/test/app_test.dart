@@ -36,17 +36,14 @@ void main() {
   testWidgets('the app shows the services and changes the theme', (
     tester,
   ) async {
-    // Arrange
     await tester.runAsync(startServices);
     addTearDown(() => tester.runAsync(stopServices));
     await tester.pumpWidget(const ExampleApp());
 
-    // Act
     await tester.tap(find.text('Theme: system'));
     await tester.runAsync(pumpEventQueue);
     await tester.pumpAndSettle();
 
-    // Assert
     expect(find.textContaining('stranger'), findsOneWidget);
     expect(find.text('Launch 1'), findsOneWidget);
     expect(find.text('Theme: light'), findsOneWidget);

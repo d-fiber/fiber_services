@@ -31,14 +31,10 @@ import 'dart:async';
 
 import 'package:fiber_services/fiber_services.dart';
 
-/// The time of the device, refreshed every second.
 abstract interface class ClockService {
-  /// The current time, and each new second after it.
   Observable<DateTime> get now;
 }
 
-/// The [ClockService] that starts a timer in `init()` and stops it in
-/// `dispose()`.
 @Service()
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
   final ObservableObject<DateTime> _now = ObservableObject(
@@ -49,7 +45,6 @@ final class ClockServiceImpl extends ServiceImpl implements ClockService {
   @override
   Observable<DateTime> get now => _now.asObservable();
 
-  /// Ticks every second from now on.
   @override
   Future<void> init() async {
     _timer = Timer.periodic(
@@ -58,7 +53,6 @@ final class ClockServiceImpl extends ServiceImpl implements ClockService {
     );
   }
 
-  /// Stops the timer, and ends [now].
   @override
   Future<void> dispose() async {
     _timer?.cancel();

@@ -31,9 +31,6 @@ import 'package:fiber_services_example/gen/services.g.dart';
 import 'package:fiber_services_example/src/example_app.dart';
 import 'package:flutter/widgets.dart';
 
-/// Starts the database, the logs, the analytics, the preferences and the
-/// services, then shows the app, which reads them all without declaring
-/// anything else.
 Future<void> main() async {
   await FiberServices.initialize();
   runApp(const ExampleApp());

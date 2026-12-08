@@ -32,10 +32,7 @@ import 'package:fiber_services_example/src/device/read_once_line.dart';
 import 'package:fiber_services_example/src/device/watched_line.dart';
 import 'package:flutter/material.dart';
 
-/// A page that watches the network, the battery and the thermal state, and
-/// reads the app and the hardware once, again at each tap on refresh.
 final class DeviceStatePage extends StatefulWidget {
-  /// Creates the page.
   const DeviceStatePage({super.key});
 
   @override

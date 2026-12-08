@@ -32,9 +32,7 @@ import 'package:fiber_services_example/src/jobs/count_job.dart';
 import 'package:fiber_services_example/src/jobs/hash_job.dart';
 import 'package:flutter/material.dart';
 
-/// The buttons that enqueue jobs, and the counts of the jobs by state.
 final class JobsPage extends StatelessWidget {
-  /// The page.
   const JobsPage({super.key});
 
   @override

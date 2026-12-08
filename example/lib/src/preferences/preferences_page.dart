@@ -32,10 +32,7 @@ import 'package:fiber_services_example/src/app_preferences.dart';
 import 'package:fiber_services_example/src/preferences/page_preferences.dart';
 import 'package:flutter/material.dart';
 
-/// A page that reads, writes and follows preferences: a count, an
-/// encrypted nickname and the theme of the app.
 final class PreferencesPage extends StatelessWidget {
-  /// The page.
   const PreferencesPage({super.key});
 
   @override

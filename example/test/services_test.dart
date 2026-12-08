@@ -48,72 +48,57 @@ void main() {
   tearDown(stopServices);
 
   test('initialize starts the services behind their getters', () async {
-    // Arrange
     final storage = MemoryPreferencesStorage();
 
-    // Act
     await startServices(storage);
 
-    // Assert
     expect(Services.stats.launchCounter.count, 1);
     expect(Services.greeting.message, contains('stranger'));
     expect(Services.greeting, same(Services.greeting));
   });
 
   test('the greeting reads the clock its constructor asks for', () async {
-    // Arrange
     await Preferences.initialize(storage: MemoryPreferencesStorage());
     await AppPreferences.name.set('Ada');
     final greeting = GreetingServiceImpl(_MorningClock());
 
-    // Act
     final text = greeting.message;
 
-    // Assert
     expect(text, 'Good morning, Ada.');
   });
 
   test('dispose releases the services', () async {
-    // Arrange
     await startServices();
     var isClosed = false;
     Services.clock.now.stream.listen(null, onDone: () => isClosed = true);
 
-    // Act
     await Services.dispose();
     await pumpEventQueue();
 
-    // Assert
     expect(isClosed, isTrue);
     expect(() => Services.clock, throwsA(isA<ServicesNotInitializedError>()));
   });
 
   test('the launch count is kept from one launch to the next', () async {
-    // Arrange
     final storage = MemoryPreferencesStorage();
     await startServices(storage);
     await stopServices();
 
-    // Act
     await startServices(storage);
 
-    // Assert
     expect(Services.stats.launchCounter.count, 2);
   });
 
   test('preferences are read, written and watched', () async {
-    // Arrange
     await startServices();
     final themes = <ThemeMode>[];
     AppPreferences.theme.stream.listen(themes.add);
 
-    // Act
     await AppPreferences.name.set('Ada');
     await AppPreferences.excited.update((excited) => !excited);
     await AppPreferences.theme.set(ThemeMode.light);
     await pumpEventQueue();
 
-    // Assert
     expect(AppPreferences.name.value, 'Ada');
     expect(AppPreferences.excited.value, isTrue);
     expect(themes, [ThemeMode.system, ThemeMode.light]);

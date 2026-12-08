@@ -21,7 +21,7 @@ A Fiber project is a small monorepo with two packages:
 - `services/`, a Dart package that holds your `@Service` classes and the generated `lib/gen/services.g.dart`. It depends on `fiber_services` and nothing else.
 - `app/`, the Flutter app. It depends on `fiber_app` and on `../services`.
 
-The app reads `Services` and `FiberServices` from `package:services/gen/services.g.dart`, or from the library of the services package when it exports the generated file, as the [example](../../example/services/README.md) does in `lib/services.dart`.
+The app reads `Services` and `FiberServices` from `package:services/gen/services.g.dart`, or from the library of the services package when it exports the generated file, as the [example](../../example/services) does in `lib/services.dart`.
 
 ### services/pubspec.yaml
 
@@ -215,7 +215,7 @@ The type of one row is left out on purpose: its name would clash with the `Row` 
 
 ## service_core
 
-service_core, the services built from their classes, the device, the jobs and the preferences, is part of `fiber_services`, in `lib/src` (see [Layout](#layout)), and its builders are those of `lib/builder.dart`, declared in `build.yaml` as `fiber_services|services`, `fiber_services|locator` and `fiber_services|jobs`. The device is read by the native code of this package, the `daemon` group of `android/`, `darwin/`, `windows/` and `linux/` (see [Native code](#native-code)): `fiber_services` is the one Flutter plugin of Fiber. The tables of the jobs and of the preferences are the modules `jobs` and `preferences` of `fiber_database:tables`, generated in `lib/gen/database.jobs.tables.g.dart` and `lib/gen/database.preferences.tables.g.dart`, with their history in `lib/gen/database.jobs.schema.g.dart` and `lib/gen/database.preferences.schema.g.dart`. The guide is [doc/service_core.md](doc/service_core.md), and its history before the move [doc/service_core_changelog.md](doc/service_core_changelog.md). A small app that shows it, with a page of the device, of the jobs and of the preferences, runs in [example](example/README.md) on Android, iOS, macOS, Windows and Linux.
+service_core, the services built from their classes, the device, the jobs and the preferences, is part of `fiber_services`, in `lib/src` (see [Layout](#layout)), and its builders are those of `lib/builder.dart`, declared in `build.yaml` as `fiber_services|services`, `fiber_services|locator` and `fiber_services|jobs`. The device is read by the native code of this package, the `daemon` group of `android/`, `darwin/`, `windows/` and `linux/` (see [Native code](#native-code)): `fiber_services` is the one Flutter plugin of Fiber. The tables of the jobs and of the preferences are the modules `jobs` and `preferences` of `fiber_database:tables`, generated in `lib/gen/database.jobs.tables.g.dart` and `lib/gen/database.preferences.tables.g.dart`, with their history in `lib/gen/database.jobs.schema.g.dart` and `lib/gen/database.preferences.schema.g.dart`. The guide is [doc/service_core.md](doc/service_core.md), and its history before the move [doc/service_core_changelog.md](doc/service_core_changelog.md). A small app that shows it, with a page of the device, of the jobs and of the preferences, runs in [example](example) on Android, iOS, macOS, Windows and Linux; `flutter test integration_test` there reads the real device.
 
 ## The generated files
 
@@ -323,7 +323,7 @@ The app itself only sees the writing of logan, through `fiber_app`. A test of th
 
 If you call `FiberServices.initialize` yourself, `testing.dart` has every piece: `openInMemoryDatabase()` for `database`, `MemoryKeyStore()` for `keys`, `MemoryPreferencesStorage()` for `preferences`, and `LoganDeviceSource.none()` and `AnalytikaDeviceSource.none()` for the devices.
 
-The [example](../../example/services/README.md) at the root of the repository is a services package tested this way, and its [app](../../example/app/README.md) starts it in widget tests and puts fakes in place with `Services.register`.
+The [example](../../example/services) at the root of the repository is a services package tested this way, and its [app](../../example/app) starts it in widget tests and puts fakes in place with `Services.register`.
 
 ## FAQ
 

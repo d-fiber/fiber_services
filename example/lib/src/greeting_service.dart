@@ -31,21 +31,14 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services_example/src/app_preferences.dart';
 import 'package:fiber_services_example/src/clock_service.dart';
 
-/// Greets the user by the name kept in the preferences.
 abstract interface class GreetingService {
-  /// A greeting for the time of day, such as `Good morning, Ada.`.
   String get message;
 }
 
-/// The [GreetingService] that reads the hour from the [ClockService] its
-/// constructor asks for.
-///
-/// It is lazy: it is created the first time `Services.greeting` is read.
 @Service(lazy: true)
 final class GreetingServiceImpl extends ServiceImpl implements GreetingService {
   final ClockService _clock;
 
-  /// A greeting that reads the hour from [_clock].
   const GreetingServiceImpl(this._clock);
 
   @override

@@ -47,41 +47,32 @@ void main() {
   Widget page() => const MaterialApp(home: PreferencesPage());
 
   testWidgets('a tap is counted and kept', (tester) async {
-    // Arrange
     await tester.pumpWidget(page());
 
-    // Act
     await tester.tap(find.text('Tap'));
     await tester.pumpAndSettle();
 
-    // Assert
     expect(find.text('Tapped 1 times'), findsOneWidget);
     expect(PagePreferences.taps.isStored, isTrue);
   });
 
   testWidgets('a nickname typed is shown, and kept encrypted', (tester) async {
-    // Arrange
     await tester.pumpWidget(page());
 
-    // Act
     await tester.enterText(find.byType(TextField), 'Ada');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    // Assert
     expect(find.text('Hello, Ada'), findsOneWidget);
     expect(storage.values['nickname'], isNot(contains('"Ada"')));
   });
 
   testWidgets('the theme button moves to the next theme', (tester) async {
-    // Arrange
     await tester.pumpWidget(page());
 
-    // Act
     await tester.tap(find.text('Theme: system'));
     await tester.pumpAndSettle();
 
-    // Assert
     expect(find.text('Theme: light'), findsOneWidget);
     expect(AppPreferences.theme.value, ThemeMode.light);
   });
@@ -89,15 +80,12 @@ void main() {
   testWidgets('forgetting every preference brings back the defaults', (
     tester,
   ) async {
-    // Arrange
     await PagePreferences.taps.set(4);
     await tester.pumpWidget(page());
 
-    // Act
     await tester.tap(find.text('Forget every preference'));
     await tester.pumpAndSettle();
 
-    // Assert
     expect(find.text('Tapped 0 times'), findsOneWidget);
     expect(storage.values, isEmpty);
   });

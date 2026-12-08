@@ -31,16 +31,12 @@ import 'dart:typed_data';
 
 import 'package:fiber_services/fiber_services.dart';
 
-/// A job that keeps the processor busy: it hashes [megabytes] of data in
-/// the background, so that the screen goes on scrolling while it computes.
 @Job.background('hash')
 final class HashJob extends JobTask {
-  /// How much data it hashes, in megabytes.
   final int megabytes;
   static const int _fnvPrime = 0x01000193;
   static const int _fnvOffset = 0x811c9dc5;
 
-  /// A job hashing [megabytes] of data.
   const HashJob(this.megabytes);
 
   @override

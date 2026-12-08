@@ -30,14 +30,11 @@
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services_example/gen/services.g.dart';
 
-/// Loads the preferences from [storage], in memory, then starts the
-/// services, as `FiberServices.initialize()` does without the database.
 Future<void> startServices([PreferencesStorage? storage]) async {
   await Preferences.initialize(storage: storage ?? MemoryPreferencesStorage());
   await Services.initialize();
 }
 
-/// Releases the services, then the preferences.
 Future<void> stopServices() async {
   await Services.dispose();
   await Preferences.dispose();

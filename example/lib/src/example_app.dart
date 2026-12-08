@@ -34,10 +34,7 @@ import 'package:fiber_services_example/src/jobs/jobs_page.dart';
 import 'package:fiber_services_example/src/preferences/preferences_page.dart';
 import 'package:flutter/material.dart';
 
-/// One screen that reads the services and writes the preferences, and opens
-/// the pages of the device, of the jobs and of the preferences.
 final class ExampleApp extends StatelessWidget {
-  /// The app, once `FiberServices.initialize()` started the services.
   const ExampleApp({super.key});
 
   @override

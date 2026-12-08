@@ -29,22 +29,14 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-/// A job that counts to [target], one step at a time, fails its first
-/// attempt when [failsOnce], to show a retry, and is kept unique when
-/// [isUnique], to show a key.
 @Job('count')
 final class CountJob extends JobTask {
-  /// The number it counts to.
   final int target;
 
-  /// Whether its first attempt throws.
   final bool failsOnce;
 
-  /// Whether a second job counting to [target] joins the first one while
-  /// it is queued or running.
   final bool isUnique;
 
-  /// A job counting to [target].
   const CountJob({
     required this.target,
     this.failsOnce = false,

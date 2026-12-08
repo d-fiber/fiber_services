@@ -30,27 +30,19 @@
 import 'package:fiber_services/fiber_services.dart';
 import 'package:flutter/material.dart';
 
-/// The preferences of the example, kept between two launches.
-// The preferences are declared once and read from anywhere, so the members
-// are static.
-// ignore: avoid_classes_with_only_static_members
 abstract final class AppPreferences {
-  /// The name of the user, `null` until they type one.
   static final PreferenceStringOrNull name = PreferenceStringOrNull(
     key: 'name',
   );
 
-  /// Whether the greeting ends with an exclamation mark.
   static final PreferenceBoolean excited = PreferenceBoolean(key: 'excited');
 
-  /// The theme the user chose, the one of the phone until then.
   static final PreferenceEnumeration<ThemeMode> theme = PreferenceEnumeration(
     key: 'theme',
     defaultValue: ThemeMode.system,
     values: ThemeMode.values,
   );
 
-  /// How many times the app started.
   static final PreferenceInt launchCount = PreferenceInt(
     key: 'launch_count',
     min: 0,

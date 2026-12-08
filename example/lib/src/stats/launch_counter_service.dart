@@ -30,15 +30,10 @@
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services_example/src/app_preferences.dart';
 
-/// How many times the app started.
 abstract interface class LaunchCounterService {
-  /// The number of launches, this one included.
   int get count;
 }
 
-/// The [LaunchCounterService] that counts this launch in its `init()`.
-///
-/// Its file is in `stats/`, so it is read as `Services.stats.launchCounter`.
 @Service()
 final class LaunchCounterServiceImpl extends ServiceImpl
     implements LaunchCounterService {
@@ -47,7 +42,6 @@ final class LaunchCounterServiceImpl extends ServiceImpl
   @override
   int get count => _count;
 
-  /// Adds this launch to [AppPreferences.launchCount], and keeps the total.
   @override
   Future<void> init() async {
     await AppPreferences.launchCount.update((count) => count + 1);

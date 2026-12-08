@@ -64,14 +64,11 @@ void main() {
   tearDown(() => Daemon.instance.debugOverride(null));
 
   testWidgets('shows the watched parts', (tester) async {
-    // Arrange
     const page = MaterialApp(home: DeviceStatePage());
 
-    // Act
     await tester.pumpWidget(page);
     await tester.pump();
 
-    // Assert
     expect(find.text('Network: wifi, online: true'), findsOneWidget);
     expect(
       find.text('Battery: discharging, 42 %, power saving: true'),
@@ -81,26 +78,20 @@ void main() {
   });
 
   testWidgets('shows the parts read once', (tester) async {
-    // Arrange
     const page = MaterialApp(home: DeviceStatePage());
 
-    // Act
     await tester.pumpWidget(page);
     await tester.pump();
 
-    // Assert
     expect(find.text('App: Demo 1.2.3+4'), findsOneWidget);
     expect(find.text('Device: Google Pixel 8, Android 14'), findsOneWidget);
   });
 
   testWidgets('shows the last value known on the first frame', (tester) async {
-    // Arrange
     const page = MaterialApp(home: DeviceStatePage());
 
-    // Act
     await tester.pumpWidget(page);
 
-    // Assert
     expect(find.text('Network: wifi, online: true'), findsOneWidget);
     expect(find.text('Thermal: fair'), findsOneWidget);
   });
