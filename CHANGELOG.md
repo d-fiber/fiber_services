@@ -1,7 +1,7 @@
 ## Unreleased
 
 - **Breaking**, through `fiber_observable`: `ObservableValue` is no longer exported and `ObservableNullable` is gone. Hold a value in its typed class, `ObservableBoolean`, `ObservableInt`, `ObservableObject<T>`..., or its `OrNull` variant, such as `ObservableObjectOrNull<T>` for `ObservableNullable<T>`; `map`, `combineWith`, `Combined` and `select` give a read-only `ObservableDerived`.
-- **Breaking**: the `json` builder follows `fiber_json`, which writes the `@Json` models of a services package into one file, `lib/gen/json.g.dart`, as the extensions `<Model>Json`, rather than a part next to each model. A model drops its `part`, its `fromJson` factory and its `toJson`, and callers write `TaskJson.fromJson(json)` after importing the generated file; the steps are in the CHANGELOG of `fiber_json`.
+- **Breaking**: the `json` builder follows `fiber_json`, which writes the part of a file of `@Json` models under `lib/gen/json/`, in the same tree as `lib/`, rather than next to it: `lib/src/task.dart` declares `part '../gen/json/src/task.g.dart';` instead of `part 'task.g.dart';`. Nothing else of a model or of its callers changes; the steps are in the CHANGELOG of `fiber_json`.
 - Depends on `fiber_log`, in `packages/core/log`, the new name of `fiber_logan`, and re-exports `package:fiber_log/logan.dart`: the same names, `Logan`, `LogTag`, `LogWriter` and `LoganOptions` included, so a service changes nothing. The jobs builder recognizes `Logan` from `package:fiber_log/`.
 - Internal: the `fix` executable takes the shared lint rules from `fiber_lint_foundation`, in `packages/lint`, the new name of `fiber_common_lints`. `dart run fiber_services:fix` does not change.
 - The links to database follow its move to `packages/database`.
