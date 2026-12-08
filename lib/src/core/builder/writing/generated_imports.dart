@@ -1,0 +1,122 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:fiber_services/src/core/builder/model/service_spec.dart';
+import 'package:fiber_services/src/core/builder/model/type_reference.dart';
+import 'package:fiber_services/src/core/builder/writing/generated_name_error.dart';
+
+/// The imports of the generated file that come from `fiber_services` and
+/// Flutter, each one limited to the names the generated code writes, so
+/// that a type of the app never meets another type of the same name.
+const Map<String, List<String>> _ownImports = {
+  'package:flutter/foundation.dart': ['visibleForTesting'],
+  'package:fiber_services/fiber_services.dart': [
+    'AnalytikaDeviceSource',
+    'AnalytikaOptions',
+    'AnalytikaSender',
+    'CommonDatabase',
+    'DatabaseKeyStore',
+    'JobRegistry',
+    'JobsOptions',
+    'LoganDeviceSource',
+    'LoganOptions',
+    'Observable',
+    'PreferencesStorage',
+    'ServiceAlreadyRegisteredError',
+    'ServiceNotRegistrableError',
+    'ServicesNotInitializedError',
+  ],
+  'package:fiber_services/src/core/scope/service_scope.dart': [
+    'CreatedService',
+    'ServiceDispose',
+    'ServiceScope',
+    'ServiceSlot',
+  ],
+  'package:fiber_services/src/core/startup/services_startup.dart': [
+    'ServicesStartup',
+  ],
+};
+
+/// The owner of the names the generated code declares itself.
+const String _generatedCode = 'the generated code';
+
+/// The import directives of the generated file, sorted: the libraries of
+/// `fiber_services` and Flutter with the names it writes, then every library
+/// that declares a type of [services], then the library of [jobs], the
+/// registry of the jobs, when there is one.
+///
+/// [classNames] are the classes the generated file declares, which no type
+/// can be named after either.
+///
+/// Throws a [SharedJobRegistryNameError] or a [SharedTypeNameError] when
+/// two of those types, or one of them and a name the generated code
+/// imports or declares, share a name: the generated code could not tell
+/// them apart.
+List<String> importDirectivesOf({
+  required List<ServiceSpec> services,
+  required Iterable<String> classNames,
+  required TypeReference? jobs,
+}) {
+  final owners = <String, String>{
+    for (final MapEntry(key: library, value: names) in _ownImports.entries)
+      for (final name in names) name: library,
+    for (final name in ['Services', 'FiberServices', ...classNames])
+      name: _generatedCode,
+  };
+  if (jobs != null) {
+    final owner = owners.putIfAbsent(jobs.name, () => jobs.libraryUri);
+    if (owner != jobs.libraryUri) {
+      throw SharedJobRegistryNameError(jobs: jobs, owner: owner);
+    }
+  }
+  final libraries = <String>{};
+  for (final service in services) {
+    for (final reference in service.references) {
+      final owner = owners.putIfAbsent(
+        reference.name,
+        () => reference.libraryUri,
+      );
+      if (owner != reference.libraryUri) {
+        throw SharedTypeNameError(
+          service: service,
+          reference: reference,
+          owner: owner,
+        );
+      }
+      libraries.add(reference.libraryUri);
+    }
+  }
+  return [
+    for (final MapEntry(key: library, value: names) in _ownImports.entries)
+      "import '$library' show ${names.join(', ')};",
+    for (final library in libraries)
+      if (!_ownImports.containsKey(library)) "import '$library';",
+    if (jobs != null) "import '${jobs.libraryUri}' show ${jobs.name};",
+  ]..sort();
+}

@@ -1,0 +1,81 @@
+#ifndef PIGEON_BATTERY_G_H_
+#define PIGEON_BATTERY_G_H_
+
+#include <flutter_linux/flutter_linux.h>
+
+G_BEGIN_DECLS
+
+typedef enum {
+  DAEMON_BATTERY_STATE_MESSAGE_UNKNOWN = 0,
+  DAEMON_BATTERY_STATE_MESSAGE_NO_BATTERY = 1,
+  DAEMON_BATTERY_STATE_MESSAGE_CHARGING = 2,
+  DAEMON_BATTERY_STATE_MESSAGE_DISCHARGING = 3,
+  DAEMON_BATTERY_STATE_MESSAGE_FULL = 4,
+  DAEMON_BATTERY_STATE_MESSAGE_NOT_CHARGING = 5
+} DaemonBatteryBatteryStateMessage;
+
+G_DECLARE_FINAL_TYPE(DaemonBatteryBatteryMessage, daemon_battery_battery_message, DAEMON_BATTERY, BATTERY_MESSAGE, GObject)
+
+DaemonBatteryBatteryMessage* daemon_battery_battery_message_new(int64_t* level, DaemonBatteryBatteryStateMessage state, gboolean is_power_saving);
+
+int64_t* daemon_battery_battery_message_get_level(DaemonBatteryBatteryMessage* object);
+
+DaemonBatteryBatteryStateMessage daemon_battery_battery_message_get_state(DaemonBatteryBatteryMessage* object);
+
+gboolean daemon_battery_battery_message_get_is_power_saving(DaemonBatteryBatteryMessage* object);
+
+gboolean daemon_battery_battery_message_equals(DaemonBatteryBatteryMessage* a, DaemonBatteryBatteryMessage* b);
+
+guint daemon_battery_battery_message_hash(DaemonBatteryBatteryMessage* object);
+
+gchar* daemon_battery_battery_message_to_string(DaemonBatteryBatteryMessage* object);
+
+G_DECLARE_FINAL_TYPE(DaemonBatteryMessageCodec, daemon_battery_message_codec, DAEMON_BATTERY, MESSAGE_CODEC, FlStandardMessageCodec)
+
+extern const int daemon_battery_battery_state_message_type_id;
+extern const int daemon_battery_battery_message_type_id;
+
+G_DECLARE_FINAL_TYPE(DaemonBatteryBatteryHostApi, daemon_battery_battery_host_api, DAEMON_BATTERY, BATTERY_HOST_API, GObject)
+
+G_DECLARE_FINAL_TYPE(DaemonBatteryBatteryHostApiReadResponse, daemon_battery_battery_host_api_read_response, DAEMON_BATTERY, BATTERY_HOST_API_READ_RESPONSE, GObject)
+
+DaemonBatteryBatteryHostApiReadResponse* daemon_battery_battery_host_api_read_response_new(DaemonBatteryBatteryMessage* return_value);
+
+DaemonBatteryBatteryHostApiReadResponse* daemon_battery_battery_host_api_read_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(DaemonBatteryBatteryHostApiListenResponse, daemon_battery_battery_host_api_listen_response, DAEMON_BATTERY, BATTERY_HOST_API_LISTEN_RESPONSE, GObject)
+
+DaemonBatteryBatteryHostApiListenResponse* daemon_battery_battery_host_api_listen_response_new(DaemonBatteryBatteryMessage* return_value);
+
+DaemonBatteryBatteryHostApiListenResponse* daemon_battery_battery_host_api_listen_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+typedef struct {
+  DaemonBatteryBatteryHostApiReadResponse* (*read)(gpointer user_data);
+  DaemonBatteryBatteryHostApiListenResponse* (*listen)(gboolean is_listening, gpointer user_data);
+} DaemonBatteryBatteryHostApiVTable;
+
+void daemon_battery_battery_host_api_set_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix, const DaemonBatteryBatteryHostApiVTable* vtable, gpointer user_data, GDestroyNotify user_data_free_func);
+
+void daemon_battery_battery_host_api_clear_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix);
+
+G_DECLARE_FINAL_TYPE(DaemonBatteryBatteryFlutterApiChangedResponse, daemon_battery_battery_flutter_api_changed_response, DAEMON_BATTERY, BATTERY_FLUTTER_API_CHANGED_RESPONSE, GObject)
+
+gboolean daemon_battery_battery_flutter_api_changed_response_is_error(DaemonBatteryBatteryFlutterApiChangedResponse* response);
+
+const gchar* daemon_battery_battery_flutter_api_changed_response_get_error_code(DaemonBatteryBatteryFlutterApiChangedResponse* response);
+
+const gchar* daemon_battery_battery_flutter_api_changed_response_get_error_message(DaemonBatteryBatteryFlutterApiChangedResponse* response);
+
+FlValue* daemon_battery_battery_flutter_api_changed_response_get_error_details(DaemonBatteryBatteryFlutterApiChangedResponse* response);
+
+G_DECLARE_FINAL_TYPE(DaemonBatteryBatteryFlutterApi, daemon_battery_battery_flutter_api, DAEMON_BATTERY, BATTERY_FLUTTER_API, GObject)
+
+DaemonBatteryBatteryFlutterApi* daemon_battery_battery_flutter_api_new(FlBinaryMessenger* messenger, const gchar* suffix);
+
+void daemon_battery_battery_flutter_api_changed(DaemonBatteryBatteryFlutterApi* api, DaemonBatteryBatteryMessage* value, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+
+DaemonBatteryBatteryFlutterApiChangedResponse* daemon_battery_battery_flutter_api_changed_finish(DaemonBatteryBatteryFlutterApi* api, GAsyncResult* result, GError** error);
+
+G_END_DECLS
+
+#endif

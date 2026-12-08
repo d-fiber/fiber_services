@@ -14,23 +14,34 @@ builders:
     build_to: source
     runs_before: ["fiber_services|services"]
   jobs:
-    import: "package:fiber_service_core/builder.dart"
+    import: "package:fiber_services/builder.dart"
     builder_factories: ["jobsBuilder"]
     build_extensions: {"$lib$": ["gen/jobs.g.dart"]}
     auto_apply: dependents
     build_to: source
     runs_before: ["fiber_services|locator"]
   services:
-    import: "package:fiber_service_core/builder.dart"
+    import: "package:fiber_services/builder.dart"
     builder_factories: ["serviceCollector"]
     build_extensions: {".dart": [".service.json"]}
     auto_apply: dependents
     build_to: cache
     runs_before: ["fiber_services|locator"]
   locator:
-    import: "package:fiber_service_core/builder.dart"
+    import: "package:fiber_services/builder.dart"
     builder_factories: ["servicesBuilder"]
     build_extensions: {"$lib$": ["gen/services.g.dart"]}
     required_inputs: [".service.json"]
     auto_apply: dependents
     build_to: source
+
+targets:
+  $default:
+    builders:
+      fiber_json:json:
+        enabled: false
+      fiber_database:tables:
+        options:
+          modules:
+            jobs: lib/src/core/jobs/
+            preferences: lib/src/core/preferences/

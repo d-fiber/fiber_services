@@ -1,0 +1,296 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:analyzer/dart/analysis/analysis_context.dart';
+import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
+import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/diagnostic/diagnostic.dart';
+import 'package:fiber_services/src/core/builder/model/service_spec.dart';
+import 'package:fiber_services/src/core/builder/reading/service_reader.dart';
+import 'package:fiber_services/src/core/builder/writing/services_writer.dart';
+import 'package:path/path.dart' as p;
+import 'package:source_gen/source_gen.dart';
+
+/// What the builder made of the files of one scenario.
+final class BuildOutcome {
+  /// The services the first pass read, empty when it stopped.
+  final List<ServiceSpec> services;
+
+  /// The message the build stopped with, `null` when it went through.
+  final String? error;
+
+  /// The generated `services.g.dart`, `null` when the build stopped or
+  /// found no service.
+  final String? code;
+
+  /// The compile errors of the generated file and of the usage file.
+  final List<String> compileErrors;
+
+  /// The outcome of a build that stopped with [error], or wrote [code]
+  /// whose compile errors are [compileErrors].
+  const BuildOutcome({
+    required this.services,
+    required this.error,
+    required this.code,
+    required this.compileErrors,
+  });
+
+  @override
+  String toString() =>
+      'error: $error\ncompile errors: ${compileErrors.join('\n')}\n$code';
+}
+
+/// A package `app` on disk, resolved by the analyzer with the real
+/// `service_core` and Flutter, in which each scenario writes its
+/// services in a folder of its own and runs both passes of the builder on
+/// them, the services saved as JSON between the two as in a real build.
+final class ServiceFixture {
+  final String _root;
+  final AnalysisContext _context;
+
+  ServiceFixture._({required this._root, required this._context});
+
+  /// A new package in the temporary folder.
+  static Future<ServiceFixture> create() async {
+    final root = (await Directory.systemTemp.createTemp('services_fixture'))
+        .resolveSymbolicLinksSync();
+    final source = File('.dart_tool/package_config.json');
+    final json = jsonDecode(source.readAsStringSync()) as Map<String, Object?>;
+    final packages = [
+      for (final package in json['packages']! as List<Object?>)
+        _absolute(
+          package: package! as Map<String, Object?>,
+          config: source.absolute.uri,
+        ),
+      {'name': 'app', 'rootUri': '../', 'packageUri': 'lib/'},
+    ];
+    File(p.join(root, '.dart_tool', 'package_config.json'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode({'configVersion': 2, 'packages': packages}),
+      );
+    File(p.join(root, 'pubspec.yaml')).writeAsStringSync('name: app\n');
+    Directory(p.join(root, 'lib')).createSync();
+    final flutter = packages.firstWhere(
+      (package) => package['name'] == 'flutter',
+    );
+    final sdk = p.join(
+      p.fromUri(Uri.parse('${flutter['rootUri']}')),
+      '..',
+      '..',
+      'bin',
+      'cache',
+      'dart-sdk',
+    );
+    final collection = AnalysisContextCollection(
+      includedPaths: [root],
+      sdkPath: p.normalize(sdk),
+    );
+    return ServiceFixture._(root: root, context: collection.contextFor(root));
+  }
+
+  static Map<String, Object?> _absolute({
+    required Map<String, Object?> package,
+    required Uri config,
+  }) => {...package, 'rootUri': '${config.resolve('${package['rootUri']}')}'};
+
+  /// Deletes the package.
+  void dispose() => Directory(_root).deleteSync(recursive: true);
+
+  /// Writes [files] (paths relative to `lib/<scenario>/`) and runs the
+  /// builder on them, with `lib/<scenario>` as its root. [usage], when
+  /// given, is a library that uses the generated code, checked with it: it
+  /// imports `package:app/<scenario>/gen/services.g.dart`.
+  ///
+  /// [removed] lists files of an earlier build of the same scenario to
+  /// delete first, for a service deleted between two builds. [root], when
+  /// given, is the folder of the scenario the facades start from, in place
+  /// of the scenario itself.
+  Future<BuildOutcome> build({
+    required String scenario,
+    required Map<String, String> files,
+    String? usage,
+    List<String> removed = const [],
+    String? root,
+  }) async {
+    final folder = 'lib/$scenario';
+    for (final file in removed) {
+      final path = p.join(_root, folder, file);
+      File(path).deleteSync();
+      _context.changeFile(path);
+    }
+    for (final MapEntry(:key, :value) in files.entries) {
+      _write(relative: '$folder/$key', content: value);
+    }
+    await _context.applyPendingFileChanges();
+    final generated = p.join(_root, folder, 'gen', 'services.g.dart');
+    final usagePath = p.join(_root, folder, 'usage.dart');
+    try {
+      final services = await _readServices(
+        folder: folder,
+        root: root == null ? folder : '$folder/$root',
+      );
+      if (services.isEmpty) {
+        return BuildOutcome(
+          services: services,
+          error: null,
+          code: null,
+          compileErrors: const [],
+        );
+      }
+      final code = writeServices(services: services);
+      _write(relative: '$folder/gen/services.g.dart', content: code);
+      if (usage != null) {
+        _write(relative: '$folder/usage.dart', content: usage);
+      }
+      await _context.applyPendingFileChanges();
+      return BuildOutcome(
+        services: services,
+        error: null,
+        code: code,
+        compileErrors: [
+          ...await _errorsOf(generated),
+          if (usage != null) ...await _errorsOf(usagePath),
+        ],
+      );
+    } on InvalidGenerationSourceError catch (error) {
+      return BuildOutcome(
+        services: const [],
+        error: error.message,
+        code: null,
+        compileErrors: const [],
+      );
+    }
+  }
+
+  /// The services of every library in [folder], read as the first pass
+  /// reads them with [root] as the root of the facades, saved to JSON and
+  /// read back as the second pass does, then sorted by class as the second
+  /// pass sorts them.
+  Future<List<ServiceSpec>> _readServices({
+    required String folder,
+    required String root,
+  }) async {
+    final reader = ServiceReader(root);
+    final services = <ServiceSpec>[];
+    final directory = Directory(p.join(_root, folder));
+    final paths = [
+      for (final entity in directory.listSync(recursive: true))
+        if (entity is File &&
+            entity.path.endsWith('.dart') &&
+            !entity.path.endsWith('.g.dart') &&
+            p.basename(entity.path) != 'usage.dart')
+          entity.path,
+    ]..sort();
+    for (final path in paths) {
+      if (!ServiceReader.mayDeclareService(File(path).readAsStringSync())) {
+        continue;
+      }
+      final result = await _context.currentSession.getResolvedLibrary(path);
+      if (result is! ResolvedLibraryResult) continue;
+      final relative = p.relative(path, from: _root);
+      final read = reader.servicesOf(library: result.element, path: relative);
+      final saved = jsonDecode(
+        jsonEncode([for (final service in read) service.toJson()]),
+      );
+      for (final json in saved as List<Object?>) {
+        services.add(ServiceSpec.fromJson(json! as Map<String, Object?>));
+      }
+    }
+    return services..sort((a, b) => a.className.compareTo(b.className));
+  }
+
+  String _write({required String relative, required String content}) {
+    final path = p.join(_root, relative);
+    File(path)
+      ..createSync(recursive: true)
+      ..writeAsStringSync(content);
+    _context.changeFile(path);
+    return path;
+  }
+
+  Future<List<String>> _errorsOf(String path) async {
+    final result = await _context.currentSession.getErrors(path);
+    if (result is! ErrorsResult) return ['$path: $result'];
+    return [
+      for (final diagnostic in result.diagnostics)
+        if (diagnostic.severity == Severity.error)
+          '${p.basename(path)}:${diagnostic.offset}: ${diagnostic.message}',
+    ];
+  }
+}
+
+/// A service file of a scenario: the import of `service_core` and of
+/// [imports], then [body].
+String serviceFile({required String body, List<String> imports = const []}) => [
+  "import 'package:fiber_services/fiber_services.dart';",
+  for (final import in imports) "import '$import';",
+  '',
+  body,
+].join('\n');
+
+/// A service [className] read as itself, annotated with [annotation]
+/// (`lazy: true`), whose constructor takes [parameters] (`this._clock`)
+/// and whose body declares [members].
+String simpleService({
+  required String className,
+  String annotation = '',
+  String parameters = '',
+  String members = '',
+  List<String> imports = const [],
+}) => serviceFile(
+  body:
+      '''
+@Service($annotation)
+final class $className extends ServiceImpl {
+  $className($parameters);
+
+  $members
+}
+''',
+  imports: imports,
+);
+
+/// A library of scenario [scenario] that runs [body] against its generated
+/// code, with [imports] of its own.
+String usageOf({
+  required String scenario,
+  required String body,
+  List<String> imports = const [],
+}) => [
+  "import 'package:app/$scenario/gen/services.g.dart';",
+  for (final import in imports) "import '$import';",
+  '',
+  'Future<void> use() async {',
+  body,
+  '}',
+].join('\n');

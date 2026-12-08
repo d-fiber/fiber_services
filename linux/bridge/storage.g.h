@@ -1,0 +1,69 @@
+#ifndef PIGEON_STORAGE_G_H_
+#define PIGEON_STORAGE_G_H_
+
+#include <flutter_linux/flutter_linux.h>
+
+G_BEGIN_DECLS
+
+G_DECLARE_FINAL_TYPE(DaemonStorageStorageMessage, daemon_storage_storage_message, DAEMON_STORAGE, STORAGE_MESSAGE, GObject)
+
+DaemonStorageStorageMessage* daemon_storage_storage_message_new(int64_t total_bytes, int64_t free_bytes);
+
+int64_t daemon_storage_storage_message_get_total_bytes(DaemonStorageStorageMessage* object);
+
+int64_t daemon_storage_storage_message_get_free_bytes(DaemonStorageStorageMessage* object);
+
+gboolean daemon_storage_storage_message_equals(DaemonStorageStorageMessage* a, DaemonStorageStorageMessage* b);
+
+guint daemon_storage_storage_message_hash(DaemonStorageStorageMessage* object);
+
+gchar* daemon_storage_storage_message_to_string(DaemonStorageStorageMessage* object);
+
+G_DECLARE_FINAL_TYPE(DaemonStorageMessageCodec, daemon_storage_message_codec, DAEMON_STORAGE, MESSAGE_CODEC, FlStandardMessageCodec)
+
+extern const int daemon_storage_storage_message_type_id;
+
+G_DECLARE_FINAL_TYPE(DaemonStorageStorageHostApi, daemon_storage_storage_host_api, DAEMON_STORAGE, STORAGE_HOST_API, GObject)
+
+G_DECLARE_FINAL_TYPE(DaemonStorageStorageHostApiReadResponse, daemon_storage_storage_host_api_read_response, DAEMON_STORAGE, STORAGE_HOST_API_READ_RESPONSE, GObject)
+
+DaemonStorageStorageHostApiReadResponse* daemon_storage_storage_host_api_read_response_new(DaemonStorageStorageMessage* return_value);
+
+DaemonStorageStorageHostApiReadResponse* daemon_storage_storage_host_api_read_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(DaemonStorageStorageHostApiListenResponse, daemon_storage_storage_host_api_listen_response, DAEMON_STORAGE, STORAGE_HOST_API_LISTEN_RESPONSE, GObject)
+
+DaemonStorageStorageHostApiListenResponse* daemon_storage_storage_host_api_listen_response_new(DaemonStorageStorageMessage* return_value);
+
+DaemonStorageStorageHostApiListenResponse* daemon_storage_storage_host_api_listen_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+typedef struct {
+  DaemonStorageStorageHostApiReadResponse* (*read)(gpointer user_data);
+  DaemonStorageStorageHostApiListenResponse* (*listen)(gboolean is_listening, gpointer user_data);
+} DaemonStorageStorageHostApiVTable;
+
+void daemon_storage_storage_host_api_set_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix, const DaemonStorageStorageHostApiVTable* vtable, gpointer user_data, GDestroyNotify user_data_free_func);
+
+void daemon_storage_storage_host_api_clear_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix);
+
+G_DECLARE_FINAL_TYPE(DaemonStorageStorageFlutterApiChangedResponse, daemon_storage_storage_flutter_api_changed_response, DAEMON_STORAGE, STORAGE_FLUTTER_API_CHANGED_RESPONSE, GObject)
+
+gboolean daemon_storage_storage_flutter_api_changed_response_is_error(DaemonStorageStorageFlutterApiChangedResponse* response);
+
+const gchar* daemon_storage_storage_flutter_api_changed_response_get_error_code(DaemonStorageStorageFlutterApiChangedResponse* response);
+
+const gchar* daemon_storage_storage_flutter_api_changed_response_get_error_message(DaemonStorageStorageFlutterApiChangedResponse* response);
+
+FlValue* daemon_storage_storage_flutter_api_changed_response_get_error_details(DaemonStorageStorageFlutterApiChangedResponse* response);
+
+G_DECLARE_FINAL_TYPE(DaemonStorageStorageFlutterApi, daemon_storage_storage_flutter_api, DAEMON_STORAGE, STORAGE_FLUTTER_API, GObject)
+
+DaemonStorageStorageFlutterApi* daemon_storage_storage_flutter_api_new(FlBinaryMessenger* messenger, const gchar* suffix);
+
+void daemon_storage_storage_flutter_api_changed(DaemonStorageStorageFlutterApi* api, DaemonStorageStorageMessage* value, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+
+DaemonStorageStorageFlutterApiChangedResponse* daemon_storage_storage_flutter_api_changed_finish(DaemonStorageStorageFlutterApi* api, GAsyncResult* result, GError** error);
+
+G_END_DECLS
+
+#endif

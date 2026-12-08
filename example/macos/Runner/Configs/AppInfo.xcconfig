@@ -1,0 +1,5 @@
+PRODUCT_NAME = daemon_example
+
+PRODUCT_BUNDLE_IDENTIFIER = dev.caleb.daemonExample
+
+PRODUCT_COPYRIGHT = Copyright © 2026 dev.caleb. All rights reserved.

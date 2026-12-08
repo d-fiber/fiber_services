@@ -1,0 +1,71 @@
+#ifndef PIGEON_WINDOW_G_H_
+#define PIGEON_WINDOW_G_H_
+
+#include <flutter_linux/flutter_linux.h>
+
+G_BEGIN_DECLS
+
+G_DECLARE_FINAL_TYPE(DaemonWindowWindowMessage, daemon_window_window_message, DAEMON_WINDOW, WINDOW_MESSAGE, GObject)
+
+DaemonWindowWindowMessage* daemon_window_window_message_new(gboolean is_maximized, gboolean is_fullscreen, gboolean is_minimized);
+
+gboolean daemon_window_window_message_get_is_maximized(DaemonWindowWindowMessage* object);
+
+gboolean daemon_window_window_message_get_is_fullscreen(DaemonWindowWindowMessage* object);
+
+gboolean daemon_window_window_message_get_is_minimized(DaemonWindowWindowMessage* object);
+
+gboolean daemon_window_window_message_equals(DaemonWindowWindowMessage* a, DaemonWindowWindowMessage* b);
+
+guint daemon_window_window_message_hash(DaemonWindowWindowMessage* object);
+
+gchar* daemon_window_window_message_to_string(DaemonWindowWindowMessage* object);
+
+G_DECLARE_FINAL_TYPE(DaemonWindowMessageCodec, daemon_window_message_codec, DAEMON_WINDOW, MESSAGE_CODEC, FlStandardMessageCodec)
+
+extern const int daemon_window_window_message_type_id;
+
+G_DECLARE_FINAL_TYPE(DaemonWindowWindowHostApi, daemon_window_window_host_api, DAEMON_WINDOW, WINDOW_HOST_API, GObject)
+
+G_DECLARE_FINAL_TYPE(DaemonWindowWindowHostApiReadResponse, daemon_window_window_host_api_read_response, DAEMON_WINDOW, WINDOW_HOST_API_READ_RESPONSE, GObject)
+
+DaemonWindowWindowHostApiReadResponse* daemon_window_window_host_api_read_response_new(DaemonWindowWindowMessage* return_value);
+
+DaemonWindowWindowHostApiReadResponse* daemon_window_window_host_api_read_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(DaemonWindowWindowHostApiListenResponse, daemon_window_window_host_api_listen_response, DAEMON_WINDOW, WINDOW_HOST_API_LISTEN_RESPONSE, GObject)
+
+DaemonWindowWindowHostApiListenResponse* daemon_window_window_host_api_listen_response_new(DaemonWindowWindowMessage* return_value);
+
+DaemonWindowWindowHostApiListenResponse* daemon_window_window_host_api_listen_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+typedef struct {
+  DaemonWindowWindowHostApiReadResponse* (*read)(gpointer user_data);
+  DaemonWindowWindowHostApiListenResponse* (*listen)(gboolean is_listening, gpointer user_data);
+} DaemonWindowWindowHostApiVTable;
+
+void daemon_window_window_host_api_set_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix, const DaemonWindowWindowHostApiVTable* vtable, gpointer user_data, GDestroyNotify user_data_free_func);
+
+void daemon_window_window_host_api_clear_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix);
+
+G_DECLARE_FINAL_TYPE(DaemonWindowWindowFlutterApiChangedResponse, daemon_window_window_flutter_api_changed_response, DAEMON_WINDOW, WINDOW_FLUTTER_API_CHANGED_RESPONSE, GObject)
+
+gboolean daemon_window_window_flutter_api_changed_response_is_error(DaemonWindowWindowFlutterApiChangedResponse* response);
+
+const gchar* daemon_window_window_flutter_api_changed_response_get_error_code(DaemonWindowWindowFlutterApiChangedResponse* response);
+
+const gchar* daemon_window_window_flutter_api_changed_response_get_error_message(DaemonWindowWindowFlutterApiChangedResponse* response);
+
+FlValue* daemon_window_window_flutter_api_changed_response_get_error_details(DaemonWindowWindowFlutterApiChangedResponse* response);
+
+G_DECLARE_FINAL_TYPE(DaemonWindowWindowFlutterApi, daemon_window_window_flutter_api, DAEMON_WINDOW, WINDOW_FLUTTER_API, GObject)
+
+DaemonWindowWindowFlutterApi* daemon_window_window_flutter_api_new(FlBinaryMessenger* messenger, const gchar* suffix);
+
+void daemon_window_window_flutter_api_changed(DaemonWindowWindowFlutterApi* api, DaemonWindowWindowMessage* value, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+
+DaemonWindowWindowFlutterApiChangedResponse* daemon_window_window_flutter_api_changed_finish(DaemonWindowWindowFlutterApi* api, GAsyncResult* result, GError** error);
+
+G_END_DECLS
+
+#endif

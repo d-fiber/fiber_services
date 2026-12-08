@@ -5,3 +5,10 @@
 .idea/
 *.iml
 .DS_Store
+*.class
+*.log
+*.swp
+.build/
+.swiftpm/
+/coverage/
+migrate_working_dir/

@@ -1,0 +1,116 @@
+#ifndef PIGEON_NETWORK_G_H_
+#define PIGEON_NETWORK_G_H_
+
+#include <flutter_linux/flutter_linux.h>
+
+G_BEGIN_DECLS
+
+typedef enum {
+  DAEMON_NETWORK_KIND_MESSAGE_NONE = 0,
+  DAEMON_NETWORK_KIND_MESSAGE_WIFI = 1,
+  DAEMON_NETWORK_KIND_MESSAGE_CELLULAR = 2,
+  DAEMON_NETWORK_KIND_MESSAGE_ETHERNET = 3,
+  DAEMON_NETWORK_KIND_MESSAGE_OTHER = 4
+} DaemonNetworkNetworkKindMessage;
+
+typedef enum {
+  DAEMON_NETWORK_REACHABILITY_MESSAGE_OFFLINE = 0,
+  DAEMON_NETWORK_REACHABILITY_MESSAGE_WAITING = 1,
+  DAEMON_NETWORK_REACHABILITY_MESSAGE_CAPTIVE = 2,
+  DAEMON_NETWORK_REACHABILITY_MESSAGE_DEGRADED = 3,
+  DAEMON_NETWORK_REACHABILITY_MESSAGE_ONLINE = 4
+} DaemonNetworkNetworkReachabilityMessage;
+
+G_DECLARE_FINAL_TYPE(DaemonNetworkNetworkMessage, daemon_network_network_message, DAEMON_NETWORK, NETWORK_MESSAGE, GObject)
+
+DaemonNetworkNetworkMessage* daemon_network_network_message_new(DaemonNetworkNetworkKindMessage* kind, DaemonNetworkNetworkReachabilityMessage reachability, int64_t transports, gboolean is_metered, gboolean is_constrained, int64_t* link_downstream_kbps);
+
+DaemonNetworkNetworkKindMessage* daemon_network_network_message_get_kind(DaemonNetworkNetworkMessage* object);
+
+DaemonNetworkNetworkReachabilityMessage daemon_network_network_message_get_reachability(DaemonNetworkNetworkMessage* object);
+
+int64_t daemon_network_network_message_get_transports(DaemonNetworkNetworkMessage* object);
+
+gboolean daemon_network_network_message_get_is_metered(DaemonNetworkNetworkMessage* object);
+
+gboolean daemon_network_network_message_get_is_constrained(DaemonNetworkNetworkMessage* object);
+
+int64_t* daemon_network_network_message_get_link_downstream_kbps(DaemonNetworkNetworkMessage* object);
+
+gboolean daemon_network_network_message_equals(DaemonNetworkNetworkMessage* a, DaemonNetworkNetworkMessage* b);
+
+guint daemon_network_network_message_hash(DaemonNetworkNetworkMessage* object);
+
+gchar* daemon_network_network_message_to_string(DaemonNetworkNetworkMessage* object);
+
+G_DECLARE_FINAL_TYPE(DaemonNetworkMessageCodec, daemon_network_message_codec, DAEMON_NETWORK, MESSAGE_CODEC, FlStandardMessageCodec)
+
+extern const int daemon_network_network_kind_message_type_id;
+extern const int daemon_network_network_reachability_message_type_id;
+extern const int daemon_network_network_message_type_id;
+
+G_DECLARE_FINAL_TYPE(DaemonNetworkNetworkHostApi, daemon_network_network_host_api, DAEMON_NETWORK, NETWORK_HOST_API, GObject)
+
+G_DECLARE_FINAL_TYPE(DaemonNetworkNetworkHostApiResponseHandle, daemon_network_network_host_api_response_handle, DAEMON_NETWORK, NETWORK_HOST_API_RESPONSE_HANDLE, GObject)
+
+G_DECLARE_FINAL_TYPE(DaemonNetworkNetworkHostApiReadResponse, daemon_network_network_host_api_read_response, DAEMON_NETWORK, NETWORK_HOST_API_READ_RESPONSE, GObject)
+
+DaemonNetworkNetworkHostApiReadResponse* daemon_network_network_host_api_read_response_new(DaemonNetworkNetworkMessage* return_value);
+
+DaemonNetworkNetworkHostApiReadResponse* daemon_network_network_host_api_read_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(DaemonNetworkNetworkHostApiListenResponse, daemon_network_network_host_api_listen_response, DAEMON_NETWORK, NETWORK_HOST_API_LISTEN_RESPONSE, GObject)
+
+DaemonNetworkNetworkHostApiListenResponse* daemon_network_network_host_api_listen_response_new(DaemonNetworkNetworkMessage* return_value);
+
+DaemonNetworkNetworkHostApiListenResponse* daemon_network_network_host_api_listen_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(DaemonNetworkNetworkHostApiSetProbeUrlResponse, daemon_network_network_host_api_set_probe_url_response, DAEMON_NETWORK, NETWORK_HOST_API_SET_PROBE_URL_RESPONSE, GObject)
+
+DaemonNetworkNetworkHostApiSetProbeUrlResponse* daemon_network_network_host_api_set_probe_url_response_new();
+
+DaemonNetworkNetworkHostApiSetProbeUrlResponse* daemon_network_network_host_api_set_probe_url_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(DaemonNetworkNetworkHostApiConfirmResponse, daemon_network_network_host_api_confirm_response, DAEMON_NETWORK, NETWORK_HOST_API_CONFIRM_RESPONSE, GObject)
+
+DaemonNetworkNetworkHostApiConfirmResponse* daemon_network_network_host_api_confirm_response_new();
+
+DaemonNetworkNetworkHostApiConfirmResponse* daemon_network_network_host_api_confirm_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+typedef struct {
+  DaemonNetworkNetworkHostApiReadResponse* (*read)(gpointer user_data);
+  DaemonNetworkNetworkHostApiListenResponse* (*listen)(gboolean is_listening, gpointer user_data);
+  DaemonNetworkNetworkHostApiSetProbeUrlResponse* (*set_probe_url)(const gchar* url, gpointer user_data);
+  void (*revalidate)(DaemonNetworkNetworkHostApiResponseHandle* response_handle, gpointer user_data);
+  DaemonNetworkNetworkHostApiConfirmResponse* (*confirm)(gpointer user_data);
+} DaemonNetworkNetworkHostApiVTable;
+
+void daemon_network_network_host_api_set_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix, const DaemonNetworkNetworkHostApiVTable* vtable, gpointer user_data, GDestroyNotify user_data_free_func);
+
+void daemon_network_network_host_api_clear_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix);
+
+void daemon_network_network_host_api_respond_revalidate(DaemonNetworkNetworkHostApiResponseHandle* response_handle, DaemonNetworkNetworkMessage* return_value);
+
+void daemon_network_network_host_api_respond_error_revalidate(DaemonNetworkNetworkHostApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(DaemonNetworkNetworkFlutterApiChangedResponse, daemon_network_network_flutter_api_changed_response, DAEMON_NETWORK, NETWORK_FLUTTER_API_CHANGED_RESPONSE, GObject)
+
+gboolean daemon_network_network_flutter_api_changed_response_is_error(DaemonNetworkNetworkFlutterApiChangedResponse* response);
+
+const gchar* daemon_network_network_flutter_api_changed_response_get_error_code(DaemonNetworkNetworkFlutterApiChangedResponse* response);
+
+const gchar* daemon_network_network_flutter_api_changed_response_get_error_message(DaemonNetworkNetworkFlutterApiChangedResponse* response);
+
+FlValue* daemon_network_network_flutter_api_changed_response_get_error_details(DaemonNetworkNetworkFlutterApiChangedResponse* response);
+
+G_DECLARE_FINAL_TYPE(DaemonNetworkNetworkFlutterApi, daemon_network_network_flutter_api, DAEMON_NETWORK, NETWORK_FLUTTER_API, GObject)
+
+DaemonNetworkNetworkFlutterApi* daemon_network_network_flutter_api_new(FlBinaryMessenger* messenger, const gchar* suffix);
+
+void daemon_network_network_flutter_api_changed(DaemonNetworkNetworkFlutterApi* api, DaemonNetworkNetworkMessage* value, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+
+DaemonNetworkNetworkFlutterApiChangedResponse* daemon_network_network_flutter_api_changed_finish(DaemonNetworkNetworkFlutterApi* api, GAsyncResult* result, GError** error);
+
+G_END_DECLS
+
+#endif

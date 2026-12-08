@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_service_core/service_core.dart';
+import 'package:fiber_services/fiber_services.dart';
 
 /// The generated `FiberServices.initialize`, as a test hands it to
 /// `FiberServicesTestBed.start`.

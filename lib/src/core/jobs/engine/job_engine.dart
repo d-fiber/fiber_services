@@ -1,0 +1,500 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'dart:async';
+
+import 'package:fiber_services/src/core/jobs/clock/jobs_clock.dart';
+import 'package:fiber_services/src/core/jobs/engine/admission/job_admission.dart';
+import 'package:fiber_services/src/core/jobs/engine/admission/job_request.dart';
+import 'package:fiber_services/src/core/jobs/engine/admission/periodic_schedule.dart';
+import 'package:fiber_services/src/core/jobs/engine/attempts/attempt_end.dart';
+import 'package:fiber_services/src/core/jobs/engine/attempts/attempt_starter.dart';
+import 'package:fiber_services/src/core/jobs/engine/attempts/progress_batch.dart';
+import 'package:fiber_services/src/core/jobs/engine/attempts/running_job.dart';
+import 'package:fiber_services/src/core/jobs/engine/attempts/running_jobs.dart';
+import 'package:fiber_services/src/core/jobs/engine/jobs_environment.dart';
+import 'package:fiber_services/src/core/jobs/engine/picking/pick_scheduler.dart';
+import 'package:fiber_services/src/core/jobs/engine/picking/wake_timer.dart';
+import 'package:fiber_services/src/core/jobs/engine/transitions/attempt_recorder.dart';
+import 'package:fiber_services/src/core/jobs/engine/transitions/job_transitions.dart';
+import 'package:fiber_services/src/core/jobs/exception/jobs_error_code.dart';
+import 'package:fiber_services/src/core/jobs/exception/jobs_exception.dart';
+import 'package:fiber_services/src/core/jobs/host/attempt_host.dart';
+import 'package:fiber_services/src/core/jobs/host/attempt_hosts.dart';
+import 'package:fiber_services/src/core/jobs/log/try_write.dart';
+import 'package:fiber_services/src/core/jobs/model/identity/job_id.dart';
+import 'package:fiber_services/src/core/jobs/model/job/job_requirement.dart';
+import 'package:fiber_services/src/core/jobs/model/job/job_state.dart';
+import 'package:fiber_services/src/core/jobs/options/jobs_options.dart';
+import 'package:fiber_services/src/core/jobs/read/feed/jobs_feed.dart';
+import 'package:fiber_services/src/core/jobs/registry/job_index.dart';
+import 'package:fiber_services/src/core/jobs/registry/job_registry.dart';
+import 'package:fiber_services/src/core/jobs/requirement/requirement_watch.dart';
+import 'package:fiber_services/src/core/jobs/store/job_store.dart';
+import 'package:fiber_services/src/core/jobs/store/jobs_dao.dart';
+import 'package:fiber_services/src/core/jobs/store/mapping/job_row_views.dart';
+import 'package:meta/meta.dart';
+
+/// The scheduler of the queue: picks the ready jobs, the most urgent first,
+/// runs them, and records how each attempt ended.
+///
+/// It picks after each change (an enqueue, an attempt that ended, a
+/// requirement met, a job due). What may enter the queue is decided by
+/// [JobAdmission], what an ended attempt means by [AttemptRecorder], and
+/// how a job moves between states by [JobTransitions].
+@internal
+final class JobEngine {
+  /// How many more ready jobs a pick reads while every worker is busy, so
+  /// that the tasks of the main isolate behind background ones still
+  /// start.
+  static const int _blockedWindow = 32;
+
+  /// The saved jobs, read and written through their DAO.
+  final JobStore store;
+
+  /// The kinds of jobs the app runs.
+  final JobIndex index;
+
+  /// How the jobs run.
+  final JobsOptions options;
+
+  /// Where the time and the timers come from.
+  final JobsClock clock;
+  final AttemptHosts _hosts;
+  final RunningJobs _running = RunningJobs();
+  late final PickScheduler _picks;
+  late final RequirementWatch _watch;
+  late final WakeTimer _wake;
+  late final JobTransitions _transitions;
+  late final JobAdmission _admission;
+  late final PeriodicSchedule _periodic;
+  late final AttemptRecorder _recorder;
+  late final AttemptStarter _starter;
+  late final ProgressBatch _progress;
+  bool _isPaused = false;
+  bool _isDisposed = false;
+
+  /// An engine of [store], running the kinds of [index] with [options],
+  /// reading the time, the requirements and the randomness of the retry waits
+  /// from [environment].
+  JobEngine({
+    required this.store,
+    required this.index,
+    required this.options,
+    required JobsEnvironment environment,
+  }) : clock = environment.clock,
+       _hosts = AttemptHosts(registry: index.registry, options: options) {
+    _picks = PickScheduler(onPick: _pick, isWorking: () => _running.count > 0);
+    _watch = RequirementWatch(
+      source: environment.requirements,
+      onChange: _picks.schedule,
+    );
+    _wake = WakeTimer(clock: clock, onWake: _picks.schedule);
+    _transitions = JobTransitions(store: store, watch: _watch);
+    _admission = JobAdmission(
+      index: index,
+      store: store,
+      transitions: _transitions,
+      watch: _watch,
+      defaultRetry: options.retry,
+      clock: clock,
+    );
+    _periodic = PeriodicSchedule(
+      index: index,
+      store: store,
+      admission: _admission,
+      transitions: _transitions,
+    );
+    _recorder = AttemptRecorder(
+      store: store,
+      transitions: _transitions,
+      random: environment.random,
+    );
+    _starter = AttemptStarter(
+      index: index,
+      store: store,
+      transitions: _transitions,
+      hosts: _hosts,
+      onFailedAtOnce: _picks.scheduleAfterWork,
+    );
+    _progress = ProgressBatch(store: store, running: _running);
+  }
+
+  /// Opens the tables through [environment] and starts an engine that runs
+  /// the kinds of [registry] as [options] say, paused when [isPaused].
+  ///
+  /// Throws a `JobsException`: of code `JobsErrorCode.invalidOptions` for
+  /// options out of their bounds, `unknownJob` when two kinds of
+  /// [registry] share a name, and `unavailable` when the database cannot
+  /// be opened or the engine cannot start, with what failed as its cause.
+  static Future<JobEngine> open({
+    required JobRegistry registry,
+    required JobsOptions options,
+    required JobsEnvironment environment,
+    required bool isPaused,
+  }) async {
+    if (!options.isValid) {
+      throw const JobsException(
+        code: JobsErrorCode.invalidOptions,
+        message:
+            'The options of the jobs are out of their bounds: a concurrency '
+            'of at least 1, a retry policy with attempts, a positive timeout '
+            'and keepFinishedFor, and a count of workers that is not '
+            'negative.',
+      );
+    }
+    final index = JobIndex(registry);
+    final JobsDao dao;
+    try {
+      dao = await JobsDao.open(
+        database: environment.database,
+        keys: environment.keys,
+      );
+    } on Object catch (failure, stackTrace) {
+      throw JobsException.of(
+        failure: failure,
+        stackTrace: stackTrace,
+        action: 'be opened',
+      );
+    }
+    final engine = JobEngine(
+      store: JobStore(dao: dao, feed: JobsFeed()),
+      index: index,
+      options: options,
+      environment: environment,
+    );
+    try {
+      engine.start(paused: isPaused);
+    } on Object catch (failure, stackTrace) {
+      await engine.dispose();
+      dao.close();
+      throw JobsException.of(
+        failure: failure,
+        stackTrace: stackTrace,
+        action: 'be started',
+      );
+    }
+    return engine;
+  }
+
+  /// Whether the engine starts no new attempt.
+  bool get isPaused => _isPaused;
+
+  /// The requirements followed now, in the order of
+  /// [JobRequirement.values], for the tests of the lazy listening.
+  List<JobRequirement> get followedRequirements => [
+    for (final requirement in JobRequirement.values)
+      if (_watch.followed.contains(requirement)) requirement,
+  ];
+
+  /// Whether a timer waits for the next job due.
+  bool get hasWakeTimer => _wake.isActive;
+
+  /// Where the `@Job.background` tasks run, for the tests of the pool.
+  AttemptHost get workers => _hosts.background;
+
+  /// Settles what the last launch left: puts back in the queue the jobs it
+  /// left running, deletes what is older than
+  /// `JobsOptions.keepFinishedFor`, schedules the periodic kinds and
+  /// cancels the periodic jobs no kind schedules anymore, follows the
+  /// requirements of the queued jobs, then starts picking jobs unless
+  /// [paused].
+  ///
+  /// Throws a `JobsException` when [PeriodicSchedule] refuses a periodic
+  /// task.
+  void start({required bool paused}) {
+    final now = clock.now();
+    _recorder.recover(now);
+    store.purge(now.subtract(options.keepFinishedFor));
+    _periodic.schedule(now);
+    _watch.follow([
+      for (final requirement in JobRequirement.values)
+        if (store.dao.anyQueuedRequiring(requirement)) requirement,
+    ]);
+    _isPaused = paused;
+    _picks.schedule();
+  }
+
+  /// Stops starting new attempts: the running ones go on.
+  void pause() {
+    _isPaused = true;
+    _wake.cancel();
+  }
+
+  /// Starts picking jobs again after [pause].
+  void resume() {
+    _isPaused = false;
+    _picks.schedule();
+  }
+
+  /// Keeps [request] in the queue, and answers the id of its job.
+  ///
+  /// Throws a `JobsException` when [JobAdmission] refuses it.
+  JobId enqueue(JobRequest request) {
+    final id = _admission.admit(request);
+    _picks.schedule();
+    return id;
+  }
+
+  /// Cancels the job [id]: at once when it is queued, with the jobs that
+  /// wait for it, or once its running attempt returns. Answers whether
+  /// the job was queued or running.
+  ///
+  /// Throws a `JobsException` of code `JobsErrorCode.jobNotFound` when no
+  /// job has the id.
+  bool cancel(JobId id) {
+    final row = store.require(id);
+    switch (row.state) {
+      case JobState.queued:
+        final now = clock.now();
+        store.dao.transaction(
+          () => _transitions.end(row: row, state: JobState.cancelled, now: now),
+        );
+        _picks.schedule();
+        return true;
+      case JobState.running:
+        final running = _running.of(id);
+        if (running == null) return false;
+        running
+          ..isCancelRequested = true
+          ..run.cancel();
+        return true;
+      case JobState.done || JobState.failed || JobState.cancelled:
+        return false;
+    }
+  }
+
+  /// Queues the failed or cancelled job [id] again, as new.
+  ///
+  /// Throws a `JobsException` when [JobAdmission.readmit] refuses it.
+  void retry(JobId id) {
+    _admission.readmit(id);
+    _picks.schedule();
+  }
+
+  /// Completes once no attempt runs and no pick is pending, for the tests.
+  Future<void> settle() async {
+    for (;;) {
+      await Future<void>.microtask(() {});
+      if (_picks.isYielding) {
+        await Future<void>.delayed(Duration.zero);
+        continue;
+      }
+      if (_picks.isScheduled) continue;
+      final endings = [for (final running in _running.current) running.ended];
+      if (endings.isEmpty) return;
+      await Future.wait(endings);
+    }
+  }
+
+  /// Stops the engine: no attempt starts anymore, the timers are
+  /// cancelled, the requirements are no longer followed, and each running
+  /// attempt is cancelled and its job put back in the queue as if the
+  /// attempt never started. Completes once the workers are stopped.
+  Future<void> dispose() {
+    _isDisposed = true;
+    _wake.cancel();
+    _picks.dispose();
+    _watch.dispose();
+    final now = clock.now();
+    for (final running in _running.current) {
+      running.timeout?.cancel();
+      running.run
+        ..cancel()
+        ..close();
+      tryWrite(
+        action: 'put back a running job',
+        write: () {
+          store.putBack(
+            id: running.row.id,
+            attempt: running.attempt,
+            attempts: running.number - 1,
+            now: now,
+          );
+        },
+      );
+    }
+    for (final running in _running.abandoned) {
+      running.run.close();
+    }
+    _running.clear();
+    _progress.close();
+    store.feed.close();
+    return _hosts.dispose();
+  }
+
+  void _pick() {
+    tryWrite(
+      action: 'pick the next jobs',
+      write: () {
+        _watch.release(store.dao.anyQueuedRequiring);
+        if (!_isPaused) {
+          _startReady();
+        }
+        if (!_running.anyOn(_hosts.background)) {
+          _hosts.background.release();
+        }
+        _setWake();
+      },
+    );
+  }
+
+  /// Starts the ready jobs there is room for: writes their starts in one
+  /// transaction, then runs them.
+  void _startReady() {
+    final free = options.concurrency - _running.count;
+    if (free <= 0) return;
+    final now = clock.now();
+    final started = store.dao.transaction(
+      () => _writeStarts(free: free, now: now),
+    );
+    for (final running in started) {
+      _launch(running: running, startedAt: now);
+    }
+  }
+
+  /// Writes the starts of up to [free] ready jobs at [now], skipping the
+  /// background ones once every worker is busy, and answers them.
+  List<RunningJob> _writeStarts({required int free, required DateTime now}) {
+    var workerRoom = _hosts.background.room;
+    final window =
+        free + _running.abandonedCount + (workerRoom > 0 ? 0 : _blockedWindow);
+    final started = <RunningJob>[];
+    final ready = store.dao.ready(
+      now: now,
+      unmetMask: _watch.unmetMask,
+      limit: window,
+    );
+    for (final id in ready) {
+      if (started.length == free) break;
+      if (_running.isAbandoned(id)) continue;
+      final row = store.dao.find(id);
+      if (row == null) continue;
+      final host = _starter.hostOf(row);
+      final isBackground = host == _hosts.background;
+      if (isBackground && workerRoom == 0) continue;
+      if (_starter.start(row: row, host: host, now: now) case final running?) {
+        started.add(running);
+        if (isBackground) {
+          workerRoom--;
+        }
+      }
+    }
+    return started;
+  }
+
+  /// Runs [running], started at [startedAt], on its host, with the timeout
+  /// of its task or of the options.
+  void _launch({required RunningJob running, required DateTime startedAt}) {
+    _running.add(running);
+    running.run = running.host.launch(
+      order: running.order,
+      onProgress: (progress) =>
+          _progress.add(attempt: running, progress: progress),
+    );
+    if (running.order.task.timeout ?? options.timeout case final timeout?) {
+      running.timeout = clock.schedule(
+        after: timeout,
+        callback: () => _timeOut(running: running, after: timeout),
+      );
+    }
+    running.row.log.started(running.number);
+    unawaited(_follow(running: running, startedAt: startedAt));
+  }
+
+  Future<void> _follow({
+    required RunningJob running,
+    required DateTime startedAt,
+  }) async {
+    final end = await running.run.ended;
+    _ended(running: running, end: end, startedAt: startedAt);
+    running.markEnded();
+  }
+
+  void _ended({
+    required RunningJob running,
+    required AttemptEnd end,
+    required DateTime startedAt,
+  }) {
+    if (_isDisposed) return;
+    if (_running.release(running)) {
+      _picks.scheduleAfterWork();
+      return;
+    }
+    if (!_running.isCurrent(running)) return;
+    _running.remove(running);
+    running.timeout?.cancel();
+    running.run.close();
+    _record(running: running, end: end, startedAt: startedAt);
+  }
+
+  /// Ends the attempt of [running] once it ran [after] that long: a worker
+  /// is killed, while a task of the main isolate runs on, given up on.
+  void _timeOut({required RunningJob running, required Duration after}) {
+    if (_isDisposed || !_running.isCurrent(running)) return;
+    _running.remove(running);
+    if (!running.run.stop()) {
+      _running.abandon(running);
+    }
+    _record(running: running, end: AttemptTimedOut(after), startedAt: null);
+  }
+
+  /// Writes what [end] means for the job of [running], whose attempt
+  /// started at [startedAt], now when it is `null`, then picks again.
+  void _record({
+    required RunningJob running,
+    required AttemptEnd end,
+    required DateTime? startedAt,
+  }) {
+    final now = clock.now();
+    tryWrite(
+      action: 'record an attempt',
+      write: () {
+        store.dao.transaction(
+          () => _recorder.record(
+            running: running,
+            end: end,
+            now: now,
+            startedAt: startedAt ?? now,
+          ),
+        );
+      },
+    );
+    _picks.scheduleAfterWork();
+  }
+
+  void _setWake() {
+    _wake.cancel();
+    if (_isPaused || _isDisposed) return;
+    final now = clock.now();
+    if (store.dao.nextDue(now) case final dueAt?) {
+      _wake.setTo(dueAt: dueAt, now: now);
+    }
+  }
+}

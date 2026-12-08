@@ -1,0 +1,165 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'dart:convert';
+
+import 'package:fiber_services/src/core/jobs/engine/attempts/error_description.dart';
+import 'package:fiber_services/src/core/jobs/engine/attempts/running_job.dart';
+import 'package:fiber_services/src/core/jobs/engine/transitions/job_transitions.dart';
+import 'package:fiber_services/src/core/jobs/host/attempt_host.dart';
+import 'package:fiber_services/src/core/jobs/host/attempt_hosts.dart';
+import 'package:fiber_services/src/core/jobs/host/attempt_order.dart';
+import 'package:fiber_services/src/core/jobs/log/try_write.dart';
+import 'package:fiber_services/src/core/jobs/model/attempt/job_error.dart';
+import 'package:fiber_services/src/core/jobs/model/attempt/job_error_kind.dart';
+import 'package:fiber_services/src/core/jobs/model/job/job_state.dart';
+import 'package:fiber_services/src/core/jobs/registry/job_index.dart';
+import 'package:fiber_services/src/core/jobs/registry/job_params.dart';
+import 'package:fiber_services/src/core/jobs/store/job_store.dart';
+import 'package:fiber_services/src/core/jobs/store/mapping/job_row_views.dart';
+import 'package:fiber_services/src/core/jobs/store/table/job_row.dart';
+import 'package:fiber_services/src/core/jobs/task/job_task.dart';
+import 'package:flutter/foundation.dart';
+
+/// Starts the next attempt of a ready job, after rebuilding its task.
+///
+/// A job whose `@Job` was renamed or removed, or whose saved parameters no
+/// longer fit its task, fails at once: trying again would fail the same
+/// way.
+@internal
+final class AttemptStarter {
+  /// The kinds of jobs the app runs.
+  final JobIndex index;
+
+  /// The saved jobs, read and written through their DAO.
+  final JobStore store;
+
+  /// The moves of the jobs, for a job that fails at once.
+  final JobTransitions transitions;
+
+  /// Where the attempts run.
+  final AttemptHosts hosts;
+
+  /// What runs after a job failed before its attempt.
+  final VoidCallback onFailedAtOnce;
+
+  /// A starter of the kinds of [index], writing to [store], running on
+  /// [hosts], and calling [onFailedAtOnce] after a job failed before its
+  /// attempt.
+  const AttemptStarter({
+    required this.index,
+    required this.store,
+    required this.transitions,
+    required this.hosts,
+    required this.onFailedAtOnce,
+  });
+
+  /// Where the next attempt of [row] runs.
+  AttemptHost hostOf(JobRow row) => hosts.of(index.named(row.name)?.runner);
+
+  /// Writes the start of the next attempt of [row] on [host] at [now], and
+  /// answers it, or `null` when the job failed at once instead.
+  RunningJob? start({
+    required JobRow row,
+    required AttemptHost host,
+    required DateTime now,
+  }) {
+    final task = _taskOf(row: row, now: now);
+    if (task == null) return null;
+    final number = row.attempts + 1;
+    return RunningJob(
+      row: row,
+      attempt: store.start(row: row, now: now),
+      number: number,
+      order: AttemptOrder(
+        task: task,
+        name: row.name,
+        params: row.params,
+        id: row.id,
+        attempt: number,
+      ),
+      host: host,
+    );
+  }
+
+  /// The task of [row], built back from its parameters, or `null` when it
+  /// cannot be and the job failed at once.
+  JobTask? _taskOf({required JobRow row, required DateTime now}) {
+    final type = index.named(row.name);
+    if (type == null) {
+      _failAtOnce(
+        row: row,
+        error: JobError(
+          kind: JobErrorKind.unknownJob,
+          message: 'No @Job is named ${row.name.value}.',
+        ),
+        now: now,
+      );
+      return null;
+    }
+    try {
+      return type.decode(
+        JobParams(jsonDecode(row.params) as Map<String, Object?>),
+      );
+    } on Object catch (failure) {
+      _failAtOnce(
+        row: row,
+        error: JobError(
+          kind: JobErrorKind.undecodable,
+          type: '${failure.runtimeType}',
+          message: describeError(failure),
+        ),
+        now: now,
+      );
+      return null;
+    }
+  }
+
+  void _failAtOnce({
+    required JobRow row,
+    required JobError error,
+    required DateTime now,
+  }) {
+    row.log.failed(error: error);
+    tryWrite(
+      action: 'fail a job',
+      write: () {
+        store.dao.transaction(
+          () => transitions.end(
+            row: row,
+            state: JobState.failed,
+            now: now,
+            error: error,
+          ),
+        );
+      },
+    );
+    onFailedAtOnce();
+  }
+}

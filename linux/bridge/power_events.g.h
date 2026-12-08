@@ -1,0 +1,46 @@
+#ifndef PIGEON_POWER_EVENTS_G_H_
+#define PIGEON_POWER_EVENTS_G_H_
+
+#include <flutter_linux/flutter_linux.h>
+
+G_BEGIN_DECLS
+
+G_DECLARE_FINAL_TYPE(DaemonPowerEventsMessageCodec, daemon_power_events_message_codec, DAEMON_POWER_EVENTS, MESSAGE_CODEC, FlStandardMessageCodec)
+
+G_DECLARE_FINAL_TYPE(DaemonPowerEventsPowerEventsHostApi, daemon_power_events_power_events_host_api, DAEMON_POWER_EVENTS, POWER_EVENTS_HOST_API, GObject)
+
+G_DECLARE_FINAL_TYPE(DaemonPowerEventsPowerEventsHostApiListenResponse, daemon_power_events_power_events_host_api_listen_response, DAEMON_POWER_EVENTS, POWER_EVENTS_HOST_API_LISTEN_RESPONSE, GObject)
+
+DaemonPowerEventsPowerEventsHostApiListenResponse* daemon_power_events_power_events_host_api_listen_response_new();
+
+DaemonPowerEventsPowerEventsHostApiListenResponse* daemon_power_events_power_events_host_api_listen_response_new_error(const gchar* code, const gchar* message, FlValue* details);
+
+typedef struct {
+  DaemonPowerEventsPowerEventsHostApiListenResponse* (*listen)(gboolean is_listening, gpointer user_data);
+} DaemonPowerEventsPowerEventsHostApiVTable;
+
+void daemon_power_events_power_events_host_api_set_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix, const DaemonPowerEventsPowerEventsHostApiVTable* vtable, gpointer user_data, GDestroyNotify user_data_free_func);
+
+void daemon_power_events_power_events_host_api_clear_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix);
+
+G_DECLARE_FINAL_TYPE(DaemonPowerEventsPowerEventsFlutterApiWokeResponse, daemon_power_events_power_events_flutter_api_woke_response, DAEMON_POWER_EVENTS, POWER_EVENTS_FLUTTER_API_WOKE_RESPONSE, GObject)
+
+gboolean daemon_power_events_power_events_flutter_api_woke_response_is_error(DaemonPowerEventsPowerEventsFlutterApiWokeResponse* response);
+
+const gchar* daemon_power_events_power_events_flutter_api_woke_response_get_error_code(DaemonPowerEventsPowerEventsFlutterApiWokeResponse* response);
+
+const gchar* daemon_power_events_power_events_flutter_api_woke_response_get_error_message(DaemonPowerEventsPowerEventsFlutterApiWokeResponse* response);
+
+FlValue* daemon_power_events_power_events_flutter_api_woke_response_get_error_details(DaemonPowerEventsPowerEventsFlutterApiWokeResponse* response);
+
+G_DECLARE_FINAL_TYPE(DaemonPowerEventsPowerEventsFlutterApi, daemon_power_events_power_events_flutter_api, DAEMON_POWER_EVENTS, POWER_EVENTS_FLUTTER_API, GObject)
+
+DaemonPowerEventsPowerEventsFlutterApi* daemon_power_events_power_events_flutter_api_new(FlBinaryMessenger* messenger, const gchar* suffix);
+
+void daemon_power_events_power_events_flutter_api_woke(DaemonPowerEventsPowerEventsFlutterApi* api, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+
+DaemonPowerEventsPowerEventsFlutterApiWokeResponse* daemon_power_events_power_events_flutter_api_woke_finish(DaemonPowerEventsPowerEventsFlutterApi* api, GAsyncResult* result, GError** error);
+
+G_END_DECLS
+
+#endif

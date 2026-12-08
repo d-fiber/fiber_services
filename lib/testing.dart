@@ -45,6 +45,9 @@
 ///   (`DeviceState`, `DeviceNetwork`, `DeviceBattery`...), for a test of the
 ///   app that plays an offline phone: the app has no access to the device
 ///   otherwise.
+/// - `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements`, for a
+///   test of the job queue: a queue that keeps nothing between tests, a
+///   clock moved by hand, and requirements turned on and off.
 ///
 /// ```dart
 /// import 'package:fiber_services/fiber_services.dart';
@@ -68,17 +71,26 @@ library;
 export 'package:fiber_analytika/analytika.dart';
 export 'package:fiber_database/database.dart' show MemoryKeyStore;
 export 'package:fiber_logan/logan.dart' show Logan, LoganDeviceSource;
-export 'package:fiber_service_core/service_core.dart'
-    show
-        AppInfo,
-        BatteryState,
-        Daemon,
-        DeviceBattery,
-        DeviceHardware,
-        DeviceNetwork,
-        DeviceState,
-        MemoryPreferencesStorage,
-        NetworkKind;
+export 'package:fiber_services/src/core/daemon/daemon.dart' show Daemon;
+export 'package:fiber_services/src/core/daemon/model/device_state.dart'
+    show DeviceState;
+export 'package:fiber_services/src/core/daemon/model/identity/app_info.dart'
+    show AppInfo;
+export 'package:fiber_services/src/core/daemon/model/identity/device_hardware.dart'
+    show DeviceHardware;
+export 'package:fiber_services/src/core/daemon/model/network/device_network.dart'
+    show DeviceNetwork;
+export 'package:fiber_services/src/core/daemon/model/network/network_kind.dart'
+    show NetworkKind;
+export 'package:fiber_services/src/core/daemon/model/power/battery_state.dart'
+    show BatteryState;
+export 'package:fiber_services/src/core/daemon/model/power/device_battery.dart'
+    show DeviceBattery;
+export 'package:fiber_services/src/core/jobs/testing/fake_job_requirements.dart';
+export 'package:fiber_services/src/core/jobs/testing/jobs_test_clock.dart';
+export 'package:fiber_services/src/core/jobs/testing/start_jobs_for_test.dart';
+export 'package:fiber_services/src/core/preferences/storage/memory_preferences_storage.dart'
+    show MemoryPreferencesStorage;
 export 'package:fiber_services/src/testing/fiber_services_initialize.dart';
 export 'package:fiber_services/src/testing/fiber_services_test_bed.dart';
 export 'package:fiber_services/src/testing/in_memory_database.dart';

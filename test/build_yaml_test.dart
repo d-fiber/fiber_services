@@ -32,8 +32,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
-YamlMap _builders(String path) =>
-    (loadYaml(File(path).readAsStringSync()) as YamlMap)['builders'] as YamlMap;
+YamlMap _yaml(String path) =>
+    loadYaml(File(path).readAsStringSync()) as YamlMap;
+
+YamlMap _builders(String path) => _yaml(path)['builders'] as YamlMap;
 
 void _expectSameBuilders({required YamlMap own, required YamlMap source}) {
   for (final name in source.keys) {
@@ -48,9 +50,8 @@ void _expectSameBuilders({required YamlMap own, required YamlMap source}) {
 }
 
 void main() {
-  test('each builder reuses the factory and the outputs of its package', () {
+  test('the tables and the models reuse the builders of their package', () {
     // Arrange
-    final services = _builders('../../packages/services/core/build.yaml');
     final tables = _builders('../../packages/data/database/build.yaml');
     final json = _builders('../../packages/core/json/build.yaml');
 
@@ -58,13 +59,31 @@ void main() {
     final own = _builders('build.yaml');
 
     // Assert
-    expect(
-      own.keys,
-      unorderedEquals([...services.keys, ...tables.keys, ...json.keys]),
-    );
-    _expectSameBuilders(own: own, source: services);
     _expectSameBuilders(own: own, source: tables);
     _expectSameBuilders(own: own, source: json);
+  });
+
+  test('the services and the jobs are built by this package', () {
+    // Arrange
+    final own = _builders('build.yaml');
+
+    // Act
+    final names = <String>['jobs', 'services', 'locator'];
+
+    // Assert
+    expect(own.keys, unorderedEquals(<String>['tables', 'json', ...names]));
+    for (final name in names) {
+      final builder = own[name] as YamlMap;
+      expect(builder['import'], 'package:fiber_services/builder.dart');
+      expect(builder['auto_apply'], 'dependents');
+    }
+    expect((own['jobs'] as YamlMap)['builder_factories'], ['jobsBuilder']);
+    expect((own['services'] as YamlMap)['builder_factories'], [
+      'serviceCollector',
+    ]);
+    expect((own['locator'] as YamlMap)['builder_factories'], [
+      'servicesBuilder',
+    ]);
   });
 
   test('the collector runs before the locator of this package', () {
@@ -109,5 +128,33 @@ void main() {
 
     // Assert
     expect(json['runs_before'], ['fiber_services|services']);
+  });
+
+  test('the jobs and the preferences keep a module of tables each', () {
+    // Arrange
+    final targets = _yaml('build.yaml')['targets'] as YamlMap;
+
+    // Act
+    final builders = (targets[r'$default'] as YamlMap)['builders'] as YamlMap;
+    final tables = builders['fiber_database:tables'] as YamlMap;
+    final modules = (tables['options'] as YamlMap)['modules'] as YamlMap;
+
+    // Assert
+    expect(modules, {
+      'jobs': 'lib/src/core/jobs/',
+      'preferences': 'lib/src/core/preferences/',
+    });
+  });
+
+  test('the models builder leaves the generated files of the tests', () {
+    // Arrange
+    final targets = _yaml('build.yaml')['targets'] as YamlMap;
+
+    // Act
+    final builders = (targets[r'$default'] as YamlMap)['builders'] as YamlMap;
+    final json = builders['fiber_json:json'] as YamlMap;
+
+    // Assert
+    expect(json['enabled'], isFalse);
   });
 }

@@ -1,6 +1,6 @@
 # fiber_services
 
-The services side of a Fiber app in one dependency. `fiber_services` re-exports the packages your services use (service_core with the device, the jobs and the preferences, logan, database, analytika and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
+The services side of a Fiber app in one dependency. `fiber_services` holds service_core, with the device, the jobs and the preferences, re-exports the packages your services use (logan, database, analytika and observable), writes `FiberServices` and `Services` into your `lib/gen/services.g.dart` and the registry of your `@Job` tasks into `lib/gen/jobs.g.dart` with one command, and gives your tests the doubles they start the services with.
 
 It always comes with its sibling, [fiber_app](../app/README.md). Together they are the whole runtime of an app.
 
@@ -132,7 +132,7 @@ The file sits in `lib/src/app/`, so the service is read as `Services.app.launch`
 
 `ServiceImpl` hands every service three getters: `logan` (a `LogWriter`), `analytika` (an `AnalytikaWriter`) and `daemon`, the device. A service logs with `logan.info(...)`, records with `analytika.track(...)` and reads the network with `daemon.network.read()`, with nothing to inject. `daemon` is the only way to the device: no other package of Fiber reads it, and the app gets what it shows of it from a service. The same goes for the analytics: the app only has their capture, so a custom event, an error shown or a retry is recorded by a service with `analytika`, and the consent is read and set through a service that calls `Analytika.consent`.
 
-The [service_core README](../../packages/services/core/README.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and every preference type in its [Preferences section](../../packages/services/core/README.md#preferences).
+The [service_core guide](doc/service_core.md) covers the rest: services that need other services, `lazy`, `order`, `internal`, `dispose`, and every preference type in its [Preferences section](doc/service_core.md#preferences).
 
 ## Start the app
 
@@ -156,7 +156,7 @@ Keep this order: `main` awaits `FiberServices.initialize` before `runApp` starts
 1. Makes sure the Flutter binding exists.
 2. Opens the shared encrypted database of the [database](../../packages/data/database/README.md) package.
 3. Starts `Logan` (with `logan`), the preferences and `Analytika` (with `analytika`), together. `Analytika` captures nothing on the screen itself: the `runApp` of fiber_app starts that capture on the app side.
-4. Starts the queue of [jobs](../../packages/services/core/README.md#jobs) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, the tasks marked `@Job('name', every: ...)` are scheduled, and your services can enqueue jobs in their `init()`.
+4. Starts the queue of [jobs](doc/service_core.md#jobs) (with `jobs`) on the registry of `lib/gen/jobs.g.dart`, paused: the jobs left running by a killed launch are queued again, the tasks marked `@Job('name', every: ...)` are scheduled, and your services can enqueue jobs in their `init()`.
 5. Creates your services with `Services.initialize()`. Each service is created after the ones it needs, and its `init()` is awaited. Services that do not need each other run their `init()` at the same time. Every preference is already loaded, so a service reads its preferences in `init()`.
 6. Lets the jobs run, now that every service a task may read exists.
 
@@ -176,7 +176,7 @@ await FiberServices.initialize(
 
 `AnalytikaOptions` says how long the sessions are kept and when a return from the background starts a new session. The capture of the taps, scrolls and screens is not a service: the `runApp` of fiber_app starts it on the app side, as `AnalytikaCapture.configure` sets it in `main`.
 
-`JobsOptions` also sets the worker isolates of the `@Job.background` tasks, the jobs that compute rather than wait: `workers: JobWorkers(3)` for three of them, `JobWorkers.none()` to run them on the main isolate, and `workerSetup`, a top-level function each worker runs first. See [where tasks run](../../packages/services/core/README.md#where-tasks-run).
+`JobsOptions` also sets the worker isolates of the `@Job.background` tasks, the jobs that compute rather than wait: `workers: JobWorkers(3)` for three of them, `JobWorkers.none()` to run them on the main isolate, and `workerSetup`, a top-level function each worker runs first. See [where tasks run](doc/service_core.md#where-tasks-run).
 
 `analytikaSender` is what `Analytika.share.send()` uses to send the analytics to a server you choose. With `null`, they stay on the device.
 
@@ -199,10 +199,10 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 
 | Package | What it gives a service |
 | --- | --- |
-| [service_core](../../packages/services/core/README.md) | `@Service`, `ServiceImpl`, and `Daemon` with every part of the device, its eight enums included |
-| [preferences](../../packages/services/core/README.md#preferences), through service_core | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue` |
+| [service_core](doc/service_core.md) | `@Service`, `ServiceImpl`, and `Daemon` with every part of the device, its eight enums included |
+| [preferences](doc/service_core.md#preferences), through service_core | `PreferenceBoolean`, `PreferenceInt`, `PreferenceString` and the other preferences with their `encrypted` variants, `Preferences`, `MemoryPreferencesStorage`, `PreferenceEncryptionIssue` |
 | [logan](../../packages/core/logan/README.md) | `Logan`, `LogTag`, `LogWriter`, `LoganOptions` |
-| [jobs](../../packages/services/core/README.md#jobs), through service_core | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |
+| [jobs](doc/service_core.md#jobs), through service_core | `Jobs`, `@Job`, `@Job.background`, `JobTask`, `JobOutcome`, `JobContext`, `RetryPolicy`, `JobsOptions`, `JobWorkers`, `JobRequirement`, `JobKey`, `JobInfo` |
 | [database](../../packages/data/database/README.md) | `Database`, `DatabaseModule`, `DatabaseLease`, `DatabaseKeyStore`, and the typed tables: `@Table`, `@ColumnName`, `@Unique`, `@Indexed`, `@MigrationStep`, `TableClient`, the joins, `WriteResult` |
 | The database types | `CommonDatabase`, `ResultSet`, `CommonPreparedStatement`, `SqliteException`, `SqliteUpdate`, `SqliteUpdateKind`, what a `DatabaseModule` reads and writes with |
 | [analytika](../../packages/services/analytika/README.md) | `Analytika`, `AnalytikaEvent`, `AnalytikaEventName`, `AnalytikaOptions`, `AnalytikaSender` |
@@ -212,6 +212,10 @@ money and measure are left out too: they are packages of the app, which fiber_ap
 
 The type of one row is left out on purpose: its name would clash with the `Row` widget of Flutter. Read the rows of a `ResultSet` without naming their type, as in `for (final row in result)`.
 
+## service_core
+
+service_core, the services built from their classes, the device, the jobs and the preferences, is part of `fiber_services`, in `lib/src/core`, and its builders are those of `lib/builder.dart`, declared in `build.yaml` as `fiber_services|services`, `fiber_services|locator` and `fiber_services|jobs`. The device is read by the native code of this package, in `android/`, `darwin/`, `windows/` and `linux/`: `fiber_services` is the one Flutter plugin of Fiber. The tables of the jobs and of the preferences are the modules `jobs` and `preferences` of `fiber_database:tables`, generated in `lib/database.jobs.tables.g.dart` and `lib/database.preferences.tables.g.dart`, with their history in `lib/database.jobs.schema.g.dart` and `lib/database.preferences.schema.g.dart`. The guide is [doc/service_core.md](doc/service_core.md), and its history before the move [doc/service_core_changelog.md](doc/service_core_changelog.md). A small app that shows it, with a page of the device, of the jobs and of the preferences, runs in [example](example/README.md) on Android, iOS, macOS, Windows and Linux.
+
 ## The generated files
 
 `dart run fiber_services:build` writes, in your services package:
@@ -219,20 +223,6 @@ The type of one row is left out on purpose: its name would clash with the `Row` 
 - `lib/gen/services.g.dart`, with `Services` and `FiberServices`;
 - `lib/gen/jobs.g.dart`, the list of your `@Job` tasks;
 - for your `@Table` models, `lib/database.tables.g.dart` and `lib/database.schema.g.dart`, the history of your tables. Commit the history.
-
-### Keep service_core out of your pubspec
-
-If your services package also lists service_core, its generator runs a second time on the same file and the build stops. If you really need it, turn it off in your `build.yaml`:
-
-```yaml
-targets:
-  $default:
-    builders:
-      service_core|services:
-        enabled: false
-      service_core|locator:
-        enabled: false
-```
 
 ## Testing
 
