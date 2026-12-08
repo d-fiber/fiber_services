@@ -31,6 +31,8 @@ dependencies:
     path: ../../packages/core/json
   fiber_logan:
     path: ../../packages/core/logan
+  fiber_network_media_services:
+    path: ../../packages/shared/network_media/services
   fiber_observable:
     path: ../../packages/core/observable
   fiber_parity:

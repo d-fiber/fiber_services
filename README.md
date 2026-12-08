@@ -206,6 +206,7 @@ FiberServices.isInitialized.stream.listen(show); // true, then false after dispo
 | [database](../../packages/data/database/README.md) | `Database`, `DatabaseModule`, `DatabaseLease`, `DatabaseKeyStore`, and the typed tables: `@Table`, `@ColumnName`, `@Unique`, `@Indexed`, `@MigrationStep`, `TableClient`, the joins, `WriteResult` |
 | The database types | `CommonDatabase`, `ResultSet`, `CommonPreparedStatement`, `SqliteException`, `SqliteUpdate`, `SqliteUpdateKind`, what a `DatabaseModule` reads and writes with |
 | [analytika](../../packages/services/analytika/README.md) | `Analytika`, `AnalytikaEvent`, `AnalytikaEventName`, `AnalytikaOptions`, `AnalytikaSender` |
+| [network_media_services](../../packages/shared/network_media/services/README.md) | `NetworkMediaStore` to list, measure and delete the media the app keeps from the network, `StoredMedia`, `MediaUsage`, `MediaKind` |
 | [observable](../../packages/core/observable/README.md) | `Observable`, `ObservableValue`, `ObservableList`, `ObservableMap`, `ObservableSet` |
 
 money and measure are left out too: they are packages of the app, which fiber_app gives through `format`. A service keeps an amount or a measure in plain values, such as the minor units and the currency code of a price, and the app turns them into `Money` or a measure to write them. The CI fails when a package of the services side declares format, money, measure or common_kit.
