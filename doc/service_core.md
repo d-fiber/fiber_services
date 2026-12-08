@@ -1260,7 +1260,7 @@ import 'package:fiber_services/fiber_services.dart';
 
 The jobs are saved in the encrypted database of the app (see [Storage](#storage)), so the
 pubspec of the app needs the `hooks` block described in the
-[database README](../../../packages/database/README.md#the-sqlite3mc-hooks-block).
+[database README](../../../packages/database/README.md#encryption).
 
 ### Getting started
 
@@ -2215,7 +2215,7 @@ if (lost.any((issue) => issue.keys.contains(AppPreferences.refreshToken.key))) {
 
 #### On the web
 
-On the web, the database is not encrypted either: a key would have to sit in the browser, next to the data it protects, so it would protect nothing (see [database](../../../packages/database/README.md#on-the-web)). The encrypted preferences follow the same rule: the declarations are the same, `isEncrypted` stays `true`, but the values are kept as plain JSON, and the key store is never read. Do not keep on the web a secret that the browser of the user must not hold.
+On the web, the database is not encrypted either: a key would have to sit in the browser, next to the data it protects, so it would protect nothing (see [database](../../../packages/database/README.md#web)). The encrypted preferences follow the same rule: the declarations are the same, `isEncrypted` stays `true`, but the values are kept as plain JSON, and the key store is never read. Do not keep on the web a secret that the browser of the user must not hold.
 
 ### Every preference at once
 
