@@ -1140,7 +1140,7 @@ Adding a native part takes a contract in `pigeons/daemon/`, a run of
 `native/parts/`, a field of `DeviceState`, a `DaemonTopic` and a
 `DaemonPart` of `Daemon`. Its native code goes in the `daemon` folder of
 each platform, started by `DaemonPlugin`, which `FiberServicesPlugin`
-starts: [Native code](../README.md#native-code) shows the groups. Generated
+starts: [Native code](internals.md#native-code) shows the groups. Generated
 files are never edited by hand.
 
 The tests mirror `lib/src/device/` under `test/src/device/`,
