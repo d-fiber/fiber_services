@@ -1,6 +1,6 @@
 ## Unreleased
 
-- Internal: the `fix` executable takes the shared lint rules from `fiber_lint_foundation`, in `packages/lint_foundation`, the new name of `fiber_common_lints`. `dart run fiber_services:fix` does not change.
+- Internal: the `fix` executable takes the shared lint rules from `fiber_lint_foundation`, in `packages/lint`, the new name of `fiber_common_lints`. `dart run fiber_services:fix` does not change.
 - The links to database follow its move to `packages/database`.
 - `package:fiber_services/fiber_services.dart` exports `fiber_analytika_services`, in `packages/shared/analytika/services`, in place of `fiber_analytika`: the same names, `Analytika` and its reads included. `fiber_services` no longer depends on `fiber_analytika`. The sessions it starts are where the app writes the visits of its screens, through `fiber_analytika_foundation`; without an app, as in a test of the services, the sessions and the events are recorded with no visit.
 - `package:fiber_services/fiber_services.dart` exports `fiber_network_media_services`: `NetworkMediaStore`, `StoredMedia`, and `MediaKind` and `MediaUsage` of `fiber_network_media_foundation`. A service lists the media the app keeps from the network, gives the room each kind takes, and deletes them on demand: all, by kind, one URL, the expired ones, the ones unused for a time or over a budget. The app drops what it decoded of them. The library exports 534 names, the 530 of before and these 4; `testing.dart` does not change.

@@ -24,7 +24,7 @@ dependencies:
   fiber_analytika_services:
     path: ../../packages/shared/analytika/services
   fiber_lint_foundation:
-    path: ../../packages/lint_foundation
+    path: ../../packages/lint
   fiber_database:
     path: ../../packages/database
   fiber_json:
