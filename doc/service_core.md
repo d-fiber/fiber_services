@@ -14,7 +14,7 @@ service_core reads your classes instead and writes all of that for you:
 - the getters are grouped like your folders: a service in `lib/src/app/` is read with `Services.app`;
 - a mistake in the graph (a missing service, two services that need each other) stops the build with a message that says what to write, instead of crashing at run time.
 
-It also starts what every Fiber app needs before its first frame: the shared database of [database](../../../packages/data/database/README.md), the logs of [logan](../../../packages/core/logan/README.md), the analytics of [analytika](../../../packages/services/analytika/README.md), the typed [preferences](#preferences), and the queue of [jobs](#jobs).
+It also starts what every Fiber app needs before its first frame: the shared database of [database](../../../packages/data/database/README.md), the logs of [logan](../../../packages/core/logan/README.md), the analytics of [analytika](../../../packages/shared/analytika/services/README.md), the typed [preferences](#preferences), and the queue of [jobs](#jobs).
 
 ## Install
 
@@ -2557,4 +2557,4 @@ No. `FiberServices.dispose()` releases every service that overrides `dispose()`,
 | `startJobsForTest`, `JobsTestClock`, `FakeJobRequirements` | The queue in a test, from `package:fiber_services/testing.dart`. |
 | `jobsBuilder`, `servicesBuilder`, `serviceCollector` | The builders of `package:fiber_services/builder.dart`. |
 
-service_core also re-exports [logan](../../../packages/core/logan/README.md), [analytika](../../../packages/services/analytika/README.md) and [observable](../../../packages/core/observable/README.md), so a service uses them without importing them. It exports `Daemon` and the types of the device too: the `daemon` getter of `ServiceImpl` is how the rest of the app reaches the device.
+service_core also re-exports [logan](../../../packages/core/logan/README.md), [analytika](../../../packages/shared/analytika/services/README.md) and [observable](../../../packages/core/observable/README.md), so a service uses them without importing them. It exports `Daemon` and the types of the device too: the `daemon` getter of `ServiceImpl` is how the rest of the app reaches the device.

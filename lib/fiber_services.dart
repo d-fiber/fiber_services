@@ -62,7 +62,7 @@
 /// same.
 library;
 
-export 'package:fiber_analytika/analytika.dart';
+export 'package:fiber_analytika_services/analytika_services.dart';
 export 'package:fiber_database/database.dart';
 export 'package:fiber_json/json.dart';
 export 'package:fiber_logan/logan.dart';

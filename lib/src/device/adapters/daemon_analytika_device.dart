@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_analytika/analytika.dart';
+import 'package:fiber_analytika_services/analytika_services.dart';
 import 'package:fiber_services/src/device/daemon.dart';
 import 'package:fiber_services/src/device/models/network/device_network.dart';
 import 'package:fiber_services/src/device/models/network/network_kind.dart';

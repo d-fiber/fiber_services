@@ -29,7 +29,7 @@
 
 import 'dart:async';
 
-import 'package:fiber_analytika/analytika.dart';
+import 'package:fiber_analytika_services/analytika_services.dart';
 import 'package:fiber_logan/logan.dart';
 import 'package:fiber_services/src/device/daemon.dart';
 

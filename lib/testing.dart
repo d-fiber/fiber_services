@@ -68,7 +68,7 @@
 /// ```
 library;
 
-export 'package:fiber_analytika/analytika.dart';
+export 'package:fiber_analytika_services/analytika_services.dart';
 export 'package:fiber_database/database.dart' show MemoryKeyStore;
 export 'package:fiber_logan/logan.dart' show Logan, LoganDeviceSource;
 export 'package:fiber_services/src/device/daemon.dart' show Daemon;
