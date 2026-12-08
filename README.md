@@ -132,7 +132,7 @@ The `analysis_options.yaml` of `services/` starts with one line:
 include: package:fiber_services/lints.yaml
 ```
 
-It turns on the lint rules of the repository and the [fiber_services_lints](lints/README.md) analyzer plugin. After the first `pub get`, restart the analysis server once so it loads the plugin. `dart run fiber_services:fix` applies the quick fixes of these rules to the whole package, or to the files and folders you give it.
+It turns on the lint rules of the repository and the [fiber_services_lints](lints/README.md) analyzer plugin. After the first `pub get`, restart the analysis server once so it loads the plugin. `dart run fiber_services:fix` applies the quick fixes of these rules to the whole package, or to the files and folders you give it, and adds every `const` the code can take.
 
 ### Android
 
