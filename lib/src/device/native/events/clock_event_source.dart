@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/device/native/bridge/clock_events.g.dart';
+import 'package:fiber_services/gen/bridge/clock_events.g.dart';
 import 'package:fiber_services/src/device/native/events/native_event_source.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';

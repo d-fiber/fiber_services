@@ -27,9 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/gen/bridge/audio.g.dart';
 import 'package:fiber_services/src/device/models/daemon_topic.dart';
 import 'package:fiber_services/src/device/models/interaction/device_audio.dart';
-import 'package:fiber_services/src/device/native/bridge/audio.g.dart';
 import 'package:fiber_services/src/device/native/message_values.dart';
 import 'package:fiber_services/src/device/native/parts/native_part.dart';
 import 'package:flutter/foundation.dart';

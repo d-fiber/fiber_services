@@ -27,13 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/gen/bridge/network.g.dart';
 import 'package:fiber_services/src/device/models/daemon_topic.dart';
 import 'package:fiber_services/src/device/models/network/device_network.dart';
 import 'package:fiber_services/src/device/models/network/network_kind.dart';
 import 'package:fiber_services/src/device/models/network/network_quality.dart';
 import 'package:fiber_services/src/device/models/network/network_reachability.dart';
 import 'package:fiber_services/src/device/models/network/network_transport.dart';
-import 'package:fiber_services/src/device/native/bridge/network.g.dart';
 import 'package:fiber_services/src/device/native/parts/native_part.dart';
 import 'package:fiber_services/src/device/native/platform_call.dart';
 import 'package:fiber_services/src/device/network/network_control.dart';

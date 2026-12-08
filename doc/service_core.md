@@ -1126,6 +1126,7 @@ lib/src/device/
   native/            phones and desktops, one file per part in parts/
   web/               the browsers
 pigeons/             the contract of each bridge
+lib/gen/bridge/      the Dart side of each bridge, generated
 tool/                generate_bridge.dart regenerates every bridge
 android/ darwin/ windows/ linux/   the native code
 ```
@@ -1233,7 +1234,7 @@ launch.
 ### Where it lives
 
 The queue is part of service_core: its code is in `lib/src/jobs/`, its tables in
-`lib/database.jobs.tables.g.dart` and `lib/database.jobs.schema.g.dart`, and its code generator in
+`lib/gen/database.jobs.tables.g.dart` and `lib/gen/database.jobs.schema.g.dart`, and its code generator in
 `lib/builder.dart`, next to the one of the services. It comes with `fiber_services`, which
 also generates the registry and starts the queue in `FiberServices.initialize()`:
 
@@ -1788,7 +1789,7 @@ A write the tables refuse throws a `DatabaseWriteRejectedError`, a call after `c
 are.
 
 After a change of a model, run `dart run build_runner build` in this folder and commit
-`lib/database.jobs.tables.g.dart` and `lib/database.jobs.schema.g.dart`. The second file is the
+`lib/gen/database.jobs.tables.g.dart` and `lib/gen/database.jobs.schema.g.dart`. The second file is the
 history of the published versions: never delete it, or a phone that holds a later version
 refuses the tables. `fiber doctor` checks that it is there. The tests of
 `test/scenarios/jobs/stored_format_test.dart` check that the tables keep the names, the columns
@@ -1907,8 +1908,8 @@ lib/src/jobs/
 The code generator is in `lib/src/tooling/jobs/`, never in the app, and
 `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements` in `lib/src/testing/jobs/`.
 
-`lib/database.jobs.tables.g.dart` is the generated code of the tables, never edited, and
-`lib/database.jobs.schema.g.dart` their history, committed. Only `store/` holds SQL: the
+`lib/gen/database.jobs.tables.g.dart` is the generated code of the tables, never edited, and
+`lib/gen/database.jobs.schema.g.dart` their history, committed. Only `store/` holds SQL: the
 engine reads and writes the rows through `JobStore`, which calls `JobsDao` and tells the
 reads.
 
@@ -1974,8 +1975,8 @@ Here each value gets a declaration instead:
 ### Where it lives
 
 The preferences are part of service_core: their code is in `lib/src/preferences/`,
-their table in `lib/database.preferences.tables.g.dart` and its history in
-`lib/database.preferences.schema.g.dart`. They come with `fiber_services`, and a service
+their table in `lib/gen/database.preferences.tables.g.dart` and its history in
+`lib/gen/database.preferences.schema.g.dart`. They come with `fiber_services`, and a service
 finds every class of this section in the one library it imports:
 
 ```dart
@@ -2228,11 +2229,11 @@ A stored value that cannot be read any more (after a change of type, for example
 
 #### The table
 
-The table has two text columns: `key`, the primary key, and `value`, the JSON text. Its name and its columns must stay the same across every version of the app, or a phone that updates loses its values. The module of the table is named `preferences` in the option `modules` of `build.yaml`, with the folder `lib/src/preferences/`, which is why the table is `preferences_values`, and the history of its versions is kept in `lib/database.preferences.schema.g.dart`. The jobs are the other module of the package, with their own history.
+The table has two text columns: `key`, the primary key, and `value`, the JSON text. Its name and its columns must stay the same across every version of the app, or a phone that updates loses its values. The module of the table is named `preferences` in the option `modules` of `build.yaml`, with the folder `lib/src/preferences/`, which is why the table is `preferences_values`, and the history of its versions is kept in `lib/gen/database.preferences.schema.g.dart`. The jobs are the other module of the package, with their own history.
 
 Only one class reads and writes the table, and the rest of the preferences never writes SQL: the preferences load and save through a `PreferencesStorage`, one JSON text per key. `Preferences.initialize()` opens the one on the database, or takes the one a test gives.
 
-After a change of the model of the table, run `dart run build_runner build` in this folder and commit `lib/database.preferences.tables.g.dart` and `lib/database.preferences.schema.g.dart`. Never delete the second file: it is the history of the published versions, and without it a phone that holds a later version refuses the table.
+After a change of the model of the table, run `dart run build_runner build` in this folder and commit `lib/gen/database.preferences.tables.g.dart` and `lib/gen/database.preferences.schema.g.dart`. Never delete the second file: it is the history of the published versions, and without it a phone that holds a later version refuses the table.
 
 ### Errors
 
@@ -2345,7 +2346,7 @@ It was read before `Preferences.initialize()` (or `FiberServices.initialize()`) 
 
 ### How the code is organized
 
-`lib/fiber_services.dart` exports what an app uses of the preferences. The generator of [database](../../../packages/data/database/README.md) writes `lib/database.preferences.tables.g.dart`, the table, and `lib/database.preferences.schema.g.dart`, its history; both are committed and never edited. Everything else is under `lib/src/preferences/`:
+`lib/fiber_services.dart` exports what an app uses of the preferences. The generator of [database](../../../packages/data/database/README.md) writes `lib/gen/database.preferences.tables.g.dart`, the table, and `lib/gen/database.preferences.schema.g.dart`, its history; both are committed and never edited. Everything else is under `lib/src/preferences/`:
 
 ```
 lib/src/preferences/

@@ -42,6 +42,7 @@ targets:
         enabled: false
       fiber_database:tables:
         options:
+          output: lib/gen/
           modules:
             jobs: lib/src/jobs/
             preferences: lib/src/preferences/

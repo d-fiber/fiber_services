@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_database/database.dart';
-import 'package:fiber_services/database.preferences.tables.g.dart';
+import 'package:fiber_services/gen/database.preferences.tables.g.dart';
 import 'package:fiber_services/src/preferences/database/stored_preference.dart';
 import 'package:sqlite3/common.dart';
 

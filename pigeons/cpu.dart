@@ -31,7 +31,7 @@ import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(
   PigeonOptions(
-    dartOut: 'lib/src/device/native/bridge/cpu.g.dart',
+    dartOut: 'lib/gen/bridge/cpu.g.dart',
     dartOptions: DartOptions(),
     dartPackageName: 'daemon',
     swiftOut: 'darwin/fiber_services/Sources/fiber_services/Bridge/Cpu.g.swift',

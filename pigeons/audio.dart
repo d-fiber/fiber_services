@@ -31,7 +31,7 @@ import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(
   PigeonOptions(
-    dartOut: 'lib/src/device/native/bridge/audio.g.dart',
+    dartOut: 'lib/gen/bridge/audio.g.dart',
     dartOptions: DartOptions(),
     dartPackageName: 'daemon',
     kotlinOut: 'android/src/main/kotlin/dev/caleb/daemon/bridge/Audio.g.kt',

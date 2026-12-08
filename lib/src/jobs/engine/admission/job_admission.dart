@@ -29,7 +29,7 @@
 
 import 'dart:convert';
 
-import 'package:fiber_services/database.jobs.tables.g.dart';
+import 'package:fiber_services/gen/database.jobs.tables.g.dart';
 import 'package:fiber_services/src/jobs/clock/jobs_clock.dart';
 import 'package:fiber_services/src/jobs/engine/admission/job_request.dart';
 import 'package:fiber_services/src/jobs/engine/transitions/dependency_failure.dart';

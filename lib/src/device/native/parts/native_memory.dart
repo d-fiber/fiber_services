@@ -27,10 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/gen/bridge/memory.g.dart';
 import 'package:fiber_services/src/device/models/daemon_topic.dart';
 import 'package:fiber_services/src/device/models/resources/device_memory.dart';
 import 'package:fiber_services/src/device/models/resources/memory_pressure.dart';
-import 'package:fiber_services/src/device/native/bridge/memory.g.dart';
 import 'package:fiber_services/src/device/native/parts/native_part.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';

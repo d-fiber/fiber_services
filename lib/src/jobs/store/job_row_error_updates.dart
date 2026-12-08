@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/database.jobs.tables.g.dart';
+import 'package:fiber_services/gen/database.jobs.tables.g.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error.dart';
 
 /// Sets the three error columns of a job from one [JobError].
