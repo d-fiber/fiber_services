@@ -223,7 +223,8 @@ service_core, the services built from their classes, the device, the jobs and th
 
 - `lib/gen/services.g.dart`, with `Services` and `FiberServices`;
 - `lib/gen/jobs.g.dart`, the list of your `@Job` tasks;
-- for your `@Table` models, `lib/database.tables.g.dart` and `lib/database.schema.g.dart`, the history of your tables. Commit the history.
+- for your `@Table` models, `lib/database.tables.g.dart` and `lib/database.schema.g.dart`, the history of your tables. Commit the history;
+- for your `@Json` models, `lib/gen/json.g.dart`, with the extension `<Model>Json` of each: `TaskJson.fromJson(json)` and `task.toJson()`.
 
 ## Testing
 

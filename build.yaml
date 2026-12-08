@@ -9,7 +9,7 @@ builders:
   json:
     import: "package:fiber_json/builder.dart"
     builder_factories: ["jsonBuilder"]
-    build_extensions: {".dart": [".g.dart"]}
+    build_extensions: {"$lib$": ["gen/json.g.dart"], "$test$": ["gen/json.g.dart"]}
     auto_apply: dependents
     build_to: source
     runs_before: ["fiber_services|services"]
