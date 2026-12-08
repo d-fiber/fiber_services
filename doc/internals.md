@@ -97,7 +97,7 @@ To add a group, `camera` here:
 
 ## The lints package
 
-The analyzer plugin is the package [fiber_services_lints](../lints/README.md), nested in `lints/`. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_services` needs both. `lib/lints.yaml` turns it on with a `path:`, and `bin/fix.dart` applies its fixes.
+The analyzer plugin is the package [fiber_services_lints](../lints/README.md), nested in `lints/`. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_services` needs both. `lib/lints.yaml` turns it on with a `path:`, and `bin/fix.dart` applies its fixes. Its own [internals](../lints/doc/internals.md) say where a rule goes.
 
 ## What the CI checks
 
