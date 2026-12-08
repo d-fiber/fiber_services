@@ -1,6 +1,7 @@
 ## 1.0.0
 
 * Provides `@Service` and `ServiceImpl`: a service is a class with an `init()` and a `dispose()`, and the `log`, `analytika` and `daemon` getters.
+* Declares the builder `fiber_services|log`, which writes the part of each `@LogMessages` group of a services package in `lib/gen/log/`, so that a service writes `log.tasks.loaded(count: 3)`.
 * Generates `Services` and `FiberServices` into `lib/gen/services.g.dart` of the services package, with one getter per service grouped by folder, the services created after the ones their constructor needs, and the independent `init()` run at the same time.
 * Supports the `lazy`, `order`, `internal` and `name` options of `@Service`, and stops the build with a message on a missing service, a cycle or a misused option.
 * Adds `FiberServices.initialize`, which opens the encrypted database, starts `Log`, the preferences, `Analytika` and the job queue, creates the services, then lets the jobs run, with the `log`, `analytika`, `jobs` and `analytikaSender` options.

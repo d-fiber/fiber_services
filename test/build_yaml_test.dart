@@ -50,10 +50,11 @@ void _expectSameBuilders({required YamlMap own, required YamlMap source}) {
 }
 
 void main() {
-  test('the tables and the models reuse the builders of their package', () {
+  test('the tables, the models and the log messages reuse their builders', () {
     // Arrange
     final tables = _builders('../../packages/database/build.yaml');
     final json = _builders('../../packages/core/json/build.yaml');
+    final log = _builders('../../packages/core/log/build.yaml');
 
     // Act
     final own = _builders('build.yaml');
@@ -61,6 +62,7 @@ void main() {
     // Assert
     _expectSameBuilders(own: own, source: tables);
     _expectSameBuilders(own: own, source: json);
+    _expectSameBuilders(own: own, source: log);
   });
 
   test('the services and the jobs are built by this package', () {
@@ -71,7 +73,10 @@ void main() {
     final names = <String>['jobs', 'services', 'locator'];
 
     // Assert
-    expect(own.keys, unorderedEquals(<String>['tables', 'json', ...names]));
+    expect(
+      own.keys,
+      unorderedEquals(<String>['tables', 'json', 'log', ...names]),
+    );
     for (final name in names) {
       final builder = own[name] as YamlMap;
       expect(builder['import'], 'package:fiber_services/builder.dart');
@@ -156,5 +161,28 @@ void main() {
 
     // Assert
     expect(json['enabled'], isFalse);
+  });
+
+  test('the log messages are written before the services are read', () {
+    // Arrange
+    final own = _builders('build.yaml');
+
+    // Act
+    final log = own['log'] as YamlMap;
+
+    // Assert
+    expect(log['runs_before'], ['fiber_services|services']);
+  });
+
+  test('the builder of fiber_log leaves this package alone', () {
+    // Arrange
+    final targets = _yaml('build.yaml')['targets'] as YamlMap;
+
+    // Act
+    final builders = (targets[r'$default'] as YamlMap)['builders'] as YamlMap;
+    final log = builders['fiber_log:log'] as YamlMap;
+
+    // Assert
+    expect(log['enabled'], isFalse);
   });
 }
