@@ -32,9 +32,7 @@ import 'package:fiber_services/testing.dart';
 
 final class _Initialization {
   final LogOptions log;
-  final AnalytikaOptions analytika;
   final JobsOptions jobs;
-  final AnalytikaSender? analytikaSender;
   final CommonDatabase? database;
   final DatabaseKeyStore keys;
   final LogDeviceSource? logDevice;
@@ -43,9 +41,7 @@ final class _Initialization {
 
   _Initialization({
     required this.log,
-    required this.analytika,
     required this.jobs,
-    required this.analytikaSender,
     required this.database,
     required this.keys,
     required this.logDevice,
@@ -60,9 +56,7 @@ final class _FakeFiberServices {
 
   Future<void> initialize({
     LogOptions log = const LogOptions(),
-    AnalytikaOptions analytika = const AnalytikaOptions(),
     JobsOptions jobs = const JobsOptions(),
-    AnalytikaSender? analytikaSender,
     CommonDatabase? database,
     DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
     LogDeviceSource? logDevice,
@@ -72,9 +66,7 @@ final class _FakeFiberServices {
     initializations.add(
       _Initialization(
         log: log,
-        analytika: analytika,
         jobs: jobs,
-        analytikaSender: analytikaSender,
         database: database,
         keys: keys,
         logDevice: logDevice,
@@ -106,7 +98,6 @@ void main() {
     expect(initialization.analytikaDevice, isNotNull);
     expect(initialization.preferences, isNull);
     expect(initialization.log.printToConsole, isFalse);
-    expect(initialization.analytikaSender, isNull);
     expect(bed.keys.key, isNull);
   });
 

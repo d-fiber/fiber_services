@@ -33,9 +33,7 @@ import 'package:fiber_services/fiber_services.dart';
 /// `FiberServicesTestBed.start`.
 typedef FiberServicesInitialize = Future<void> Function({
   LogOptions log,
-  AnalytikaOptions analytika,
   JobsOptions jobs,
-  AnalytikaSender? analytikaSender,
   CommonDatabase? database,
   DatabaseKeyStore keys,
   LogDeviceSource? logDevice,

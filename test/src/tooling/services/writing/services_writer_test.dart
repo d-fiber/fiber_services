@@ -281,8 +281,8 @@ void main() {
     );
   });
 
-  test('FiberServices starts the logs, the preferences and the analytics, '
-      'then the services', () {
+  test('FiberServices starts the logs and the preferences, then the '
+      'services, and leaves the analytics to a service', () {
     // Arrange
     final services = [serviceSpec(className: 'Network', hasInit: true)];
 
@@ -293,11 +293,8 @@ void main() {
     final flat = source.replaceAll(RegExp(r'\s+'), ' ');
     expect(source, contains('abstract final class FiberServices {'));
     expect(flat, contains('LogOptions log = const LogOptions()'));
-    expect(
-      flat,
-      contains('AnalytikaOptions analytika = const AnalytikaOptions()'),
-    );
-    expect(flat, contains('AnalytikaSender? analytikaSender'));
+    expect(flat, isNot(contains('AnalytikaOptions')));
+    expect(flat, isNot(contains('AnalytikaSender')));
     expect(
       flat,
       contains(

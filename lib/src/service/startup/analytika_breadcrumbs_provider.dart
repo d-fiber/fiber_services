@@ -37,7 +37,7 @@ import 'package:meta/meta.dart';
 ///
 /// It lives here because this is the one place that starts both packages,
 /// which do not know each other. It adds nothing while `Analytika` recorded
-/// nothing, as without the consent.
+/// nothing, as when no service called `Analytika.initialize()`.
 @internal
 final class AnalytikaBreadcrumbsProvider implements LogContextProvider {
   /// The key of the breadcrumbs in the data of an entry.

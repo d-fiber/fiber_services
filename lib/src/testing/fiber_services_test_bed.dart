@@ -69,7 +69,9 @@ final class FiberServicesTestBed {
   ///
   /// Give [preferences] to start with stored values. The logs are not
   /// printed unless [log] says so. The jobs run on the real clock: set
-  /// the network they wait for with `Daemon.instance.debugOverride`.
+  /// the network they wait for with `Daemon.instance.debugOverride`. A
+  /// service that calls `Analytika.initialize()` starts the analytics on a
+  /// device that reports nothing, and they record into the same database.
   ///
   /// In a widget test, call it inside `tester.runAsync`, with a [dispose]
   /// that runs in `tester.runAsync` too:
@@ -87,17 +89,13 @@ final class FiberServicesTestBed {
     required FiberServicesDispose dispose,
     MemoryPreferencesStorage? preferences,
     LogOptions log = const LogOptions(printToConsole: false),
-    AnalytikaOptions analytika = const AnalytikaOptions(),
     JobsOptions jobs = const JobsOptions(),
-    AnalytikaSender? analytikaSender,
   }) async {
     final bed = FiberServicesTestBed._(preferences);
     addTearDown(dispose);
     await initialize(
       log: log,
-      analytika: analytika,
       jobs: jobs,
-      analytikaSender: analytikaSender,
       database: bed.database,
       keys: bed.keys,
       // ignore: invalid_use_of_visible_for_testing_member

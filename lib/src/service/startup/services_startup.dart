@@ -28,7 +28,6 @@
 // in legal action.
 
 import 'package:fiber_analytika_services/analytika_services.dart';
-import 'package:fiber_analytika_services/testing.dart';
 import 'package:fiber_database/database.dart';
 import 'package:fiber_log/log.dart';
 import 'package:fiber_log/testing.dart';
@@ -51,8 +50,8 @@ import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
 /// What the generated `FiberServices` runs: the start of the database,
-/// `Log`, the preferences, `Analytika`, the jobs and the services, and
-/// their release in the reverse order.
+/// `Log`, the preferences, the jobs and the services, and their release
+/// in the reverse order, `Analytika` included when a service started it.
 @internal
 // The app starts once, from the generated code, so its members are static.
 // ignore: avoid_classes_with_only_static_members
@@ -71,9 +70,13 @@ abstract final class ServicesStartup {
   /// and as it changes; a failed [initialize] leaves it `false`.
   static final Observable<bool> isInitialized = _isInitialized.asObservable();
 
-  /// Opens the database, starts `Log`, the preferences and `Analytika`,
-  /// starts the jobs of [jobRegistry] paused, runs [createServices], then
-  /// resumes the jobs.
+  /// Opens the database, starts `Log` and the preferences, gives
+  /// `Analytika` its device, starts the jobs of [jobRegistry] paused, runs
+  /// [createServices], then resumes the jobs.
+  ///
+  /// `Analytika` is not started here: the line `Analytika.initialize()` of
+  /// a service of the app starts it, with the device set here, so that
+  /// removing that line turns the analytics off.
   ///
   /// Log, `Analytika` and the jobs read the device through interfaces of
   /// their own; this is where they get `Daemon`, which no other package
@@ -90,10 +93,8 @@ abstract final class ServicesStartup {
     required CreateServices createServices,
     required DisposeServices disposeServices,
     required LogOptions log,
-    required AnalytikaOptions analytika,
     required JobsOptions jobs,
     required JobRegistry jobRegistry,
-    required AnalytikaSender? analytikaSender,
     required CommonDatabase? database,
     required DatabaseKeyStore keys,
     required LogDeviceSource? logDevice,
@@ -104,10 +105,8 @@ abstract final class ServicesStartup {
     final plan = StartupPlan(
       createServices: createServices,
       log: log,
-      analytika: analytika,
       jobs: jobs,
       jobRegistry: jobRegistry,
-      analytikaSender: analytikaSender,
       database: database,
       keys: keys,
       logDevice: logDevice,
@@ -174,8 +173,10 @@ abstract final class ServicesStartup {
       _startLog(plan),
       // ignore: invalid_use_of_visible_for_testing_member
       Preferences.initialize(storage: plan.preferences, keys: plan.keys),
-      _startAnalytika(plan),
     ]);
+    // ignore: invalid_use_of_internal_member
+    Analytika.defaultDevice =
+        plan.analytikaDevice ?? const DaemonAnalytikaDevice();
     Log.contextProviders.add(const AnalytikaBreadcrumbsProvider());
     Preferences.store.issues.forEach(_report);
     // ignore: invalid_use_of_internal_member
@@ -204,27 +205,6 @@ abstract final class ServicesStartup {
     );
   }
 
-  /// Starts `Analytika` with the options and the sender of [plan], on the
-  /// device a test describes when it gives one, and on the device read
-  /// through `daemon` otherwise.
-  static Future<void> _startAnalytika(StartupPlan plan) {
-    if (plan.analytikaDevice case final device?) {
-      // ignore: invalid_use_of_visible_for_testing_member
-      return startAnalytikaForTest(
-        options: plan.analytika,
-        sender: plan.analytikaSender,
-        device: device,
-      );
-    }
-    final options = plan.analytika;
-    return Analytika.initialize(
-      device: const DaemonAnalytikaDevice(),
-      retentionDays: options.retentionDays,
-      sessionTimeout: options.sessionTimeout,
-      sender: plan.analytikaSender,
-    );
-  }
-
   /// Writes [issue] to the logs; it names keys of preferences, never their
   /// values.
   static void _report(PreferenceEncryptionIssue issue) =>
@@ -248,8 +228,8 @@ abstract final class ServicesStartup {
   }
 
   /// Releases the jobs, the services with [disposeServices], the
-  /// preferences, `Analytika` and `Log`, each one even when one before it
-  /// throws.
+  /// preferences, `Analytika` when a service started it, and `Log`, each
+  /// one even when one before it throws.
   static Future<void> _release(DisposeServices disposeServices) {
     _isInitialized.setFalse();
     Log.contextProviders.remove(const AnalytikaBreadcrumbsProvider());
@@ -258,7 +238,15 @@ abstract final class ServicesStartup {
       disposeServices,
       Preferences.dispose,
       Analytika.dispose,
+      _forgetAnalytikaDevice,
       Log.dispose,
     ]);
+  }
+
+  /// Gives `Analytika` back the device that reports nothing, so that a
+  /// test that started the services leaves no device to the next one.
+  static Future<void> _forgetAnalytikaDevice() async {
+    // ignore: invalid_use_of_internal_member
+    Analytika.defaultDevice = const AnalytikaDeviceSource.none();
   }
 }

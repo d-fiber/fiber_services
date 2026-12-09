@@ -84,9 +84,6 @@ final class _Screens implements AnalytikaScreenPort {
       _visit = null;
 
   @override
-  void sessionForgotten() => _visit = null;
-
-  @override
   void foreground(bool isForeground) {}
 
   @override
@@ -121,7 +118,7 @@ void main() {
   test('an error log carries the last screens of the analytics', () async {
     // Arrange
     await _startFiber();
-    Analytika.consent.grant();
+    await Analytika.initialize();
     await _show('/cart');
 
     // Act
@@ -137,7 +134,7 @@ void main() {
   test('a fatal log carries them too', () async {
     // Arrange
     await _startFiber();
-    Analytika.consent.grant();
+    await Analytika.initialize();
     await _show('/home');
 
     // Act
@@ -150,7 +147,7 @@ void main() {
   test('an info log carries nothing', () async {
     // Arrange
     await _startFiber();
-    Analytika.consent.grant();
+    await Analytika.initialize();
     await _show('/home');
 
     // Act
@@ -160,7 +157,7 @@ void main() {
     expect(_lastData(), isNull);
   });
 
-  test('without the consent an error log carries nothing', () async {
+  test('without Analytika.initialize() an error log carries nothing', () async {
     // Arrange
     await _startFiber();
     await _show('/home');

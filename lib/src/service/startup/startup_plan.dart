@@ -48,19 +48,12 @@ final class StartupPlan {
   /// How `Log` keeps and prints its entries.
   final LogOptions log;
 
-  /// How `Analytika` keeps and captures what the user does.
-  final AnalytikaOptions analytika;
-
   /// How the queue of the jobs runs them.
   final JobsOptions jobs;
 
   /// The tasks the queue of the jobs can run, written by the builder of
   /// `jobs`.
   final JobRegistry jobRegistry;
-
-  /// What `Analytika.share.send()` sends the analytics with, `null` to keep
-  /// them on the device.
-  final AnalytikaSender? analytikaSender;
 
   /// The database a test opens in memory, `null` for the encrypted
   /// database of the app.
@@ -74,7 +67,8 @@ final class StartupPlan {
   final LogDeviceSource? logDevice;
 
   /// The device a test describes to `Analytika`, `null` to read it
-  /// through `daemon`, with `DaemonAnalytikaDevice`.
+  /// through `daemon`, with `DaemonAnalytikaDevice`: the device
+  /// `Analytika.initialize()` reads when a service gives it none.
   final AnalytikaDeviceSource? analytikaDevice;
 
   /// Where a test keeps the preferences, `null` for the database.
@@ -84,10 +78,8 @@ final class StartupPlan {
   const StartupPlan({
     required this.createServices,
     required this.log,
-    required this.analytika,
     required this.jobs,
     required this.jobRegistry,
-    required this.analytikaSender,
     required this.database,
     required this.keys,
     required this.logDevice,

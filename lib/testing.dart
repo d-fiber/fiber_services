@@ -39,8 +39,8 @@
 ///   test that calls `FiberServices.initialize` itself.
 /// - `Log`, for a test of the app that checks what its views logged.
 /// - `Analytika` and the values it records, for a test of the app that
-///   checks what the capture recorded or sets the consent: the app gets
-///   only the capture from `fiber_app`.
+///   checks what `AnalytikaApp` recorded: the app gets only `AnalytikaApp`
+///   from `fiber_app`.
 /// - `Daemon` and the values `Daemon.instance.debugOverride` takes
 ///   (`DeviceState`, `DeviceNetwork`, `DeviceBattery`...), for a test of the
 ///   app that plays an offline phone: the app has no access to the device

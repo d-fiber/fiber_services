@@ -34,12 +34,13 @@
 String fiberServicesSource(String registry) =>
     '''
 /// Starts everything the app needs before its first frame: the logs, the
-/// analytics, the preferences, the jobs and every service.
+/// preferences, the jobs and every service.
 ///
 /// `main` awaits it first, before `runApp`. It makes sure the binding of
 /// Flutter exists, which the plugins of the services need. Once it
-/// completes, `Log`, `Analytika`, `Jobs`, every preference and every
-/// getter of `Services` can be read from anywhere.
+/// completes, `Log`, `Jobs`, every preference and every getter of
+/// `Services` can be read from anywhere, and `Analytika` too when a
+/// service called `Analytika.initialize()` in its `init()`.
 ///
 /// ```dart
 /// Future<void> main() async {
@@ -48,18 +49,19 @@ String fiberServicesSource(String registry) =>
 /// }
 /// ```
 abstract final class FiberServices {
-  /// Starts the logs, the analytics, the preferences and the jobs, then
-  /// creates the services.
+  /// Starts the logs, the preferences and the jobs, then creates the
+  /// services.
   ///
   /// Every preference is loaded before the first `init()` of a service, and
   /// a service can enqueue jobs from its `init()`: they run once every
   /// service is created. What is logged or captured before the start
   /// completes is not lost.
   ///
-  /// [log], [analytika] and [jobs] set how the logs, the analytics and the
-  /// jobs behave. [analytikaSender] is what `Analytika.share.send()` sends
-  /// the analytics with, to a server the app chooses; without it they stay on
-  /// the device.
+  /// The analytics start with the line `await Analytika.initialize();` in
+  /// the `init()` of a service, which reads the device given here: they
+  /// record from then on, and removing that line turns them off.
+  ///
+  /// [log] and [jobs] set how the logs and the jobs behave.
   ///
   /// Calling it again gives the same future. When it throws, what it started
   /// is released and a later call tries again. It throws the
@@ -80,9 +82,7 @@ abstract final class FiberServices {
   /// ```
   static Future<void> initialize({
     LogOptions log = const LogOptions(),
-    AnalytikaOptions analytika = const AnalytikaOptions(),
     JobsOptions jobs = const JobsOptions(),
-    AnalytikaSender? analytikaSender,
     @visibleForTesting CommonDatabase? database,
     @visibleForTesting DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
     @visibleForTesting LogDeviceSource? logDevice,
@@ -92,10 +92,8 @@ abstract final class FiberServices {
     createServices: Services.initialize,
     disposeServices: Services.dispose,
     log: log,
-    analytika: analytika,
     jobs: jobs,
     jobRegistry: $registry,
-    analytikaSender: analytikaSender,
     database: database,
     keys: keys,
     logDevice: logDevice,

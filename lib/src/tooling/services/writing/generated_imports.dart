@@ -38,8 +38,6 @@ const Map<String, List<String>> _ownImports = {
   'package:flutter/foundation.dart': ['visibleForTesting'],
   'package:fiber_services/fiber_services.dart': [
     'AnalytikaDeviceSource',
-    'AnalytikaOptions',
-    'AnalytikaSender',
     'CommonDatabase',
     'DatabaseKeyStore',
     'JobRegistry',

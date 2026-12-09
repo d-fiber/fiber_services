@@ -610,15 +610,32 @@ void main() {
       },
     );
 
-    test('the logs and the analytics are ready once the services are, as '
-        'the runApp of fiber_app reads them', () async {
+    test('the logs are ready once the services are, as the runApp of '
+        'fiber_app reads them, and the analytics wait for a service to '
+        'start them', () async {
       // Act
       await _startFiber();
 
       // Assert
       expect(FiberServices.isInitialized.value, isTrue);
       expect(Log.isInitialized.value, isTrue);
+      expect(Analytika.isInitialized.value, isFalse);
+    });
+
+    test('Analytika.initialize() alone records, on the device of the start, '
+        'until the services are disposed', () async {
+      // Arrange
+      await _startFiber();
+
+      // Act
+      await Analytika.initialize();
+
+      // Assert
       expect(Analytika.isInitialized.value, isTrue);
+      expect(Analytika.sessions.currentId, isNotNull);
+      expect(Analytika.runs.current.value, isNotNull);
+      await FiberServices.dispose();
+      expect(Analytika.isInitialized.value, isFalse);
     });
   });
 }

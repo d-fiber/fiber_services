@@ -107,7 +107,7 @@ abstract class ServiceImpl {
   /// analytika.errorShown(AppIds.syncFailed);
   /// ```
   ///
-  /// Nothing is recorded while the user has not granted the consent.
+  /// Nothing is recorded while no service called `Analytika.initialize()`.
   AnalytikaWriter get analytika => const AnalytikaWriter();
 
   /// The device this app runs on: network, battery, memory, window and the

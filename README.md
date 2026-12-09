@@ -182,7 +182,17 @@ analytika.track(TasksSynced(changed.length));
 
 `TasksSynced` is an `AnalytikaEvent`: a class with a constant name and typed fields.
 
-The app only captures the analytics of its screens. A custom event, an error shown or a retry is recorded by a service, and the consent is read and set through a service that calls `Analytika.consent`. Nothing is recorded before the user grants it. See [log](../../packages/core/log/README.md) and [analytika_services](../../packages/shared/analytika/services/README.md).
+The app only records the analytics of its screens. A custom event, an error shown or a retry is recorded by a service. Nothing is recorded until one of your services starts the analytics in its `init()`:
+
+```dart
+@Service()
+final class AnalyticsService extends ServiceImpl {
+  @override
+  Future<void> init() => Analytika.initialize();
+}
+```
+
+`FiberServices.initialize()` gives the analytics the device, so the call needs no argument; it takes `retentionDays`, `sessionTimeout` and the `sender` of `Analytika.share.send()`. To turn the analytics off, for the GDPR or any other reason, remove that line: nothing is recorded, and the app runs the same. See [log](../../packages/core/log/README.md) and [analytika_services](../../packages/shared/analytika/services/README.md).
 
 ## Reading the device
 
@@ -237,22 +247,18 @@ The re-exported [database](../../packages/database/README.md) gives typed tables
 
 ## Starting and stopping
 
-`FiberServices.initialize()` opens the database, starts the logs, the preferences, the analytics and the job queue (paused), creates your services in order and awaits each `init()`, then lets the jobs run. Its options are those of each part:
+`FiberServices.initialize()` opens the database, starts the logs, the preferences and the job queue (paused), creates your services in order and awaits each `init()`, the one that starts the analytics included, then lets the jobs run. Its options are those of each part:
 
 ```dart
 await FiberServices.initialize(
   log: const LogOptions(keepFor: Duration(days: 3)),
   jobs: const JobsOptions(concurrency: 3, workers: JobWorkers(2)),
-  analytika: const AnalytikaOptions(retentionDays: 30),
-  analytikaSender: null,
 );
 ```
 
-`analytikaSender` is what `Analytika.share.send()` sends the analytics with; without it they stay on the device.
+Calling `initialize` again returns the future of the first call. When it throws, what it started is released and a later call tries again. It throws the `DatabaseSetupError` of the database, the `LogException` or `JobsException` of an invalid option, or what the `init()` of a service threw, such as an `AnalytikaException`.
 
-Calling `initialize` again returns the future of the first call. When it throws, what it started is released and a later call tries again. It throws the `DatabaseSetupError` of the database, or the `LogException`, `AnalytikaException` or `JobsException` of an invalid option.
-
-`FiberServices.dispose()` stops the jobs, then releases your services (the last created first), the preferences, the analytics and the logs. `FiberServices.isInitialized` is an `Observable<bool>`, `true` between a completed `initialize` and the next `dispose`.
+`FiberServices.dispose()` stops the jobs, then releases your services (the last created first), the preferences, the analytics when a service started them, and the logs. `FiberServices.isInitialized` is an `Observable<bool>`, `true` between a completed `initialize` and the next `dispose`.
 
 ## Testing
 
@@ -263,13 +269,13 @@ import 'package:fiber_services/testing.dart';
 import 'package:services/services.dart';
 
 void main() {
-  test('the analytics are not shared before the user answers', () async {
+  test('the analytics record from the start of the services', () async {
     await FiberServicesTestBed.start(
       initialize: FiberServices.initialize,
       dispose: FiberServices.dispose,
     );
 
-    expect(Services.privacy.consent.isAnalyticsShared.value, isFalse);
+    expect(Analytika.sessions.currentId, isNotNull);
   });
 }
 ```

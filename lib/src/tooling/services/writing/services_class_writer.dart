@@ -116,7 +116,7 @@ const String _initializeDoc = '''
   /// Creates every service of the app, so that each getter is ready to read.
   ///
   /// The app does not call it: `FiberServices.initialize()` does, once the
-  /// logs, the analytics and the preferences are ready. A test that only
+  /// logs and the preferences are ready. A test that only
   /// needs the services calls it alone:
   ///
   /// ```dart

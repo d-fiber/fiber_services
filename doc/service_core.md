@@ -121,13 +121,24 @@ Future<void> main() async {
 }
 ```
 
-`FiberServices.initialize()` makes sure the Flutter binding exists, opens the shared database, starts `Log`, the preferences and `Analytika` together, starts the queue of the jobs paused, and then creates your services. So every service can log, record analytics, read its preferences and enqueue jobs already in its `init()`. Once every service is created, the jobs start to run, so that no task reads a service that does not exist yet.
+`FiberServices.initialize()` makes sure the Flutter binding exists, opens the shared database, starts `Log` and the preferences together, gives `Analytika` the device, starts the queue of the jobs paused, and then creates your services. So every service can log, read its preferences and enqueue jobs already in its `init()`. The analytics start in the `init()` of the service that calls `Analytika.initialize()`; an event recorded before waits in memory and is written once they start. Once every service is created, the jobs start to run, so that no task reads a service that does not exist yet.
 
 Calling it a second time gives you the future of the first call. If it throws, what it started is released and a later call tries again. If you call it while `FiberServices.dispose()` is still running, it waits for that dispose to finish first.
 
-`FiberServices.dispose()` does the opposite, in the reverse order: the jobs first, so that no task runs on a service being released, then your services, then the preferences, `Analytika` and `Log`. That way a service can still log and read its preferences while it releases. If one of those steps throws, the next ones still run, and the first error is thrown at the end.
+`FiberServices.dispose()` does the opposite, in the reverse order: the jobs first, so that no task runs on a service being released, then your services, then the preferences, `Analytika` when a service started it, and `Log`. That way a service can still log and read its preferences while it releases. If one of those steps throws, the next ones still run, and the first error is thrown at the end.
 
-`FiberServices.initialize()` also takes `log` (`LogOptions`), `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `@Job.background` tasks and what each runs first), `analytika` (`AnalytikaOptions`: the retention, the session timeout, the parts of the capture that start, and the rage taps) and `analytikaSender`, the `AnalytikaSender` that sends the analytics to a server you choose. Leave `analytikaSender` out to keep the analytics on the device.
+`FiberServices.initialize()` also takes `log` (`LogOptions`), `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `@Job.background` tasks and what each runs first). The options of the analytics, the retention, the session timeout and the `AnalytikaSender` that sends them to a server you choose, are given to `Analytika.initialize()` in the service that starts them:
+
+```dart
+@Service()
+final class AnalyticsService extends ServiceImpl {
+  @override
+  Future<void> init() =>
+      Analytika.initialize(retentionDays: 30, sender: BackendSender());
+}
+```
+
+Remove that line and the analytics record nothing.
 
 ### init() and dispose()
 
@@ -185,7 +196,7 @@ A required parameter whose type is not a service stops the build. An optional on
 | Getter | What it is |
 |---|---|
 | `log` | Writes to the logs of the app: `log.info(message: 'Cart synced.', tag: AppTags.sync)`, or a typed message of a `@LogMessages` group, `log.cart.synced(items: 3)`, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_logs.dart` gets `lib/gen/log/cart/cart_logs.g.dart`; see [log messages](../../../packages/core/log/README.md#log-messages)). |
-| `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until the user grants the consent. |
+| `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until a service calls `Analytika.initialize()`. |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 
 ```dart
