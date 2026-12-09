@@ -49,11 +49,12 @@ void _expectSameBuilders({required YamlMap own, required YamlMap source}) {
 }
 
 void main() {
-  test('the tables, the models and the log messages reuse their builders', () {
+  test('the tables, the models, the log messages and the env classes reuse their builders', () {
     // Arrange
     final tables = _builders('../../packages/database/build.yaml');
     final json = _builders('../../packages/core/json/build.yaml');
     final log = _builders('../../packages/core/log/build.yaml');
+    final env = _builders('../../packages/core/env/build.yaml');
 
     // Act
     final own = _builders('build.yaml');
@@ -62,6 +63,7 @@ void main() {
     _expectSameBuilders(own: own, source: tables);
     _expectSameBuilders(own: own, source: json);
     _expectSameBuilders(own: own, source: log);
+    _expectSameBuilders(own: own, source: env);
   });
 
   test('the services and the jobs are built by this package', () {
@@ -72,7 +74,7 @@ void main() {
     final names = <String>['jobs', 'services', 'locator'];
 
     // Assert
-    expect(own.keys, unorderedEquals(<String>['tables', 'json', 'log', ...names]));
+    expect(own.keys, unorderedEquals(<String>['tables', 'json', 'log', 'env', ...names]));
     for (final name in names) {
       final builder = own[name] as YamlMap;
       expect(builder['import'], 'package:fiber_services/builder.dart');
@@ -173,5 +175,28 @@ void main() {
 
     // Assert
     expect(log['enabled'], isFalse);
+  });
+
+  test('the env classes are written before the services are read', () {
+    // Arrange
+    final own = _builders('build.yaml');
+
+    // Act
+    final env = own['env'] as YamlMap;
+
+    // Assert
+    expect(env['runs_before'], ['fiber_services|services']);
+  });
+
+  test('the builder of fiber_env leaves this package alone', () {
+    // Arrange
+    final targets = _yaml('build.yaml')['targets'] as YamlMap;
+
+    // Act
+    final builders = (targets[r'$default'] as YamlMap)['builders'] as YamlMap;
+    final env = builders['fiber_env:env'] as YamlMap;
+
+    // Assert
+    expect(env['enabled'], isFalse);
   });
 }

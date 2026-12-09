@@ -31,7 +31,8 @@
 ///
 /// A services package depends on this package alone and imports this
 /// library: the `@Service` classes and the preferences, the logs, the jobs,
-/// the `@Json` models, the encrypted database and its rows, the local
+/// the `@Json` models, the `@Env` constants read from a `.env` file, the
+/// encrypted database and its rows, the local
 /// analytics, the media the app keeps from the network (`NetworkMediaStore`,
 /// to list, count and clear them), observables, the device, and `Parity` for
 /// the value equality of the models. The device is read by the native code of this package,
@@ -64,6 +65,7 @@ library;
 
 export 'package:fiber_analytika_services/analytika_services.dart';
 export 'package:fiber_database/database.dart';
+export 'package:fiber_env/env.dart';
 export 'package:fiber_json/json.dart';
 export 'package:fiber_log/log.dart';
 export 'package:fiber_network_media_services/network_media_services.dart';

@@ -120,7 +120,8 @@ Extra arguments, such as `--verbose`, are passed on to build_runner. The service
 - `lib/gen/services.g.dart`, with `FiberServices` and `Services`;
 - `lib/gen/jobs.g.dart`, the registry of your `@Job` tasks, when there is one;
 - `lib/gen/database/tables.g.dart` and `lib/gen/database/schema.g.dart` for your `@Table` models. Commit the schema file: it is the history of your tables;
-- the part of each file of `@Json` models, under `lib/gen/json/` in the same tree as `lib/`: `lib/src/task.dart` declares `part '../gen/json/src/task.g.dart';`.
+- the part of each file of `@Json` models, under `lib/gen/json/` in the same tree as `lib/`: `lib/src/task.dart` declares `part '../gen/json/src/task.g.dart';`;
+- the part of each file of `@Env` classes, under `lib/gen/env/`, with the values of their `.env` file as typed constants. See [env](../../packages/core/env/README.md).
 
 Export the generated file from the library of your services package, as [the example](../../example/services/lib/services.dart) does, so the app imports `package:services/services.dart` alone.
 
@@ -315,6 +316,7 @@ addTearDown(Services.dispose);
 | [log](../../packages/core/log/README.md) | `Log`, `LogTag`, `LogWriter`, `LogOptions` |
 | [database](../../packages/database/README.md) | `Database`, `DatabaseModule`, the typed tables (`@Table`, `TableClient`...), and the `sqlite3` types `CommonDatabase`, `ResultSet`, `SqliteException` |
 | [json](../../packages/core/json/README.md) | `@Json`, `JsonException` |
+| [env](../../packages/core/env/README.md) | `@Env`, `@EnvKey` |
 | [analytika_services](../../packages/shared/analytika/services/README.md) | `Analytika`, `AnalytikaEvent`, `AnalytikaOptions`, `AnalytikaSender` |
 | [network_media_services](../../packages/shared/network_media/services/README.md) | `NetworkMediaStore`, `StoredMedia`, `MediaUsage`, `MediaKind` |
 | [observable](../../packages/core/observable/README.md) | `Observable`, `ObservableBoolean`, `ObservableInt`, `ObservableObject` and their `OrNull` variants, `ObservableDerived`, `ObservableList`, `ObservableMap`, `ObservableSet` |

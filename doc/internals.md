@@ -42,19 +42,21 @@ lib/gen/
 
 ## The generators
 
-`build.yaml` declares five builders, all with `auto_apply: dependents`, so a services package gets them by depending on `fiber_services`:
+`build.yaml` declares seven builders, all with `auto_apply: dependents`, so a services package gets them by depending on `fiber_services`:
 
 | Builder | Writes | Runs before |
 | --- | --- | --- |
 | `fiber_services|tables` | `lib/gen/database/tables.g.dart` and `schema.g.dart`, from `package:fiber_database/builder.dart` | `services` |
 | `fiber_services|json` | `lib/gen/json/<path>.g.dart` for each file of `@Json` models, from `package:fiber_json/builder.dart` | `services` |
+| `fiber_services|log` | `lib/gen/log/<path>.g.dart` for each file of `@LogMessages` groups, from `package:fiber_log/builder.dart` | `services` |
+| `fiber_services|env` | `lib/gen/env/<path>.g.dart` for each file of `@Env` classes, with the values of their `.env` file, from `package:fiber_env/builder.dart` | `services` |
 | `fiber_services|jobs` | `lib/gen/jobs.g.dart`, only when the package has a `@Job` | `locator` |
 | `fiber_services|services` | one `.service.json` per file, in the build cache | `locator` |
 | `fiber_services|locator` | `lib/gen/services.g.dart`, from every `.service.json` | |
 
 `services` reads each `@Service` class into a `.service.json`, and `locator` reads them all, checks the graph and writes `Services` and `FiberServices`. Both live in `lib/src/tooling/services/` (`reading/`, `graph/`, `models/`, `writing/`); the jobs builder in `lib/src/tooling/jobs/`, with the same folders. `dart run fiber_services:build` and `watch` run build_runner from inside `fiber_services` (`lib/src/tooling/build/`), so a services package does not list it.
 
-For `fiber_services` itself, `fiber_json:json` is off, since the package has no `@Json` model, and `fiber_database:tables` gets the modules `jobs` (`lib/src/jobs/`) and `preferences` (`lib/src/preferences/`), which write the four files of `lib/gen/database/`. The schema files are the history of the tables of a device: never edit them by hand.
+For `fiber_services` itself, `fiber_json:json`, `fiber_log:log` and `fiber_env:env` are off, since the package has no `@Json` model, `@LogMessages` group or `@Env` class, and `fiber_database:tables` gets the modules `jobs` (`lib/src/jobs/`) and `preferences` (`lib/src/preferences/`), which write the four files of `lib/gen/database/`. The schema files are the history of the tables of a device: never edit them by hand.
 
 ## Native code
 

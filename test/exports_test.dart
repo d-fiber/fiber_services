@@ -81,6 +81,8 @@ void main() {
     expect(const JobsOptions().concurrency, 2);
     expect(Jobs.logTag, const LogTag('jobs'));
     expect(const JsonString().decode('a'), 'a');
+    expect(const Env(path: '.env').path, '.env');
+    expect(const EnvKey('API_URL', defaultValue: 3).defaultValue, 3);
   });
 
   test('one import gives log and analytika to a service', () {
