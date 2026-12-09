@@ -30,4 +30,4 @@ final class GreetingServiceImpl extends ServiceImpl implements GreetingService {
 
 The [fiber_services documentation](https://docs.page/d-fiber/fiber_flutter/services) covers the setup, the device, the preferences, the jobs, the tests and the FAQ, and the [service_core guide](https://docs.page/d-fiber/fiber_flutter/services/service-core) details each part.
 
-For maintainers, [doc/internals.md](doc/internals.md) describes how the package is built. The changes are in [CHANGELOG.md](CHANGELOG.md).
+For maintainers, [fiber_services internals](https://docs.page/d-fiber/fiber_flutter/contributing/services/fiber-services) describes how the package is built. The changes are in [CHANGELOG.md](CHANGELOG.md).
