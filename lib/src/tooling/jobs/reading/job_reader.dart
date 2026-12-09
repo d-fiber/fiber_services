@@ -73,7 +73,7 @@ final class JobReader {
   /// The jobs declared in [library].
   ///
   /// Throws an [InvalidGenerationSourceError] when a class cannot be a
-  /// job: see [JobReader] and the README of the package.
+  /// job: see [JobReader] and [Jobs](https://docs.page/d-fiber/fiber_flutter/services/service-core#jobs).
   Future<List<JobSpec>> jobsOf(LibraryElement library) async => [
     for (final element in library.classes)
       if (_job.firstAnnotationOf(element) case final annotation?)

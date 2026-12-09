@@ -83,8 +83,9 @@ final class NetworkPart extends DaemonPart<DeviceNetwork> {
   /// Tells the network what happened to one request of the app.
   ///
   /// Report every request the app makes, from one place such as an
-  /// interceptor of the HTTP client (see the README for `dio` and
-  /// `package:http`). It costs a few microseconds and sends nothing
+  /// interceptor of the HTTP client, as
+  /// [Reporting the requests of the app](https://docs.page/d-fiber/fiber_flutter/services/service-core#reporting-the-requests-of-the-app)
+  /// shows for `dio` and `package:http`. It costs a few microseconds and sends nothing
   /// anywhere: the host is only used to skip requests to the device itself.
   ///
   /// ```dart

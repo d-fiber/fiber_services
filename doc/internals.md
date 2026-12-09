@@ -1,6 +1,6 @@
 # fiber_services internals
 
-For the people who change this package: where each part lives, how the native code and the generators are organised, and what the CI checks. The [README](../README.md) is for the people who use it.
+For the people who change this package: where each part lives, how the native code and the generators are organised, and what the CI checks. The [README](../README.md) and the docs site are for the people who use it.
 
 ## How the code is organized
 
@@ -95,7 +95,7 @@ To add a group, `camera` here:
 3. Write its native code in the `camera` folder of each platform, with a `CameraPlugin` that sets its bridges up. Add its sources to `linux/CMakeLists.txt` and `windows/CMakeLists.txt`, and its C++ tests to `linux/camera/test/` and `windows/camera/test/`.
 4. Start it from the plugin of each platform, next to the daemon: in `FiberServicesPlugin.kt` and `FiberServicesPlugin.swift`, keep it next to `daemon` and forward the attach and the detach to it; in `fiber_services_plugin.cc` and `fiber_services_plugin_c_api.cpp`, call its register function after the one of the daemon.
 
-[Daemon](service_core.md#daemon) describes how a part of the device is written on the Dart side.
+[Daemon](https://docs.page/d-fiber/fiber_flutter/services/service-core#daemon) describes how a part of the device is written on the Dart side.
 
 ## The lints package
 

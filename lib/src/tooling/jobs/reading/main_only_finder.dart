@@ -36,8 +36,9 @@ import 'package:analyzer/dart/element/element.dart';
 /// singleton the app starts there.
 ///
 /// It reads the code of the class only, not the functions it calls, so a
-/// worker can still meet such a name deeper down: the README of the
-/// package says what a background task may use.
+/// worker can still meet such a name deeper down:
+/// [Where tasks run](https://docs.page/d-fiber/fiber_flutter/services/service-core#where-tasks-run) says what a background task may
+/// use.
 final class MainOnlyFinder extends RecursiveAstVisitor<void> {
   /// The folders of `package:flutter/src/` that draw the screens, and
   /// need the binding of the main isolate.
