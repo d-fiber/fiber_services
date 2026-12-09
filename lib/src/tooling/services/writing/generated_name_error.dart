@@ -83,14 +83,11 @@ final class SharedMemberNameError extends GeneratedNameError {
 final class SharedClassNameError extends GeneratedNameError {
   /// The error of the folders [path] and [other], which would both name
   /// [className].
-  SharedClassNameError({
-    required String other,
-    required String path,
-    required String className,
-  }) : super(
-         'The folders "$other" and "$path" would both name the class '
-         '$className: rename one of them.',
-       );
+  SharedClassNameError({required String other, required String path, required String className})
+    : super(
+        'The folders "$other" and "$path" would both name the class '
+        '$className: rename one of them.',
+      );
 }
 
 /// A type of a service has the name of another type the generated file
@@ -98,16 +95,13 @@ final class SharedClassNameError extends GeneratedNameError {
 final class SharedTypeNameError extends GeneratedNameError {
   /// The error of [service], which needs [reference] where its name
   /// already names the type of [owner].
-  SharedTypeNameError({
-    required ServiceSpec service,
-    required TypeReference reference,
-    required String owner,
-  }) : super(
-         '${service.className} needs the type ${reference.name} of '
-         '${reference.libraryUri} in the generated file, where '
-         '${reference.name} already names the one of $owner: rename one of '
-         'them.',
-       );
+  SharedTypeNameError({required ServiceSpec service, required TypeReference reference, required String owner})
+    : super(
+        '${service.className} needs the type ${reference.name} of '
+        '${reference.libraryUri} in the generated file, where '
+        '${reference.name} already names the one of $owner: rename one of '
+        'them.',
+      );
 }
 
 /// The registry of the jobs has the name of another type the generated
@@ -115,11 +109,9 @@ final class SharedTypeNameError extends GeneratedNameError {
 final class SharedJobRegistryNameError extends GeneratedNameError {
   /// The error of the registry [jobs], whose name already names the type
   /// of [owner].
-  SharedJobRegistryNameError({
-    required TypeReference jobs,
-    required String owner,
-  }) : super(
-         'The registry of the jobs, ${jobs.name}, is also the name of a type '
-         'of $owner in the generated file: rename that type.',
-       );
+  SharedJobRegistryNameError({required TypeReference jobs, required String owner})
+    : super(
+        'The registry of the jobs, ${jobs.name}, is also the name of a type '
+        'of $owner in the generated file: rename that type.',
+      );
 }

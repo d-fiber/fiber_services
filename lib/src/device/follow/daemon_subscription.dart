@@ -68,11 +68,8 @@ final class DaemonSubscription {
 
   /// A subscription to [topics] through [_hub], reporting to [onChange].
   @internal
-  DaemonSubscription({
-    required this._hub,
-    required Set<DaemonTopic> topics,
-    required this.onChange,
-  }) : _topics = Set.unmodifiable(topics) {
+  DaemonSubscription({required this._hub, required Set<DaemonTopic> topics, required this.onChange})
+    : _topics = Set.unmodifiable(topics) {
     _topics.forEach(_hub.retain);
     _listener = TopicListener(mask: maskOf(_topics), onChanged: _onChanged);
     _hub.addListener(_listener);

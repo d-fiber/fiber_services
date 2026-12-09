@@ -97,11 +97,7 @@ final class PreferenceKeyConflictError extends PreferenceSetupError {
 
   /// The error of a preference of type [second] read with [key], which a
   /// preference of type [first] already uses.
-  PreferenceKeyConflictError({
-    required this.key,
-    required this.first,
-    required this.second,
-  });
+  PreferenceKeyConflictError({required this.key, required this.first, required this.second});
 
   @override
   String get name => 'PreferenceKeyConflictError';
@@ -208,12 +204,7 @@ final class PreferenceInvalidBoundsError extends PreferenceSetupError {
 
   /// The error of the preference of [key], declared with [min], [max] and
   /// [defaultValue].
-  PreferenceInvalidBoundsError({
-    required this.key,
-    required this.min,
-    required this.max,
-    required this.defaultValue,
-  });
+  PreferenceInvalidBoundsError({required this.key, required this.min, required this.max, required this.defaultValue});
 
   @override
   String get name => 'PreferenceInvalidBoundsError';
@@ -240,11 +231,7 @@ final class PreferenceInvalidValuesError extends PreferenceSetupError {
 
   /// The error of the preference of [key], declared with [values] and
   /// [defaultValue], `null` for a nullable preference.
-  PreferenceInvalidValuesError({
-    required this.key,
-    required this.values,
-    required this.defaultValue,
-  });
+  PreferenceInvalidValuesError({required this.key, required this.values, required this.defaultValue});
 
   @override
   String get name => 'PreferenceInvalidValuesError';
@@ -294,11 +281,8 @@ final class PreferenceIntPrecisionError extends PreferenceSetupError {
   ///
   /// [value] is only kept as text, for the message, when [isEncrypted] is
   /// `false`.
-  PreferenceIntPrecisionError({
-    required this.key,
-    required int value,
-    required this.isEncrypted,
-  }) : _shownValue = isEncrypted ? null : '$value';
+  PreferenceIntPrecisionError({required this.key, required int value, required this.isEncrypted})
+    : _shownValue = isEncrypted ? null : '$value';
 
   @override
   String get name => 'PreferenceIntPrecisionError';

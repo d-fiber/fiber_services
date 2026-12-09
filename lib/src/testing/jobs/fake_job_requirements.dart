@@ -67,8 +67,7 @@ final class FakeJobRequirements implements JobRequirements {
 
   /// Whether the queue watches [requirement] now, because a queued job
   /// needs it.
-  bool isFollowed(JobRequirement requirement) =>
-      _listeners[requirement]?.isNotEmpty ?? false;
+  bool isFollowed(JobRequirement requirement) => _listeners[requirement]?.isNotEmpty ?? false;
 
   /// Meets [requirement] when [met], breaks it otherwise, and tells the
   /// queue when that changes.
@@ -81,16 +80,13 @@ final class FakeJobRequirements implements JobRequirements {
   }
 
   @override
-  bool supports(JobRequirement requirement) =>
-      !unsupported.contains(requirement);
+  bool supports(JobRequirement requirement) => !unsupported.contains(requirement);
 
   @override
-  Stream<bool> watch(JobRequirement requirement) =>
-      Stream<bool>.multi((controller) {
-        final listeners = _listeners.putIfAbsent(requirement, () => {})
-          ..add(controller);
-        controller
-          ..add(isMet(requirement))
-          ..onCancel = () => listeners.remove(controller);
-      });
+  Stream<bool> watch(JobRequirement requirement) => Stream<bool>.multi((controller) {
+    final listeners = _listeners.putIfAbsent(requirement, () => {})..add(controller);
+    controller
+      ..add(isMet(requirement))
+      ..onCancel = () => listeners.remove(controller);
+  });
 }

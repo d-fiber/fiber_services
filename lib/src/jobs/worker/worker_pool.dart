@@ -63,12 +63,7 @@ final class WorkerPool implements AttemptHost {
 
   /// A pool of up to [size] workers, which build their tasks with
   /// [registry] after [setup] and reach the plugins with [token].
-  WorkerPool({
-    required this.size,
-    required this.registry,
-    required this.setup,
-    required this.token,
-  });
+  WorkerPool({required this.size, required this.registry, required this.setup, required this.token});
 
   /// The isolates of the workers, those already spawned.
   @visibleForTesting
@@ -82,16 +77,11 @@ final class WorkerPool implements AttemptHost {
   int get count => _workers.length;
 
   @override
-  int get room =>
-      _isDisposed ? 0 : size - _workers.where((worker) => worker.isBusy).length;
+  int get room => _isDisposed ? 0 : size - _workers.where((worker) => worker.isBusy).length;
 
   @override
-  AttemptRun launch({
-    required AttemptOrder order,
-    required ValueChanged<double> onProgress,
-  }) {
-    final worker =
-        _workers.where((worker) => !worker.isBusy).firstOrNull ?? _spawn();
+  AttemptRun launch({required AttemptOrder order, required ValueChanged<double> onProgress}) {
+    final worker = _workers.where((worker) => !worker.isBusy).firstOrNull ?? _spawn();
     return worker.run(order: order, onProgress: onProgress);
   }
 

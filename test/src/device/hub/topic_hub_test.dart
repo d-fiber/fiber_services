@@ -76,12 +76,7 @@ void main() {
       ..retain(DaemonTopic.network);
     await pumpEventQueue();
     final changes = <Set<DaemonTopic>>[];
-    hub.addListener(
-      TopicListener(
-        mask: allTopicsMask,
-        onChanged: (state, changed) => changes.add(topicsOf(changed)),
-      ),
-    );
+    hub.addListener(TopicListener(mask: allTopicsMask, onChanged: (state, changed) => changes.add(topicsOf(changed))));
 
     // Act
     source.emit(fakeDevice(49));

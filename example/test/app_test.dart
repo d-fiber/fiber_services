@@ -33,9 +33,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/services_bed.dart';
 
 void main() {
-  testWidgets('the app shows the services and changes the theme', (
-    tester,
-  ) async {
+  testWidgets('the app shows the services and changes the theme', (tester) async {
     await tester.runAsync(startServices);
     addTearDown(() => tester.runAsync(stopServices));
     await tester.pumpWidget(const ExampleApp());

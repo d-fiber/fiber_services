@@ -45,11 +45,7 @@ final class DevicePeripherals with Parity {
   final bool hasGamepad;
 
   /// The peripherals as the system lists them.
-  const DevicePeripherals({
-    required this.hasKeyboard,
-    required this.hasMouse,
-    required this.hasGamepad,
-  });
+  const DevicePeripherals({required this.hasKeyboard, required this.hasMouse, required this.hasGamepad});
 
   @override
   void props(ParityProps props) => props

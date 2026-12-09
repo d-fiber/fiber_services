@@ -43,12 +43,7 @@ import 'package:fiber_services/src/tooling/services/writing/service_slots.dart';
 sealed class FacadeGroup {
   /// The members every Dart class has, which a service or a folder cannot
   /// take.
-  static const Set<String> _classMembers = {
-    'hashCode',
-    'runtimeType',
-    'toString',
-    'noSuchMethod',
-  };
+  static const Set<String> _classMembers = {'hashCode', 'runtimeType', 'toString', 'noSuchMethod'};
 
   /// The folders from the root to this one, empty for the root.
   final List<String> folders;
@@ -90,10 +85,8 @@ sealed class FacadeGroup {
   }
 
   /// The group of the sub-folder [folder], created when it has none yet.
-  FolderFacadeGroup _childOf(String folder) => _children.putIfAbsent(
-    folder,
-    () => FolderFacadeGroup._([...folders, folder]),
-  );
+  FolderFacadeGroup _childOf(String folder) =>
+      _children.putIfAbsent(folder, () => FolderFacadeGroup._([...folders, folder]));
 
   /// Checks that every getter of this class, and of the classes below, has
   /// a name of its own that Dart accepts.
@@ -103,18 +96,10 @@ sealed class FacadeGroup {
   /// or a service and a folder would give the same getter, which would not
   /// compile.
   void check() {
-    final members = <String, String>{
-      for (final member in _classMembers) member: 'the generated code',
-      ..._ownMembers,
-    };
+    final members = <String, String>{for (final member in _classMembers) member: 'the generated code', ..._ownMembers};
     void claim({required String member, required String owner}) {
       if (members[member] case final other?) {
-        throw SharedMemberNameError(
-          owner: owner,
-          other: other,
-          member: member,
-          className: className,
-        );
+        throw SharedMemberNameError(owner: owner, other: other, member: member, className: className);
       }
       members[member] = owner;
     }
@@ -141,9 +126,7 @@ sealed class FacadeGroup {
     final buffer = StringBuffer();
     for (final MapEntry(key: folder, value: child) in _children.entries) {
       buffer
-        ..writeln(
-          '  /// The services in the folder `${child.folders.join('/')}`.',
-        )
+        ..writeln('  /// The services in the folder `${child.folders.join('/')}`.')
         ..writeln(_folderGetter(type: child.className, name: camelCase(folder)))
         ..writeln();
     }
@@ -155,8 +138,7 @@ sealed class FacadeGroup {
 
   /// The class of each sub-folder, each followed by the classes below it,
   /// each getter reading its field of [slots].
-  String folderClasses(ServiceSlots slots) =>
-      [for (final child in _children.values) child._class(slots)].join();
+  String folderClasses(ServiceSlots slots) => [for (final child in _children.values) child._class(slots)].join();
 
   /// Throws a [GeneratedNameError] when [folder], a sub-folder of this
   /// one, would give a name the generated code cannot take.
@@ -170,14 +152,9 @@ sealed class FacadeGroup {
 
   /// The getter of [service], which reads its field of [slots], with its
   /// documentation.
-  String _documentedGetter({
-    required ServiceSpec service,
-    required ServiceSlots slots,
-  }) {
+  String _documentedGetter({required ServiceSpec service, required ServiceSlots slots}) {
     final type = service.typeName;
-    final when = service.isLazy
-        ? 'created on the first read'
-        : 'created by `Services.initialize()`';
+    final when = service.isLazy ? 'created on the first read' : 'created by `Services.initialize()`';
     return (StringBuffer()
           ..writeln(
             service.className == type
@@ -185,13 +162,9 @@ sealed class FacadeGroup {
                 : '  /// The [$type] of the app, a [${service.className}] $when.',
           )
           ..writeln('  ///')
-          ..writeln(
-            '  /// Throws a [ServicesNotInitializedError] when read before',
-          )
+          ..writeln('  /// Throws a [ServicesNotInitializedError] when read before')
           ..writeln('  /// `Services.initialize()`.')
-          ..writeln(
-            _serviceGetter(service: service, slot: slots.nameOf(service)),
-          )
+          ..writeln(_serviceGetter(service: service, slot: slots.nameOf(service)))
           ..writeln())
         .toString();
   }
@@ -234,11 +207,7 @@ final class RootFacadeGroup extends FacadeGroup {
     for (final group in _groups) {
       final path = group.folders.join('/');
       if (folders[group.className] case final other?) {
-        throw SharedClassNameError(
-          other: other,
-          path: path,
-          className: group.className,
-        );
+        throw SharedClassNameError(other: other, path: path, className: group.className);
       }
       folders[group.className] = path;
     }
@@ -252,8 +221,7 @@ final class RootFacadeGroup extends FacadeGroup {
   }
 
   @override
-  String _folderGetter({required String type, required String name}) =>
-      '  static const $type $name = $type._();';
+  String _folderGetter({required String type, required String name}) => '  static const $type $name = $type._();';
 
   @override
   String _serviceGetter({required ServiceSpec service, required String slot}) =>
@@ -287,8 +255,7 @@ ${folderClasses(slots)}''';
   void _checkFolder(String folder) {}
 
   @override
-  String _folderGetter({required String type, required String name}) =>
-      '  $type get $name => const $type._();';
+  String _folderGetter({required String type, required String name}) => '  $type get $name => const $type._();';
 
   @override
   String _serviceGetter({required ServiceSpec service, required String slot}) =>

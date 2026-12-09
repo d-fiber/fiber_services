@@ -52,13 +52,7 @@ void main() {
         name: 'sync',
         dependencies: [needs(name: 'network', type: 'Network')],
       ),
-      serviceSpec(
-        className: 'NetworkImpl',
-        typeName: 'Network',
-        name: 'network',
-        hasInit: true,
-        hasDispose: true,
-      ),
+      serviceSpec(className: 'NetworkImpl', typeName: 'Network', name: 'network', hasInit: true, hasDispose: true),
     ];
 
     // Act
@@ -97,10 +91,7 @@ void main() {
     expect(source, contains('Repository get repository'));
     expect(source, contains(r'final $client = Client();'));
     expect(source, contains('client: _client.service'));
-    expect(
-      source,
-      contains(r'_client.set(service: $client, dispose: $client.dispose);'),
-    );
+    expect(source, contains(r'_client.set(service: $client, dispose: $client.dispose);'));
     expect(source, contains('if (T == Client) {'));
   });
 
@@ -121,9 +112,7 @@ void main() {
 
   test('refuses an internal lazy service that no service needs', () {
     // Arrange
-    final services = [
-      serviceSpec(className: 'Cache', isLazy: true, isInternal: true),
-    ];
+    final services = [serviceSpec(className: 'Cache', isLazy: true, isInternal: true)];
 
     // Act
     void write() => writeServices(services: services);
@@ -143,21 +132,14 @@ void main() {
 
   test('a lazy service is registered with what creates it', () {
     // Arrange
-    final services = [
-      serviceSpec(className: 'Cache', isLazy: true, hasDispose: true),
-    ];
+    final services = [serviceSpec(className: 'Cache', isLazy: true, hasDispose: true)];
 
     // Act
     final source = writeServices(services: services);
 
     // Assert
     expect(source, contains('_cache.setLazy(() {'));
-    expect(
-      source,
-      contains(
-        'return CreatedService(service: service, dispose: service.dispose);',
-      ),
-    );
+    expect(source, contains('return CreatedService(service: service, dispose: service.dispose);'));
   });
 
   test('the getters are grouped like the folders', () {
@@ -226,10 +208,7 @@ void main() {
     final source = writeServices(services: services);
 
     // Assert
-    expect(
-      source.indexOf(r'final $network'),
-      lessThan(source.indexOf(r'final $sync')),
-    );
+    expect(source.indexOf(r'final $network'), lessThan(source.indexOf(r'final $sync')));
   });
 
   test('a service that does not override init() is not initialised', () {
@@ -241,12 +220,7 @@ void main() {
 
     // Assert
     expect(source, isNot(contains('.init()')));
-    expect(
-      source,
-      contains(
-        'static Future<void> initialize() => _scope.initialize(_create);',
-      ),
-    );
+    expect(source, contains('static Future<void> initialize() => _scope.initialize(_create);'));
   });
 
   test('the services that do not need each other init together', () {
@@ -271,14 +245,8 @@ void main() {
       r'_beta.start(service: $beta, init: $beta.init)]);',
     );
     expect(together, greaterThanOrEqualTo(0));
-    expect(
-      flat.indexOf(r'final $gamma = Gamma(a: _alpha.service);'),
-      greaterThan(together),
-    );
-    expect(
-      flat,
-      contains(r'await _gamma.start(service: $gamma, init: $gamma.init);'),
-    );
+    expect(flat.indexOf(r'final $gamma = Gamma(a: _alpha.service);'), greaterThan(together));
+    expect(flat, contains(r'await _gamma.start(service: $gamma, init: $gamma.init);'));
   });
 
   test('FiberServices starts the logs and the preferences, then the '
@@ -297,9 +265,7 @@ void main() {
     expect(flat, isNot(contains('AnalytikaSender')));
     expect(
       flat,
-      contains(
-        'ServicesStartup.initialize( createServices: Services.initialize, disposeServices: Services.dispose,',
-      ),
+      contains('ServicesStartup.initialize( createServices: Services.initialize, disposeServices: Services.dispose,'),
     );
   });
 
@@ -314,14 +280,8 @@ void main() {
     final flat = source.replaceAll(RegExp(r'\s+'), ' ');
     expect(flat, contains('@visibleForTesting CommonDatabase? database'));
     expect(flat, contains('@visibleForTesting LogDeviceSource? logDevice'));
-    expect(
-      flat,
-      contains('@visibleForTesting AnalytikaDeviceSource? analytikaDevice'),
-    );
-    expect(
-      flat,
-      contains('@visibleForTesting PreferencesStorage? preferences'),
-    );
+    expect(flat, contains('@visibleForTesting AnalytikaDeviceSource? analytikaDevice'));
+    expect(flat, contains('@visibleForTesting PreferencesStorage? preferences'));
   });
 
   test('Services.initialize only creates the services', () {
@@ -332,20 +292,9 @@ void main() {
     final source = writeServices(services: services);
 
     // Assert
-    final facade = source.substring(
-      0,
-      source.indexOf('abstract final class FiberServices'),
-    );
-    final code = facade
-        .split('\n')
-        .where((line) => !line.trimLeft().startsWith('///'))
-        .join('\n');
-    expect(
-      _flat(code),
-      contains(
-        r'await _network.start(service: $network, init: $network.init);',
-      ),
-    );
+    final facade = source.substring(0, source.indexOf('abstract final class FiberServices'));
+    final code = facade.split('\n').where((line) => !line.trimLeft().startsWith('///')).join('\n');
+    expect(_flat(code), contains(r'await _network.start(service: $network, init: $network.init);'));
     expect(code, isNot(contains('Preferences.initialize')));
     expect(code, isNot(contains('Log.initialize')));
     expect(code, isNot(contains('Analytika.initialize')));
@@ -373,10 +322,7 @@ void main() {
 
     // Assert
     final flat = source.replaceAll(RegExp(r'\s+'), ' ');
-    expect(
-      flat,
-      contains('static Future<void> dispose() => _scope.dispose();'),
-    );
+    expect(flat, contains('static Future<void> dispose() => _scope.dispose();'));
     expect(flat, contains('ServicesStartup.dispose(Services.dispose)'));
     expect(source, isNot(contains('Preferences.dispose')));
   });
@@ -391,12 +337,7 @@ void main() {
 
     // Assert
     final flat = source.replaceAll(RegExp(r'\s+'), ' ');
-    expect(
-      flat,
-      contains(
-        'static Observable<bool> get isInitialized => _scope.isInitialized;',
-      ),
-    );
+    expect(flat, contains('static Observable<bool> get isInitialized => _scope.isInitialized;'));
     expect(
       flat,
       contains(
@@ -421,11 +362,7 @@ void main() {
     expect(
       write,
       throwsA(
-        isA<InvalidGenerationSourceError>().having(
-          (error) => error.message,
-          'message',
-          contains('FiberServices'),
-        ),
+        isA<InvalidGenerationSourceError>().having((error) => error.message, 'message', contains('FiberServices')),
       ),
     );
   });
@@ -481,10 +418,7 @@ void main() {
     final source = writeServices(services: services);
 
     // Assert
-    expect(
-      source.indexOf(r'_b.set(service: $b);'),
-      lessThan(source.indexOf(r'final $a = A(cache: _cache.service);')),
-    );
+    expect(source.indexOf(r'_b.set(service: $b);'), lessThan(source.indexOf(r'final $a = A(cache: _cache.service);')));
   });
 
   test('two getters of the same name in two folders get their own slots', () {
@@ -504,23 +438,14 @@ void main() {
 
   test('register puts a fake in the slot of its type', () {
     // Arrange
-    final services = [
-      serviceSpec(
-        className: 'NetworkImpl',
-        typeName: 'Network',
-        name: 'network',
-      ),
-    ];
+    final services = [serviceSpec(className: 'NetworkImpl', typeName: 'Network', name: 'network')];
 
     // Act
     final source = writeServices(services: services);
 
     // Assert
     expect(source, contains('if (T == Network) {'));
-    expect(
-      source,
-      contains('_network.set(service: service as Network, dispose: dispose);'),
-    );
+    expect(source, contains('_network.set(service: service as Network, dispose: dispose);'));
     expect(source, contains('throw ServiceNotRegistrableError(T);'));
   });
 
@@ -654,19 +579,13 @@ void main() {
   test('FiberServices hands the registry of the jobs to the queue', () {
     // Arrange
     final services = [serviceSpec(className: 'Clock')];
-    const jobs = TypeReference(
-      name: 'AppJobs',
-      libraryUri: 'package:app/gen/jobs.g.dart',
-    );
+    const jobs = TypeReference(name: 'AppJobs', libraryUri: 'package:app/gen/jobs.g.dart');
 
     // Act
     final source = writeServices(services: services, jobs: jobs);
 
     // Assert
-    expect(
-      source,
-      contains("import 'package:app/gen/jobs.g.dart' show AppJobs;"),
-    );
+    expect(source, contains("import 'package:app/gen/jobs.g.dart' show AppJobs;"));
     expect(source, contains('jobRegistry: AppJobs.registry,'));
     expect(source, contains('JobsOptions jobs = const JobsOptions(),'));
   });
@@ -686,10 +605,7 @@ void main() {
   test('a service named like the registry of the jobs is refused', () {
     // Arrange
     final services = [serviceSpec(className: 'AppJobs')];
-    const jobs = TypeReference(
-      name: 'AppJobs',
-      libraryUri: 'package:app/gen/jobs.g.dart',
-    );
+    const jobs = TypeReference(name: 'AppJobs', libraryUri: 'package:app/gen/jobs.g.dart');
 
     // Act
     void write() => writeServices(services: services, jobs: jobs);

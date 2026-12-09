@@ -53,25 +53,13 @@ final class BrowserWakeSource {
     if (isListening == (_onEvent != null)) return;
     if (isListening) {
       _onEvent = onEvent;
-      browserWindow.addEventListener(
-        event: BrowserEvent.pageShow,
-        listener: _pageShowListener,
-      );
-      browserDocument.addEventListener(
-        event: BrowserEvent.resume,
-        listener: _resumeListener,
-      );
+      browserWindow.addEventListener(event: BrowserEvent.pageShow, listener: _pageShowListener);
+      browserDocument.addEventListener(event: BrowserEvent.resume, listener: _resumeListener);
       return;
     }
     _onEvent = null;
-    browserWindow.removeEventListener(
-      event: BrowserEvent.pageShow,
-      listener: _pageShowListener,
-    );
-    browserDocument.removeEventListener(
-      event: BrowserEvent.resume,
-      listener: _resumeListener,
-    );
+    browserWindow.removeEventListener(event: BrowserEvent.pageShow, listener: _pageShowListener);
+    browserDocument.removeEventListener(event: BrowserEvent.resume, listener: _resumeListener);
   }
 
   void _onPageShow(JsPageTransitionEvent event) {

@@ -42,16 +42,10 @@ import 'package:pigeon/pigeon.dart';
     ),
     cppHeaderOut: 'windows/daemon/bridge/cpu.g.h',
     cppSourceOut: 'windows/daemon/bridge/cpu.g.cpp',
-    cppOptions: CppOptions(
-      namespace: 'daemon_cpu',
-      headerIncludePath: 'cpu.g.h',
-    ),
+    cppOptions: CppOptions(namespace: 'daemon_cpu', headerIncludePath: 'cpu.g.h'),
     gobjectHeaderOut: 'linux/daemon/bridge/cpu.g.h',
     gobjectSourceOut: 'linux/daemon/bridge/cpu.g.cc',
-    gobjectOptions: GObjectOptions(
-      module: 'DaemonCpu',
-      headerIncludePath: 'daemon/bridge/cpu.g.h',
-    ),
+    gobjectOptions: GObjectOptions(module: 'DaemonCpu', headerIncludePath: 'daemon/bridge/cpu.g.h'),
   ),
 )
 /// The instruction set of the processor.
@@ -90,12 +84,7 @@ final class CpuMessage {
   /// while listening.
   double? load;
 
-  CpuMessage({
-    required this.cores,
-    required this.model,
-    required this.architecture,
-    this.load,
-  });
+  CpuMessage({required this.cores, required this.model, required this.architecture, this.load});
 }
 
 /// Called by Dart.

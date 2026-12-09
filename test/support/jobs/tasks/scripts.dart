@@ -51,20 +51,14 @@ abstract final class Scripts {
   static final List<JobTask> received = [];
 
   /// Runs [script] for each attempt of the tasks labelled [label].
-  static void on({required String label, required Script script}) =>
-      _scripts[label] = script;
+  static void on({required String label, required Script script}) => _scripts[label] = script;
 
   /// Runs the script of [label], `JobOutcome.done()` without one.
-  static Future<JobOutcome> run({
-    required String label,
-    required JobContext context,
-  }) {
+  static Future<JobOutcome> run({required String label, required JobContext context}) {
     started.add(label);
     contexts.add(context);
     final script = _scripts[label];
-    return script == null
-        ? Future<JobOutcome>.value(const JobOutcome.done())
-        : script(context);
+    return script == null ? Future<JobOutcome>.value(const JobOutcome.done()) : script(context);
   }
 
   /// Forgets every script and every run.

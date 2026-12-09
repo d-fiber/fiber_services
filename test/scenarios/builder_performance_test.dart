@@ -33,35 +33,29 @@ import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-ServiceSpec _service({required int index, required List<int> needs}) =>
-    ServiceSpec(
-      className: 'S${index}Service',
-      libraryUri: 'package:app/s$index.dart',
-      typeName: 'S${index}Service',
-      typeLibraryUri: 'package:app/s$index.dart',
-      references: [
-        TypeReference(
-          name: 'S${index}Service',
-          libraryUri: 'package:app/s$index.dart',
-        ),
-      ],
-      name: 's$index',
-      folders: ['f${index % 40}'],
-      isLazy: false,
-      dependencies: [
-        for (final needed in needs)
-          DependencySpec(
-            name: 's$needed',
-            typeName: 'S${needed}Service',
-            typeLibraryUri: 'package:app/s$needed.dart',
-            isNamed: true,
-            isRequired: true,
-            isNullable: false,
-          ),
-      ],
-      hasInit: index.isEven,
-      hasDispose: index % 3 == 0,
-    );
+ServiceSpec _service({required int index, required List<int> needs}) => ServiceSpec(
+  className: 'S${index}Service',
+  libraryUri: 'package:app/s$index.dart',
+  typeName: 'S${index}Service',
+  typeLibraryUri: 'package:app/s$index.dart',
+  references: [TypeReference(name: 'S${index}Service', libraryUri: 'package:app/s$index.dart')],
+  name: 's$index',
+  folders: ['f${index % 40}'],
+  isLazy: false,
+  dependencies: [
+    for (final needed in needs)
+      DependencySpec(
+        name: 's$needed',
+        typeName: 'S${needed}Service',
+        typeLibraryUri: 'package:app/s$needed.dart',
+        isNamed: true,
+        isRequired: true,
+        isNullable: false,
+      ),
+  ],
+  hasInit: index.isEven,
+  hasDispose: index % 3 == 0,
+);
 
 void main() {
   test('a thousand services that need one another are written within a '
@@ -69,10 +63,7 @@ void main() {
     // Arrange
     final services = [
       for (var index = 0; index < 1000; index++)
-        _service(
-          index: index,
-          needs: [if (index > 0) index - 1, if (index > 1) index ~/ 2],
-        ),
+        _service(index: index, needs: [if (index > 0) index - 1, if (index > 1) index ~/ 2]),
     ];
     final watch = Stopwatch()..start();
 
@@ -90,26 +81,19 @@ void main() {
       'stack', () {
     // Arrange
     final services = [
-      for (var index = 0; index < 5000; index++)
-        _service(index: index, needs: [if (index > 0) index - 1]),
+      for (var index = 0; index < 5000; index++) _service(index: index, needs: [if (index > 0) index - 1]),
     ].reversed.toList();
 
     // Act
     final source = writeServices(services: services);
 
     // Assert
-    expect(
-      source.indexOf(r'final $f0S0 = S0Service()'),
-      lessThan(source.indexOf(r'final $f39S4999 = S4999Service(')),
-    );
+    expect(source.indexOf(r'final $f0S0 = S0Service()'), lessThan(source.indexOf(r'final $f39S4999 = S4999Service(')));
   });
 
   test('a thousand independent services start in one stage', () {
     // Arrange
-    final services = [
-      for (var index = 0; index < 1000; index++)
-        _service(index: index, needs: const []),
-    ];
+    final services = [for (var index = 0; index < 1000; index++) _service(index: index, needs: const [])];
 
     // Act
     final source = writeServices(services: services);

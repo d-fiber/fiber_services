@@ -41,10 +41,8 @@ final class _Filters {
 
   const _Filters({required this.status, required this.radius});
 
-  factory _Filters.fromJson(Map<String, Object?> json) => _Filters(
-    status: json['status']! as String,
-    radius: json['radius']! as int,
-  );
+  factory _Filters.fromJson(Map<String, Object?> json) =>
+      _Filters(status: json['status']! as String, radius: json['radius']! as int);
 
   Map<String, Object?> toJson() => {'status': status, 'radius': radius};
 }
@@ -80,9 +78,7 @@ void main() {
       final filters = _filters();
 
       // Act
-      final saved = await filters.set(
-        const _Filters(status: 'all', radius: 10),
-      );
+      final saved = await filters.set(const _Filters(status: 'all', radius: 10));
 
       // Assert
       expect(saved, isTrue);
@@ -91,9 +87,7 @@ void main() {
 
     test('reads its default value when the JSON no longer decodes', () async {
       // Arrange
-      await loadPreferences(
-        MemoryPreferencesStorage({'job_filters': '{"status":3}'}),
-      );
+      await loadPreferences(MemoryPreferencesStorage({'job_filters': '{"status":3}'}));
       final filters = _filters();
 
       // Act

@@ -36,8 +36,7 @@ import 'package:meta/meta.dart';
 /// A missing value is never kept, since setting it removes the key, so
 /// [encode] gives `null` for it and [decode] only reads a value.
 @internal
-final class NullablePreferenceCodec<T extends Object>
-    implements PreferenceCodec<T?> {
+final class NullablePreferenceCodec<T extends Object> implements PreferenceCodec<T?> {
   /// The codec of the value when there is one.
   final PreferenceCodec<T> inner;
 

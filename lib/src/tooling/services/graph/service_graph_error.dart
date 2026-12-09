@@ -45,14 +45,12 @@ sealed class ServiceGraphError extends InvalidGenerationSourceError {
 /// could receive either.
 final class SharedServiceTypeError extends ServiceGraphError {
   /// The error of [service], read as the type [other] is already read as.
-  SharedServiceTypeError({
-    required ServiceSpec service,
-    required ServiceSpec other,
-  }) : super(
-         '${service.className} and ${other.className} are both registered '
-         'as ${service.typeName}: make one of them implement another '
-         'abstract class.',
-       );
+  SharedServiceTypeError({required ServiceSpec service, required ServiceSpec other})
+    : super(
+        '${service.className} and ${other.className} are both registered '
+        'as ${service.typeName}: make one of them implement another '
+        'abstract class.',
+      );
 }
 
 /// A required parameter of a service matches no service.
@@ -71,10 +69,7 @@ final class MissingDependencyError extends ServiceGraphError {
        );
 
   /// Why no service fills [parameter].
-  static String _reason({
-    required DependencySpec parameter,
-    required ServiceSpec? namesake,
-  }) => namesake == null
+  static String _reason({required DependencySpec parameter, required ServiceSpec? namesake}) => namesake == null
       ? 'which no @Service gives'
       : 'declared in ${parameter.typeLibraryUri}, while the @Service '
             '${namesake.className} gives the ${namesake.typeName} of '
@@ -107,14 +102,12 @@ final class DependencyCycleError extends ServiceGraphError {
 /// would create after it.
 final class StartOrderConflictError extends ServiceGraphError {
   /// The error of [service], which needs [needed] of a larger order.
-  StartOrderConflictError({
-    required ServiceSpec service,
-    required ServiceSpec needed,
-  }) : super(
-         '${service.className} (order: ${service.startOrder}) needs '
-         '${needed.className} (order: ${needed.startOrder}), so a larger '
-         'order cannot create ${needed.className} after it: give '
-         '${needed.className} an order of ${service.startOrder} or less, '
-         'or ${service.className} one of ${needed.startOrder} or more.',
-       );
+  StartOrderConflictError({required ServiceSpec service, required ServiceSpec needed})
+    : super(
+        '${service.className} (order: ${service.startOrder}) needs '
+        '${needed.className} (order: ${needed.startOrder}), so a larger '
+        'order cannot create ${needed.className} after it: give '
+        '${needed.className} an order of ${service.startOrder} or less, '
+        'or ${service.className} one of ${needed.startOrder} or more.',
+      );
 }

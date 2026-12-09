@@ -77,10 +77,7 @@ final class ScenarioDeviceSource implements DeviceSource {
   }
 
   @override
-  Future<void> listen({
-    required Set<DaemonTopic> topics,
-    required ValueChanged<DeviceState> onChange,
-  }) async {
+  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async {
     listened.add(topics);
     if (listenFailures > 0) {
       listenFailures--;

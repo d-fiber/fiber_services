@@ -43,15 +43,7 @@ import 'package:flutter/foundation.dart';
 /// );
 /// ```
 @internal
-void reportDaemonError({
-  required Object error,
-  required StackTrace stack,
-  required String context,
-}) => FlutterError.reportError(
-  FlutterErrorDetails(
-    exception: error,
-    stack: stack,
-    library: 'daemon',
-    context: ErrorDescription(context),
-  ),
-);
+void reportDaemonError({required Object error, required StackTrace stack, required String context}) =>
+    FlutterError.reportError(
+      FlutterErrorDetails(exception: error, stack: stack, library: 'daemon', context: ErrorDescription(context)),
+    );

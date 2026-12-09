@@ -33,28 +33,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const DeviceState _state = DeviceState(
-  network: DeviceNetwork(
-    kind: NetworkKind.wifi,
-    isOnline: true,
-    isMetered: false,
-  ),
-  battery: DeviceBattery(
-    level: 42,
-    state: BatteryState.discharging,
-    isPowerSaving: true,
-  ),
-  app: AppInfo(
-    name: 'Demo',
-    packageName: 'dev.caleb.demo',
-    version: '1.2.3',
-    buildNumber: '4',
-  ),
-  hardware: DeviceHardware(
-    manufacturer: 'Google',
-    model: 'Pixel 8',
-    osName: 'Android',
-    osVersion: '14',
-  ),
+  network: DeviceNetwork(kind: NetworkKind.wifi, isOnline: true, isMetered: false),
+  battery: DeviceBattery(level: 42, state: BatteryState.discharging, isPowerSaving: true),
+  app: AppInfo(name: 'Demo', packageName: 'dev.caleb.demo', version: '1.2.3', buildNumber: '4'),
+  hardware: DeviceHardware(manufacturer: 'Google', model: 'Pixel 8', osName: 'Android', osVersion: '14'),
   thermal: ThermalState.fair,
 );
 
@@ -70,10 +52,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Network: wifi, online: true'), findsOneWidget);
-    expect(
-      find.text('Battery: discharging, 42 %, power saving: true'),
-      findsOneWidget,
-    );
+    expect(find.text('Battery: discharging, 42 %, power saving: true'), findsOneWidget);
     expect(find.text('Thermal: fair'), findsOneWidget);
   });
 

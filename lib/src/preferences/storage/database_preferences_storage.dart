@@ -66,14 +66,10 @@ final class DatabasePreferencesStorage implements PreferencesStorage {
   static Future<DatabasePreferencesStorage> open({
     required CommonDatabase? database,
     required DatabaseKeyStore keys,
-  }) async => DatabasePreferencesStorage(
-    await PreferencesDao.open(database: database, keys: keys),
-  );
+  }) async => DatabasePreferencesStorage(await PreferencesDao.open(database: database, keys: keys));
 
   @override
-  Future<Map<String, String>> readAll() async => {
-    for (final row in _dao.getAll()) row.key: row.value,
-  };
+  Future<Map<String, String>> readAll() async => {for (final row in _dao.getAll()) row.key: row.value};
 
   @override
   Future<void> write({required String key, required String json}) async =>

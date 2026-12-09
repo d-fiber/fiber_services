@@ -64,43 +64,27 @@ final class _Clock {
 DeviceNetwork _network(
   NetworkReachability reachability, {
   Set<NetworkTransport> transports = const {NetworkTransport.wifi},
-}) => DeviceNetwork(
-  kind: NetworkKind.wifi,
-  reachability: reachability,
-  transports: transports,
-  isMetered: false,
-);
+}) => DeviceNetwork(kind: NetworkKind.wifi, reachability: reachability, transports: transports, isMetered: false);
 
-DeviceState _state(DeviceNetwork network) => DeviceState(
-  network: network,
-  app: fakeApp,
-  hardware: DeviceHardware.unknown,
-);
+DeviceState _state(DeviceNetwork network) =>
+    DeviceState(network: network, app: fakeApp, hardware: DeviceHardware.unknown);
 
-RequestOutcome _outcome({RequestFailure? failure, String host = 'a.com'}) =>
-    RequestOutcome(
-      host: host,
-      duration: const Duration(milliseconds: 100),
-      timeToFirstByte: const Duration(milliseconds: 80),
-      failure: failure,
-    );
+RequestOutcome _outcome({RequestFailure? failure, String host = 'a.com'}) => RequestOutcome(
+  host: host,
+  duration: const Duration(milliseconds: 100),
+  timeToFirstByte: const Duration(milliseconds: 80),
+  failure: failure,
+);
 
 final class _Harness {
   final FakeDeviceSource source = FakeDeviceSource();
   final _RecordingControl control = _RecordingControl();
   final _Clock clock = _Clock();
   final List<DeviceNetwork?> shown = [];
-  late final NetworkMonitor monitor = NetworkMonitor(
-    source: source,
-    control: control,
-    clock: clock.call,
-  );
+  late final NetworkMonitor monitor = NetworkMonitor(source: source, control: control, clock: clock.call);
 
   Future<void> watch(DeviceNetwork first) async {
-    await monitor.listen(
-      topics: {DaemonTopic.network},
-      onChange: (state) => shown.add(state.network),
-    );
+    await monitor.listen(topics: {DaemonTopic.network}, onChange: (state) => shown.add(state.network));
     source.emit(_state(first));
   }
 
@@ -157,10 +141,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
 
     // Assert
-    expect(
-      harness.shown.map((network) => network?.reachability),
-      everyElement(NetworkReachability.online),
-    );
+    expect(harness.shown.map((network) => network?.reachability), everyElement(NetworkReachability.online));
   });
 
   testWidgets('going online waits half a second', (tester) async {
@@ -209,9 +190,7 @@ void main() {
     expect(harness.shown.last?.reachability, NetworkReachability.online);
   });
 
-  testWidgets('the checks the stalls ask for are 30 seconds apart', (
-    tester,
-  ) async {
+  testWidgets('the checks the stalls ask for are 30 seconds apart', (tester) async {
     // Arrange
     final harness = _Harness();
     await harness.watch(_network(NetworkReachability.online));
@@ -262,9 +241,7 @@ void main() {
     // Act
     for (final host in ['localhost', '127.0.0.1', '::1', 'app.localhost']) {
       for (var index = 0; index < 3; index++) {
-        harness.monitor.report(
-          _outcome(failure: RequestFailure.timeout, host: host),
-        );
+        harness.monitor.report(_outcome(failure: RequestFailure.timeout, host: host));
       }
     }
     await tester.pump(const Duration(seconds: 2));
@@ -294,15 +271,10 @@ void main() {
 
     // Assert
     expect(typical, const Duration(milliseconds: 116));
-    expect(
-      harness.shown.last?.quality.effectiveType,
-      EffectiveConnectionType.slow2g,
-    );
+    expect(harness.shown.last?.quality.effectiveType, EffectiveConnectionType.slow2g);
   });
 
-  testWidgets('a new transport forgets the quality and the stalls', (
-    tester,
-  ) async {
+  testWidgets('a new transport forgets the quality and the stalls', (tester) async {
     // Arrange
     final harness = _Harness();
     await harness.watch(_network(NetworkReachability.online));
@@ -310,20 +282,12 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
 
     // Act
-    harness.push(
-      _network(
-        NetworkReachability.online,
-        transports: {NetworkTransport.cellular},
-      ),
-    );
+    harness.push(_network(NetworkReachability.online, transports: {NetworkTransport.cellular}));
     await tester.pump(const Duration(seconds: 2));
 
     // Assert
     expect(harness.shown.last?.reachability, NetworkReachability.online);
-    expect(
-      harness.shown.last?.quality.httpRtt,
-      const Duration(milliseconds: 137),
-    );
+    expect(harness.shown.last?.quality.httpRtt, const Duration(milliseconds: 137));
   });
 
   testWidgets('an offline network has no quality', (tester) async {
@@ -337,9 +301,7 @@ void main() {
     expect(harness.shown.single?.quality, NetworkQuality.unknown);
   });
 
-  testWidgets('setting the probe address tells the platform once', (
-    tester,
-  ) async {
+  testWidgets('setting the probe address tells the platform once', (tester) async {
     // Arrange
     final harness = _Harness();
     final url = Uri.parse('https://api.example.com/generate_204');

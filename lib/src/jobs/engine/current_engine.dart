@@ -58,6 +58,5 @@ abstract final class CurrentEngine {
   ///
   /// Throws a `JobsException` of code `JobsErrorCode.notInitialized`
   /// without one.
-  static JobEngine require() =>
-      _value ?? (throw const JobsException.notInitialized());
+  static JobEngine require() => _value ?? (throw const JobsException.notInitialized());
 }

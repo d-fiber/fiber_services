@@ -37,12 +37,7 @@ final class WatchedLine<T extends Object> extends StatelessWidget {
 
   final String Function(T value) describe;
 
-  const WatchedLine({
-    required this.part,
-    required this.label,
-    required this.describe,
-    super.key,
-  });
+  const WatchedLine({required this.part, required this.label, required this.describe, super.key});
 
   @override
   Widget build(BuildContext context) => StreamBuilder<T?>(

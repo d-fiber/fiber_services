@@ -45,11 +45,7 @@ final class DeviceWindow with Parity {
   final bool isMinimized;
 
   /// A window, maximized, full screen or minimized.
-  const DeviceWindow({
-    required this.isMaximized,
-    required this.isFullscreen,
-    required this.isMinimized,
-  });
+  const DeviceWindow({required this.isMaximized, required this.isFullscreen, required this.isMinimized});
 
   @override
   void props(ParityProps props) => props

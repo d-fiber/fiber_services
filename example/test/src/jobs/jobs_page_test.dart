@@ -34,21 +34,14 @@ import 'package:fiber_services_example/src/jobs/jobs_page.dart';
 import 'package:flutter/material.dart';
 
 Future<void> _start(WidgetTester tester) async {
-  await tester.runAsync(
-    () => startJobsForTest(registry: FiberServicesExampleJobs.registry),
-  );
+  await tester.runAsync(() => startJobsForTest(registry: FiberServicesExampleJobs.registry));
   addTearDown(() => tester.runAsync(Jobs.dispose));
   await tester.pumpWidget(const MaterialApp(home: JobsPage()));
 }
 
-Future<void> _pumpUntil({
-  required WidgetTester tester,
-  required Finder finder,
-}) async {
+Future<void> _pumpUntil({required WidgetTester tester, required Finder finder}) async {
   for (var round = 0; round < 500 && finder.evaluate().isEmpty; round++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 10)),
-    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
     await tester.pump();
   }
 }

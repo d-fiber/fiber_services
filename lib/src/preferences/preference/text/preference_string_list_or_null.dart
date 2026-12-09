@@ -43,10 +43,8 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// if (AppPreferences.interests.isNull) await askForInterests();
 /// await AppPreferences.interests.set(['plumbing', 'heating']);
 /// ```
-final class PreferenceStringListOrNull
-    extends PreferenceNullable<List<String>> {
-  static const PreferenceCodec<List<String>> _codec =
-      StringListPreferenceCodec();
+final class PreferenceStringListOrNull extends PreferenceNullable<List<String>> {
+  static const PreferenceCodec<List<String>> _codec = StringListPreferenceCodec();
 
   /// The list kept under [key], `null` while nothing is, and kept
   /// encrypted when [encrypted] is `true`.
@@ -54,6 +52,5 @@ final class PreferenceStringListOrNull
     : super(key: key, codec: _codec, encrypted: encrypted);
 
   @override
-  List<String>? normalize(List<String>? value) =>
-      value == null ? null : List<String>.unmodifiable(value);
+  List<String>? normalize(List<String>? value) => value == null ? null : List<String>.unmodifiable(value);
 }

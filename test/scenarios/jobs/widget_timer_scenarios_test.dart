@@ -39,9 +39,7 @@ import '../../support/jobs/tasks/scripts.dart';
 void main() {
   tearDown(Scripts.reset);
 
-  testWidgets('a job due later leaves no timer once the queue is disposed', (
-    tester,
-  ) async {
+  testWidgets('a job due later leaves no timer once the queue is disposed', (tester) async {
     // Arrange
     await tester.runAsync(() => startJobsForTest(registry: TestJobs.registry));
     await Jobs.enqueue(
@@ -59,9 +57,7 @@ void main() {
     expect(Jobs.hasWakeTimer, isFalse);
   });
 
-  testWidgets('a job due later runs once the fake time of the test passes', (
-    tester,
-  ) async {
+  testWidgets('a job due later runs once the fake time of the test passes', (tester) async {
     // Arrange
     await tester.runAsync(() => startJobsForTest(registry: TestJobs.registry));
     final id = await Jobs.enqueue(
@@ -91,14 +87,11 @@ void main() {
       Scripts.on(
         label: 'a',
         script: (context) async {
-          return context.attempt == 1
-              ? const JobOutcome.retry(Duration(seconds: 30))
-              : const JobOutcome.done();
+          return context.attempt == 1 ? const JobOutcome.retry(Duration(seconds: 30)) : const JobOutcome.done();
         },
       );
       late JobId id;
-      Jobs.enqueue(task: const ScriptedTask(label: 'a'))
-          .then((value) => id = value);
+      Jobs.enqueue(task: const ScriptedTask(label: 'a')).then((value) => id = value);
       async.flushMicrotasks();
       final waiting = Jobs.byId(id).value!;
 

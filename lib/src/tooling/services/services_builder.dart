@@ -69,8 +69,7 @@ final class ServicesBuilder implements Builder {
   static Future<List<ServiceSpec>> _savedServices(BuildStep buildStep) async {
     final services = <ServiceSpec>[];
     await for (final asset in buildStep.findAssets(_saved)) {
-      if (jsonDecode(await buildStep.readAsString(asset))
-          case final List<Object?> saved) {
+      if (jsonDecode(await buildStep.readAsString(asset)) case final List<Object?> saved) {
         for (final service in saved) {
           if (service case final Map<String, Object?> json) {
             services.add(ServiceSpec.fromJson(json));
@@ -78,8 +77,7 @@ final class ServicesBuilder implements Builder {
         }
       }
     }
-    return services
-      ..sort((first, second) => first.className.compareTo(second.className));
+    return services..sort((first, second) => first.className.compareTo(second.className));
   }
 
   /// The registry of `lib/gen/jobs.g.dart`, `null` when the builder of
@@ -87,9 +85,6 @@ final class ServicesBuilder implements Builder {
   static Future<TypeReference?> _jobRegistryOf(BuildStep buildStep) async {
     final package = buildStep.inputId.package;
     if (!await buildStep.canRead(AssetId(package, jobsFile))) return null;
-    return TypeReference(
-      name: registryClassOf(package),
-      libraryUri: 'package:$package/gen/jobs.g.dart',
-    );
+    return TypeReference(name: registryClassOf(package), libraryUri: 'package:$package/gen/jobs.g.dart');
   }
 }

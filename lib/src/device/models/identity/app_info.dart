@@ -34,12 +34,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 final class AppInfo with Parity {
   /// An app the platform could not describe: every field empty.
-  static const AppInfo unknown = AppInfo(
-    name: '',
-    packageName: '',
-    version: '',
-    buildNumber: '',
-  );
+  static const AppInfo unknown = AppInfo(name: '', packageName: '', version: '', buildNumber: '');
 
   /// The name shown to the user.
   final String name;
@@ -76,8 +71,7 @@ final class AppInfo with Parity {
   });
 
   /// `version+buildNumber`, or [version] alone without build number.
-  String get fullVersion =>
-      buildNumber.isEmpty ? version : '$version+$buildNumber';
+  String get fullVersion => buildNumber.isEmpty ? version : '$version+$buildNumber';
 
   @override
   void props(ParityProps props) => props

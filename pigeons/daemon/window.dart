@@ -42,16 +42,10 @@ import 'package:pigeon/pigeon.dart';
     ),
     cppHeaderOut: 'windows/daemon/bridge/window.g.h',
     cppSourceOut: 'windows/daemon/bridge/window.g.cpp',
-    cppOptions: CppOptions(
-      namespace: 'daemon_window',
-      headerIncludePath: 'window.g.h',
-    ),
+    cppOptions: CppOptions(namespace: 'daemon_window', headerIncludePath: 'window.g.h'),
     gobjectHeaderOut: 'linux/daemon/bridge/window.g.h',
     gobjectSourceOut: 'linux/daemon/bridge/window.g.cc',
-    gobjectOptions: GObjectOptions(
-      module: 'DaemonWindow',
-      headerIncludePath: 'daemon/bridge/window.g.h',
-    ),
+    gobjectOptions: GObjectOptions(module: 'DaemonWindow', headerIncludePath: 'daemon/bridge/window.g.h'),
   ),
 )
 /// The window of a desktop app.
@@ -66,11 +60,7 @@ final class WindowMessage {
   /// Whether the window is minimized.
   bool isMinimized;
 
-  WindowMessage({
-    required this.isMaximized,
-    required this.isFullscreen,
-    required this.isMinimized,
-  });
+  WindowMessage({required this.isMaximized, required this.isFullscreen, required this.isMinimized});
 }
 
 @HostApi()

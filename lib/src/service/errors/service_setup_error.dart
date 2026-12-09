@@ -47,11 +47,7 @@ sealed class ServiceSetupError extends StateError {
 
   /// The error named [name] about the service read as [type], which
   /// explains itself with `message`.
-  ServiceSetupError({
-    required this.name,
-    required this.type,
-    required String message,
-  }) : super(message);
+  ServiceSetupError({required this.name, required this.type, required String message}) : super(message);
 
   @override
   String toString() => '$name: $message';

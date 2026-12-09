@@ -34,20 +34,14 @@ import 'package:flutter/services.dart';
 
 /// The shakes detected by the native code of Android and iOS.
 @internal
-final class ShakeEventSource extends NativeEventSource
-    implements ShakeFlutterApi {
+final class ShakeEventSource extends NativeEventSource implements ShakeFlutterApi {
   final ShakeHostApi _host;
 
   /// A source on the default messenger, or on [messenger] in the tests.
-  ShakeEventSource([BinaryMessenger? messenger])
-    : _host = ShakeHostApi(binaryMessenger: messenger),
-      super(messenger);
+  ShakeEventSource([BinaryMessenger? messenger]) : _host = ShakeHostApi(binaryMessenger: messenger), super(messenger);
 
   @override
-  void setUpReceiver(bool isListening) => ShakeFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) => ShakeFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   Future<void> listenOnHost(bool isListening) => _host.listen(isListening);

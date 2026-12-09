@@ -46,60 +46,25 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/daemon/fake_messenger.dart';
 
 final IdentityMessage _identity = IdentityMessage(
-  app: AppMessage(
-    name: 'Demo',
-    packageName: 'dev.caleb.demo',
-    version: '1.0.0',
-    buildNumber: '1',
-  ),
+  app: AppMessage(name: 'Demo', packageName: 'dev.caleb.demo', version: '1.0.0', buildNumber: '1'),
   hardware: HardwareMessage(osName: 'Android', osVersion: '14'),
 );
 
-BatteryMessage _battery(int? level) => BatteryMessage(
-  level: level,
-  state: BatteryStateMessage.discharging,
-  isPowerSaving: false,
-);
+BatteryMessage _battery(int? level) =>
+    BatteryMessage(level: level, state: BatteryStateMessage.discharging, isPowerSaving: false);
 
 FakeMessenger _nativeWithIdentity() => FakeMessenger()
-  ..answer(
-    channel: 'IdentityHostApi.read',
-    value: _identity,
-    codec: IdentityHostApi.pigeonChannelCodec,
-  )
-  ..answer(
-    channel: 'BatteryHostApi.listen',
-    value: null,
-    codec: BatteryHostApi.pigeonChannelCodec,
-  )
-  ..answer(
-    channel: 'NetworkHostApi.listen',
-    value: null,
-    codec: NetworkHostApi.pigeonChannelCodec,
-  );
+  ..answer(channel: 'IdentityHostApi.read', value: _identity, codec: IdentityHostApi.pigeonChannelCodec)
+  ..answer(channel: 'BatteryHostApi.listen', value: null, codec: BatteryHostApi.pigeonChannelCodec)
+  ..answer(channel: 'NetworkHostApi.listen', value: null, codec: NetworkHostApi.pigeonChannelCodec);
 
-void _answerBattery({
-  required FakeMessenger messenger,
-  required Object? reply,
-}) => messenger.answer(
-  channel: 'BatteryHostApi.read',
-  value: reply,
-  codec: BatteryHostApi.pigeonChannelCodec,
-);
+void _answerBattery({required FakeMessenger messenger, required Object? reply}) =>
+    messenger.answer(channel: 'BatteryHostApi.read', value: reply, codec: BatteryHostApi.pigeonChannelCodec);
 
-void _answerRaw({
-  required FakeMessenger messenger,
-  required String channel,
-  required Object? reply,
-}) => messenger.answerWith(
-  channel: channel,
-  answer: (message) async => const RawCodec().encodeMessage(<Object?>[reply]),
-);
+void _answerRaw({required FakeMessenger messenger, required String channel, required Object? reply}) =>
+    messenger.answerWith(channel: channel, answer: (message) async => const RawCodec().encodeMessage(<Object?>[reply]));
 
-Future<ByteData?> _sendBattery({
-  required FakeMessenger messenger,
-  required Object? message,
-}) => messenger.deliver(
+Future<ByteData?> _sendBattery({required FakeMessenger messenger, required Object? message}) => messenger.deliver(
   channel: 'BatteryFlutterApi.changed',
   message: <Object?>[message],
   codec: BatteryFlutterApi.pigeonChannelCodec,
@@ -139,11 +104,7 @@ void main() {
   test('a storage the native code cannot read is null', () async {
     // Arrange
     final messenger = _nativeWithIdentity()
-      ..answer(
-        channel: 'StorageHostApi.read',
-        value: null,
-        codec: StorageHostApi.pigeonChannelCodec,
-      );
+      ..answer(channel: 'StorageHostApi.read', value: null, codec: StorageHostApi.pigeonChannelCodec);
     _answerBattery(messenger: messenger, reply: _battery(80));
     final source = PigeonDeviceSource(messenger);
 
@@ -214,10 +175,7 @@ void main() {
     _answerRaw(
       messenger: messenger,
       channel: 'BatteryHostApi.read',
-      reply: const RawCustom(
-        type: 130,
-        payload: <Object?>[50, RawCustom(type: 129, payload: 99), false],
-      ),
+      reply: const RawCustom(type: 130, payload: <Object?>[50, RawCustom(type: 129, payload: 99), false]),
     );
     final source = PigeonDeviceSource(messenger);
 
@@ -252,17 +210,11 @@ void main() {
     // Arrange
     final errors = collectFlutterErrors();
     final messenger = _nativeWithIdentity();
-    final whole = BatteryHostApi.pigeonChannelCodec.encodeMessage(<Object?>[
-      _battery(50),
-    ]);
+    final whole = BatteryHostApi.pigeonChannelCodec.encodeMessage(<Object?>[_battery(50)]);
     messenger.answerWith(
       channel: 'BatteryHostApi.read',
       answer: (message) async => switch (whole) {
-        final bytes? => ByteData.sublistView(
-          bytes.buffer.asUint8List(),
-          0,
-          bytes.lengthInBytes ~/ 2,
-        ),
+        final bytes? => ByteData.sublistView(bytes.buffer.asUint8List(), 0, bytes.lengthInBytes ~/ 2),
         null => null,
       },
     );
@@ -286,16 +238,10 @@ void main() {
     await source.read({DaemonTopic.battery});
     await source.listen(topics: {DaemonTopic.battery}, onChange: received.add);
     final unknown = const RawCodec().encodeMessage(<Object?>[
-      const RawCustom(
-        type: 130,
-        payload: <Object?>[40, RawCustom(type: 129, payload: 99), false],
-      ),
+      const RawCustom(type: 130, payload: <Object?>[40, RawCustom(type: 129, payload: 99), false]),
     ]);
     await expectLater(
-      messenger.deliverRaw(
-        channel: 'BatteryFlutterApi.changed',
-        message: unknown,
-      ),
+      messenger.deliverRaw(channel: 'BatteryFlutterApi.changed', message: unknown),
       throwsA(isA<RangeError>()),
     );
 
@@ -329,10 +275,7 @@ void main() {
     PigeonDeviceSource(messenger);
 
     // Act
-    final reply = await _sendBattery(
-      messenger: messenger,
-      message: _battery(10),
-    );
+    final reply = await _sendBattery(messenger: messenger, message: _battery(10));
 
     // Assert
     expect(reply, isNull);
@@ -341,16 +284,11 @@ void main() {
 
   test('the identity is read once, a failure included', () async {
     // Arrange
-    final messenger = _nativeWithIdentity()
-      ..fail(channel: 'IdentityHostApi.read', code: 'not-ready');
+    final messenger = _nativeWithIdentity()..fail(channel: 'IdentityHostApi.read', code: 'not-ready');
     _answerBattery(messenger: messenger, reply: _battery(50));
     final source = PigeonDeviceSource(messenger);
     final first = await source.read({DaemonTopic.battery});
-    messenger.answer(
-      channel: 'IdentityHostApi.read',
-      value: _identity,
-      codec: IdentityHostApi.pigeonChannelCodec,
-    );
+    messenger.answer(channel: 'IdentityHostApi.read', value: _identity, codec: IdentityHostApi.pigeonChannelCodec);
 
     // Act
     final second = await source.read({DaemonTopic.battery});
@@ -358,23 +296,15 @@ void main() {
     // Assert
     expect(first, isNull);
     expect(second, isNull);
-    expect(
-      messenger.sent.where((channel) => channel == 'IdentityHostApi.read'),
-      hasLength(1),
-    );
+    expect(messenger.sent.where((channel) => channel == 'IdentityHostApi.read'), hasLength(1));
   });
 
   test('a listen refused by the platform does not stop the next one', () async {
     // Arrange
-    final messenger = _nativeWithIdentity()
-      ..fail(channel: 'BatteryHostApi.listen', code: 'busy');
+    final messenger = _nativeWithIdentity()..fail(channel: 'BatteryHostApi.listen', code: 'busy');
     final source = PigeonDeviceSource(messenger);
     await source.listen(topics: {DaemonTopic.battery}, onChange: (_) {});
-    messenger.answer(
-      channel: 'BatteryHostApi.listen',
-      value: null,
-      codec: BatteryHostApi.pigeonChannelCodec,
-    );
+    messenger.answer(channel: 'BatteryHostApi.listen', value: null, codec: BatteryHostApi.pigeonChannelCodec);
 
     // Act
     await source.listen(topics: {}, onChange: (_) {});
@@ -391,10 +321,7 @@ void main() {
     final messenger = _nativeWithIdentity();
     final pending = Completer<ByteData?>();
     messenger
-      ..answerWith(
-        channel: 'BatteryHostApi.read',
-        answer: (message) => pending.future,
-      )
+      ..answerWith(channel: 'BatteryHostApi.read', answer: (message) => pending.future)
       ..answer(
         channel: 'NetworkHostApi.read',
         value: NetworkMessage(
@@ -406,17 +333,14 @@ void main() {
         ),
         codec: NetworkHostApi.pigeonChannelCodec,
       );
-    final hub = TopicHub(PigeonDeviceSource(messenger))
-      ..retain(DaemonTopic.battery);
+    final hub = TopicHub(PigeonDeviceSource(messenger))..retain(DaemonTopic.battery);
     await pumpEventQueue();
     hub.retain(DaemonTopic.network);
     await pumpEventQueue();
     final watchedWhileStuck = hub.watched;
 
     // Act
-    pending.complete(
-      BatteryHostApi.pigeonChannelCodec.encodeMessage(<Object?>[_battery(70)]),
-    );
+    pending.complete(BatteryHostApi.pigeonChannelCodec.encodeMessage(<Object?>[_battery(70)]));
     await pumpEventQueue();
 
     // Assert
@@ -430,19 +354,13 @@ void main() {
     // Arrange
     final messenger = _nativeWithIdentity();
     final pending = Completer<ByteData?>();
-    messenger.answerWith(
-      channel: 'BatteryHostApi.read',
-      answer: (message) => pending.future,
-    );
-    final hub = TopicHub(PigeonDeviceSource(messenger))
-      ..retain(DaemonTopic.battery);
+    messenger.answerWith(channel: 'BatteryHostApi.read', answer: (message) => pending.future);
+    final hub = TopicHub(PigeonDeviceSource(messenger))..retain(DaemonTopic.battery);
     await pumpEventQueue();
     hub.release(DaemonTopic.battery);
 
     // Act
-    pending.complete(
-      BatteryHostApi.pigeonChannelCodec.encodeMessage(<Object?>[_battery(70)]),
-    );
+    pending.complete(BatteryHostApi.pigeonChannelCodec.encodeMessage(<Object?>[_battery(70)]));
     await pumpEventQueue();
 
     // Assert

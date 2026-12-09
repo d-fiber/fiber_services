@@ -37,12 +37,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 final class DeviceHardware with Parity {
   /// A device the platform could not describe.
-  static const DeviceHardware unknown = DeviceHardware(
-    manufacturer: null,
-    model: null,
-    osName: '',
-    osVersion: '',
-  );
+  static const DeviceHardware unknown = DeviceHardware(manufacturer: null, model: null, osName: '', osVersion: '');
 
   /// The maker (`Samsung`, `Apple`, `Dell Inc.`), `null` when unknown.
   final String? manufacturer;

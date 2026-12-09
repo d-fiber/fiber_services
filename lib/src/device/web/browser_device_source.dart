@@ -75,10 +75,7 @@ final class BrowserDeviceSource implements DeviceSource, NetworkControl {
   }
 
   @override
-  Future<void> listen({
-    required Set<DaemonTopic> topics,
-    required ValueChanged<DeviceState> onChange,
-  }) async {
+  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async {
     _topics = topics;
     _onChange = onChange;
     for (final topic in {...topics, ..._created}) {

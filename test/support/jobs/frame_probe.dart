@@ -41,9 +41,7 @@ final class FrameReport {
   /// same code two to three times slower. A task that holds the main
   /// isolate still goes far over it.
   static final Duration budget = Duration(
-    microseconds: Platform.environment['CI'] == 'true'
-        ? frameMicroseconds * 3 ~/ 2
-        : frameMicroseconds,
+    microseconds: Platform.environment['CI'] == 'true' ? frameMicroseconds * 3 ~/ 2 : frameMicroseconds,
   );
   final List<int> _gaps;
 
@@ -55,12 +53,10 @@ final class FrameReport {
   Duration get worst => Duration(microseconds: _gaps.isEmpty ? 0 : _gaps.last);
 
   /// The median gap between two ticks.
-  Duration get median =>
-      Duration(microseconds: _gaps.isEmpty ? 0 : _gaps[_gaps.length ~/ 2]);
+  Duration get median => Duration(microseconds: _gaps.isEmpty ? 0 : _gaps[_gaps.length ~/ 2]);
 
   /// How many frames of 60 Hz could not be drawn on time.
-  int get dropped =>
-      _gaps.fold(0, (dropped, gap) => dropped + gap ~/ frameMicroseconds);
+  int get dropped => _gaps.fold(0, (dropped, gap) => dropped + gap ~/ frameMicroseconds);
 
   @override
   String toString() =>

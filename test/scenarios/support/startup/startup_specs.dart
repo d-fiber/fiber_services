@@ -56,9 +56,7 @@ List<ServiceSpec> startupSpecs() => [
   _spec(
     className: 'LazyService',
     isLazy: true,
-    dependencies: [
-      _dependency(name: 'plain', typeName: 'PlainService', isNamed: false),
-    ],
+    dependencies: [_dependency(name: 'plain', typeName: 'PlainService', isNamed: false)],
   ),
   _spec(className: 'BrokenDisposeService'),
 ];
@@ -76,9 +74,7 @@ ServiceSpec _spec({
   typeName: className,
   typeLibraryUri: _library,
   references: [TypeReference(name: className, libraryUri: _library)],
-  name:
-      className[0].toLowerCase() +
-      className.substring(1, className.length - 'Service'.length),
+  name: className[0].toLowerCase() + className.substring(1, className.length - 'Service'.length),
   folders: const [],
   isLazy: isLazy,
   dependencies: dependencies,
@@ -88,11 +84,7 @@ ServiceSpec _spec({
   isInternal: isInternal,
 );
 
-DependencySpec _dependency({
-  required String name,
-  required String typeName,
-  required bool isNamed,
-}) => DependencySpec(
+DependencySpec _dependency({required String name, required String typeName, required bool isNamed}) => DependencySpec(
   name: name,
   typeName: typeName,
   typeLibraryUri: _library,

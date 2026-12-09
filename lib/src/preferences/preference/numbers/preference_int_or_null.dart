@@ -60,7 +60,5 @@ final class PreferenceIntOrNull extends PreferenceNullable<int> {
   /// Throws a [PreferenceIntPrecisionError] on the web when it is beyond
   /// what a browser keeps exactly.
   @override
-  int? normalize(int? value) => value == null
-      ? null
-      : webSafeInt(key: key, value: value, isEncrypted: isEncrypted);
+  int? normalize(int? value) => value == null ? null : webSafeInt(key: key, value: value, isEncrypted: isEncrypted);
 }

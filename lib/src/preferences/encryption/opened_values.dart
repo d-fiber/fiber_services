@@ -52,39 +52,22 @@ final class OpenedValues {
   /// The [rows] as they are, none of them encrypted, or read by a vault
   /// that encrypts nothing.
   const OpenedValues.plain(Map<String, String> rows)
-    : this._(
-        json: rows,
-        encrypted: const {},
-        unread: const {},
-        issues: const [],
-      );
+    : this._(json: rows, encrypted: const {}, unread: const {}, issues: const []);
 
   /// The [plain] rows, the encrypted rows of [keys] left unread and kept
   /// because the key store has no key to decrypt them.
-  OpenedValues.keyLost({
-    required Map<String, String> plain,
-    required Set<String> keys,
-  }) : this._(
-         json: plain,
-         encrypted: const {},
-         unread: keys,
-         issues: [PreferenceValueKeyLost(_typed(keys))],
-       );
+  OpenedValues.keyLost({required Map<String, String> plain, required Set<String> keys})
+    : this._(json: plain, encrypted: const {}, unread: keys, issues: [PreferenceValueKeyLost(_typed(keys))]);
 
   /// The [plain] rows, the encrypted rows of [keys] left unread and kept
   /// because the key store threw [cause].
-  OpenedValues.keyUnavailable({
-    required Map<String, String> plain,
-    required Set<String> keys,
-    required Object cause,
-  }) : this._(
-         json: plain,
-         encrypted: const {},
-         unread: keys,
-         issues: [
-           PreferenceValueKeyUnavailable(keys: _typed(keys), cause: cause),
-         ],
-       );
+  OpenedValues.keyUnavailable({required Map<String, String> plain, required Set<String> keys, required Object cause})
+    : this._(
+        json: plain,
+        encrypted: const {},
+        unread: keys,
+        issues: [PreferenceValueKeyUnavailable(keys: _typed(keys), cause: cause)],
+      );
 
   /// The [json] of every row read, of which [encrypted] were decrypted,
   /// and the [rejected] rows, left unread and kept because they failed
@@ -97,20 +80,10 @@ final class OpenedValues {
          json: json,
          encrypted: encrypted,
          unread: rejected,
-         issues: [
-           for (final key in rejected)
-             PreferenceValueRejected(PreferenceKey(key)),
-         ],
+         issues: [for (final key in rejected) PreferenceValueRejected(PreferenceKey(key))],
        );
 
-  const OpenedValues._({
-    required this.json,
-    required this.encrypted,
-    required this.unread,
-    required this.issues,
-  });
+  const OpenedValues._({required this.json, required this.encrypted, required this.unread, required this.issues});
 
-  static Set<PreferenceKey> _typed(Set<String> keys) => {
-    for (final key in keys) PreferenceKey(key),
-  };
+  static Set<PreferenceKey> _typed(Set<String> keys) => {for (final key in keys) PreferenceKey(key)};
 }

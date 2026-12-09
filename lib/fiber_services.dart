@@ -164,10 +164,4 @@ export 'package:fiber_services/src/service/errors/service_setup_error.dart';
 export 'package:fiber_services/src/service/service.dart';
 export 'package:fiber_services/src/service/service_impl.dart';
 export 'package:sqlite3/common.dart'
-    show
-        CommonDatabase,
-        CommonPreparedStatement,
-        ResultSet,
-        SqliteException,
-        SqliteUpdate,
-        SqliteUpdateKind;
+    show CommonDatabase, CommonPreparedStatement, ResultSet, SqliteException, SqliteUpdate, SqliteUpdateKind;

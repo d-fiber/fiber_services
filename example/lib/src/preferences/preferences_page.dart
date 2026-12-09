@@ -44,8 +44,7 @@ final class PreferencesPage extends StatelessWidget {
         StreamBuilder<String?>(
           initialData: PagePreferences.nickname.value,
           stream: PagePreferences.nickname.stream,
-          builder: (context, nickname) =>
-              Text('Hello, ${nickname.data ?? 'stranger'}'),
+          builder: (context, nickname) => Text('Hello, ${nickname.data ?? 'stranger'}'),
         ),
         TextField(
           decoration: const InputDecoration(labelText: 'Your nickname'),
@@ -56,25 +55,17 @@ final class PreferencesPage extends StatelessWidget {
           stream: PagePreferences.taps.stream,
           builder: (context, taps) => Text('Tapped ${taps.requireData} times'),
         ),
-        FilledButton(
-          onPressed: () => PagePreferences.taps.update((taps) => taps + 1),
-          child: const Text('Tap'),
-        ),
+        FilledButton(onPressed: () => PagePreferences.taps.update((taps) => taps + 1), child: const Text('Tap')),
         StreamBuilder<ThemeMode>(
           initialData: AppPreferences.theme.value,
           stream: AppPreferences.theme.stream,
           builder: (context, theme) => OutlinedButton(
-            onPressed: () => AppPreferences.theme.update(
-              (theme) =>
-                  ThemeMode.values[(theme.index + 1) % ThemeMode.values.length],
-            ),
+            onPressed: () =>
+                AppPreferences.theme.update((theme) => ThemeMode.values[(theme.index + 1) % ThemeMode.values.length]),
             child: Text('Theme: ${theme.requireData.name}'),
           ),
         ),
-        TextButton(
-          onPressed: Preferences.store.clear,
-          child: const Text('Forget every preference'),
-        ),
+        TextButton(onPressed: Preferences.store.clear, child: const Text('Forget every preference')),
       ],
     ),
   );

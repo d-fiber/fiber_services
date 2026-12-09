@@ -41,10 +41,8 @@ final class TypeReference {
   const TypeReference({required this.name, required this.libraryUri});
 
   /// A reference saved by [toJson].
-  factory TypeReference.fromJson(Map<String, Object?> json) => TypeReference(
-    name: json['name'] as String? ?? '',
-    libraryUri: json['libraryUri'] as String? ?? '',
-  );
+  factory TypeReference.fromJson(Map<String, Object?> json) =>
+      TypeReference(name: json['name'] as String? ?? '', libraryUri: json['libraryUri'] as String? ?? '');
 
   /// This reference, saved between the two passes of the builder.
   Map<String, Object?> toJson() => {'name': name, 'libraryUri': libraryUri};

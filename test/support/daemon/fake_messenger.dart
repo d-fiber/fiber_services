@@ -82,16 +82,10 @@ final class FakeMessenger implements BinaryMessenger {
   final Map<String, List<Object?>> arguments = {};
 
   /// Answers [channel] with [value], encoded by [codec].
-  void answer({
-    required String channel,
-    required Object? value,
-    required MessageCodec<Object?> codec,
-  }) => answerWith(
+  void answer({required String channel, required Object? value, required MessageCodec<Object?> codec}) => answerWith(
     channel: channel,
     answer: (message) async {
-      arguments
-          .putIfAbsent(channel, () => [])
-          .add(codec.decodeMessage(message));
+      arguments.putIfAbsent(channel, () => []).add(codec.decodeMessage(message));
       return codec.encodeMessage(<Object?>[value]);
     },
   );
@@ -99,18 +93,14 @@ final class FakeMessenger implements BinaryMessenger {
   /// Answers [channel] with a platform error of [code].
   void fail({required String channel, required String code}) => answerWith(
     channel: channel,
-    answer: (message) async => const StandardMessageCodec().encodeMessage(
-      <Object?>[code, 'failed on purpose', null],
-    ),
+    answer: (message) async => const StandardMessageCodec().encodeMessage(<Object?>[code, 'failed on purpose', null]),
   );
 
   /// Answers [channel] with [answer].
-  void answerWith({required String channel, required HostAnswer answer}) =>
-      _hosts['$pigeonPrefix.$channel'] = answer;
+  void answerWith({required String channel, required HostAnswer answer}) => _hosts['$pigeonPrefix.$channel'] = answer;
 
   /// Whether the Dart side listens to [channel].
-  bool hasReceiver(String channel) =>
-      _receivers.containsKey('$pigeonPrefix.$channel');
+  bool hasReceiver(String channel) => _receivers.containsKey('$pigeonPrefix.$channel');
 
   /// Sends [message], encoded by [codec], to the Flutter API of [channel],
   /// as the native code does. Completes with `null` when nothing listens.
@@ -121,10 +111,7 @@ final class FakeMessenger implements BinaryMessenger {
   }) => deliverRaw(channel: channel, message: codec.encodeMessage(message));
 
   /// Sends the bytes [message] to the Flutter API of [channel].
-  Future<ByteData?> deliverRaw({
-    required String channel,
-    required ByteData? message,
-  }) async {
+  Future<ByteData?> deliverRaw({required String channel, required ByteData? message}) async {
     final receiver = _receivers['$pigeonPrefix.$channel'];
     if (receiver == null) return null;
     return receiver(message);
@@ -148,11 +135,7 @@ final class FakeMessenger implements BinaryMessenger {
   }
 
   @override
-  Future<void> handlePlatformMessage(
-    String channel,
-    ByteData? data,
-    PlatformMessageResponseCallback? callback,
-  ) async {
+  Future<void> handlePlatformMessage(String channel, ByteData? data, PlatformMessageResponseCallback? callback) async {
     callback?.call(await deliverRaw(channel: channel, message: data));
   }
 }

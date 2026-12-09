@@ -58,11 +58,7 @@ Future<void> runWorker(WorkerStart start) async {
     if (message is! ToWorker) return;
     switch (message) {
       case final WorkerOrder order:
-        final attempt = WorkerAttempt(
-          order: order,
-          index: index,
-          replies: start.replies,
-        );
+        final attempt = WorkerAttempt(order: order, index: index, replies: start.replies);
         current = attempt;
         unawaited(attempt.run());
       case WorkerCancel(:final run) when current?.order.run == run:

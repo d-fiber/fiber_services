@@ -3,8 +3,7 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_services/fiber_services.dart'
-    show JobName, JobParams, JobRegistry, JobRunner, JobType;
+import 'package:fiber_services/fiber_services.dart' show JobName, JobParams, JobRegistry, JobRunner, JobType;
 import 'package:fiber_services_example/src/jobs/count_job.dart';
 import 'package:fiber_services_example/src/jobs/hash_job.dart';
 
@@ -12,11 +11,7 @@ import 'package:fiber_services_example/src/jobs/hash_job.dart';
 abstract final class FiberServicesExampleJobs {
   /// Every `@Job` task of the package, for `Jobs.initialize`.
   static const JobRegistry registry = JobRegistry([
-    JobType<CountJob>(
-      name: JobName('count'),
-      encode: _encodeCountJob,
-      decode: _decodeCountJob,
-    ),
+    JobType<CountJob>(name: JobName('count'), encode: _encodeCountJob, decode: _decodeCountJob),
     JobType<HashJob>(
       name: JobName('hash'),
       encode: _encodeHashJob,
@@ -26,11 +21,8 @@ abstract final class FiberServicesExampleJobs {
   ]);
 }
 
-JobParams _encodeCountJob(CountJob task) => JobParams({
-  'target': task.target,
-  'failsOnce': task.failsOnce,
-  'isUnique': task.isUnique,
-});
+JobParams _encodeCountJob(CountJob task) =>
+    JobParams({'target': task.target, 'failsOnce': task.failsOnce, 'isUnique': task.isUnique});
 
 CountJob _decodeCountJob(JobParams params) => CountJob(
   target: (params['target'] as int),
@@ -38,8 +30,6 @@ CountJob _decodeCountJob(JobParams params) => CountJob(
   isUnique: (params['isUnique'] as bool),
 );
 
-JobParams _encodeHashJob(HashJob task) =>
-    JobParams({'megabytes': task.megabytes});
+JobParams _encodeHashJob(HashJob task) => JobParams({'megabytes': task.megabytes});
 
-HashJob _decodeHashJob(JobParams params) =>
-    HashJob((params['megabytes'] as int));
+HashJob _decodeHashJob(JobParams params) => HashJob((params['megabytes'] as int));

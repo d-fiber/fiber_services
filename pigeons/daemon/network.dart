@@ -49,16 +49,10 @@ import 'package:pigeon/pigeon.dart';
     ),
     cppHeaderOut: 'windows/daemon/bridge/network.g.h',
     cppSourceOut: 'windows/daemon/bridge/network.g.cpp',
-    cppOptions: CppOptions(
-      namespace: 'daemon_network',
-      headerIncludePath: 'network.g.h',
-    ),
+    cppOptions: CppOptions(namespace: 'daemon_network', headerIncludePath: 'network.g.h'),
     gobjectHeaderOut: 'linux/daemon/bridge/network.g.h',
     gobjectSourceOut: 'linux/daemon/bridge/network.g.cc',
-    gobjectOptions: GObjectOptions(
-      module: 'DaemonNetwork',
-      headerIncludePath: 'daemon/bridge/network.g.h',
-    ),
+    gobjectOptions: GObjectOptions(module: 'DaemonNetwork', headerIncludePath: 'daemon/bridge/network.g.h'),
   ),
 )
 /// The primary transport of the default network.

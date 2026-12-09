@@ -63,21 +63,14 @@ final class DeviceStorage with Parity {
   /// A volume of [totalBytes] with [freeBytes] left, rounded down to
   /// [granularity] so that small writes are not changes. Negative values
   /// count as zero, and the free space never exceeds the total.
-  factory DeviceStorage.rounded({
-    required int totalBytes,
-    required int freeBytes,
-  }) {
+  factory DeviceStorage.rounded({required int totalBytes, required int freeBytes}) {
     final total = totalBytes < 0 ? 0 : totalBytes;
     final free = freeBytes.clamp(0, total);
-    return DeviceStorage(
-      totalBytes: total,
-      freeBytes: free - free % granularity,
-    );
+    return DeviceStorage(totalBytes: total, freeBytes: free - free % granularity);
   }
 
   /// The part of the volume in use, from 0 to 1.
-  double get usedFraction =>
-      totalBytes <= 0 ? 0 : 1 - freeBytes.clamp(0, totalBytes) / totalBytes;
+  double get usedFraction => totalBytes <= 0 ? 0 : 1 - freeBytes.clamp(0, totalBytes) / totalBytes;
 
   /// Whether less than [lowFreeBytes] is left: time to clear a cache or to
   /// warn before a large download.

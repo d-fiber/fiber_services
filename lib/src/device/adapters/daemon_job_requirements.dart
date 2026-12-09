@@ -67,20 +67,16 @@ final class DaemonJobRequirements implements JobRequirements {
   Daemon get daemon => _daemon ?? Daemon.instance;
 
   @override
-  bool supports(JobRequirement requirement) =>
-      !isWeb || requirement == JobRequirement.network;
+  bool supports(JobRequirement requirement) => !isWeb || requirement == JobRequirement.network;
 
   @override
   Stream<bool> watch(JobRequirement requirement) => switch (requirement) {
-    JobRequirement.network => daemon.network.stream.map(
-      (network) => network.isOnline,
-    ),
+    JobRequirement.network => daemon.network.stream.map((network) => network.isOnline),
     JobRequirement.unmeteredNetwork => daemon.network.stream.map(
       (network) => network.isOnline && network.isMetered == false,
     ),
     JobRequirement.charging => daemon.battery.stream.map(
-      (battery) =>
-          battery.isPluggedIn || battery.state == BatteryState.noBattery,
+      (battery) => battery.isPluggedIn || battery.state == BatteryState.noBattery,
     ),
   };
 }

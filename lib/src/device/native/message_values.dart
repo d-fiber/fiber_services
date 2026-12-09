@@ -41,8 +41,7 @@ import 'package:flutter/foundation.dart';
 /// fractionToHundredth(double.nan); // 0.0
 /// ```
 @internal
-double fractionToHundredth(double value) =>
-    value.isNaN ? 0 : (value.clamp(0, 1) * 100).round() / 100;
+double fractionToHundredth(double value) => value.isNaN ? 0 : (value.clamp(0, 1) * 100).round() / 100;
 
 /// [value] without its surrounding spaces, `null` when [value] is `null` or
 /// holds nothing but spaces.

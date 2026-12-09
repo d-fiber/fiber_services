@@ -81,21 +81,10 @@ base class DaemonPart<T extends Object> implements Observable<T?> {
   /// A part of [topic], whose value [_select] takes from each state that
   /// [_hub] hands out, reported on the systems of [_families].
   @internal
-  DaemonPart({
-    required this.topic,
-    required this._select,
-    required this._hub,
-    required this._families,
-  }) {
+  DaemonPart({required this.topic, required this._select, required this._hub, required this._families}) {
     final state = _hub.state;
     if (state != null && _hub.reports(topic)) _value = _select(state);
-    _hub.addListener(
-      TopicListener(
-        mask: topic.bit,
-        onChanged: _onDeviceChanged,
-        onReset: _reset,
-      ),
-    );
+    _hub.addListener(TopicListener(mask: topic.bit, onChanged: _onDeviceChanged, onReset: _reset));
   }
 
   /// Whether the platform the app runs on reports this part.

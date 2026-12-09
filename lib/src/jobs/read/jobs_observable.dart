@@ -53,10 +53,8 @@ base class JobsObservable<T> extends ComputedObservable<T> {
   /// The value [read] gives from the store of the queue, a new one given
   /// only when [same] (`==` by default) says it differs.
   @internal
-  JobsObservable.internal({
-    required T Function(JobStore store) read,
-    ObservableEquality<T>? same,
-  }) : super(read: () => _readAsJobs(read), changes: readChanges, same: same);
+  JobsObservable.internal({required T Function(JobStore store) read, ObservableEquality<T>? same})
+    : super(read: () => _readAsJobs(read), changes: readChanges, same: same);
 
   /// What [read] gives from the store of the current engine, its failures
   /// thrown as a [JobsException].
@@ -65,11 +63,7 @@ base class JobsObservable<T> extends ComputedObservable<T> {
     try {
       return read(store);
     } on Object catch (failure, stackTrace) {
-      throw JobsException.of(
-        failure: failure,
-        stackTrace: stackTrace,
-        action: 'be read',
-      );
+      throw JobsException.of(failure: failure, stackTrace: stackTrace, action: 'be read');
     }
   }
 }

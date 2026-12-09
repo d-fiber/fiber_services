@@ -19,10 +19,8 @@ import 'package:fiber_services/fiber_services.dart'
         ServicesNotInitializedError;
 import 'package:fiber_services/src/service/scope/service_scope.dart'
     show CreatedService, ServiceDispose, ServiceScope, ServiceSlot;
-import 'package:fiber_services/src/service/startup/services_startup.dart'
-    show ServicesStartup;
-import 'package:fiber_services_example/gen/jobs.g.dart'
-    show FiberServicesExampleJobs;
+import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
+import 'package:fiber_services_example/gen/jobs.g.dart' show FiberServicesExampleJobs;
 import 'package:fiber_services_example/src/clock_service.dart';
 import 'package:fiber_services_example/src/greeting_service.dart';
 import 'package:fiber_services_example/src/stats/launch_counter_service.dart';
@@ -39,8 +37,7 @@ abstract final class Services {
 
   static final ServiceSlot<ClockService> _clock = _scope.slot();
   static final ServiceSlot<GreetingService> _greeting = _scope.slot();
-  static final ServiceSlot<LaunchCounterService> _statsLaunchCounter = _scope
-      .slot();
+  static final ServiceSlot<LaunchCounterService> _statsLaunchCounter = _scope.slot();
 
   /// Creates every service of the app, so that each getter is ready to read.
   ///
@@ -77,10 +74,7 @@ abstract final class Services {
     final $statsLaunchCounter = LaunchCounterServiceImpl();
     await Future.wait([
       _clock.start(service: $clock, init: $clock.init, dispose: $clock.dispose),
-      _statsLaunchCounter.start(
-        service: $statsLaunchCounter,
-        init: $statsLaunchCounter.init,
-      ),
+      _statsLaunchCounter.start(service: $statsLaunchCounter, init: $statsLaunchCounter.init),
     ]);
   }
 
@@ -122,10 +116,7 @@ abstract final class Services {
   /// Throws a [ServiceNotRegistrableError] when no service is read as [T],
   /// and a [ServiceAlreadyRegisteredError] when the service read as [T] is
   /// already there.
-  static void register<T extends Object>({
-    required T service,
-    ServiceDispose? dispose,
-  }) {
+  static void register<T extends Object>({required T service, ServiceDispose? dispose}) {
     if (T == ClockService) {
       _clock.set(service: service as ClockService, dispose: dispose);
       return;
@@ -135,10 +126,7 @@ abstract final class Services {
       return;
     }
     if (T == LaunchCounterService) {
-      _statsLaunchCounter.set(
-        service: service as LaunchCounterService,
-        dispose: dispose,
-      );
+      _statsLaunchCounter.set(service: service as LaunchCounterService, dispose: dispose);
       return;
     }
     throw ServiceNotRegistrableError(T);
@@ -168,8 +156,7 @@ final class StatsServices {
   ///
   /// Throws a [ServicesNotInitializedError] when read before
   /// `Services.initialize()`.
-  LaunchCounterService get launchCounter =>
-      Services._statsLaunchCounter.service;
+  LaunchCounterService get launchCounter => Services._statsLaunchCounter.service;
 }
 
 /// Starts everything the app needs before its first frame: the logs, the

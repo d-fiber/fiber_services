@@ -102,15 +102,8 @@ final class DeviceNetwork with Parity {
     this.transports = const {},
     this.isConstrained,
     this.quality = NetworkQuality.unknown,
-  }) : assert(
-         (reachability == null) != (isOnline == null),
-         'Give either reachability or isOnline.',
-       ),
-       reachability =
-           reachability ??
-           (isOnline == false
-               ? NetworkReachability.offline
-               : NetworkReachability.online);
+  }) : assert((reachability == null) != (isOnline == null), 'Give either reachability or isOnline.'),
+       reachability = reachability ?? (isOnline == false ? NetworkReachability.offline : NetworkReachability.online);
 
   /// Whether the internet answers, so that requests can be made: the
   /// [reachability] is [NetworkReachability.online].
@@ -123,13 +116,10 @@ final class DeviceNetwork with Parity {
   bool get isCaptive => reachability == NetworkReachability.captive;
 
   /// Whether the device uses Wi-Fi.
-  bool get isWifi =>
-      kind == NetworkKind.wifi || transports.contains(NetworkTransport.wifi);
+  bool get isWifi => kind == NetworkKind.wifi || transports.contains(NetworkTransport.wifi);
 
   /// Whether the device uses a mobile network.
-  bool get isCellular =>
-      kind == NetworkKind.cellular ||
-      transports.contains(NetworkTransport.cellular);
+  bool get isCellular => kind == NetworkKind.cellular || transports.contains(NetworkTransport.cellular);
 
   /// Whether the traffic goes through a VPN.
   bool get isVpn => transports.contains(NetworkTransport.vpn);

@@ -35,8 +35,7 @@ import 'package:source_gen/source_gen.dart';
 /// the class.
 sealed class ServiceDeclarationError extends InvalidGenerationSourceError {
   /// The error of [element] that stops the build with [message].
-  ServiceDeclarationError({required String message, required Element element})
-    : super(message, element: element);
+  ServiceDeclarationError({required String message, required Element element}) : super(message, element: element);
 }
 
 /// Why the generated code cannot create a class, or cannot name its type.
@@ -59,31 +58,26 @@ enum UnbuildableReason {
 /// The class is private, abstract or generic.
 final class UnbuildableServiceError extends ServiceDeclarationError {
   /// The error of the class [element], named [className], for [reason].
-  UnbuildableServiceError({
-    required ClassElement element,
-    required String className,
-    required UnbuildableReason reason,
-  }) : super(
-         message:
-             '@Service goes on a public class that can be built: $className is '
-             '${reason.description}.',
-         element: element,
-       );
+  UnbuildableServiceError({required ClassElement element, required String className, required UnbuildableReason reason})
+    : super(
+        message:
+            '@Service goes on a public class that can be built: $className is '
+            '${reason.description}.',
+        element: element,
+      );
 }
 
 /// The class neither extends nor implements `ServiceImpl`.
 final class NotAServiceImplError extends ServiceDeclarationError {
   /// The error of the class [element], whose message shows [declaration],
   /// the line to write in its place.
-  NotAServiceImplError({
-    required ClassElement element,
-    required String declaration,
-  }) : super(
-         message:
-             '${element.name} is a @Service, so it must extend ServiceImpl (or '
-             'implement it): write `$declaration`.',
-         element: element,
-       );
+  NotAServiceImplError({required ClassElement element, required String declaration})
+    : super(
+        message:
+            '${element.name} is a @Service, so it must extend ServiceImpl (or '
+            'implement it): write `$declaration`.',
+        element: element,
+      );
 }
 
 /// The `name` of the annotation is not a lowerCamelCase name.
@@ -131,15 +125,13 @@ final class MissingConstructorError extends ServiceDeclarationError {
 /// An internal service has a `name`, while it has no getter to name.
 final class NamedInternalServiceError extends ServiceDeclarationError {
   /// The error of the class [element], named [name] by its annotation.
-  NamedInternalServiceError({
-    required ClassElement element,
-    required String name,
-  }) : super(
-         message:
-             '${element.name} is internal, so it has no getter in Services and '
-             'name: "$name" has nothing to name: remove name.',
-         element: element,
-       );
+  NamedInternalServiceError({required ClassElement element, required String name})
+    : super(
+        message:
+            '${element.name} is internal, so it has no getter in Services and '
+            'name: "$name" has nothing to name: remove name.',
+        element: element,
+      );
 }
 
 /// A lazy service overrides `init()`, which its getter cannot await.
@@ -172,15 +164,12 @@ final class LazyServiceOrderError extends ServiceDeclarationError {
 final class ServiceOutsideRootError extends ServiceDeclarationError {
   /// The error of the class [element], whose file is in [folder], outside
   /// of [root].
-  ServiceOutsideRootError({
-    required ClassElement element,
-    required String folder,
-    required String root,
-  }) : super(
-         message:
-             'This service is in $folder, outside of the root of the facades '
-             '($root, the "root" option of fiber_services|services in '
-             'build.yaml).',
-         element: element,
-       );
+  ServiceOutsideRootError({required ClassElement element, required String folder, required String root})
+    : super(
+        message:
+            'This service is in $folder, outside of the root of the facades '
+            '($root, the "root" option of fiber_services|services in '
+            'build.yaml).',
+        element: element,
+      );
 }

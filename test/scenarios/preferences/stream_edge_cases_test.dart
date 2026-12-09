@@ -50,104 +50,90 @@ final class _Point {
 
   const _Point(this.x);
 
-  factory _Point.fromJson(Object json) =>
-      _Point((json as Map<String, Object?>)['x']! as int);
+  factory _Point.fromJson(Object json) => _Point((json as Map<String, Object?>)['x']! as int);
 
   Map<String, Object?> toJson() => {'x': x};
 }
 
 void main() {
   group('listeners', () {
-    test(
-      'one added while a value is emitted gets the value now first',
-      () async {
-        // Arrange
-        await loadPreferences();
-        final count = PreferenceInt(key: 'count');
-        final late = <int>[];
-        StreamSubscription<int>? added;
-        final first = count.stream.listen((value) {
-          if (value == 1) added ??= count.stream.listen(late.add);
+    test('one added while a value is emitted gets the value now first', () async {
+      // Arrange
+      await loadPreferences();
+      final count = PreferenceInt(key: 'count');
+      final late = <int>[];
+      StreamSubscription<int>? added;
+      final first = count.stream.listen((value) {
+        if (value == 1) added ??= count.stream.listen(late.add);
+      });
+      addTearDown(first.cancel);
+      addTearDown(() => added?.cancel());
+
+      // Act
+      await count.set(1);
+      await pumpEventQueue();
+      await count.set(2);
+      await pumpEventQueue();
+
+      // Assert
+      expect(late, [1, 2]);
+    });
+
+    test('one that cancels another while a value is emitted stops it', () async {
+      // Arrange
+      await loadPreferences();
+      final count = PreferenceInt(key: 'count');
+      final second = <int>[];
+      late StreamSubscription<int> other;
+      final first = count.stream.listen((value) {
+        if (value == 1) unawaited(other.cancel());
+      });
+      other = count.stream.listen(second.add);
+      addTearDown(first.cancel);
+
+      // Act
+      await count.set(1);
+      await pumpEventQueue();
+      await count.set(2);
+      await pumpEventQueue();
+
+      // Assert
+      expect(second, isNot(contains(2)));
+    });
+
+    test('one that throws leaves the others and the writes as they were', () async {
+      // Arrange
+      await loadPreferences();
+      final count = PreferenceInt(key: 'count');
+      final errors = <Object>[];
+      final others = <int>[];
+      await runZonedGuarded(() async {
+        final thrower = count.stream.listen((value) {
+          if (value > 0) throw StateError('listener broke');
         });
-        addTearDown(first.cancel);
-        addTearDown(() => added?.cancel());
+        final other = count.stream.listen(others.add);
 
         // Act
         await count.set(1);
-        await pumpEventQueue();
         await count.set(2);
         await pumpEventQueue();
+        await thrower.cancel();
+        await other.cancel();
+      }, (error, _) => errors.add(error));
 
-        // Assert
-        expect(late, [1, 2]);
-      },
-    );
-
-    test(
-      'one that cancels another while a value is emitted stops it',
-      () async {
-        // Arrange
-        await loadPreferences();
-        final count = PreferenceInt(key: 'count');
-        final second = <int>[];
-        late StreamSubscription<int> other;
-        final first = count.stream.listen((value) {
-          if (value == 1) unawaited(other.cancel());
-        });
-        other = count.stream.listen(second.add);
-        addTearDown(first.cancel);
-
-        // Act
-        await count.set(1);
-        await pumpEventQueue();
-        await count.set(2);
-        await pumpEventQueue();
-
-        // Assert
-        expect(second, isNot(contains(2)));
-      },
-    );
-
-    test(
-      'one that throws leaves the others and the writes as they were',
-      () async {
-        // Arrange
-        await loadPreferences();
-        final count = PreferenceInt(key: 'count');
-        final errors = <Object>[];
-        final others = <int>[];
-        await runZonedGuarded(() async {
-          final thrower = count.stream.listen((value) {
-            if (value > 0) throw StateError('listener broke');
-          });
-          final other = count.stream.listen(others.add);
-
-          // Act
-          await count.set(1);
-          await count.set(2);
-          await pumpEventQueue();
-          await thrower.cancel();
-          await other.cancel();
-        }, (error, _) => errors.add(error));
-
-        // Assert
-        expect(errors, hasLength(2));
-        expect(others, [0, 1, 2]);
-        expect(count.value, 2);
-      },
-    );
+      // Assert
+      expect(errors, hasLength(2));
+      expect(others, [0, 1, 2]);
+      expect(count.value, 2);
+    });
 
     test('a thousand listeners each get every value', () async {
       // Arrange
       await loadPreferences();
       final count = PreferenceInt(key: 'count');
       final seen = List<List<int>>.generate(1000, (_) => []);
-      final subscriptions = [
-        for (final values in seen) count.stream.listen(values.add),
-      ];
-      addTearDown(
-        () => Future.wait([for (final s in subscriptions) s.cancel()]),
-      );
+      final subscriptions = [for (final values in seen) count.stream.listen(values.add)];
+      addTearDown(() => Future.wait([for (final s in subscriptions) s.cancel()]));
 
       // Act
       await count.set(1);
@@ -221,10 +207,7 @@ void main() {
     test('the same moment in UTC and in local time is emitted once', () async {
       // Arrange
       await loadPreferences();
-      final moment = PreferenceDateTime(
-        key: 'moment',
-        defaultValue: DateTime.utc(2000),
-      );
+      final moment = PreferenceDateTime(key: 'moment', defaultValue: DateTime.utc(2000));
       final emitted = <DateTime>[];
       final subscription = moment.stream.listen(emitted.add);
       addTearDown(subscription.cancel);
@@ -324,27 +307,24 @@ void main() {
       expect(emitted, [0, 4, 0]);
     });
 
-    test(
-      'a reset to a default equal to the value kept emits nothing',
-      () async {
-        // Arrange
-        await loadPreferences(MemoryPreferencesStorage({'tags': '["a"]'}));
-        final tags = PreferenceStringList(key: 'tags', defaultValue: ['a']);
-        final emitted = <List<String>>[];
-        final subscription = tags.stream.listen(emitted.add);
-        addTearDown(subscription.cancel);
+    test('a reset to a default equal to the value kept emits nothing', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'tags': '["a"]'}));
+      final tags = PreferenceStringList(key: 'tags', defaultValue: ['a']);
+      final emitted = <List<String>>[];
+      final subscription = tags.stream.listen(emitted.add);
+      addTearDown(subscription.cancel);
 
-        // Act
-        await tags.reset();
-        await pumpEventQueue();
+      // Act
+      await tags.reset();
+      await pumpEventQueue();
 
-        // Assert
-        expect(emitted, [
-          ['a'],
-        ]);
-        expect(tags.isStored, isFalse);
-      },
-    );
+      // Assert
+      expect(emitted, [
+        ['a'],
+      ]);
+      expect(tags.isStored, isFalse);
+    });
   });
 
   group('the stream of a nullable preference', () {
@@ -376,13 +356,8 @@ void main() {
       final large = PreferenceInt(key: 'size', defaultValue: 100);
       final smalls = <int>[];
       final larges = <int>[];
-      final subscriptions = [
-        small.stream.listen(smalls.add),
-        large.stream.listen(larges.add),
-      ];
-      addTearDown(
-        () => Future.wait([for (final s in subscriptions) s.cancel()]),
-      );
+      final subscriptions = [small.stream.listen(smalls.add), large.stream.listen(larges.add)];
+      addTearDown(() => Future.wait([for (final s in subscriptions) s.cancel()]));
 
       // Act
       await small.set(50);
@@ -399,9 +374,7 @@ void main() {
     test('ends on release, and a new listen after the next load follows '
         'the new storage', () async {
       // Arrange
-      await Preferences.initialize(
-        storage: MemoryPreferencesStorage({'name': '"first"'}),
-      );
+      await Preferences.initialize(storage: MemoryPreferencesStorage({'name': '"first"'}));
       final name = PreferenceString(key: 'name');
       final before = <String>[];
       final ended = Completer<void>();
@@ -411,9 +384,7 @@ void main() {
       // Act
       await Preferences.dispose();
       await ended.future;
-      await Preferences.initialize(
-        storage: MemoryPreferencesStorage({'name': '"second"'}),
-      );
+      await Preferences.initialize(storage: MemoryPreferencesStorage({'name': '"second"'}));
       addTearDown(Preferences.dispose);
       final after = await name.stream.first;
 
@@ -474,31 +445,23 @@ void main() {
       expect(emitted, [0, 1]);
     });
 
-    test(
-      'a clear wakes every key followed, each with its default value',
-      () async {
-        // Arrange
-        await loadPreferences(MemoryPreferencesStorage({'a': '1', 'b': '2'}));
-        final a = PreferenceInt(key: 'a');
-        final b = PreferenceInt(key: 'b', defaultValue: 9);
-        final seen = <int>[];
-        final subscriptions = [
-          a.stream.listen(seen.add),
-          b.stream.listen(seen.add),
-        ];
-        addTearDown(
-          () => Future.wait([for (final s in subscriptions) s.cancel()]),
-        );
-        await pumpEventQueue();
+    test('a clear wakes every key followed, each with its default value', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'a': '1', 'b': '2'}));
+      final a = PreferenceInt(key: 'a');
+      final b = PreferenceInt(key: 'b', defaultValue: 9);
+      final seen = <int>[];
+      final subscriptions = [a.stream.listen(seen.add), b.stream.listen(seen.add)];
+      addTearDown(() => Future.wait([for (final s in subscriptions) s.cancel()]));
+      await pumpEventQueue();
 
-        // Act
-        await Preferences.store.clear();
-        await pumpEventQueue();
+      // Act
+      await Preferences.store.clear();
+      await pumpEventQueue();
 
-        // Assert
-        expect(seen, [1, 2, 0, 9]);
-      },
-    );
+      // Assert
+      expect(seen, [1, 2, 0, 9]);
+    });
 
     test('an object whose JSON holds objects with a toJson is neither '
         'written nor emitted again for the same JSON', () async {
@@ -509,15 +472,11 @@ void main() {
         defaultValue: const [],
         toJson: (points) => {'points': points},
         fromJson: (json) => [
-          for (final point
-              in (json as Map<String, Object?>)['points']! as List<Object?>)
-            _Point.fromJson(point!),
+          for (final point in (json as Map<String, Object?>)['points']! as List<Object?>) _Point.fromJson(point!),
         ],
       );
       final emitted = <int>[];
-      final subscription = points.stream.listen(
-        (value) => emitted.add(value.length),
-      );
+      final subscription = points.stream.listen((value) => emitted.add(value.length));
       addTearDown(subscription.cancel);
       await points.set(const [_Point(1)]);
       final stored = storage.values['points'];
@@ -538,10 +497,7 @@ void main() {
         'followed complete within a generous budget', () async {
       // Arrange
       await loadPreferences();
-      final others = [
-        for (var i = 0; i < 20000; i++)
-          PreferenceInt(key: 'other_$i').stream.listen((_) {}),
-      ];
+      final others = [for (var i = 0; i < 20000; i++) PreferenceInt(key: 'other_$i').stream.listen((_) {})];
       addTearDown(() => Future.wait([for (final s in others) s.cancel()]));
       final count = PreferenceInt(key: 'count');
       final watch = Stopwatch()..start();

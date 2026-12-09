@@ -57,6 +57,5 @@ final class DoublePreferenceCodec implements PreferenceCodec<double> {
     _ => _noDouble(json),
   };
 
-  static Never _noDouble(Object json) =>
-      throw FormatException('No double in $json.');
+  static Never _noDouble(Object json) => throw FormatException('No double in $json.');
 }

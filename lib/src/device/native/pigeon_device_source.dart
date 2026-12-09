@@ -68,58 +68,19 @@ final class PigeonDeviceSource implements DeviceSource, NetworkControl {
   final BinaryMessenger? _messenger;
   final NativeIdentity _identity;
   final LifecycleHostApi _lifecycle;
-  late final NativeNetwork _network = NativeNetwork(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeBattery _battery = NativeBattery(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeWindow _window = NativeWindow(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeStorage _storage = NativeStorage(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeThermal _thermal = NativeThermal(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeAudio _audio = NativeAudio(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeMemory _memory = NativeMemory(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeDataSaver _dataSaver = NativeDataSaver(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeRegion _region = NativeRegion(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeHdr _hdr = NativeHdr(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativePeripherals _peripherals = NativePeripherals(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeAccess _access = NativeAccess(
-    messenger: _messenger,
-    onChanged: _report,
-  );
-  late final NativeCpu _cpu = NativeCpu(
-    messenger: _messenger,
-    onChanged: _report,
-  );
+  late final NativeNetwork _network = NativeNetwork(messenger: _messenger, onChanged: _report);
+  late final NativeBattery _battery = NativeBattery(messenger: _messenger, onChanged: _report);
+  late final NativeWindow _window = NativeWindow(messenger: _messenger, onChanged: _report);
+  late final NativeStorage _storage = NativeStorage(messenger: _messenger, onChanged: _report);
+  late final NativeThermal _thermal = NativeThermal(messenger: _messenger, onChanged: _report);
+  late final NativeAudio _audio = NativeAudio(messenger: _messenger, onChanged: _report);
+  late final NativeMemory _memory = NativeMemory(messenger: _messenger, onChanged: _report);
+  late final NativeDataSaver _dataSaver = NativeDataSaver(messenger: _messenger, onChanged: _report);
+  late final NativeRegion _region = NativeRegion(messenger: _messenger, onChanged: _report);
+  late final NativeHdr _hdr = NativeHdr(messenger: _messenger, onChanged: _report);
+  late final NativePeripherals _peripherals = NativePeripherals(messenger: _messenger, onChanged: _report);
+  late final NativeAccess _access = NativeAccess(messenger: _messenger, onChanged: _report);
+  late final NativeCpu _cpu = NativeCpu(messenger: _messenger, onChanged: _report);
 
   /// The topics watched now, one bit per topic.
   int _watchedMask = 0;
@@ -154,10 +115,7 @@ final class PigeonDeviceSource implements DeviceSource, NetworkControl {
   }
 
   @override
-  Future<void> listen({
-    required Set<DaemonTopic> topics,
-    required ValueChanged<DeviceState> onChange,
-  }) async {
+  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async {
     _onChange = onChange;
     final mask = maskOf(topics);
     final started = mask & ~_watchedMask;

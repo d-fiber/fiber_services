@@ -9,22 +9,14 @@ import 'dart:typed_data' show Float64List, Int32List, Int64List;
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
-Object? _extractReplyValueOrThrow(
-  List<Object?>? replyList,
-  String channelName, {
-  required bool isNullValid,
-}) {
+Object? _extractReplyValueOrThrow(List<Object?>? replyList, String channelName, {required bool isNullValid}) {
   if (replyList == null) {
     throw PlatformException(
       code: 'channel-error',
       message: 'Unable to establish connection on channel: "$channelName".',
     );
   } else if (replyList.length > 1) {
-    throw PlatformException(
-      code: replyList[0]! as String,
-      message: replyList[1] as String?,
-      details: replyList[2],
-    );
+    throw PlatformException(code: replyList[0]! as String, message: replyList[1] as String?, details: replyList[2]);
   } else if (!isNullValid && (replyList.isNotEmpty && replyList[0] == null)) {
     throw PlatformException(
       code: 'null-error',
@@ -46,8 +38,7 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        Iterable<int>.generate(a.length)
-            .every((int index) => _deepEquals(a[index], b[index]));
+        Iterable<int>.generate(a.length).every((int index) => _deepEquals(a[index], b[index]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -132,14 +123,7 @@ class AppMessage {
   bool? isElevated;
 
   List<Object?> _toList() {
-    return <Object?>[
-      name,
-      packageName,
-      version,
-      buildNumber,
-      isSandboxed,
-      isElevated,
-    ];
+    return <Object?>[name, packageName, version, buildNumber, isSandboxed, isElevated];
   }
 
   Object encode() {
@@ -187,13 +171,7 @@ class AppMessage {
 
 /// The hardware and the operating system.
 class HardwareMessage {
-  HardwareMessage({
-    this.manufacturer,
-    this.model,
-    required this.osName,
-    required this.osVersion,
-    this.hasHaptics,
-  });
+  HardwareMessage({this.manufacturer, this.model, required this.osName, required this.osVersion, this.hasHaptics});
 
   /// The maker of the device (`Samsung`, `Apple`, `Dell Inc.`), `null` when
   /// unknown.
@@ -282,10 +260,7 @@ class IdentityMessage {
 
   static IdentityMessage decode(Object result) {
     result as List<Object?>;
-    return IdentityMessage(
-      app: result[0]! as AppMessage,
-      hardware: result[1]! as HardwareMessage,
-    );
+    return IdentityMessage(app: result[0]! as AppMessage, hardware: result[1]! as HardwareMessage);
   }
 
   @override
@@ -352,13 +327,9 @@ class IdentityHostApi {
   /// Constructor for [IdentityHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  IdentityHostApi({
-    BinaryMessenger? binaryMessenger,
-    String messageChannelSuffix = '',
-  }) : pigeonVar_binaryMessenger = binaryMessenger,
-       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
-           ? '.$messageChannelSuffix'
-           : '';
+  IdentityHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -367,8 +338,7 @@ class IdentityHostApi {
 
   /// The app and the device, read once and cached on the native side.
   Future<IdentityMessage> read() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.daemon.IdentityHostApi.read$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.daemon.IdentityHostApi.read$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,

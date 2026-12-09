@@ -88,12 +88,7 @@ Future<void> _generateBridgeOf(Contract contract) async {
   for (final path in contract.nativeOutputs) {
     final file = File(path);
     if (file.existsSync()) {
-      file.writeAsStringSync(
-        withoutComments(
-          source: file.readAsStringSync(),
-          language: NativeLanguage.ofPath(path),
-        ),
-      );
+      file.writeAsStringSync(withoutComments(source: file.readAsStringSync(), language: NativeLanguage.ofPath(path)));
     }
   }
   final dartFile = File(contract.dartOutput);
@@ -129,10 +124,7 @@ final class Contract {
   /// platforms of its family (no Kotlin for a desktop part, no C++ or
   /// GObject for a phone part), so a missing file is skipped.
   List<String> get nativeOutputs {
-    final type = part
-        .split('_')
-        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
-        .join();
+    final type = part.split('_').map((word) => '${word[0].toUpperCase()}${word.substring(1)}').join();
     const swiftSources = 'darwin/fiber_services/Sources/fiber_services';
     return [
       'android/src/main/kotlin/dev/caleb/$group/bridge/$type.g.kt',
@@ -185,10 +177,7 @@ const String _indexListComparison =
 /// // 'Iterable<int>.generate(a.length).every((int index) => ...)'
 /// ```
 String withoutRecords(String source) {
-  final rewritten = source.replaceAll(
-    _recordListComparison,
-    _indexListComparison,
-  );
+  final rewritten = source.replaceAll(_recordListComparison, _indexListComparison);
   if (rewritten.contains('.indexed') || rewritten.contains('(int, dynamic)')) {
     throw const RecordLeftException();
   }
@@ -280,10 +269,7 @@ final class Interpolation {
 ///
 /// A line that only held a comment is removed, trailing spaces are trimmed,
 /// and runs of blank lines are collapsed to one.
-String withoutComments({
-  required String source,
-  required NativeLanguage language,
-}) {
+String withoutComments({required String source, required NativeLanguage language}) {
   final stripped = _CommentRemover(source: source, language: language).run();
   return _tidy(original: source, stripped: stripped);
 }
@@ -325,8 +311,7 @@ final class _CommentRemover {
         _skipBlockComment();
       } else if (_language.hasRawStrings && _rawStringAt()) {
         _copyRawString();
-      } else if (_language.hasTripleQuotedStrings &&
-          _source.startsWith('"""', _at)) {
+      } else if (_language.hasTripleQuotedStrings && _source.startsWith('"""', _at)) {
         _copyString('"""');
       } else if (char == '"') {
         _copyString('"');
@@ -407,8 +392,7 @@ final class _CommentRemover {
       }
       final char = _source[_at];
       final interpolation = _language.interpolation;
-      if (interpolation != null &&
-          _source.startsWith(interpolation.opener, _at)) {
+      if (interpolation != null && _source.startsWith(interpolation.opener, _at)) {
         _copyInterpolation(interpolation);
       } else if (char == r'\') {
         _out.write(_source.substring(_at, _at + 2));
@@ -440,8 +424,7 @@ String _tidy({required String original, required String stripped}) {
   final kept = <String>[];
   for (var index = 0; index < strippedLines.length; index++) {
     final line = strippedLines[index].trimRight();
-    final wasContent =
-        index < originalLines.length && originalLines[index].trim().isNotEmpty;
+    final wasContent = index < originalLines.length && originalLines[index].trim().isNotEmpty;
     if (line.trim().isEmpty && wasContent) continue;
     kept.add(line);
   }
@@ -449,9 +432,6 @@ String _tidy({required String original, required String stripped}) {
       .join('\n')
       .replaceAll(RegExp(r'\n{3,}'), '\n\n')
       .replaceAllMapped(RegExp(r'([{(])\n\n'), (opening) => '${opening[1]}\n')
-      .replaceAllMapped(
-        RegExp(r'\n\n(\s*[})])'),
-        (closing) => '\n${closing[1]}',
-      );
+      .replaceAllMapped(RegExp(r'\n\n(\s*[})])'), (closing) => '\n${closing[1]}');
   return '${text.replaceAll(RegExp(r'^\n+|\n+$'), '')}\n';
 }

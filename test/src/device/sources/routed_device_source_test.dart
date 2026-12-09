@@ -47,16 +47,10 @@ void main() {
     // Arrange
     final platform = FakeDeviceSource();
     final flutter = FakeDeviceSource();
-    final source = RoutedDeviceSource(
-      platform: platform,
-      routes: {DaemonTopic.accessibility: flutter},
-    );
+    final source = RoutedDeviceSource(platform: platform, routes: {DaemonTopic.accessibility: flutter});
 
     // Act
-    await source.listen(
-      topics: {DaemonTopic.battery, DaemonTopic.accessibility},
-      onChange: (_) {},
-    );
+    await source.listen(topics: {DaemonTopic.battery, DaemonTopic.accessibility}, onChange: (_) {});
 
     // Assert
     expect(platform.listened.single, {DaemonTopic.battery});
@@ -72,16 +66,10 @@ void main() {
         app: AppInfo.unknown,
         hardware: DeviceHardware.unknown,
       );
-    final source = RoutedDeviceSource(
-      platform: platform,
-      routes: {DaemonTopic.accessibility: flutter},
-    );
+    final source = RoutedDeviceSource(platform: platform, routes: {DaemonTopic.accessibility: flutter});
 
     // Act
-    final state = await source.read({
-      DaemonTopic.battery,
-      DaemonTopic.accessibility,
-    });
+    final state = await source.read({DaemonTopic.battery, DaemonTopic.accessibility});
 
     // Assert
     expect(state?.battery?.level, 50);
@@ -93,24 +81,14 @@ void main() {
     // Arrange
     final platform = FakeDeviceSource();
     final flutter = FakeDeviceSource();
-    final source = RoutedDeviceSource(
-      platform: platform,
-      routes: {DaemonTopic.accessibility: flutter},
-    );
+    final source = RoutedDeviceSource(platform: platform, routes: {DaemonTopic.accessibility: flutter});
     final received = <DeviceState>[];
-    await source.listen(
-      topics: {DaemonTopic.battery, DaemonTopic.accessibility},
-      onChange: received.add,
-    );
+    await source.listen(topics: {DaemonTopic.battery, DaemonTopic.accessibility}, onChange: received.add);
     platform.emit(fakeDevice(40));
 
     // Act
     flutter.emit(
-      const DeviceState(
-        accessibility: _accessibility,
-        app: AppInfo.unknown,
-        hardware: DeviceHardware.unknown,
-      ),
+      const DeviceState(accessibility: _accessibility, app: AppInfo.unknown, hardware: DeviceHardware.unknown),
     );
 
     // Assert

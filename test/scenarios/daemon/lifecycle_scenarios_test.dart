@@ -57,11 +57,7 @@ const DeviceAccessibility _normalText = DeviceAccessibility(
 );
 
 DeviceState _accessibilityState(DeviceAccessibility accessibility) =>
-    DeviceState(
-      accessibility: accessibility,
-      app: AppInfo.unknown,
-      hardware: DeviceHardware.unknown,
-    );
+    DeviceState(accessibility: accessibility, app: AppInfo.unknown, hardware: DeviceHardware.unknown);
 
 void _noop() {}
 
@@ -71,10 +67,7 @@ void main() {
     final source = ScenarioDeviceSource();
     final daemon = Daemon.withSource(source: source);
     final kept = daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop);
-    final cancelled = daemon.watch(
-      topics: {DaemonTopic.battery},
-      onChange: _noop,
-    );
+    final cancelled = daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop);
     await pumpEventQueue();
 
     // Act
@@ -93,10 +86,7 @@ void main() {
     // Arrange
     final source = ScenarioDeviceSource();
     final daemon = Daemon.withSource(source: source);
-    final subscription = daemon.watch(
-      topics: {DaemonTopic.battery},
-      onChange: _noop,
-    )..cancel();
+    final subscription = daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop)..cancel();
     await pumpEventQueue();
 
     // Act
@@ -108,25 +98,22 @@ void main() {
     expect(subscription.topics, {DaemonTopic.battery});
   });
 
-  test(
-    'a subscription without topics watches nothing and is never told',
-    () async {
-      // Arrange
-      final source = ScenarioDeviceSource();
-      final daemon = Daemon.withSource(source: source);
-      var calls = 0;
-      daemon
-        ..watch(topics: {}, onChange: () => calls++)
-        ..watch(topics: {DaemonTopic.battery}, onChange: _noop);
-      await pumpEventQueue();
+  test('a subscription without topics watches nothing and is never told', () async {
+    // Arrange
+    final source = ScenarioDeviceSource();
+    final daemon = Daemon.withSource(source: source);
+    var calls = 0;
+    daemon
+      ..watch(topics: {}, onChange: () => calls++)
+      ..watch(topics: {DaemonTopic.battery}, onChange: _noop);
+    await pumpEventQueue();
 
-      // Act
-      source.emit(fakeDevice(10));
+    // Act
+    source.emit(fakeDevice(10));
 
-      // Assert
-      expect(calls, 0);
-    },
-  );
+    // Assert
+    expect(calls, 0);
+  });
 
   test('a release without a retain is ignored', () async {
     // Arrange
@@ -166,8 +153,7 @@ void main() {
   test('a topic followed during an override is watched once it ends', () async {
     // Arrange
     final source = ScenarioDeviceSource();
-    final daemon = Daemon.withSource(source: source)
-      ..debugOverride(fakeDevice(1));
+    final daemon = Daemon.withSource(source: source)..debugOverride(fakeDevice(1));
     daemon.battery.stream.listen((_) {});
     await pumpEventQueue();
     final listenedDuringOverride = List.of(source.listened);
@@ -181,73 +167,61 @@ void main() {
     expect(source.listened.last, {DaemonTopic.battery});
   });
 
-  test(
-    'a listen that throws is reported and the next change still applies',
-    () async {
-      // Arrange
-      final errors = collectFlutterErrors();
-      final source = ScenarioDeviceSource()..listenFailures = 1;
-      final hub = TopicHub(source)..retain(DaemonTopic.battery);
-      await pumpEventQueue();
+  test('a listen that throws is reported and the next change still applies', () async {
+    // Arrange
+    final errors = collectFlutterErrors();
+    final source = ScenarioDeviceSource()..listenFailures = 1;
+    final hub = TopicHub(source)..retain(DaemonTopic.battery);
+    await pumpEventQueue();
 
-      // Act
-      hub.retain(DaemonTopic.network);
-      await pumpEventQueue();
+    // Act
+    hub.retain(DaemonTopic.network);
+    await pumpEventQueue();
 
-      // Assert
-      expect(errors.single.exception, isA<SourceFailure>());
-      expect(source.listened.last, {DaemonTopic.battery, DaemonTopic.network});
-      expect(hub.state?.network, fakeEthernet);
-    },
-  );
+    // Assert
+    expect(errors.single.exception, isA<SourceFailure>());
+    expect(source.listened.last, {DaemonTopic.battery, DaemonTopic.network});
+    expect(hub.state?.network, fakeEthernet);
+  });
 
-  test(
-    'a read that throws is reported and the next change still applies',
-    () async {
-      // Arrange
-      final errors = collectFlutterErrors();
-      final source = ScenarioDeviceSource()..readFailures = 1;
-      final hub = TopicHub(source)..retain(DaemonTopic.battery);
-      await pumpEventQueue();
+  test('a read that throws is reported and the next change still applies', () async {
+    // Arrange
+    final errors = collectFlutterErrors();
+    final source = ScenarioDeviceSource()..readFailures = 1;
+    final hub = TopicHub(source)..retain(DaemonTopic.battery);
+    await pumpEventQueue();
 
-      // Act
-      hub.retain(DaemonTopic.network);
-      await pumpEventQueue();
+    // Act
+    hub.retain(DaemonTopic.network);
+    await pumpEventQueue();
 
-      // Assert
-      expect(errors.single.exception, isA<SourceFailure>());
-      expect(hub.state?.network, fakeEthernet);
-    },
-  );
+    // Assert
+    expect(errors.single.exception, isA<SourceFailure>());
+    expect(hub.state?.network, fakeEthernet);
+  });
 
-  test(
-    'a subscriber that throws does not keep the change from the others',
-    () async {
-      // Arrange
-      final errors = collectFlutterErrors();
-      final source = ScenarioDeviceSource();
-      final daemon = Daemon.withSource(source: source);
-      var calls = 0;
-      daemon
-        ..watch(
-          topics: {DaemonTopic.battery},
-          onChange: () => throw StateError('broken'),
-        )
-        ..watch(topics: {DaemonTopic.battery}, onChange: () => calls++);
-      await pumpEventQueue();
-      calls = 0;
-      errors.clear();
+  test('a subscriber that throws does not keep the change from the others', () async {
+    // Arrange
+    final errors = collectFlutterErrors();
+    final source = ScenarioDeviceSource();
+    final daemon = Daemon.withSource(source: source);
+    var calls = 0;
+    daemon
+      ..watch(topics: {DaemonTopic.battery}, onChange: () => throw StateError('broken'))
+      ..watch(topics: {DaemonTopic.battery}, onChange: () => calls++);
+    await pumpEventQueue();
+    calls = 0;
+    errors.clear();
 
-      // Act
-      source.emit(fakeDevice(12));
-      await pumpEventQueue();
+    // Act
+    source.emit(fakeDevice(12));
+    await pumpEventQueue();
 
-      // Assert
-      expect(calls, 1);
-      expect((await daemon.battery.stream.first).level, 12);
-      expect(errors.single.exception, isA<StateError>());
-    },
-  );
+    // Assert
+    expect(calls, 1);
+    expect((await daemon.battery.stream.first).level, 12);
+    expect(errors.single.exception, isA<StateError>());
+  });
 
   test('a subscriber cancelling itself during a change stops alone', () async {
     // Arrange
@@ -255,10 +229,7 @@ void main() {
     final daemon = Daemon.withSource(source: source);
     var otherCalls = 0;
     late final DaemonSubscription selfCancelling;
-    selfCancelling = daemon.watch(
-      topics: {DaemonTopic.battery},
-      onChange: () => selfCancelling.cancel(),
-    );
+    selfCancelling = daemon.watch(topics: {DaemonTopic.battery}, onChange: () => selfCancelling.cancel());
     daemon.watch(topics: {DaemonTopic.battery}, onChange: () => otherCalls++);
     await pumpEventQueue();
     otherCalls = 0;
@@ -280,10 +251,7 @@ void main() {
     final daemon = Daemon.withSource(source: source);
 
     // Act
-    final values = await Future.wait([
-      daemon.battery.read(),
-      daemon.battery.read(),
-    ]);
+    final values = await Future.wait([daemon.battery.read(), daemon.battery.read()]);
 
     // Assert
     expect(values.map((battery) => battery?.level), [50, 50]);
@@ -294,10 +262,7 @@ void main() {
     // Arrange
     final source = ScenarioDeviceSource();
     final daemon = Daemon.withSource(source: source);
-    final subscription = daemon.watch(
-      topics: {DaemonTopic.battery},
-      onChange: _noop,
-    );
+    final subscription = daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop);
     await pumpEventQueue();
     final followed = daemon.state;
 
@@ -311,37 +276,27 @@ void main() {
     expect((await daemon.battery.stream.first).level, 50);
   });
 
-  test(
-    'a change of the platform keeps the accessibility read before',
-    () async {
-      // Arrange
-      final platform = ScenarioDeviceSource();
-      final flutter = ScenarioDeviceSource()
-        ..device = _accessibilityState(_largeText);
-      final daemon = Daemon.withSource(
-        source: RoutedDeviceSource(
-          platform: platform,
-          routes: {DaemonTopic.accessibility: flutter},
-        ),
-      );
-      var calls = 0;
-      daemon.watch(
-        topics: {DaemonTopic.accessibility},
-        onChange: () => calls++,
-      );
-      daemon.battery.stream.listen((_) {});
-      await pumpEventQueue();
-      calls = 0;
+  test('a change of the platform keeps the accessibility read before', () async {
+    // Arrange
+    final platform = ScenarioDeviceSource();
+    final flutter = ScenarioDeviceSource()..device = _accessibilityState(_largeText);
+    final daemon = Daemon.withSource(
+      source: RoutedDeviceSource(platform: platform, routes: {DaemonTopic.accessibility: flutter}),
+    );
+    var calls = 0;
+    daemon.watch(topics: {DaemonTopic.accessibility}, onChange: () => calls++);
+    daemon.battery.stream.listen((_) {});
+    await pumpEventQueue();
+    calls = 0;
 
-      // Act
-      platform.emit(fakeDevice(20));
-      await pumpEventQueue();
+    // Act
+    platform.emit(fakeDevice(20));
+    await pumpEventQueue();
 
-      // Assert
-      expect(daemon.state?.accessibility, _largeText);
-      expect(calls, 0);
-    },
-  );
+    // Assert
+    expect(daemon.state?.accessibility, _largeText);
+    expect(calls, 0);
+  });
 
   test('the accessibility read again after a sleep is not replaced by the '
       'old one', () async {
@@ -349,16 +304,10 @@ void main() {
     final platform = ScenarioDeviceSource();
     final flutter = ScenarioDeviceSource();
     final daemon = Daemon.withSource(
-      source: RoutedDeviceSource(
-        platform: platform,
-        routes: {DaemonTopic.accessibility: flutter},
-      ),
+      source: RoutedDeviceSource(platform: platform, routes: {DaemonTopic.accessibility: flutter}),
     );
     daemon.battery.stream.listen((_) {});
-    final first = daemon.watch(
-      topics: {DaemonTopic.accessibility},
-      onChange: _noop,
-    );
+    final first = daemon.watch(topics: {DaemonTopic.accessibility}, onChange: _noop);
     await pumpEventQueue();
     flutter.emit(_accessibilityState(_normalText));
     first.cancel();
@@ -375,20 +324,12 @@ void main() {
     expect(daemon.state?.accessibility, _largeText);
   });
 
-  testWidgets('the accessibility observer is added once and removed once', (
-    tester,
-  ) async {
+  testWidgets('the accessibility observer is added once and removed once', (tester) async {
     // Arrange
     final source = AccessibilityDeviceSource.phone();
     final received = <DeviceState>[];
-    await source.listen(
-      topics: {DaemonTopic.accessibility},
-      onChange: received.add,
-    );
-    await source.listen(
-      topics: {DaemonTopic.accessibility},
-      onChange: received.add,
-    );
+    await source.listen(topics: {DaemonTopic.accessibility}, onChange: received.add);
+    await source.listen(topics: {DaemonTopic.accessibility}, onChange: received.add);
     tester.platformDispatcher.textScaleFactorTestValue = 1.33;
     await source.listen(topics: {}, onChange: received.add);
     await source.listen(topics: {}, onChange: received.add);
@@ -401,9 +342,7 @@ void main() {
     expect(received.map((state) => state.accessibility?.textScale), [1.35]);
   });
 
-  testWidgets('the app going to the background keeps the parts awake', (
-    tester,
-  ) async {
+  testWidgets('the app going to the background keeps the parts awake', (tester) async {
     // Arrange
     final source = ScenarioDeviceSource();
     final daemon = Daemon.withSource(source: source);

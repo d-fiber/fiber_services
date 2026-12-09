@@ -51,16 +51,8 @@ final class PreferenceDateTime extends Preference<DateTime> {
 
   /// The date kept under [key], [defaultValue] while nothing is, and kept
   /// encrypted when [encrypted] is `true`.
-  PreferenceDateTime({
-    required String key,
-    required DateTime defaultValue,
-    bool encrypted = false,
-  }) : super(
-         key: key,
-         defaultValue: defaultValue.toUtc(),
-         codec: _codec,
-         encrypted: encrypted,
-       );
+  PreferenceDateTime({required String key, required DateTime defaultValue, bool encrypted = false})
+    : super(key: key, defaultValue: defaultValue.toUtc(), codec: _codec, encrypted: encrypted);
 
   @override
   DateTime normalize(DateTime value) => value.toUtc();

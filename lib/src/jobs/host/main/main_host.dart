@@ -46,10 +46,8 @@ final class MainHost implements AttemptHost {
   const MainHost(this.room);
 
   @override
-  AttemptRun launch({
-    required AttemptOrder order,
-    required ValueChanged<double> onProgress,
-  }) => MainRun(order: order, onProgress: onProgress);
+  AttemptRun launch({required AttemptOrder order, required ValueChanged<double> onProgress}) =>
+      MainRun(order: order, onProgress: onProgress);
 
   @override
   void release() {}

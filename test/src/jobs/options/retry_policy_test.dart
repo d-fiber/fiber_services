@@ -59,12 +59,7 @@ void main() {
     final waits = attempts.map(policy.baseDelayAfter).toList();
 
     // Assert
-    expect(waits, const [
-      Duration(seconds: 5),
-      Duration(seconds: 10),
-      Duration(seconds: 20),
-      Duration(seconds: 40),
-    ]);
+    expect(waits, const [Duration(seconds: 5), Duration(seconds: 10), Duration(seconds: 20), Duration(seconds: 40)]);
   });
 
   test('the base wait stops at its max, even after many attempts', () {
@@ -83,10 +78,7 @@ void main() {
     final random = Random(3);
 
     // Act
-    final waits = [
-      for (var draw = 0; draw < 10000; draw++)
-        policy.delayAfter(attempt: 2, random: random),
-    ];
+    final waits = [for (var draw = 0; draw < 10000; draw++) policy.delayAfter(attempt: 2, random: random)];
 
     // Assert
     final shortest = waits.reduce((a, b) => a < b ? a : b);

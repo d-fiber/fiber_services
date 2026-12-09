@@ -46,8 +46,7 @@ final class MemoryPreferencesStorage implements PreferencesStorage {
   final Map<String, String> _values;
 
   /// A storage that starts with [values], the JSON text under each key.
-  MemoryPreferencesStorage([Map<String, String> values = const {}])
-    : _values = Map.of(values);
+  MemoryPreferencesStorage([Map<String, String> values = const {}]) : _values = Map.of(values);
 
   /// The JSON text kept under each key now.
   Map<String, String> get values => Map.unmodifiable(_values);
@@ -56,8 +55,7 @@ final class MemoryPreferencesStorage implements PreferencesStorage {
   Future<Map<String, String>> readAll() async => Map.of(_values);
 
   @override
-  Future<void> write({required String key, required String json}) async =>
-      _values[key] = json;
+  Future<void> write({required String key, required String json}) async => _values[key] = json;
 
   @override
   Future<void> delete(String key) async => _values.remove(key);

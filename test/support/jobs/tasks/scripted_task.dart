@@ -72,8 +72,7 @@ final class ScriptedTask extends JobTask {
   Duration? get timeout => limit;
 
   @override
-  Future<JobOutcome> run(JobContext context) =>
-      Scripts.run(label: label, context: context);
+  Future<JobOutcome> run(JobContext context) => Scripts.run(label: label, context: context);
 }
 
 /// A second kind of job, to tell two kinds apart.
@@ -86,8 +85,7 @@ final class OtherTask extends JobTask {
   const OtherTask(this.label);
 
   @override
-  Future<JobOutcome> run(JobContext context) =>
-      Scripts.run(label: label, context: context);
+  Future<JobOutcome> run(JobContext context) => Scripts.run(label: label, context: context);
 }
 
 /// A task without parameters, which a test registry makes periodic, whose
@@ -98,8 +96,7 @@ final class TickTask extends JobTask {
   const TickTask();
 
   @override
-  Future<JobOutcome> run(JobContext context) =>
-      Scripts.run(label: 'tick', context: context);
+  Future<JobOutcome> run(JobContext context) => Scripts.run(label: 'tick', context: context);
 }
 
 /// A task outside the registry.

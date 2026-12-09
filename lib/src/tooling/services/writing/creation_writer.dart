@@ -69,9 +69,7 @@ final class CreationWriter {
   String _stage(List<ServiceSpec> stage) {
     final buffer = StringBuffer();
     for (final service in stage) {
-      buffer.writeln(
-        '    final ${_slots.localOf(service)} = ${_creation(service)};',
-      );
+      buffer.writeln('    final ${_slots.localOf(service)} = ${_creation(service)};');
     }
     final starts = <String>[];
     for (final service in stage) {
@@ -111,9 +109,7 @@ final class CreationWriter {
   /// from its slot.
   String _creation(ServiceSpec service) {
     final arguments = [
-      for (final dependency
-          in _graph.dependencies[service] ?? const <ResolvedDependency>[])
-        _argument(dependency),
+      for (final dependency in _graph.dependencies[service] ?? const <ResolvedDependency>[]) _argument(dependency),
     ];
     return '${service.className}(${arguments.join(', ')})';
   }

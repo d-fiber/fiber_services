@@ -56,17 +56,13 @@ final class PreferenceEnumeration<T extends Enum> extends Preference<T> {
   ///
   /// Throws a [PreferenceInvalidValuesError] when `values` does not hold
   /// `defaultValue`.
-  PreferenceEnumeration({
-    required String key,
-    required T defaultValue,
-    required List<T> values,
-    bool encrypted = false,
-  }) : this._(
-         key: key,
-         defaultValue: defaultValue,
-         values: _checked(key: key, values: values, defaultValue: defaultValue),
-         encrypted: encrypted,
-       );
+  PreferenceEnumeration({required String key, required T defaultValue, required List<T> values, bool encrypted = false})
+    : this._(
+        key: key,
+        defaultValue: defaultValue,
+        values: _checked(key: key, values: values, defaultValue: defaultValue),
+        encrypted: encrypted,
+      );
 
   PreferenceEnumeration._({
     required String key,
@@ -74,12 +70,7 @@ final class PreferenceEnumeration<T extends Enum> extends Preference<T> {
     required List<T> values,
     required bool encrypted,
   }) : _values = values,
-       super(
-         key: key,
-         defaultValue: defaultValue,
-         codec: EnumerationPreferenceCodec(values),
-         encrypted: encrypted,
-       );
+       super(key: key, defaultValue: defaultValue, codec: EnumerationPreferenceCodec(values), encrypted: encrypted);
 
   /// A value left out of the values declared is the default value, as it
   /// would read once kept.
@@ -88,17 +79,9 @@ final class PreferenceEnumeration<T extends Enum> extends Preference<T> {
 
   /// [values], unmodifiable, once it checked that they hold
   /// [defaultValue].
-  static List<E> _checked<E extends Enum>({
-    required String key,
-    required List<E> values,
-    required E defaultValue,
-  }) {
+  static List<E> _checked<E extends Enum>({required String key, required List<E> values, required E defaultValue}) {
     if (!values.contains(defaultValue)) {
-      throw PreferenceInvalidValuesError(
-        key: PreferenceKey(key),
-        values: values,
-        defaultValue: defaultValue,
-      );
+      throw PreferenceInvalidValuesError(key: PreferenceKey(key), values: values, defaultValue: defaultValue);
     }
     return List<E>.unmodifiable(values);
   }

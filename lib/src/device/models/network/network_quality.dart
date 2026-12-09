@@ -47,9 +47,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 final class NetworkQuality with Parity {
   /// No estimate at all.
-  static const NetworkQuality unknown = NetworkQuality(
-    effectiveType: EffectiveConnectionType.unknown,
-  );
+  static const NetworkQuality unknown = NetworkQuality(effectiveType: EffectiveConnectionType.unknown);
 
   /// The class of the network, out of [httpRtt] and [downlinkKbps].
   final EffectiveConnectionType effectiveType;
@@ -63,11 +61,7 @@ final class NetworkQuality with Parity {
   final int? downlinkKbps;
 
   /// A quality of class [effectiveType].
-  const NetworkQuality({
-    required this.effectiveType,
-    this.httpRtt,
-    this.downlinkKbps,
-  });
+  const NetworkQuality({required this.effectiveType, this.httpRtt, this.downlinkKbps});
 
   /// The quality of a network with [httpRtt] and [downlinkKbps], its class
   /// worked out from them with the thresholds of the browsers.
@@ -78,10 +72,7 @@ final class NetworkQuality with Parity {
   ///   downlinkKbps: 5000,
   /// ).effectiveType; // EffectiveConnectionType.threeG
   /// ```
-  factory NetworkQuality.measured({
-    required Duration? httpRtt,
-    required int? downlinkKbps,
-  }) => NetworkQuality(
+  factory NetworkQuality.measured({required Duration? httpRtt, required int? downlinkKbps}) => NetworkQuality(
     effectiveType: classify(httpRtt: httpRtt, downlinkKbps: downlinkKbps),
     httpRtt: httpRtt,
     downlinkKbps: downlinkKbps,
@@ -90,15 +81,11 @@ final class NetworkQuality with Parity {
   /// The class of a network with [httpRtt] and [downlinkKbps]: the slowest
   /// class either of them falls in, [EffectiveConnectionType.unknown] when
   /// both are `null`.
-  static EffectiveConnectionType classify({
-    required Duration? httpRtt,
-    required int? downlinkKbps,
-  }) {
+  static EffectiveConnectionType classify({required Duration? httpRtt, required int? downlinkKbps}) {
     if (httpRtt == null && downlinkKbps == null) return .unknown;
     final rtt = httpRtt?.inMilliseconds;
     bool isBelow({required int rttFrom, required int kbpsUpTo}) =>
-        (rtt != null && rtt >= rttFrom) ||
-        (downlinkKbps != null && downlinkKbps <= kbpsUpTo);
+        (rtt != null && rtt >= rttFrom) || (downlinkKbps != null && downlinkKbps <= kbpsUpTo);
     if (isBelow(rttFrom: 2000, kbpsUpTo: 50)) return .slow2g;
     if (isBelow(rttFrom: 1400, kbpsUpTo: 70)) return .twoG;
     if (isBelow(rttFrom: 270, kbpsUpTo: 700)) return .threeG;

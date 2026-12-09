@@ -77,9 +77,7 @@ void main() {
     expect(AppPreferences.theme.value, ThemeMode.light);
   });
 
-  testWidgets('forgetting every preference brings back the defaults', (
-    tester,
-  ) async {
+  testWidgets('forgetting every preference brings back the defaults', (tester) async {
     await PagePreferences.taps.set(4);
     await tester.pumpWidget(page());
 

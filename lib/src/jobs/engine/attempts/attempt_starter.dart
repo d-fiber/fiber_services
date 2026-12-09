@@ -85,11 +85,7 @@ final class AttemptStarter {
 
   /// Writes the start of the next attempt of [row] on [host] at [now], and
   /// answers it, or `null` when the job failed at once instead.
-  RunningJob? start({
-    required JobRow row,
-    required AttemptHost host,
-    required DateTime now,
-  }) {
+  RunningJob? start({required JobRow row, required AttemptHost host, required DateTime now}) {
     final task = _taskOf(row: row, now: now);
     if (task == null) return null;
     final number = row.attempts + 1;
@@ -97,13 +93,7 @@ final class AttemptStarter {
       row: row,
       attempt: store.start(row: row, now: now),
       number: number,
-      order: AttemptOrder(
-        task: task,
-        name: row.name,
-        params: row.params,
-        id: row.id,
-        attempt: number,
-      ),
+      order: AttemptOrder(task: task, name: row.name, params: row.params, id: row.id, attempt: number),
       host: host,
     );
   }
@@ -115,18 +105,13 @@ final class AttemptStarter {
     if (type == null) {
       _failAtOnce(
         row: row,
-        error: JobError(
-          kind: JobErrorKind.unknownJob,
-          message: 'No @Job is named ${row.name.value}.',
-        ),
+        error: JobError(kind: JobErrorKind.unknownJob, message: 'No @Job is named ${row.name.value}.'),
         now: now,
       );
       return null;
     }
     try {
-      return type.decode(
-        JobParams(jsonDecode(row.params) as Map<String, Object?>),
-      );
+      return type.decode(JobParams(jsonDecode(row.params) as Map<String, Object?>));
     } on Object catch (failure) {
       _failAtOnce(
         row: row,
@@ -141,23 +126,12 @@ final class AttemptStarter {
     }
   }
 
-  void _failAtOnce({
-    required JobRow row,
-    required JobError error,
-    required DateTime now,
-  }) {
+  void _failAtOnce({required JobRow row, required JobError error, required DateTime now}) {
     row.log.failed(error: error);
     tryWrite(
       action: 'fail a job',
       write: () {
-        store.dao.transaction(
-          () => transitions.end(
-            row: row,
-            state: JobState.failed,
-            now: now,
-            error: error,
-          ),
-        );
+        store.dao.transaction(() => transitions.end(row: row, state: JobState.failed, now: now, error: error));
       },
     );
     onFailedAtOnce();

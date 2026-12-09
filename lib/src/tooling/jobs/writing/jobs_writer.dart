@@ -84,8 +84,7 @@ String writeJobs({required List<JobSpec> jobs, required String package}) {
   for (final job in jobs) {
     _writeCodecOf(job: job, buffer: buffer);
   }
-  return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion)
-      .format('$buffer');
+  return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion, pageWidth: 120).format('$buffer');
 }
 
 /// The const expression of [duration], in the largest unit that keeps it
@@ -112,9 +111,7 @@ void _writeCodecOf({required JobSpec job, required StringBuffer buffer}) {
   buffer
     ..writeln()
     ..writeln('JobParams _encode$className($className task) => JobParams({')
-    ..writeAll([
-      for (final param in job.params) "  '${param.name}': ${param.encoded},\n",
-    ])
+    ..writeAll([for (final param in job.params) "  '${param.name}': ${param.encoded},\n"])
     ..writeln('});')
     ..writeln()
     ..writeln('$className _decode$className(JobParams params) => $className(')

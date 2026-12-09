@@ -85,10 +85,7 @@ void main() {
     final fake = _FakeFiberServices();
 
     // Act
-    final bed = await FiberServicesTestBed.start(
-      initialize: fake.initialize,
-      dispose: fake.dispose,
-    );
+    final bed = await FiberServicesTestBed.start(initialize: fake.initialize, dispose: fake.dispose);
 
     // Assert
     final initialization = fake.initializations.single;
@@ -128,16 +125,10 @@ void main() {
   test('each start gives a new database', () async {
     // Arrange
     final fake = _FakeFiberServices();
-    final first = await FiberServicesTestBed.start(
-      initialize: fake.initialize,
-      dispose: fake.dispose,
-    );
+    final first = await FiberServicesTestBed.start(initialize: fake.initialize, dispose: fake.dispose);
 
     // Act
-    final second = await FiberServicesTestBed.start(
-      initialize: fake.initialize,
-      dispose: fake.dispose,
-    );
+    final second = await FiberServicesTestBed.start(initialize: fake.initialize, dispose: fake.dispose);
 
     // Assert
     expect(second.database, isNot(same(first.database)));
@@ -149,10 +140,7 @@ void main() {
 
     test('does not run while the test runs', () async {
       // Act
-      await FiberServicesTestBed.start(
-        initialize: fake.initialize,
-        dispose: fake.dispose,
-      );
+      await FiberServicesTestBed.start(initialize: fake.initialize, dispose: fake.dispose);
 
       // Assert
       expect(fake.disposals, 0);

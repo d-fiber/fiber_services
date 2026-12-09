@@ -114,18 +114,17 @@ abstract final class ServicesStartup {
       preferences: preferences,
     );
     late final Future<void> started;
-    started = _startAfterDispose(plan)
-        .catchError((Object error, StackTrace stackTrace) async {
-          if (identical(_initializing, started)) {
-            _initializing = null;
-          }
-          try {
-            await _release(disposeServices);
-          } on Object {
-            // The error of the start explains more than one of the release.
-          }
-          Error.throwWithStackTrace(error, stackTrace);
-        });
+    started = _startAfterDispose(plan).catchError((Object error, StackTrace stackTrace) async {
+      if (identical(_initializing, started)) {
+        _initializing = null;
+      }
+      try {
+        await _release(disposeServices);
+      } on Object {
+        // The error of the start explains more than one of the release.
+      }
+      Error.throwWithStackTrace(error, stackTrace);
+    });
     return _initializing = started;
   }
 
@@ -144,15 +143,11 @@ abstract final class ServicesStartup {
     if (initializing == null) return _disposing ?? Future<void>.value();
     _initializing = null;
     late final Future<void> disposing;
-    disposing =
-        _disposeAfter(
-          initializing: initializing,
-          disposeServices: disposeServices,
-        ).whenComplete(() {
-          if (identical(_disposing, disposing)) {
-            _disposing = null;
-          }
-        });
+    disposing = _disposeAfter(initializing: initializing, disposeServices: disposeServices).whenComplete(() {
+      if (identical(_disposing, disposing)) {
+        _disposing = null;
+      }
+    });
     return _disposing = disposing;
   }
 
@@ -175,8 +170,7 @@ abstract final class ServicesStartup {
       Preferences.initialize(storage: plan.preferences, keys: plan.keys),
     ]);
     // ignore: invalid_use_of_internal_member
-    Analytika.defaultDevice =
-        plan.analytikaDevice ?? const DaemonAnalytikaDevice();
+    Analytika.defaultDevice = plan.analytikaDevice ?? const DaemonAnalytikaDevice();
     Log.contextProviders.add(const AnalytikaBreadcrumbsProvider());
     Preferences.store.issues.forEach(_report);
     // ignore: invalid_use_of_internal_member

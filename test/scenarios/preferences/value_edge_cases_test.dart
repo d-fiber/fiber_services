@@ -68,28 +68,25 @@ void main() {
   tearDown(Preferences.dispose);
 
   group('doubles', () {
-    test(
-      'NaN and the infinities of an unbounded double survive a restart',
-      () async {
-        // Arrange
-        final storage = MemoryPreferencesStorage();
-        await _restart(storage);
-        final nan = PreferenceDouble(key: 'nan');
-        final positive = PreferenceDouble(key: 'positive');
-        final negative = PreferenceDoubleOrNull(key: 'negative');
+    test('NaN and the infinities of an unbounded double survive a restart', () async {
+      // Arrange
+      final storage = MemoryPreferencesStorage();
+      await _restart(storage);
+      final nan = PreferenceDouble(key: 'nan');
+      final positive = PreferenceDouble(key: 'positive');
+      final negative = PreferenceDoubleOrNull(key: 'negative');
 
-        // Act
-        await nan.set(double.nan);
-        await positive.set(double.infinity);
-        await negative.set(double.negativeInfinity);
-        await _restart(storage);
+      // Act
+      await nan.set(double.nan);
+      await positive.set(double.infinity);
+      await negative.set(double.negativeInfinity);
+      await _restart(storage);
 
-        // Assert
-        expect(nan.value.isNaN, isTrue);
-        expect(positive.value, double.infinity);
-        expect(negative.value, double.negativeInfinity);
-      },
-    );
+      // Assert
+      expect(nan.value.isNaN, isTrue);
+      expect(positive.value, double.infinity);
+      expect(negative.value, double.negativeInfinity);
+    });
 
     test('the infinities set on a bounded double read as its bounds', () async {
       // Arrange
@@ -108,12 +105,7 @@ void main() {
 
     test('min equal to max always reads that one value', () async {
       // Arrange
-      final fixed = PreferenceDouble(
-        key: 'fixed',
-        defaultValue: 2.5,
-        min: 2.5,
-        max: 2.5,
-      );
+      final fixed = PreferenceDouble(key: 'fixed', defaultValue: 2.5, min: 2.5, max: 2.5);
 
       // Act
       final saved = await fixed.set(100);
@@ -130,8 +122,7 @@ void main() {
       const min = 1.0000000000000002;
 
       // Act
-      PreferenceDouble build() =>
-          PreferenceDouble(key: 'ratio', defaultValue: 1, min: min, max: max);
+      PreferenceDouble build() => PreferenceDouble(key: 'ratio', defaultValue: 1, min: min, max: max);
 
       // Assert
       expect(build, throwsA(isA<PreferenceInvalidBoundsError>()));
@@ -139,8 +130,7 @@ void main() {
 
     test('a NaN default value of a bounded double is refused', () {
       // Arrange
-      PreferenceDouble build() =>
-          PreferenceDouble(key: 'ratio', defaultValue: double.nan, max: 1);
+      PreferenceDouble build() => PreferenceDouble(key: 'ratio', defaultValue: double.nan, max: 1);
 
       // Act
       final building = build;
@@ -151,11 +141,7 @@ void main() {
 
     test('infinite bounds are accepted and keep every finite value', () async {
       // Arrange
-      final ratio = PreferenceDouble(
-        key: 'ratio',
-        min: double.negativeInfinity,
-        max: double.infinity,
-      );
+      final ratio = PreferenceDouble(key: 'ratio', min: double.negativeInfinity, max: double.infinity);
 
       // Act
       await ratio.set(-double.maxFinite);
@@ -167,13 +153,7 @@ void main() {
     test('texts kept out of the bounds declared since read as the nearest '
         'bound', () async {
       // Arrange
-      await _restart(
-        MemoryPreferencesStorage({
-          'high': '"Infinity"',
-          'low': '-1e308',
-          'nan': '"NaN"',
-        }),
-      );
+      await _restart(MemoryPreferencesStorage({'high': '"Infinity"', 'low': '-1e308', 'nan': '"NaN"'}));
 
       // Act
       final high = PreferenceDouble(key: 'high', max: 10).value;
@@ -186,28 +166,25 @@ void main() {
       expect(nan, 3);
     });
 
-    test(
-      'the smallest and the largest doubles survive a restart exactly',
-      () async {
-        // Arrange
-        final storage = MemoryPreferencesStorage();
-        await _restart(storage);
-        final tiny = PreferenceDouble(key: 'tiny');
-        final huge = PreferenceDouble(key: 'huge');
-        final third = PreferenceDouble(key: 'third');
+    test('the smallest and the largest doubles survive a restart exactly', () async {
+      // Arrange
+      final storage = MemoryPreferencesStorage();
+      await _restart(storage);
+      final tiny = PreferenceDouble(key: 'tiny');
+      final huge = PreferenceDouble(key: 'huge');
+      final third = PreferenceDouble(key: 'third');
 
-        // Act
-        await tiny.set(double.minPositive);
-        await huge.set(double.maxFinite);
-        await third.set(1 / 3);
-        await _restart(storage);
+      // Act
+      await tiny.set(double.minPositive);
+      await huge.set(double.maxFinite);
+      await third.set(1 / 3);
+      await _restart(storage);
 
-        // Assert
-        expect(tiny.value, double.minPositive);
-        expect(huge.value, double.maxFinite);
-        expect(third.value, 1 / 3);
-      },
-    );
+      // Assert
+      expect(tiny.value, double.minPositive);
+      expect(huge.value, double.maxFinite);
+      expect(third.value, 1 / 3);
+    });
 
     test('a JSON number too large for a double reads as an infinity, then '
         'its bound', () async {
@@ -245,9 +222,7 @@ void main() {
 
     test('an int kept beyond 64 bits reads the default value', () async {
       // Arrange
-      await _restart(
-        MemoryPreferencesStorage({'count': '99999999999999999999999'}),
-      );
+      await _restart(MemoryPreferencesStorage({'count': '99999999999999999999999'}));
 
       // Act
       final count = PreferenceInt(key: 'count', defaultValue: 7).value;
@@ -271,12 +246,7 @@ void main() {
 
     test('a min equal to max always reads that value', () async {
       // Arrange
-      final fixed = PreferenceInt(
-        key: 'fixed',
-        defaultValue: 3,
-        min: 3,
-        max: 3,
-      );
+      final fixed = PreferenceInt(key: 'fixed', defaultValue: 3, min: 3, max: 3);
 
       // Act
       await fixed.update((value) => value + 10);
@@ -346,19 +316,16 @@ void main() {
       expect(blob.value, text);
     });
 
-    test(
-      'a JSON text of a number kept for a text reads the default value',
-      () async {
-        // Arrange
-        await _restart(MemoryPreferencesStorage({'name': '42'}));
+    test('a JSON text of a number kept for a text reads the default value', () async {
+      // Arrange
+      await _restart(MemoryPreferencesStorage({'name': '42'}));
 
-        // Act
-        final name = PreferenceString(key: 'name', defaultValue: 'none').value;
+      // Act
+      final name = PreferenceString(key: 'name', defaultValue: 'none').value;
 
-        // Assert
-        expect(name, 'none');
-      },
-    );
+      // Assert
+      expect(name, 'none');
+    });
   });
 
   group('lists of texts', () {
@@ -389,20 +356,17 @@ void main() {
       expect(ids.hasValue, isTrue);
     });
 
-    test(
-      'an empty list of a nullable preference is a value, not null',
-      () async {
-        // Arrange
-        final ids = PreferenceStringListOrNull(key: 'ids');
+    test('an empty list of a nullable preference is a value, not null', () async {
+      // Arrange
+      final ids = PreferenceStringListOrNull(key: 'ids');
 
-        // Act
-        await ids.set(const []);
+      // Act
+      await ids.set(const []);
 
-        // Assert
-        expect(ids.value, isEmpty);
-        expect(ids.isNull, isFalse);
-      },
-    );
+      // Assert
+      expect(ids.value, isEmpty);
+      expect(ids.isNull, isFalse);
+    });
 
     test('a list kept with a null item reads the default value', () async {
       // Arrange
@@ -415,44 +379,26 @@ void main() {
       expect(ids, ['x']);
     });
 
-    test(
-      'the default list given cannot be changed through the preference',
-      () async {
-        // Arrange
-        final given = ['a'];
-        final ids = PreferenceStringList(key: 'ids', defaultValue: given);
+    test('the default list given cannot be changed through the preference', () async {
+      // Arrange
+      final given = ['a'];
+      final ids = PreferenceStringList(key: 'ids', defaultValue: given);
 
-        // Act
-        given.add('b');
+      // Act
+      given.add('b');
 
-        // Assert
-        expect(ids.value, ['a']);
-        expect(() => ids.value.add('c'), throwsUnsupportedError);
-      },
-    );
+      // Assert
+      expect(ids.value, ['a']);
+      expect(() => ids.value.add('c'), throwsUnsupportedError);
+    });
   });
 
   group('dates', () {
     for (final date in <String, DateTime>{
       'the year 0': DateTime.utc(0),
-      'the last moment of 9999': DateTime.utc(
-        9999,
-        12,
-        31,
-        23,
-        59,
-        59,
-        999,
-        999,
-      ),
-      'the first moment Dart holds': DateTime.fromMicrosecondsSinceEpoch(
-        -8640000000000000000,
-        isUtc: true,
-      ),
-      'the last moment Dart holds': DateTime.fromMicrosecondsSinceEpoch(
-        8640000000000000000,
-        isUtc: true,
-      ),
+      'the last moment of 9999': DateTime.utc(9999, 12, 31, 23, 59, 59, 999, 999),
+      'the first moment Dart holds': DateTime.fromMicrosecondsSinceEpoch(-8640000000000000000, isUtc: true),
+      'the last moment Dart holds': DateTime.fromMicrosecondsSinceEpoch(8640000000000000000, isUtc: true),
       'a moment with microseconds': DateTime.utc(2024, 2, 29, 1, 2, 3, 4, 5),
       'a year before 0': DateTime.utc(-1, 6),
     }.entries) {
@@ -475,10 +421,7 @@ void main() {
       // Arrange
       final storage = MemoryPreferencesStorage();
       await _restart(storage);
-      final moment = PreferenceDateTime(
-        key: 'moment',
-        defaultValue: DateTime.utc(2000),
-      );
+      final moment = PreferenceDateTime(key: 'moment', defaultValue: DateTime.utc(2000));
       final local = DateTime(2031, 7, 14, 23, 30, 0, 1, 2);
 
       // Act
@@ -492,9 +435,7 @@ void main() {
 
     test('a date kept without a zone reads as local time, in UTC', () async {
       // Arrange
-      await _restart(
-        MemoryPreferencesStorage({'moment': '"2031-07-14T10:00:00"'}),
-      );
+      await _restart(MemoryPreferencesStorage({'moment': '"2031-07-14T10:00:00"'}));
 
       // Act
       final moment = PreferenceDateTimeOrNull(key: 'moment').value;
@@ -510,9 +451,7 @@ void main() {
       'a negative duration': const Duration(days: -3, microseconds: -1),
       'a duration of zero': Duration.zero,
       'the largest duration': const Duration(microseconds: 9223372036854775807),
-      'the smallest duration': const Duration(
-        microseconds: -9223372036854775808,
-      ),
+      'the smallest duration': const Duration(microseconds: -9223372036854775808),
     }.entries) {
       test('${duration.key} survives a restart exactly', () async {
         // Arrange
@@ -534,10 +473,7 @@ void main() {
       await _restart(MemoryPreferencesStorage({'lock': '1.5'}));
 
       // Act
-      final lock = PreferenceDuration(
-        key: 'lock',
-        defaultValue: const Duration(seconds: 9),
-      ).value;
+      final lock = PreferenceDuration(key: 'lock', defaultValue: const Duration(seconds: 9)).value;
 
       // Assert
       expect(lock, const Duration(seconds: 9));
@@ -560,33 +496,23 @@ void main() {
       expect(size, _Size.large);
     });
 
-    test(
-      'a name of an older build, renamed since, reads the default value',
-      () async {
-        // Arrange
-        await _restart(MemoryPreferencesStorage({'size': '"huge"'}));
+    test('a name of an older build, renamed since, reads the default value', () async {
+      // Arrange
+      await _restart(MemoryPreferencesStorage({'size': '"huge"'}));
 
-        // Act
-        final size = PreferenceEnumeration(
-          key: 'size',
-          defaultValue: _Size.medium,
-          values: _Size.values,
-        ).value;
+      // Act
+      final size = PreferenceEnumeration(key: 'size', defaultValue: _Size.medium, values: _Size.values).value;
 
-        // Assert
-        expect(size, _Size.medium);
-      },
-    );
+      // Assert
+      expect(size, _Size.medium);
+    });
 
     test('an index kept by an older build reads the default value', () async {
       // Arrange
       await _restart(MemoryPreferencesStorage({'size': '2'}));
 
       // Act
-      final size = PreferenceEnumerationOrNull(
-        key: 'size',
-        values: _Size.values,
-      ).value;
+      final size = PreferenceEnumerationOrNull(key: 'size', values: _Size.values).value;
 
       // Assert
       expect(size, isNull);
@@ -612,10 +538,7 @@ void main() {
     test('a value left out of the values set on a nullable preference reads '
         'null and keeps nothing', () async {
       // Arrange
-      final size = PreferenceEnumerationOrNull(
-        key: 'size',
-        values: const [_Size.small],
-      );
+      final size = PreferenceEnumerationOrNull(key: 'size', values: const [_Size.small]);
       await size.set(_Size.small);
 
       // Act
@@ -628,30 +551,27 @@ void main() {
   });
 
   group('objects', () {
-    test(
-      'a fromJson that throws reads the default value, also for null',
-      () async {
-        // Arrange
-        await _restart(MemoryPreferencesStorage({'a': '{}', 'b': '{}'}));
+    test('a fromJson that throws reads the default value, also for null', () async {
+      // Arrange
+      await _restart(MemoryPreferencesStorage({'a': '{}', 'b': '{}'}));
 
-        // Act
-        final plain = PreferenceObject<String>(
-          key: 'a',
-          defaultValue: 'none',
-          toJson: (value) => value,
-          fromJson: (json) => throw const FormatException('old shape'),
-        ).value;
-        final nullable = PreferenceObjectOrNull<String>(
-          key: 'b',
-          toJson: (value) => value,
-          fromJson: (json) => throw StateError('old shape'),
-        ).value;
+      // Act
+      final plain = PreferenceObject<String>(
+        key: 'a',
+        defaultValue: 'none',
+        toJson: (value) => value,
+        fromJson: (json) => throw const FormatException('old shape'),
+      ).value;
+      final nullable = PreferenceObjectOrNull<String>(
+        key: 'b',
+        toJson: (value) => value,
+        fromJson: (json) => throw StateError('old shape'),
+      ).value;
 
-        // Assert
-        expect(plain, 'none');
-        expect(nullable, isNull);
-      },
-    );
+      // Assert
+      expect(plain, 'none');
+      expect(nullable, isNull);
+    });
 
     test('a toJson giving a cycle is refused with a typed error', () async {
       // Arrange
@@ -680,11 +600,7 @@ void main() {
       test('a toJson giving ${unsupported.key} is refused with a typed '
           'error', () async {
         // Arrange
-        final value = PreferenceObjectOrNull<Object>(
-          key: 'value',
-          toJson: (value) => value,
-          fromJson: (json) => json,
-        );
+        final value = PreferenceObjectOrNull<Object>(key: 'value', toJson: (value) => value, fromJson: (json) => json);
 
         // Act
         final write = value.set(unsupported.value);
@@ -694,26 +610,23 @@ void main() {
       });
     }
 
-    test(
-      'a toJson that throws fails the set and lets the next writes run',
-      () async {
-        // Arrange
-        final value = PreferenceObjectOrNull<int>(
-          key: 'value',
-          toJson: (value) => value < 0 ? throw StateError('negative') : value,
-          fromJson: (json) => json as int,
-        );
+    test('a toJson that throws fails the set and lets the next writes run', () async {
+      // Arrange
+      final value = PreferenceObjectOrNull<int>(
+        key: 'value',
+        toJson: (value) => value < 0 ? throw StateError('negative') : value,
+        fromJson: (json) => json as int,
+      );
 
-        // Act
-        final failing = value.set(-1);
-        final next = value.set(2);
+      // Act
+      final failing = value.set(-1);
+      final next = value.set(2);
 
-        // Assert
-        await expectLater(failing, throwsStateError);
-        expect(await next, isTrue);
-        expect(value.value, 2);
-      },
-    );
+      // Assert
+      await expectLater(failing, throwsStateError);
+      expect(await next, isTrue);
+      expect(value.value, 2);
+    });
 
     test('a map its owner changes after set is kept as it was given', () async {
       // Arrange
@@ -721,8 +634,7 @@ void main() {
       final value = PreferenceObjectOrNull<Map<String, Object?>>(
         key: 'settings',
         toJson: (value) => value,
-        fromJson: (json) =>
-            Map<String, Object?>.of(json as Map<String, Object?>),
+        fromJson: (json) => Map<String, Object?>.of(json as Map<String, Object?>),
       );
 
       // Act
@@ -763,21 +675,18 @@ void main() {
       });
     }
 
-    test(
-      'a key with spaces around it is another key than the trimmed one',
-      () async {
-        // Arrange
-        final spaced = PreferenceInt(key: ' count ');
-        final trimmed = PreferenceInt(key: 'count');
+    test('a key with spaces around it is another key than the trimmed one', () async {
+      // Arrange
+      final spaced = PreferenceInt(key: ' count ');
+      final trimmed = PreferenceInt(key: 'count');
 
-        // Act
-        await spaced.set(1);
+      // Act
+      await spaced.set(1);
 
-        // Assert
-        expect(trimmed.value, 0);
-        expect(Preferences.store.keys, {' count '});
-      },
-    );
+      // Assert
+      expect(trimmed.value, 0);
+      expect(Preferences.store.keys, {' count '});
+    });
 
     test('keys that differ only by their case are two keys', () async {
       // Arrange
@@ -826,21 +735,18 @@ void main() {
       expect([first.value, second.value], ['kept', 'kept']);
     });
 
-    test(
-      'a key declared with two bounds clamps each read in its own bounds',
-      () async {
-        // Arrange
-        final narrow = PreferenceInt(key: 'level', max: 5);
-        final wide = PreferenceInt(key: 'level', max: 50);
+    test('a key declared with two bounds clamps each read in its own bounds', () async {
+      // Arrange
+      final narrow = PreferenceInt(key: 'level', max: 5);
+      final wide = PreferenceInt(key: 'level', max: 50);
 
-        // Act
-        await wide.set(20);
+      // Act
+      await wide.set(20);
 
-        // Assert
-        expect(narrow.value, 5);
-        expect(wide.value, 20);
-      },
-    );
+      // Assert
+      expect(narrow.value, 5);
+      expect(wide.value, 20);
+    });
 
     test('a text and a nullable text on one key are refused at the second '
         'read, and the first keeps working', () async {

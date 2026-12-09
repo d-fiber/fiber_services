@@ -37,17 +37,14 @@ import 'package:flutter/services.dart';
 /// What the app may do on a phone, and how the phone is protected,
 /// read by the native code of Android and iOS.
 @internal
-final class NativeAccess extends NativePart<AccessMessage, DeviceAccess>
-    implements AccessFlutterApi {
+final class NativeAccess extends NativePart<AccessMessage, DeviceAccess> implements AccessFlutterApi {
   final AccessHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeAccess({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = AccessHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeAccess({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = AccessHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .access;
@@ -56,20 +53,14 @@ final class NativeAccess extends NativePart<AccessMessage, DeviceAccess>
   Future<AccessMessage?> readOnHost() => _host.read();
 
   @override
-  Future<AccessMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<AccessMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => AccessFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) => AccessFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
-  DeviceAccess toModel(AccessMessage message) => DeviceAccess(
-    notificationsEnabled: message.notificationsEnabled,
-    hasPasscode: message.hasPasscode,
-  );
+  DeviceAccess toModel(AccessMessage message) =>
+      DeviceAccess(notificationsEnabled: message.notificationsEnabled, hasPasscode: message.hasPasscode);
 
   @override
   void changed(AccessMessage value) => receive(value);

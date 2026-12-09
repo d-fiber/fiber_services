@@ -36,17 +36,14 @@ import 'package:flutter/services.dart';
 
 /// How hot the phone is, read by the native code of Android and iOS.
 @internal
-final class NativeThermal extends NativePart<ThermalMessage, ThermalState>
-    implements ThermalFlutterApi {
+final class NativeThermal extends NativePart<ThermalMessage, ThermalState> implements ThermalFlutterApi {
   final ThermalHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeThermal({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = ThermalHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeThermal({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = ThermalHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .thermal;
@@ -55,14 +52,11 @@ final class NativeThermal extends NativePart<ThermalMessage, ThermalState>
   Future<ThermalMessage?> readOnHost() => _host.read();
 
   @override
-  Future<ThermalMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<ThermalMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => ThermalFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) =>
+      ThermalFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   ThermalState toModel(ThermalMessage message) => message.state.asModel;

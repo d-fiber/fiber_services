@@ -31,11 +31,7 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/src/device/network/network_quality_estimator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-RequestOutcome _request({
-  required int firstByteMs,
-  int totalMs = 0,
-  int bytes = 0,
-}) => RequestOutcome(
+RequestOutcome _request({required int firstByteMs, int totalMs = 0, int bytes = 0}) => RequestOutcome(
   host: 'api.example.com',
   duration: Duration(milliseconds: totalMs == 0 ? firstByteMs : totalMs),
   timeToFirstByte: Duration(milliseconds: firstByteMs),
@@ -53,11 +49,10 @@ void main() {
   group('the class of a connection', () {
     test('follows the thresholds of Chrome', () {
       // Arrange
-      EffectiveConnectionType classOf({int? rtt, int? kbps}) =>
-          NetworkQuality.classify(
-            httpRtt: rtt == null ? null : Duration(milliseconds: rtt),
-            downlinkKbps: kbps,
-          );
+      EffectiveConnectionType classOf({int? rtt, int? kbps}) => NetworkQuality.classify(
+        httpRtt: rtt == null ? null : Duration(milliseconds: rtt),
+        downlinkKbps: kbps,
+      );
 
       // Act
       final classes = [
@@ -90,10 +85,7 @@ void main() {
   test('without any request, starts from the link the system reports', () {
     // Arrange
     final estimator = NetworkQualityEstimator();
-    const prior = NetworkQuality(
-      effectiveType: EffectiveConnectionType.unknown,
-      downlinkKbps: 400,
-    );
+    const prior = NetworkQuality(effectiveType: EffectiveConnectionType.unknown, downlinkKbps: 400);
 
     // Act
     final quality = _estimate(estimator, prior: prior);
@@ -110,10 +102,7 @@ void main() {
 
     // Act
     final wifi = _estimate(estimator, transports: {NetworkTransport.wifi});
-    final cellular = _estimate(
-      estimator,
-      transports: {NetworkTransport.cellular},
-    );
+    final cellular = _estimate(estimator, transports: {NetworkTransport.cellular});
     final other = _estimate(estimator, transports: {NetworkTransport.vpn});
 
     // Assert
@@ -160,10 +149,7 @@ void main() {
     final estimator = NetworkQualityEstimator();
 
     // Act
-    estimator.add(
-      outcome: _request(firstByteMs: 100, totalMs: 1100, bytes: 125000),
-      now: Duration.zero,
-    );
+    estimator.add(outcome: _request(firstByteMs: 100, totalMs: 1100, bytes: 125000), now: Duration.zero);
 
     // Assert
     expect(_estimate(estimator).downlinkKbps, 1000);
@@ -174,10 +160,7 @@ void main() {
     final estimator = NetworkQualityEstimator()
       ..add(outcome: _request(firstByteMs: 2000), now: Duration.zero)
       ..add(outcome: _request(firstByteMs: 2000), now: Duration.zero)
-      ..add(
-        outcome: _request(firstByteMs: 100),
-        now: const Duration(minutes: 5),
-      );
+      ..add(outcome: _request(firstByteMs: 100), now: const Duration(minutes: 5));
 
     final fresh = NetworkQualityEstimator()
       ..add(outcome: _request(firstByteMs: 2000), now: Duration.zero)
@@ -211,44 +194,24 @@ void main() {
 
   test('publishes a change of 10 % or less only when the class changes', () {
     // Arrange
-    final estimator = NetworkQualityEstimator()
-      ..add(outcome: _request(firstByteMs: 100), now: Duration.zero);
-    NetworkQuality publish() => estimator.publish(
-      prior: NetworkQuality.unknown,
-      transports: const {},
-      now: Duration.zero,
-    );
+    final estimator = NetworkQualityEstimator()..add(outcome: _request(firstByteMs: 100), now: Duration.zero);
+    NetworkQuality publish() =>
+        estimator.publish(prior: NetworkQuality.unknown, transports: const {}, now: Duration.zero);
     final first = publish();
 
     // Act
     estimator
       ..clear()
       ..add(outcome: _request(firstByteMs: 108), now: Duration.zero);
-    final small = estimator.estimate(
-      prior: NetworkQuality.unknown,
-      transports: const {},
-      now: Duration.zero,
-    );
-    final afterSmall = NetworkQualityEstimator.isNoticeable(
-      from: first,
-      to: small,
-    );
+    final small = estimator.estimate(prior: NetworkQuality.unknown, transports: const {}, now: Duration.zero);
+    final afterSmall = NetworkQualityEstimator.isNoticeable(from: first, to: small);
     final afterLarge = NetworkQualityEstimator.isNoticeable(
       from: first,
-      to: NetworkQuality.measured(
-        httpRtt: const Duration(milliseconds: 120),
-        downlinkKbps: null,
-      ),
+      to: NetworkQuality.measured(httpRtt: const Duration(milliseconds: 120), downlinkKbps: null),
     );
     final acrossClasses = NetworkQualityEstimator.isNoticeable(
-      from: NetworkQuality.measured(
-        httpRtt: const Duration(milliseconds: 265),
-        downlinkKbps: null,
-      ),
-      to: NetworkQuality.measured(
-        httpRtt: const Duration(milliseconds: 275),
-        downlinkKbps: null,
-      ),
+      from: NetworkQuality.measured(httpRtt: const Duration(milliseconds: 265), downlinkKbps: null),
+      to: NetworkQuality.measured(httpRtt: const Duration(milliseconds: 275), downlinkKbps: null),
     );
 
     // Assert
@@ -261,11 +224,8 @@ void main() {
   test('publish keeps the last estimate while it moves by 10 % or less', () {
     // Arrange
     final estimator = NetworkQualityEstimator();
-    NetworkQuality publish() => estimator.publish(
-      prior: NetworkQuality.unknown,
-      transports: const {},
-      now: Duration.zero,
-    );
+    NetworkQuality publish() =>
+        estimator.publish(prior: NetworkQuality.unknown, transports: const {}, now: Duration.zero);
     estimator.add(outcome: _request(firstByteMs: 100), now: Duration.zero);
     publish();
 

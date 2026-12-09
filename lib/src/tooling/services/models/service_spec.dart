@@ -105,20 +105,14 @@ final class ServiceSpec {
     typeLibraryUri: json['typeLibraryUri'] as String? ?? '',
     references: [
       for (final reference in json['references'] as List<Object?>? ?? const [])
-        if (reference case final Map<String, Object?> saved)
-          TypeReference.fromJson(saved),
+        if (reference case final Map<String, Object?> saved) TypeReference.fromJson(saved),
     ],
     name: json['name'] as String? ?? '',
-    folders: [
-      for (final folder in json['folders'] as List<Object?>? ?? const [])
-        '$folder',
-    ],
+    folders: [for (final folder in json['folders'] as List<Object?>? ?? const []) '$folder'],
     isLazy: json['isLazy'] as bool? ?? false,
     dependencies: [
-      for (final dependency
-          in json['dependencies'] as List<Object?>? ?? const [])
-        if (dependency case final Map<String, Object?> saved)
-          DependencySpec.fromJson(saved),
+      for (final dependency in json['dependencies'] as List<Object?>? ?? const [])
+        if (dependency case final Map<String, Object?> saved) DependencySpec.fromJson(saved),
     ],
     hasInit: json['hasInit'] as bool? ?? false,
     hasDispose: json['hasDispose'] as bool? ?? false,
@@ -135,8 +129,7 @@ final class ServiceSpec {
 
   /// What tells [typeName] apart from a type of the same name declared in
   /// another library, matched against `DependencySpec.typeKey`.
-  TypeKey get typeKey =>
-      TypeKey(libraryUri: typeLibraryUri, typeName: typeName);
+  TypeKey get typeKey => TypeKey(libraryUri: typeLibraryUri, typeName: typeName);
 
   /// The order `Services.initialize()` starts it in, among the services
   /// that do not need each other: [order], `0` when the annotation sets
@@ -153,9 +146,7 @@ final class ServiceSpec {
     'name': name,
     'folders': folders,
     'isLazy': isLazy,
-    'dependencies': [
-      for (final dependency in dependencies) dependency.toJson(),
-    ],
+    'dependencies': [for (final dependency in dependencies) dependency.toJson()],
     'hasInit': hasInit,
     'hasDispose': hasDispose,
     'order': order,

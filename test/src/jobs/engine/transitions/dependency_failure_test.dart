@@ -40,12 +40,6 @@ void main() {
     final error = dependencyFailureOf(stopped);
 
     // Assert
-    expect(
-      error,
-      const JobError(
-        kind: JobErrorKind.dependencyFailed,
-        message: 'Job 3 failed or was cancelled.',
-      ),
-    );
+    expect(error, const JobError(kind: JobErrorKind.dependencyFailed, message: 'Job 3 failed or was cancelled.'));
   });
 }

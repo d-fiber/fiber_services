@@ -41,11 +41,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/jobs/jobs_dao_support.dart';
 
-const JobError _thrown = JobError(
-  kind: JobErrorKind.thrown,
-  type: 'SocketException',
-  message: 'Connection reset',
-);
+const JobError _thrown = JobError(kind: JobErrorKind.thrown, type: 'SocketException', message: 'Connection reset');
 
 const JobError _dependencyFailed = JobError(
   kind: JobErrorKind.dependencyFailed,
@@ -62,10 +58,7 @@ void main() {
 
       // Act
       final id = dao.insert(
-        draft: jobDraft(
-          priority: JobPriority.high,
-          requirements: [JobRequirement.charging, JobRequirement.network],
-        ),
+        draft: jobDraft(priority: JobPriority.high, requirements: [JobRequirement.charging, JobRequirement.network]),
         after: const [],
       );
 
@@ -74,10 +67,7 @@ void main() {
       expect(row.name, const JobName('upload'));
       expect(row.state, JobState.queued);
       expect(row.priority, JobPriority.high);
-      expect(row.requirements, [
-        JobRequirement.network,
-        JobRequirement.charging,
-      ]);
+      expect(row.requirements, [JobRequirement.network, JobRequirement.charging]);
       expect(dao.find(JobId(id.value + 1)), isNull);
     });
 
@@ -200,49 +190,38 @@ void main() {
       final waiting = dao.insert(draft: jobDraft(), after: [first]);
 
       // Act
-      final before = dao.ready(
-        now: _later,
-        unmetMask: JobRequirement.charging.bit,
-        limit: 10,
-      );
+      final before = dao.ready(now: _later, unmetMask: JobRequirement.charging.bit, limit: 10);
       dao.finish(id: first, state: JobState.done, now: _later);
-      final after = dao.ready(
-        now: _later,
-        unmetMask: JobRequirement.charging.bit,
-        limit: 10,
-      );
+      final after = dao.ready(now: _later, unmetMask: JobRequirement.charging.bit, limit: 10);
 
       // Assert
       expect(before, [first]);
       expect(after, [waiting]);
     });
 
-    test(
-      'nextDue gives the first time a queued job is due after now',
-      () async {
-        // Arrange
-        final dao = await openJobsDao();
-        final soon = _later.add(const Duration(minutes: 5));
-        dao
-          ..insert(draft: jobDraft(), after: const [])
-          ..insert(
-            draft: jobDraft(nextRunAt: _later.add(const Duration(hours: 1))),
-            after: const [],
-          )
-          ..insert(
-            draft: jobDraft(nextRunAt: soon),
-            after: const [],
-          );
+    test('nextDue gives the first time a queued job is due after now', () async {
+      // Arrange
+      final dao = await openJobsDao();
+      final soon = _later.add(const Duration(minutes: 5));
+      dao
+        ..insert(draft: jobDraft(), after: const [])
+        ..insert(
+          draft: jobDraft(nextRunAt: _later.add(const Duration(hours: 1))),
+          after: const [],
+        )
+        ..insert(
+          draft: jobDraft(nextRunAt: soon),
+          after: const [],
+        );
 
-        // Act
-        final due = dao.nextDue(_later);
+      // Act
+      final due = dao.nextDue(_later);
 
-        // Assert
-        expect(due, soon);
-        expect(dao.nextDue(soon), _later.add(const Duration(hours: 1)));
-        expect(dao.nextDue(_later.add(const Duration(days: 1))), isNull);
-      },
-    );
+      // Assert
+      expect(due, soon);
+      expect(dao.nextDue(soon), _later.add(const Duration(hours: 1)));
+      expect(dao.nextDue(_later.add(const Duration(days: 1))), isNull);
+    });
 
     test('anyQueuedRequiring tells whether a queued job needs a '
         'requirement', () async {
@@ -304,10 +283,7 @@ void main() {
       final failed = dao.insert(draft: jobDraft(), after: const []);
       final cancelled = dao.insert(draft: jobDraft(), after: const []);
       final done = dao.insert(draft: jobDraft(), after: const []);
-      final waiting = dao.insert(
-        draft: jobDraft(),
-        after: [failed, cancelled, done],
-      );
+      final waiting = dao.insert(draft: jobDraft(), after: [failed, cancelled, done]);
 
       // Act
       dao
@@ -316,10 +292,7 @@ void main() {
         ..finish(id: done, state: JobState.done, now: _later);
 
       // Assert
-      expect(dao.stoppedDependencies(waiting)..sort(_byValue), [
-        failed,
-        cancelled,
-      ]);
+      expect(dao.stoppedDependencies(waiting)..sort(_byValue), [failed, cancelled]);
     });
 
     test('cancelWaiting cancels the queued jobs of the whole chain and '
@@ -339,11 +312,7 @@ void main() {
       );
 
       // Act
-      final cancelled = dao.cancelWaiting(
-        id: root,
-        now: _later,
-        error: _dependencyFailed,
-      );
+      final cancelled = dao.cancelWaiting(id: root, now: _later, error: _dependencyFailed);
 
       // Assert
       expect(cancelled..sort(_byValue), [child, grandchild]);
@@ -361,11 +330,7 @@ void main() {
       final id = dao.insert(draft: jobDraft(), after: const []);
 
       // Act
-      final cancelled = dao.cancelWaiting(
-        id: id,
-        now: _later,
-        error: _dependencyFailed,
-      );
+      final cancelled = dao.cancelWaiting(id: id, now: _later, error: _dependencyFailed);
 
       // Assert
       expect(cancelled, isEmpty);
@@ -373,31 +338,28 @@ void main() {
   });
 
   group('the attempts', () {
-    test(
-      'startAttempt marks the job running and records the attempt',
-      () async {
-        // Arrange
-        final dao = await openJobsDao();
-        final id = dao.insert(draft: jobDraft(), after: const []);
+    test('startAttempt marks the job running and records the attempt', () async {
+      // Arrange
+      final dao = await openJobsDao();
+      final id = dao.insert(draft: jobDraft(), after: const []);
 
-        // Act
-        dao.startAttempt(
-          row: requireJob(dao: dao, id: id),
-          now: _later,
-        );
+      // Act
+      dao.startAttempt(
+        row: requireJob(dao: dao, id: id),
+        now: _later,
+      );
 
-        // Assert
-        final row = requireJob(dao: dao, id: id);
-        expect(row.state, JobState.running);
-        expect(row.attempts, 1);
-        expect(row.updatedAt, _later);
-        expect(dao.running().map((job) => job.id), [id]);
-        final attempts = dao.attemptsOf(id);
-        expect(attempts.map((attempt) => attempt.number), [1]);
-        expect(attempts.single.result, JobAttemptResult.running);
-        expect(attempts.single.startedAt, _later);
-      },
-    );
+      // Assert
+      final row = requireJob(dao: dao, id: id);
+      expect(row.state, JobState.running);
+      expect(row.attempts, 1);
+      expect(row.updatedAt, _later);
+      expect(dao.running().map((job) => job.id), [id]);
+      final attempts = dao.attemptsOf(id);
+      expect(attempts.map((attempt) => attempt.number), [1]);
+      expect(attempts.single.result, JobAttemptResult.running);
+      expect(attempts.single.startedAt, _later);
+    });
 
     test('endAttempt keeps how the attempt ended and the error it '
         'threw', () async {
@@ -410,12 +372,7 @@ void main() {
       );
 
       // Act
-      dao.endAttempt(
-        id: attempt,
-        result: JobAttemptResult.thrown,
-        now: _later,
-        error: _thrown,
-      );
+      dao.endAttempt(id: attempt, result: JobAttemptResult.thrown, now: _later, error: _thrown);
 
       // Assert
       final row = dao.attemptsOf(id).single;
@@ -552,38 +509,35 @@ void main() {
       expect(row.errorKind, JobErrorKind.thrown);
     });
 
-    test(
-      'retry queues an ended job again as new, its key held again',
-      () async {
-        // Arrange
-        final dao = await openJobsDao();
-        final id = dao.insert(
-          draft: jobDraft(key: const JobKey('sync')),
-          after: const [],
-        );
-        dao
-          ..startAttempt(
-            row: requireJob(dao: dao, id: id),
-            now: _later,
-          )
-          ..finish(id: id, state: JobState.failed, now: _later, error: _thrown);
-
-        // Act
-        dao.retry(
+    test('retry queues an ended job again as new, its key held again', () async {
+      // Arrange
+      final dao = await openJobsDao();
+      final id = dao.insert(
+        draft: jobDraft(key: const JobKey('sync')),
+        after: const [],
+      );
+      dao
+        ..startAttempt(
           row: requireJob(dao: dao, id: id),
           now: _later,
-        );
+        )
+        ..finish(id: id, state: JobState.failed, now: _later, error: _thrown);
 
-        // Assert
-        final row = requireJob(dao: dao, id: id);
-        expect(row.state, JobState.queued);
-        expect(row.attempts, 0);
-        expect(row.nextRunAt, _later);
-        expect(row.activeKey, const JobKey('sync'));
-        expect(row.errorKind, isNull);
-        expect(row.finishedAt, isNull);
-      },
-    );
+      // Act
+      dao.retry(
+        row: requireJob(dao: dao, id: id),
+        now: _later,
+      );
+
+      // Assert
+      final row = requireJob(dao: dao, id: id);
+      expect(row.state, JobState.queued);
+      expect(row.attempts, 0);
+      expect(row.nextRunAt, _later);
+      expect(row.activeKey, const JobKey('sync'));
+      expect(row.errorKind, isNull);
+      expect(row.finishedAt, isNull);
+    });
 
     test('setProgress keeps how far the attempt went', () async {
       // Arrange
@@ -601,10 +555,7 @@ void main() {
       // Arrange
       final dao = await openJobsDao();
       final id = dao.insert(
-        draft: jobDraft(
-          key: const JobKey('tick'),
-          interval: const Duration(hours: 1),
-        ),
+        draft: jobDraft(key: const JobKey('tick'), interval: const Duration(hours: 1)),
         after: const [],
       );
 
@@ -636,17 +587,11 @@ void main() {
       // Arrange
       final dao = await openJobsDao();
       final periodic = dao.insert(
-        draft: jobDraft(
-          key: const JobKey('tick'),
-          interval: const Duration(hours: 1),
-        ),
+        draft: jobDraft(key: const JobKey('tick'), interval: const Duration(hours: 1)),
         after: const [],
       );
       final ended = dao.insert(
-        draft: jobDraft(
-          key: const JobKey('old'),
-          interval: const Duration(hours: 1),
-        ),
+        draft: jobDraft(key: const JobKey('old'), interval: const Duration(hours: 1)),
         after: const [],
       );
       dao
@@ -705,10 +650,7 @@ void main() {
         );
 
       // Assert
-      expect(dao.inState(JobState.running).map((row) => row.id), [
-        first,
-        second,
-      ]);
+      expect(dao.inState(JobState.running).map((row) => row.id), [first, second]);
     });
   });
 
@@ -738,10 +680,7 @@ void main() {
       expect(dao.attemptsOf(old), isEmpty);
       expect(dao.find(recent), isNotNull);
       expect(dao.find(queued), isNotNull);
-      expect(dao.ready(now: _later, unmetMask: 0, limit: 10), [
-        queued,
-        waiting,
-      ]);
+      expect(dao.ready(now: _later, unmetMask: 0, limit: 10), [queued, waiting]);
     });
 
     test('purge deletes nothing when no job ended before the cutoff', () async {
@@ -779,32 +718,24 @@ void main() {
       final dao = await openJobsDao();
 
       // Act
-      final id = dao.transaction(
-        () => dao.insert(draft: jobDraft(), after: const []),
-      );
+      final id = dao.transaction(() => dao.insert(draft: jobDraft(), after: const []));
 
       // Assert
       expect(dao.find(id), isNotNull);
     });
 
-    test(
-      'a call after close throws, and a second close does nothing',
-      () async {
-        // Arrange
-        final dao = await openJobsDao();
+    test('a call after close throws, and a second close does nothing', () async {
+      // Arrange
+      final dao = await openJobsDao();
 
-        // Act
-        dao
-          ..close()
-          ..close();
+      // Act
+      dao
+        ..close()
+        ..close();
 
-        // Assert
-        expect(
-          () => dao.countInState(JobState.queued),
-          throwsA(isA<DatabaseLeaseReleasedError>()),
-        );
-      },
-    );
+      // Assert
+      expect(() => dao.countInState(JobState.queued), throwsA(isA<DatabaseLeaseReleasedError>()));
+    });
   });
 }
 

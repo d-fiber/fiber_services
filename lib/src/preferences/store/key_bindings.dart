@@ -70,18 +70,12 @@ final class _Binding {
   final Type type;
   final bool isEncrypted;
 
-  _Binding(KeyedPreference preference)
-    : type = preference.runtimeType,
-      isEncrypted = preference.isEncrypted;
+  _Binding(KeyedPreference preference) : type = preference.runtimeType, isEncrypted = preference.isEncrypted;
 
   /// Throws when [other], read with the same key, does not match this one.
   void check(KeyedPreference other) {
     if (other.runtimeType != type) {
-      throw PreferenceKeyConflictError(
-        key: other.key,
-        first: type,
-        second: other.runtimeType,
-      );
+      throw PreferenceKeyConflictError(key: other.key, first: type, second: other.runtimeType);
     }
     if (other.isEncrypted != isEncrypted) {
       throw PreferenceEncryptionConflictError(other.key);

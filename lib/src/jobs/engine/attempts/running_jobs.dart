@@ -58,15 +58,13 @@ final class RunningJobs {
   RunningJob? of(JobId id) => _current[id];
 
   /// Whether [running] is still the attempt of its job.
-  bool isCurrent(RunningJob running) =>
-      identical(_current[running.row.id], running);
+  bool isCurrent(RunningJob running) => identical(_current[running.row.id], running);
 
   /// Whether the job [id] has an attempt given up on that still runs.
   bool isAbandoned(JobId id) => _abandoned.containsKey(id);
 
   /// Whether an attempt runs on [host].
-  bool anyOn(AttemptHost host) =>
-      _current.values.any((running) => running.host == host);
+  bool anyOn(AttemptHost host) => _current.values.any((running) => running.host == host);
 
   /// Records that [running] started.
   void add(RunningJob running) => _current[running.row.id] = running;

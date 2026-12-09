@@ -46,27 +46,13 @@ extension AttemptRowViewsExtension on AttemptRow {
     endedAt: endedAt,
     result: result,
     error: switch (result) {
-      JobAttemptResult.thrown => JobError(
-        kind: JobErrorKind.thrown,
-        type: errorType,
-        message: errorMessage,
-      ),
-      JobAttemptResult.failed => JobError(
-        kind: JobErrorKind.failed,
-        message: errorMessage,
-      ),
-      JobAttemptResult.crashed => JobError(
-        kind: JobErrorKind.crashed,
-        message: errorMessage,
-      ),
+      JobAttemptResult.thrown => JobError(kind: JobErrorKind.thrown, type: errorType, message: errorMessage),
+      JobAttemptResult.failed => JobError(kind: JobErrorKind.failed, message: errorMessage),
+      JobAttemptResult.crashed => JobError(kind: JobErrorKind.crashed, message: errorMessage),
       JobAttemptResult.retried => const JobError(kind: JobErrorKind.retried),
       JobAttemptResult.timedOut => const JobError(kind: JobErrorKind.timedOut),
-      JobAttemptResult.interrupted => const JobError(
-        kind: JobErrorKind.interrupted,
-      ),
-      JobAttemptResult.running ||
-      JobAttemptResult.done ||
-      JobAttemptResult.cancelled => null,
+      JobAttemptResult.interrupted => const JobError(kind: JobErrorKind.interrupted),
+      JobAttemptResult.running || JobAttemptResult.done || JobAttemptResult.cancelled => null,
     },
   );
 }

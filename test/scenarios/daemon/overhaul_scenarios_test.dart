@@ -49,17 +49,11 @@ import '../../support/daemon/fake_messenger.dart';
 import '../../support/daemon/scenario_device_source.dart';
 
 final IdentityMessage _identity = IdentityMessage(
-  app: AppMessage(
-    name: 'Demo',
-    packageName: 'dev.caleb.demo',
-    version: '1.0.0',
-    buildNumber: '1',
-  ),
+  app: AppMessage(name: 'Demo', packageName: 'dev.caleb.demo', version: '1.0.0', buildNumber: '1'),
   hardware: HardwareMessage(osName: 'Android', osVersion: '14'),
 );
 
-BatteryMessage _battery(BatteryStateMessage state) =>
-    BatteryMessage(level: 80, state: state, isPowerSaving: false);
+BatteryMessage _battery(BatteryStateMessage state) => BatteryMessage(level: 80, state: state, isPowerSaving: false);
 
 final NetworkMessage _wifi = NetworkMessage(
   kind: NetworkKindMessage.wifi,
@@ -71,33 +65,21 @@ final NetworkMessage _wifi = NetworkMessage(
 );
 
 FakeMessenger _native() => FakeMessenger()
-  ..answer(
-    channel: 'IdentityHostApi.read',
-    value: _identity,
-    codec: IdentityHostApi.pigeonChannelCodec,
-  )
+  ..answer(channel: 'IdentityHostApi.read', value: _identity, codec: IdentityHostApi.pigeonChannelCodec)
   ..answer(
     channel: 'BatteryHostApi.listen',
     value: _battery(BatteryStateMessage.notCharging),
     codec: BatteryHostApi.pigeonChannelCodec,
   )
-  ..answer(
-    channel: 'NetworkHostApi.listen',
-    value: _wifi,
-    codec: NetworkHostApi.pigeonChannelCodec,
-  );
+  ..answer(channel: 'NetworkHostApi.listen', value: _wifi, codec: NetworkHostApi.pigeonChannelCodec);
 
 /// A source whose reads never answer.
 final class _SilentSource implements DeviceSource {
   @override
-  Future<DeviceState?> read(Set<DaemonTopic> topics) =>
-      Completer<DeviceState?>().future;
+  Future<DeviceState?> read(Set<DaemonTopic> topics) => Completer<DeviceState?>().future;
 
   @override
-  Future<void> listen({
-    required Set<DaemonTopic> topics,
-    required ValueChanged<DeviceState> onChange,
-  }) async {}
+  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async {}
 }
 
 void main() {
@@ -113,38 +95,32 @@ void main() {
 
       // Assert
       expect(messenger.sent.first, 'LifecycleHostApi.reset');
-      expect(
-        messenger.sent.where((call) => call.endsWith('.listen')),
-        hasLength(13),
-      );
+      expect(messenger.sent.where((call) => call.endsWith('.listen')), hasLength(13));
       expect(messenger.sent, hasLength(14));
     });
 
-    test(
-      'a part that answers its listen with a value is not read again',
-      () async {
-        // Arrange
-        final messenger = _native();
-        final hub = TopicHub(PigeonDeviceSource(messenger))
-          ..retain(DaemonTopic.battery)
-          ..retain(DaemonTopic.network);
+    test('a part that answers its listen with a value is not read again', () async {
+      // Arrange
+      final messenger = _native();
+      final hub = TopicHub(PigeonDeviceSource(messenger))
+        ..retain(DaemonTopic.battery)
+        ..retain(DaemonTopic.network);
 
-        // Act
-        await pumpEventQueue();
+      // Act
+      await pumpEventQueue();
 
-        // Assert
-        expect(messenger.sent.first, 'LifecycleHostApi.reset');
-        expect(messenger.sent.toSet(), {
-          'LifecycleHostApi.reset',
-          'BatteryHostApi.listen',
-          'NetworkHostApi.listen',
-          'IdentityHostApi.read',
-        });
-        expect(messenger.sent, hasLength(4));
-        expect(hub.state?.battery?.state, BatteryState.notCharging);
-        expect(hub.state?.network?.isCaptive, isTrue);
-      },
-    );
+      // Assert
+      expect(messenger.sent.first, 'LifecycleHostApi.reset');
+      expect(messenger.sent.toSet(), {
+        'LifecycleHostApi.reset',
+        'BatteryHostApi.listen',
+        'NetworkHostApi.listen',
+        'IdentityHostApi.read',
+      });
+      expect(messenger.sent, hasLength(4));
+      expect(hub.state?.battery?.state, BatteryState.notCharging);
+      expect(hub.state?.network?.isCaptive, isTrue);
+    });
 
     test('the reset is sent once, before the first listen only', () async {
       // Arrange
@@ -157,10 +133,7 @@ void main() {
       await source.listen(topics: {DaemonTopic.network}, onChange: (_) {});
 
       // Assert
-      expect(
-        messenger.sent.where((call) => call == 'LifecycleHostApi.reset'),
-        hasLength(1),
-      );
+      expect(messenger.sent.where((call) => call == 'LifecycleHostApi.reset'), hasLength(1));
     });
   });
 
@@ -169,12 +142,10 @@ void main() {
         'the native code', () async {
       // Arrange
       final errors = collectFlutterErrors();
-      final messenger = _native()
-        ..fail(channel: 'BatteryHostApi.read', code: 'unavailable');
+      final messenger = _native()..fail(channel: 'BatteryHostApi.read', code: 'unavailable');
 
       // Act
-      final state = await PigeonDeviceSource(messenger)
-          .read({DaemonTopic.battery});
+      final state = await PigeonDeviceSource(messenger).read({DaemonTopic.battery});
 
       // Assert
       expect(state?.battery, isNull);
@@ -184,8 +155,7 @@ void main() {
     test('a listen whose reset fails still starts the part', () async {
       // Arrange
       final errors = collectFlutterErrors();
-      final messenger = _native()
-        ..fail(channel: 'LifecycleHostApi.reset', code: 'channel-error');
+      final messenger = _native()..fail(channel: 'LifecycleHostApi.reset', code: 'channel-error');
       final source = PigeonDeviceSource(messenger);
 
       // Act
@@ -239,23 +209,14 @@ void main() {
         'link', () async {
       // Arrange
       final messenger = _native()
-        ..answer(
-          channel: 'NetworkHostApi.read',
-          value: _wifi,
-          codec: NetworkHostApi.pigeonChannelCodec,
-        );
+        ..answer(channel: 'NetworkHostApi.read', value: _wifi, codec: NetworkHostApi.pigeonChannelCodec);
 
       // Act
-      final network = (await PigeonDeviceSource(
-        messenger,
-      ).read({DaemonTopic.network}))?.network;
+      final network = (await PigeonDeviceSource(messenger).read({DaemonTopic.network}))?.network;
 
       // Assert
       expect(network?.reachability, NetworkReachability.captive);
-      expect(network?.transports, {
-        NetworkTransport.wifi,
-        NetworkTransport.vpn,
-      });
+      expect(network?.transports, {NetworkTransport.wifi, NetworkTransport.vpn});
       expect(network?.isVpn, isTrue);
       expect(network?.isConstrained, isTrue);
       expect(network?.quality.downlinkKbps, 5000);
@@ -266,17 +227,12 @@ void main() {
       final messenger = _native()
         ..answer(
           channel: 'CpuHostApi.read',
-          value: CpuMessage(
-            cores: 8,
-            model: 'M1',
-            architecture: CpuArchitectureMessage.arm64,
-          ),
+          value: CpuMessage(cores: 8, model: 'M1', architecture: CpuArchitectureMessage.arm64),
           codec: CpuHostApi.pigeonChannelCodec,
         );
 
       // Act
-      final cpu = (await PigeonDeviceSource(messenger).read({DaemonTopic.cpu}))
-          ?.cpu;
+      final cpu = (await PigeonDeviceSource(messenger).read({DaemonTopic.cpu}))?.cpu;
 
       // Assert
       expect(cpu?.cores, 8);
@@ -288,17 +244,12 @@ void main() {
       final messenger = _native()
         ..answer(
           channel: 'MemoryHostApi.read',
-          value: MemoryMessage(
-            totalBytes: 8 << 30,
-            pressure: MemoryPressureMessage.critical,
-          ),
+          value: MemoryMessage(totalBytes: 8 << 30, pressure: MemoryPressureMessage.critical),
           codec: MemoryHostApi.pigeonChannelCodec,
         );
 
       // Act
-      final memory = (await PigeonDeviceSource(
-        messenger,
-      ).read({DaemonTopic.memory}))?.memory;
+      final memory = (await PigeonDeviceSource(messenger).read({DaemonTopic.memory}))?.memory;
 
       // Assert
       expect(memory?.pressure, MemoryPressure.critical);
@@ -306,11 +257,7 @@ void main() {
 
     test('a battery plugged in but not charging counts as plugged in', () {
       // Arrange
-      const battery = DeviceBattery(
-        level: 80,
-        state: BatteryState.notCharging,
-        isPowerSaving: false,
-      );
+      const battery = DeviceBattery(level: 80, state: BatteryState.notCharging, isPowerSaving: false);
 
       // Act
       final isPluggedIn = battery.isPluggedIn;
@@ -323,17 +270,10 @@ void main() {
         'part', () async {
       // Arrange
       final messenger = _native()
-        ..answer(
-          channel: 'NetworkHostApi.revalidate',
-          value: _wifi,
-          codec: NetworkHostApi.pigeonChannelCodec,
-        );
+        ..answer(channel: 'NetworkHostApi.revalidate', value: _wifi, codec: NetworkHostApi.pigeonChannelCodec);
       final source = PigeonDeviceSource(messenger);
       final received = <DeviceState>[];
-      await source.listen(
-        topics: {DaemonTopic.network},
-        onChange: received.add,
-      );
+      await source.listen(topics: {DaemonTopic.network}, onChange: received.add);
 
       // Act
       final verdict = await source.revalidate();
@@ -345,9 +285,7 @@ void main() {
   });
 
   group('the device', () {
-    testWidgets('a read that never answers gives null after the timeout', (
-      tester,
-    ) async {
+    testWidgets('a read that never answers gives null after the timeout', (tester) async {
       // Arrange
       final errors = <FlutterErrorDetails>[];
       final previous = FlutterError.onError;
@@ -395,15 +333,11 @@ void main() {
       final source = ScenarioDeviceSource();
       final daemon = Daemon.withSource(source: source);
       final levels = <int?>[];
-      final subscription = daemon.battery.stream.listen(
-        (battery) => levels.add(battery.level),
-      );
+      final subscription = daemon.battery.stream.listen((battery) => levels.add(battery.level));
       await pumpEventQueue();
 
       // Act
-      daemon.debugOverride(
-        const DeviceState(app: fakeApp, hardware: DeviceHardware.unknown),
-      );
+      daemon.debugOverride(const DeviceState(app: fakeApp, hardware: DeviceHardware.unknown));
       await pumpEventQueue();
       final during = daemon.battery.value;
       source.device = fakeDevice(20);
@@ -445,10 +379,7 @@ void main() {
       // Arrange
       final source = ScenarioDeviceSource();
       final daemon = Daemon.withSource(source: source);
-      final subscription = daemon.watch(
-        topics: {DaemonTopic.storage},
-        onChange: () {},
-      );
+      final subscription = daemon.watch(topics: {DaemonTopic.storage}, onChange: () {});
       source.device = DeviceState(
         storage: DeviceStorage.rounded(totalBytes: 1 << 34, freeBytes: 1 << 33),
         app: fakeApp,
@@ -481,33 +412,25 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
 
       // Assert
-      expect(supported, {
-        'network': true,
-        'window': false,
-        'thermal': true,
-        'shakes': true,
-      });
+      expect(supported, {'network': true, 'window': false, 'thermal': true, 'shakes': true});
     });
 
-    test(
-      'debugReset forgets the values and reads the followed parts again',
-      () async {
-        // Arrange
-        final source = ScenarioDeviceSource();
-        final daemon = Daemon.withSource(source: source);
-        final subscription = daemon.battery.stream.listen((_) {});
-        await pumpEventQueue();
-        source.device = fakeDevice(33);
+    test('debugReset forgets the values and reads the followed parts again', () async {
+      // Arrange
+      final source = ScenarioDeviceSource();
+      final daemon = Daemon.withSource(source: source);
+      final subscription = daemon.battery.stream.listen((_) {});
+      await pumpEventQueue();
+      source.device = fakeDevice(33);
 
-        // Act
-        daemon.debugReset();
-        await pumpEventQueue();
+      // Act
+      daemon.debugReset();
+      await pumpEventQueue();
 
-        // Assert
-        expect(daemon.battery.value?.level, 33);
-        await subscription.cancel();
-      },
-    );
+      // Assert
+      expect(daemon.battery.value?.level, 33);
+      await subscription.cancel();
+    });
 
     test('dispose ends the streams and stops watching', () async {
       // Arrange
@@ -526,37 +449,34 @@ void main() {
       expect(source.listened.last, isEmpty);
     });
 
-    test(
-      'the network part refines the network with the reported requests',
-      () async {
-        // Arrange
-        final source = ScenarioDeviceSource()
-          ..device = const DeviceState(
-            network: DeviceNetwork(
-              kind: NetworkKind.wifi,
-              reachability: NetworkReachability.online,
-              transports: {NetworkTransport.wifi},
-              isMetered: false,
-            ),
-            app: fakeApp,
-            hardware: DeviceHardware.unknown,
-          );
-        final daemon = Daemon.withSource(source: source);
-
-        // Act
-        daemon.network.report(
-          const RequestOutcome(
-            host: 'api.example.com',
-            duration: Duration(milliseconds: 60),
-            timeToFirstByte: Duration(milliseconds: 50),
+    test('the network part refines the network with the reported requests', () async {
+      // Arrange
+      final source = ScenarioDeviceSource()
+        ..device = const DeviceState(
+          network: DeviceNetwork(
+            kind: NetworkKind.wifi,
+            reachability: NetworkReachability.online,
+            transports: {NetworkTransport.wifi},
+            isMetered: false,
           ),
+          app: fakeApp,
+          hardware: DeviceHardware.unknown,
         );
-        final network = await daemon.network.read();
+      final daemon = Daemon.withSource(source: source);
 
-        // Assert
-        expect(network?.quality.httpRtt, const Duration(milliseconds: 50));
-        expect(network?.quality.effectiveType, EffectiveConnectionType.fourG);
-      },
-    );
+      // Act
+      daemon.network.report(
+        const RequestOutcome(
+          host: 'api.example.com',
+          duration: Duration(milliseconds: 60),
+          timeToFirstByte: Duration(milliseconds: 50),
+        ),
+      );
+      final network = await daemon.network.read();
+
+      // Assert
+      expect(network?.quality.httpRtt, const Duration(milliseconds: 50));
+      expect(network?.quality.effectiveType, EffectiveConnectionType.fourG);
+    });
   });
 }

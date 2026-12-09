@@ -94,20 +94,14 @@ final class PreferencesStore {
   @internal
   static final Observable<bool> isLoaded = _isLoaded.asObservable();
 
-  PreferencesStore._({
-    required this._storage,
-    required this._vault,
-    required this._values,
-    required this.issues,
-  });
+  PreferencesStore._({required this._storage, required this._vault, required this._values, required this.issues});
 
   /// The store [load] loaded.
   ///
   /// Throws a [PreferencesNotInitializedError] before [load] completes and
   /// after [unload].
   @internal
-  static PreferencesStore get current =>
-      _current ?? (throw PreferencesNotInitializedError());
+  static PreferencesStore get current => _current ?? (throw PreferencesNotInitializedError());
 
   static PreferencesStore? get _current => _loaded;
 
@@ -126,17 +120,11 @@ final class PreferencesStore {
   /// Calling it again gives the same future; after a failure, a later call
   /// tries again.
   @internal
-  static Future<void> load({
-    required _OpenStorage open,
-    required ValueVault vault,
-  }) {
+  static Future<void> load({required _OpenStorage open, required ValueVault vault}) {
     final current = _loading;
     if (current != null) return current;
     late final Future<void> loading;
-    loading = _load(open: open, vault: vault).catchError((
-      Object error,
-      StackTrace stackTrace,
-    ) {
+    loading = _load(open: open, vault: vault).catchError((Object error, StackTrace stackTrace) {
       if (identical(_loading, loading)) _loading = null;
       Error.throwWithStackTrace(error, stackTrace);
     });
@@ -159,10 +147,7 @@ final class PreferencesStore {
 
   /// Releases the store [loading] loads, once the [previous] unload
   /// completed.
-  static Future<void> _unloadAfter({
-    required Future<void>? previous,
-    required Future<void>? loading,
-  }) async {
+  static Future<void> _unloadAfter({required Future<void>? previous, required Future<void>? loading}) async {
     await _settled(previous);
     await _settled(loading);
     final store = _current;
@@ -237,10 +222,7 @@ final class PreferencesStore {
     // ignore: close_sinks
     final changes = _changes.putIfAbsent(
       key,
-      () => StreamController.broadcast(
-        sync: true,
-        onCancel: () => _changes.remove(key),
-      ),
+      () => StreamController.broadcast(sync: true, onCancel: () => _changes.remove(key)),
     );
     return changes.stream;
   }
@@ -254,11 +236,7 @@ final class PreferencesStore {
   /// Returns `false`, and changes nothing, when the storage did not keep
   /// it or the store was unloaded.
   @internal
-  Future<bool> save({
-    required PreferenceKey key,
-    required String json,
-    Object? decoded,
-  }) async {
+  Future<bool> save({required PreferenceKey key, required String json, Object? decoded}) async {
     if (_isClosed || !await _succeeds(() => _persist(key: key, json: json))) {
       return false;
     }
@@ -289,10 +267,7 @@ final class PreferencesStore {
   void _notify(PreferenceKey key) => _changes[key]?.add(key);
 
   /// Writes [json] under [key] in the storage, encrypted when needed.
-  Future<void> _persist({
-    required PreferenceKey key,
-    required String json,
-  }) async {
+  Future<void> _persist({required PreferenceKey key, required String json}) async {
     final cipher = _bindings.isEncrypted(key) ? await _vault.cipher() : null;
     if (cipher == null) {
       await _storage.write(key: key, json: json);
@@ -312,9 +287,7 @@ final class PreferencesStore {
   /// It emits nothing. When the storage refuses it, the next launch tries
   /// again.
   void _rewriteAsDeclared(PreferenceKey key) {
-    if (!_vault.encrypts ||
-        !_values.contains(key) ||
-        _values.isStoredEncrypted(key) == _bindings.isEncrypted(key)) {
+    if (!_vault.encrypts || !_values.contains(key) || _values.isStoredEncrypted(key) == _bindings.isEncrypted(key)) {
       return;
     }
     unawaited(
@@ -338,10 +311,7 @@ final class PreferencesStore {
   ///
   /// Nothing is deleted: a row that cannot be read is kept as it is, and
   /// reads the default value of its preference until a write replaces it.
-  static Future<void> _load({
-    required _OpenStorage open,
-    required ValueVault vault,
-  }) async {
+  static Future<void> _load({required _OpenStorage open, required ValueVault vault}) async {
     await _settled(_unloading);
     final storage = await open();
     try {
@@ -359,8 +329,7 @@ final class PreferencesStore {
   }
 
   /// Completes once [future] does, whether it failed or not.
-  static Future<void> _settled(Future<void>? future) async =>
-      future?.then<void>((_) {}, onError: (Object _) {});
+  static Future<void> _settled(Future<void>? future) async => future?.then<void>((_) {}, onError: (Object _) {});
 
   /// Whether [action] completed without throwing.
   static Future<bool> _succeeds(Future<void> Function() action) async {

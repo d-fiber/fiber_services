@@ -57,9 +57,6 @@ void main() {
     addTearDown(second.close);
 
     // Assert
-    expect(
-      () => second.select('SELECT x FROM items'),
-      throwsA(isA<SqliteException>()),
-    );
+    expect(() => second.select('SELECT x FROM items'), throwsA(isA<SqliteException>()));
   });
 }

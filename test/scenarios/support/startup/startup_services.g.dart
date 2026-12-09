@@ -19,8 +19,7 @@ import 'package:fiber_services/fiber_services.dart'
         ServicesNotInitializedError;
 import 'package:fiber_services/src/service/scope/service_scope.dart'
     show CreatedService, ServiceDispose, ServiceScope, ServiceSlot;
-import 'package:fiber_services/src/service/startup/services_startup.dart'
-    show ServicesStartup;
+import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'startup_services.dart';
@@ -75,11 +74,7 @@ abstract final class Services {
       return CreatedService(service: service, dispose: service.dispose);
     });
     final $first = FirstService();
-    await _first.start(
-      service: $first,
-      init: $first.init,
-      dispose: $first.dispose,
-    );
+    await _first.start(service: $first, init: $first.init, dispose: $first.dispose);
     final $slow = SlowService();
     final $flaky = FlakyService();
     final $plain = PlainService();
@@ -87,24 +82,13 @@ abstract final class Services {
     final $brokenDispose = BrokenDisposeService();
     _plain.set(service: $plain, dispose: $plain.dispose);
     _hidden.set(service: $hidden, dispose: $hidden.dispose);
-    _brokenDispose.set(
-      service: $brokenDispose,
-      dispose: $brokenDispose.dispose,
-    );
+    _brokenDispose.set(service: $brokenDispose, dispose: $brokenDispose.dispose);
     await Future.wait([
       _slow.start(service: $slow, init: $slow.init, dispose: $slow.dispose),
       _flaky.start(service: $flaky, init: $flaky.init, dispose: $flaky.dispose),
     ]);
-    final $dependent = DependentService(
-      slow: _slow.service,
-      flaky: _flaky.service,
-      hidden: _hidden.service,
-    );
-    await _dependent.start(
-      service: $dependent,
-      init: $dependent.init,
-      dispose: $dependent.dispose,
-    );
+    final $dependent = DependentService(slow: _slow.service, flaky: _flaky.service, hidden: _hidden.service);
+    await _dependent.start(service: $dependent, init: $dependent.init, dispose: $dependent.dispose);
   }
 
   /// Releases every service, so that none keeps a timer or a subscription
@@ -145,10 +129,7 @@ abstract final class Services {
   /// Throws a [ServiceNotRegistrableError] when no service is read as [T],
   /// and a [ServiceAlreadyRegisteredError] when the service read as [T] is
   /// already there.
-  static void register<T extends Object>({
-    required T service,
-    ServiceDispose? dispose,
-  }) {
+  static void register<T extends Object>({required T service, ServiceDispose? dispose}) {
     if (T == FirstService) {
       _first.set(service: service as FirstService, dispose: dispose);
       return;
@@ -178,10 +159,7 @@ abstract final class Services {
       return;
     }
     if (T == BrokenDisposeService) {
-      _brokenDispose.set(
-        service: service as BrokenDisposeService,
-        dispose: dispose,
-      );
+      _brokenDispose.set(service: service as BrokenDisposeService, dispose: dispose);
       return;
     }
     throw ServiceNotRegistrableError(T);

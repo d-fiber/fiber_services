@@ -45,23 +45,13 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// await AppPreferences.pinnedJobs.update((ids) => [...ids, 'job-42']);
 /// ```
 final class PreferenceStringList extends Preference<List<String>> {
-  static const PreferenceCodec<List<String>> _codec =
-      StringListPreferenceCodec();
+  static const PreferenceCodec<List<String>> _codec = StringListPreferenceCodec();
 
   /// The list kept under [key], [defaultValue] while nothing is, and kept
   /// encrypted when [encrypted] is `true`.
-  PreferenceStringList({
-    required String key,
-    List<String> defaultValue = const [],
-    bool encrypted = false,
-  }) : super(
-         key: key,
-         defaultValue: List<String>.unmodifiable(defaultValue),
-         codec: _codec,
-         encrypted: encrypted,
-       );
+  PreferenceStringList({required String key, List<String> defaultValue = const [], bool encrypted = false})
+    : super(key: key, defaultValue: List<String>.unmodifiable(defaultValue), codec: _codec, encrypted: encrypted);
 
   @override
-  List<String> normalize(List<String> value) =>
-      List<String>.unmodifiable(value);
+  List<String> normalize(List<String> value) => List<String>.unmodifiable(value);
 }

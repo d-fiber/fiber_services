@@ -52,24 +52,11 @@ final class PreferenceDouble extends PreferenceNumber<double> {
   ///
   /// Throws a [PreferenceInvalidBoundsError] when a bound is not a number,
   /// [min] is greater than [max], or [defaultValue] is out of them.
-  PreferenceDouble({
-    required String key,
-    double defaultValue = 0,
-    double? min,
-    double? max,
-    bool encrypted = false,
-  }) : super(
-         key: key,
-         defaultValue: defaultValue,
-         min: min,
-         max: max,
-         codec: _codec,
-         encrypted: encrypted,
-       );
+  PreferenceDouble({required String key, double defaultValue = 0, double? min, double? max, bool encrypted = false})
+    : super(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec, encrypted: encrypted);
 
   /// [value] kept in the bounds, and [defaultValue] for a value that is not
   /// a number when a bound is given, since no bound is nearer to it.
   @override
-  double normalize(double value) =>
-      value.isNaN && isBounded ? defaultValue : super.normalize(value);
+  double normalize(double value) => value.isNaN && isBounded ? defaultValue : super.normalize(value);
 }

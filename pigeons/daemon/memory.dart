@@ -49,16 +49,10 @@ import 'package:pigeon/pigeon.dart';
     ),
     cppHeaderOut: 'windows/daemon/bridge/memory.g.h',
     cppSourceOut: 'windows/daemon/bridge/memory.g.cpp',
-    cppOptions: CppOptions(
-      namespace: 'daemon_memory',
-      headerIncludePath: 'memory.g.h',
-    ),
+    cppOptions: CppOptions(namespace: 'daemon_memory', headerIncludePath: 'memory.g.h'),
     gobjectHeaderOut: 'linux/daemon/bridge/memory.g.h',
     gobjectSourceOut: 'linux/daemon/bridge/memory.g.cc',
-    gobjectOptions: GObjectOptions(
-      module: 'DaemonMemory',
-      headerIncludePath: 'daemon/bridge/memory.g.h',
-    ),
+    gobjectOptions: GObjectOptions(module: 'DaemonMemory', headerIncludePath: 'daemon/bridge/memory.g.h'),
   ),
 )
 /// How hard the system is pressed for memory, as the system itself signals

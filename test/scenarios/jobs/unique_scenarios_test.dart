@@ -47,11 +47,7 @@ void main() {
 
     // Act
     final second = await Jobs.enqueue(
-      task: const ScriptedTask(
-        label: 'b',
-        unique: key,
-        priority: JobPriority.high,
-      ),
+      task: const ScriptedTask(label: 'b', unique: key, priority: JobPriority.high),
     );
 
     // Assert
@@ -134,10 +130,7 @@ void main() {
     // Arrange
     await JobsBed.start();
     const key = JobKey('upload:1');
-    Scripts.on(
-      label: 'a',
-      script: (context) async => const JobOutcome.fail('No.'),
-    );
+    Scripts.on(label: 'a', script: (context) async => const JobOutcome.fail('No.'));
     final failed = await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', unique: key),
     );
@@ -153,44 +146,29 @@ void main() {
     // Assert
     await expectLater(
       retry,
-      throwsA(
-        isA<JobsException>().having(
-          (failure) => failure.code,
-          'code',
-          JobsErrorCode.keyInUse,
-        ),
-      ),
+      throwsA(isA<JobsException>().having((failure) => failure.code, 'code', JobsErrorCode.keyInUse)),
     );
   });
 
-  test(
-    'the jobs given with a key held by a queued job are waited for',
-    () async {
-      // Arrange
-      await JobsBed.start(paused: true);
-      const key = JobKey('upload');
-      final upload = await Jobs.enqueue(
-        task: const ScriptedTask(label: 'upload', unique: key),
-      );
-      final before = await Jobs.enqueue(
-        task: const ScriptedTask(label: 'before'),
-      );
+  test('the jobs given with a key held by a queued job are waited for', () async {
+    // Arrange
+    await JobsBed.start(paused: true);
+    const key = JobKey('upload');
+    final upload = await Jobs.enqueue(
+      task: const ScriptedTask(label: 'upload', unique: key),
+    );
+    final before = await Jobs.enqueue(task: const ScriptedTask(label: 'before'));
 
-      // Act
-      final joined = await Jobs.enqueue(
-        task: const ScriptedTask(
-          label: 'upload',
-          unique: key,
-          priority: JobPriority.high,
-        ),
-        after: [before],
-      );
-      Jobs.resume();
-      await Jobs.idle;
+    // Act
+    final joined = await Jobs.enqueue(
+      task: const ScriptedTask(label: 'upload', unique: key, priority: JobPriority.high),
+      after: [before],
+    );
+    Jobs.resume();
+    await Jobs.idle;
 
-      // Assert
-      expect(joined, upload);
-      expect(Scripts.started, ['before', 'upload']);
-    },
-  );
+    // Assert
+    expect(joined, upload);
+    expect(Scripts.started, ['before', 'upload']);
+  });
 }

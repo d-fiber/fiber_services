@@ -37,17 +37,14 @@ import 'package:flutter/services.dart';
 
 /// The sound of a phone, read by the native code of Android and iOS.
 @internal
-final class NativeAudio extends NativePart<AudioMessage, DeviceAudio>
-    implements AudioFlutterApi {
+final class NativeAudio extends NativePart<AudioMessage, DeviceAudio> implements AudioFlutterApi {
   final AudioHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeAudio({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = AudioHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeAudio({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = AudioHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .audio;
@@ -56,18 +53,13 @@ final class NativeAudio extends NativePart<AudioMessage, DeviceAudio>
   Future<AudioMessage?> readOnHost() => _host.read();
 
   @override
-  Future<AudioMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<AudioMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => AudioFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) => AudioFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
-  DeviceAudio toModel(AudioMessage message) =>
-      DeviceAudio(fractionToHundredth(message.volume));
+  DeviceAudio toModel(AudioMessage message) => DeviceAudio(fractionToHundredth(message.volume));
 
   @override
   void changed(AudioMessage value) => receive(value);

@@ -40,6 +40,5 @@ final class StringListPreferenceCodec implements PreferenceCodec<List<String>> {
   Object? encode(List<String> value) => value;
 
   @override
-  List<String> decode(Object json) =>
-      List<String>.unmodifiable((json as List<Object?>).cast<String>());
+  List<String> decode(Object json) => List<String>.unmodifiable((json as List<Object?>).cast<String>());
 }

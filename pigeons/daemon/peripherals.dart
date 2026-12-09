@@ -34,8 +34,7 @@ import 'package:pigeon/pigeon.dart';
     dartOut: 'lib/gen/bridge/daemon/peripherals.g.dart',
     dartOptions: DartOptions(),
     dartPackageName: 'daemon',
-    kotlinOut:
-        'android/src/main/kotlin/dev/caleb/daemon/bridge/Peripherals.g.kt',
+    kotlinOut: 'android/src/main/kotlin/dev/caleb/daemon/bridge/Peripherals.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'dev.caleb.daemon.bridge',
       errorClassName: 'BridgeError',
@@ -61,11 +60,7 @@ final class PeripheralsMessage {
   /// Whether a game controller is connected.
   bool hasGamepad;
 
-  PeripheralsMessage({
-    required this.hasKeyboard,
-    required this.hasMouse,
-    required this.hasGamepad,
-  });
+  PeripheralsMessage({required this.hasKeyboard, required this.hasMouse, required this.hasGamepad});
 }
 
 @HostApi()

@@ -44,6 +44,5 @@ final class SystemJobsClock implements JobsClock {
   DateTime now() => clock.now().toUtc();
 
   @override
-  Timer schedule({required VoidCallback callback, required Duration after}) =>
-      Timer(after, callback);
+  Timer schedule({required VoidCallback callback, required Duration after}) => Timer(after, callback);
 }

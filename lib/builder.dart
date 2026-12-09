@@ -37,10 +37,8 @@ import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
 import 'package:fiber_services/src/tooling/services/service_collector.dart';
 import 'package:fiber_services/src/tooling/services/services_builder.dart';
 
-export 'package:fiber_services/src/tooling/jobs/jobs_builder.dart'
-    show jobsFile;
-export 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart'
-    show registryClassOf;
+export 'package:fiber_services/src/tooling/jobs/jobs_builder.dart' show jobsFile;
+export 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart' show registryClassOf;
 
 /// The first pass, which reads the `@Service` classes of each library.
 ///
@@ -56,8 +54,7 @@ export 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart'
 ///         options:
 ///           root: lib/src/features
 /// ```
-Builder serviceCollector(BuilderOptions options) =>
-    ServiceCollector(options.config['root'] as String? ?? 'lib');
+Builder serviceCollector(BuilderOptions options) => ServiceCollector(options.config['root'] as String? ?? 'lib');
 
 /// The second pass, which writes `lib/gen/services.g.dart` from the
 /// services the first pass read.

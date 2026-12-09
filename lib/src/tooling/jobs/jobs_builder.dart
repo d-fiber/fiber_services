@@ -65,23 +65,15 @@ final class JobsBuilder implements Builder {
     }
     final jobs = await readJobs(
       libraries: libraries,
-      declarationOf: (element) =>
-          buildStep.resolver.astNodeFor(element.firstFragment, resolve: true),
+      declarationOf: (element) => buildStep.resolver.astNodeFor(element.firstFragment, resolve: true),
     );
     if (jobs.isEmpty) return;
-    await buildStep.writeAsString(
-      AssetId(package, jobsFile),
-      writeJobs(jobs: jobs, package: package),
-    );
+    await buildStep.writeAsString(AssetId(package, jobsFile), writeJobs(jobs: jobs, package: package));
   }
 }
 
 /// The jobs declared in [libraries], sorted by name.
-Future<List<JobSpec>> readJobs({
-  required List<LibraryElement> libraries,
-  required DeclarationOf declarationOf,
-}) async {
+Future<List<JobSpec>> readJobs({required List<LibraryElement> libraries, required DeclarationOf declarationOf}) async {
   final reader = JobReader(declarationOf);
-  return [for (final library in libraries) ...await reader.jobsOf(library)]
-    ..sort((a, b) => a.name.compareTo(b.name));
+  return [for (final library in libraries) ...await reader.jobsOf(library)]..sort((a, b) => a.name.compareTo(b.name));
 }

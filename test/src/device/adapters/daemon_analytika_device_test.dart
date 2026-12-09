@@ -34,36 +34,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// A device whose every part the analytics read is known.
 const DeviceState _device = DeviceState(
-  network: DeviceNetwork(
-    kind: NetworkKind.cellular,
-    isOnline: false,
-    isMetered: true,
-  ),
-  battery: DeviceBattery(
-    level: 15,
-    state: BatteryState.discharging,
-    isPowerSaving: true,
-  ),
+  network: DeviceNetwork(kind: NetworkKind.cellular, isOnline: false, isMetered: true),
+  battery: DeviceBattery(level: 15, state: BatteryState.discharging, isPowerSaving: true),
   storage: DeviceStorage(totalBytes: 137438953472, freeBytes: 68719476736),
   memory: DeviceMemory(totalBytes: 8589934592, availableBytes: 4294967296),
-  region: DeviceRegion(
-    timeZoneId: 'Europe/Paris',
-    measurementSystem: MeasurementSystem.metric,
-  ),
+  region: DeviceRegion(timeZoneId: 'Europe/Paris', measurementSystem: MeasurementSystem.metric),
   cpu: DeviceCpu(cores: 10, model: null, architecture: CpuArchitecture.arm64),
   thermal: ThermalState.serious,
-  app: AppInfo(
-    name: 'Shop',
-    packageName: 'com.example.shop',
-    version: '1.4.0',
-    buildNumber: '42',
-  ),
-  hardware: DeviceHardware(
-    manufacturer: 'Google',
-    model: 'Pixel 8',
-    osName: 'Android',
-    osVersion: '15',
-  ),
+  app: AppInfo(name: 'Shop', packageName: 'com.example.shop', version: '1.4.0', buildNumber: '42'),
+  hardware: DeviceHardware(manufacturer: 'Google', model: 'Pixel 8', osName: 'Android', osVersion: '15'),
 );
 
 void main() {
@@ -87,9 +66,7 @@ void main() {
     const states = ThermalState.values;
 
     // Act
-    final names = [
-      for (final state in states) analytikaThermalStateOf(state).name,
-    ];
+    final names = [for (final state in states) analytikaThermalStateOf(state).name];
 
     // Assert
     expect(names, [for (final state in states) state.name]);
@@ -100,15 +77,10 @@ void main() {
     const architectures = CpuArchitecture.values;
 
     // Act
-    final names = [
-      for (final architecture in architectures)
-        analytikaCpuArchitectureOf(architecture).name,
-    ];
+    final names = [for (final architecture in architectures) analytikaCpuArchitectureOf(architecture).name];
 
     // Assert
-    expect(names, [
-      for (final architecture in architectures) architecture.name,
-    ]);
+    expect(names, [for (final architecture in architectures) architecture.name]);
   });
 
   test('a battery in each state is plugged in and low as daemon says', () {
@@ -174,26 +146,23 @@ void main() {
     expect(region?.timeZoneId, 'Europe/Paris');
   });
 
-  test(
-    'the streams of the device carry its network, battery and heat',
-    () async {
-      // Arrange
-      Daemon.instance.debugOverride(_device);
-      const source = DaemonAnalytikaDevice();
+  test('the streams of the device carry its network, battery and heat', () async {
+    // Arrange
+    Daemon.instance.debugOverride(_device);
+    const source = DaemonAnalytikaDevice();
 
-      // Act
-      final network = await source.network.first;
-      final battery = await source.battery.first;
-      final thermal = await source.thermal.first;
+    // Act
+    final network = await source.network.first;
+    final battery = await source.battery.first;
+    final thermal = await source.thermal.first;
 
-      // Assert
-      expect(network.kind, AnalytikaNetworkKind.cellular);
-      expect(network.isOnline, isFalse);
-      expect(battery.level, 15);
-      expect(battery.isPluggedIn, isFalse);
-      expect(battery.isPowerSaving, isTrue);
-      expect(battery.isLow, isTrue);
-      expect(thermal, AnalytikaThermalState.serious);
-    },
-  );
+    // Assert
+    expect(network.kind, AnalytikaNetworkKind.cellular);
+    expect(network.isOnline, isFalse);
+    expect(battery.level, 15);
+    expect(battery.isPluggedIn, isFalse);
+    expect(battery.isPowerSaving, isTrue);
+    expect(battery.isLow, isTrue);
+    expect(thermal, AnalytikaThermalState.serious);
+  });
 }

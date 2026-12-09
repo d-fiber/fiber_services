@@ -40,9 +40,8 @@ import '../../support/jobs/tasks/scripts.dart';
 
 const Duration _hour = Duration(hours: 1);
 
-Matcher _throwsCode(JobsErrorCode code) => throwsA(
-  isA<JobsException>().having((failure) => failure.code, 'code', code),
-);
+Matcher _throwsCode(JobsErrorCode code) =>
+    throwsA(isA<JobsException>().having((failure) => failure.code, 'code', code));
 
 /// The tables of [database], held open across two starts of the queue, as
 /// the file of the app is across two launches.
@@ -77,27 +76,17 @@ void main() {
     expect(first?.nextRunAt, bed.clock.now().subtract(_hour));
     expect(early, 1);
     expect(Scripts.started, ['tick', 'tick', 'tick']);
-    expect(Jobs.attempts(_tick!.id).value.map((attempt) => attempt.number), [
-      1,
-      1,
-      1,
-    ]);
+    expect(Jobs.attempts(_tick!.id).value.map((attempt) => attempt.number), [1, 1, 1]);
   });
 
   test('a periodic job that fails for good runs again at its next '
       'interval', () async {
     // Arrange
-    Scripts.on(
-      label: 'tick',
-      script: (context) async => const JobOutcome.fail('Down.'),
-    );
+    Scripts.on(label: 'tick', script: (context) async => const JobOutcome.fail('Down.'));
     final bed = await JobsBed.start(registry: tickingEvery(_hour));
     await Jobs.idle;
     final failed = _tick;
-    Scripts.on(
-      label: 'tick',
-      script: (context) async => const JobOutcome.done(),
-    );
+    Scripts.on(label: 'tick', script: (context) async => const JobOutcome.done());
 
     // Act
     await bed.advance(_hour);
@@ -115,21 +104,13 @@ void main() {
     final database = sqlite3.openInMemory();
     await _holdTables(database);
     final clock = JobsTestClock();
-    await JobsBed.start(
-      registry: tickingEvery(_hour),
-      database: database,
-      clock: clock,
-    );
+    await JobsBed.start(registry: tickingEvery(_hour), database: database, clock: clock);
     await Jobs.idle;
     final before = _tick;
     await Jobs.dispose();
 
     // Act
-    final bed = await JobsBed.start(
-      registry: tickingEvery(const Duration(hours: 2)),
-      database: database,
-      clock: clock,
-    );
+    final bed = await JobsBed.start(registry: tickingEvery(const Duration(hours: 2)), database: database, clock: clock);
     await Jobs.idle;
 
     // Assert
@@ -146,21 +127,13 @@ void main() {
     final database = sqlite3.openInMemory();
     await _holdTables(database);
     final clock = JobsTestClock();
-    await JobsBed.start(
-      registry: tickingEvery(_hour),
-      database: database,
-      clock: clock,
-    );
+    await JobsBed.start(registry: tickingEvery(_hour), database: database, clock: clock);
     await Jobs.idle;
     final before = _tick;
     await Jobs.dispose();
 
     // Act
-    await JobsBed.start(
-      registry: urgentTickingEvery(_hour),
-      database: database,
-      clock: clock,
-    );
+    await JobsBed.start(registry: urgentTickingEvery(_hour), database: database, clock: clock);
     await Jobs.idle;
 
     // Assert
@@ -177,21 +150,13 @@ void main() {
     final database = sqlite3.openInMemory();
     await _holdTables(database);
     final clock = JobsTestClock();
-    await JobsBed.start(
-      registry: tickingEvery(_hour),
-      database: database,
-      clock: clock,
-    );
+    await JobsBed.start(registry: tickingEvery(_hour), database: database, clock: clock);
     await Jobs.idle;
     final id = _tick?.id;
     await Jobs.dispose();
 
     // Act
-    final bed = await JobsBed.start(
-      registry: tickingEvery(null),
-      database: database,
-      clock: clock,
-    );
+    final bed = await JobsBed.start(registry: tickingEvery(null), database: database, clock: clock);
     await bed.advance(const Duration(hours: 3));
 
     // Assert
@@ -208,21 +173,13 @@ void main() {
     final database = sqlite3.openInMemory();
     await _holdTables(database);
     final clock = JobsTestClock();
-    await JobsBed.start(
-      registry: tickingEvery(_hour),
-      database: database,
-      clock: clock,
-    );
+    await JobsBed.start(registry: tickingEvery(_hour), database: database, clock: clock);
     await Jobs.idle;
     final id = _tick?.id;
     await Jobs.dispose();
 
     // Act
-    await JobsBed.start(
-      registry: withoutTick,
-      database: database,
-      clock: clock,
-    );
+    await JobsBed.start(registry: withoutTick, database: database, clock: clock);
 
     // Assert
     expect(Jobs.byId(id!).value?.state, JobState.cancelled);
@@ -258,11 +215,7 @@ void main() {
     );
 
     // Act
-    await JobsBed.start(
-      registry: tickingEvery(_hour),
-      database: database,
-      clock: clock,
-    );
+    await JobsBed.start(registry: tickingEvery(_hour), database: database, clock: clock);
     await Jobs.idle;
 
     // Assert
@@ -277,11 +230,7 @@ void main() {
     final database = sqlite3.openInMemory();
     await _holdTables(database);
     final clock = JobsTestClock();
-    final bed = await JobsBed.start(
-      registry: tickingEvery(_hour),
-      database: database,
-      clock: clock,
-    );
+    final bed = await JobsBed.start(registry: tickingEvery(_hour), database: database, clock: clock);
     await Jobs.idle;
     final id = _tick!.id;
 
@@ -290,11 +239,7 @@ void main() {
     await bed.advance(const Duration(hours: 3));
     final pendingTimers = bed.clock.pendingTimers;
     await Jobs.dispose();
-    await JobsBed.start(
-      registry: tickingEvery(_hour),
-      database: database,
-      clock: clock,
-    );
+    await JobsBed.start(registry: tickingEvery(_hour), database: database, clock: clock);
     await Jobs.idle;
 
     // Assert

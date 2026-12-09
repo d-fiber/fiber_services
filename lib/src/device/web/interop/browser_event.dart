@@ -43,9 +43,7 @@ extension type const BrowserEvent._(String name) {
   static const BrowserEvent offline = BrowserEvent._('offline');
 
   /// The tab was shown or hidden.
-  static const BrowserEvent visibilityChange = BrowserEvent._(
-    'visibilitychange',
-  );
+  static const BrowserEvent visibilityChange = BrowserEvent._('visibilitychange');
 
   /// The connection of the Network Information API changed.
   static const BrowserEvent change = BrowserEvent._('change');

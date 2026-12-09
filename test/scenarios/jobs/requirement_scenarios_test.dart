@@ -71,10 +71,7 @@ void main() {
     final requirements = FakeJobRequirements(met: [JobRequirement.network]);
     await JobsBed.start(requirements: requirements);
     final id = await Jobs.enqueue(
-      task: const ScriptedTask(
-        label: 'a',
-        requires: [JobRequirement.network, JobRequirement.charging],
-      ),
+      task: const ScriptedTask(label: 'a', requires: [JobRequirement.network, JobRequirement.charging]),
     );
     await Jobs.idle;
     final waiting = Jobs.byId(id).value!.state;
@@ -93,10 +90,7 @@ void main() {
     final requirements = FakeJobRequirements();
     await JobsBed.start(requirements: requirements, paused: true);
     await Jobs.enqueue(
-      task: const ScriptedTask(
-        label: 'a',
-        requires: [JobRequirement.unmeteredNetwork],
-      ),
+      task: const ScriptedTask(label: 'a', requires: [JobRequirement.unmeteredNetwork]),
     );
     await pumpEventQueue();
 
@@ -108,9 +102,7 @@ void main() {
 
     // Assert
     expect(Scripts.started, isEmpty);
-    expect(Jobs.pending.value.single.requirements, [
-      JobRequirement.unmeteredNetwork,
-    ]);
+    expect(Jobs.pending.value.single.requirements, [JobRequirement.unmeteredNetwork]);
   });
 
   test('a job lists each requirement once, in the order of the enum', () async {
@@ -121,24 +113,14 @@ void main() {
     final id = await Jobs.enqueue(
       task: const ScriptedTask(
         label: 'a',
-        requires: [
-          JobRequirement.charging,
-          JobRequirement.network,
-          JobRequirement.charging,
-        ],
+        requires: [JobRequirement.charging, JobRequirement.network, JobRequirement.charging],
       ),
     );
     await Jobs.idle;
 
     // Assert
-    expect(Jobs.byId(id).value?.requirements, [
-      JobRequirement.network,
-      JobRequirement.charging,
-    ]);
-    expect(Jobs.followedRequirements, [
-      JobRequirement.network,
-      JobRequirement.charging,
-    ]);
+    expect(Jobs.byId(id).value?.requirements, [JobRequirement.network, JobRequirement.charging]);
+    expect(Jobs.followedRequirements, [JobRequirement.network, JobRequirement.charging]);
   });
 
   test('a requirement is followed only while a queued job needs it', () async {
@@ -166,9 +148,7 @@ void main() {
 
   test('a requirement this system does not report is refused', () async {
     // Arrange
-    await JobsBed.start(
-      requirements: FakeJobRequirements(unsupported: [JobRequirement.charging]),
-    );
+    await JobsBed.start(requirements: FakeJobRequirements(unsupported: [JobRequirement.charging]));
 
     // Act
     final enqueue = Jobs.enqueue(
@@ -178,13 +158,7 @@ void main() {
     // Assert
     await expectLater(
       enqueue,
-      throwsA(
-        isA<JobsException>().having(
-          (failure) => failure.code,
-          'code',
-          JobsErrorCode.unsupportedRequirement,
-        ),
-      ),
+      throwsA(isA<JobsException>().having((failure) => failure.code, 'code', JobsErrorCode.unsupportedRequirement)),
     );
   });
 
@@ -192,10 +166,7 @@ void main() {
     // Arrange
     final requirements = FakeJobRequirements();
     final bed = await JobsBed.start(requirements: requirements);
-    Scripts.on(
-      label: 'a',
-      script: (context) async => const JobOutcome.retry(Duration(seconds: 1)),
-    );
+    Scripts.on(label: 'a', script: (context) async => const JobOutcome.retry(Duration(seconds: 1)));
     await Jobs.enqueue(
       task: const ScriptedTask(
         label: 'a',

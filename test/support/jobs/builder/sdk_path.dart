@@ -38,11 +38,9 @@ import 'package:path/path.dart' as p;
 String dartSdkPath() {
   final source = File('.dart_tool/package_config.json');
   final json = jsonDecode(source.readAsStringSync()) as Map<String, Object?>;
-  final flutter = (json['packages']! as List<Object?>)
-      .cast<Map<String, Object?>>()
-      .firstWhere((package) => package['name'] == 'flutter');
-  final root = source.absolute.uri.resolve('${flutter['rootUri']}');
-  return p.normalize(
-    p.join(p.fromUri(root), '..', '..', 'bin', 'cache', 'dart-sdk'),
+  final flutter = (json['packages']! as List<Object?>).cast<Map<String, Object?>>().firstWhere(
+    (package) => package['name'] == 'flutter',
   );
+  final root = source.absolute.uri.resolve('${flutter['rootUri']}');
+  return p.normalize(p.join(p.fromUri(root), '..', '..', 'bin', 'cache', 'dart-sdk'));
 }

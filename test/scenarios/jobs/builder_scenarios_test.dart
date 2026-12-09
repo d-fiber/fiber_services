@@ -41,13 +41,8 @@ void main() {
   setUpAll(() async => fixture = await JobsFixture.create());
   tearDownAll(() => fixture.dispose());
 
-  Future<String?> refusalOf({
-    required String scenario,
-    required String task,
-  }) async => (await fixture.build(
-    scenario: scenario,
-    files: {'task.dart': task},
-  )).error;
+  Future<String?> refusalOf({required String scenario, required String task}) async =>
+      (await fixture.build(scenario: scenario, files: {'task.dart': task})).error;
 
   test('a task of every kind of field is written and compiles', () async {
     // Arrange
@@ -87,13 +82,10 @@ final class Upload extends JobTask {
     expect(outcome.compileErrors, isEmpty, reason: '$outcome');
     expect(
       outcome.code,
-      contains("JobType<Upload>(\n      name: JobName('upload')"),
+      contains("JobType<Upload>(name: JobName('upload'), encode: _encodeUpload, decode: _decodeUpload)"),
     );
     expect(outcome.code, contains("'id': task.id.value"));
-    expect(
-      outcome.code,
-      contains("Kind.values.byName(params['kind'] as String)"),
-    );
+    expect(outcome.code, contains("Kind.values.byName(params['kind'] as String)"));
     expect(outcome.code, contains('at: DateTime.fromMicrosecondsSinceEpoch'));
     expect(outcome.code, isNot(contains("import 'dart:convert';")));
   });
@@ -103,10 +95,7 @@ final class Upload extends JobTask {
     const plain = 'final class Plain {}';
 
     // Act
-    final outcome = await fixture.build(
-      scenario: 'no_job',
-      files: {'plain.dart': plain},
-    );
+    final outcome = await fixture.build(scenario: 'no_job', files: {'plain.dart': plain});
 
     // Assert
     expect(outcome.error, isNull);
@@ -125,10 +114,7 @@ final class Upload extends JobTask {
 
     // Assert
     final code = outcome.code!;
-    expect(
-      code.indexOf("JobName('beta')"),
-      lessThan(code.indexOf("JobName('zeta')")),
-    );
+    expect(code.indexOf("JobName('beta')"), lessThan(code.indexOf("JobName('zeta')")));
     expect(outcome.compileErrors, isEmpty, reason: '$outcome');
   });
 
@@ -167,10 +153,7 @@ final class Plain {
 
   test('a private or generic class is refused', () async {
     // Arrange
-    final private = simpleTask(
-      className: '_Hidden',
-      constructor: 'const _Hidden();',
-    );
+    final private = simpleTask(className: '_Hidden', constructor: 'const _Hidden();');
     final generic = taskFile(
       body: '''
 @Job('generic')
@@ -184,14 +167,8 @@ final class Box<T> extends JobTask {
     );
 
     // Act
-    final privateError = await refusalOf(
-      scenario: 'private_task',
-      task: private,
-    );
-    final genericError = await refusalOf(
-      scenario: 'generic_task',
-      task: generic,
-    );
+    final privateError = await refusalOf(scenario: 'private_task', task: private);
+    final genericError = await refusalOf(scenario: 'generic_task', task: generic);
 
     // Assert
     expect(privateError, contains('is private'));
@@ -217,15 +194,8 @@ final class Box<T> extends JobTask {
 
   test('a class without a const unnamed constructor is refused', () async {
     // Arrange
-    final mutable = simpleTask(
-      className: 'Mutable',
-      constructor: 'Mutable(this.count);',
-      members: 'final int count;',
-    );
-    final named = simpleTask(
-      className: 'Named',
-      constructor: 'const Named.of();',
-    );
+    final mutable = simpleTask(className: 'Mutable', constructor: 'Mutable(this.count);', members: 'final int count;');
+    final named = simpleTask(className: 'Named', constructor: 'const Named.of();');
 
     // Act
     final errors = [
@@ -254,24 +224,14 @@ final class Box<T> extends JobTask {
 
   test('a field of a type a job cannot keep is refused', () async {
     // Arrange
-    final types = [
-      'List<String>',
-      'Map<String, int>',
-      'Object',
-      'Uri',
-      'Set<int>',
-    ];
+    final types = ['List<String>', 'Map<String, int>', 'Object', 'Uri', 'Set<int>'];
 
     // Act
     final errors = [
       for (final type in types)
         await refusalOf(
           scenario: 'type_${types.indexOf(type)}',
-          task: simpleTask(
-            className: 'Typed',
-            constructor: 'const Typed(this.value);',
-            members: 'final $type value;',
-          ),
+          task: simpleTask(className: 'Typed', constructor: 'const Typed(this.value);', members: 'final $type value;'),
         ),
     ];
 
@@ -450,10 +410,7 @@ final class ScaledTask extends JobTask {
     expect(error, contains('names AppJobs of'));
   });
 
-  String backgroundTask({
-    required String body,
-    List<String> imports = const [],
-  }) => taskFile(
+  String backgroundTask({required String body, List<String> imports = const []}) => taskFile(
     body:
         '''
 @Job.background('resize')
@@ -542,10 +499,7 @@ final class Tidy extends JobTask {
     final task = simpleTask(className: 'Plain', name: 'plain');
 
     // Act
-    final outcome = await fixture.build(
-      scenario: 'not_periodic',
-      files: {'task.dart': task},
-    );
+    final outcome = await fixture.build(scenario: 'not_periodic', files: {'task.dart': task});
 
     // Assert
     expect(outcome.code, isNot(contains('every:')));
@@ -603,10 +557,7 @@ final class Stalled extends JobTask {
     final task = simpleTask(className: 'Plain', name: 'plain');
 
     // Act
-    final outcome = await fixture.build(
-      scenario: 'main_only',
-      files: {'task.dart': task},
-    );
+    final outcome = await fixture.build(scenario: 'main_only', files: {'task.dart': task});
 
     // Assert
     expect(outcome.code, isNot(contains('JobRunner')));
@@ -614,10 +565,7 @@ final class Stalled extends JobTask {
 
   test('a background task that logs with Log is refused', () async {
     // Arrange
-    final task = backgroundTask(
-      body: "Log.info(message: 'resized');",
-      imports: ['package:fiber_log/log.dart'],
-    );
+    final task = backgroundTask(body: "Log.info(message: 'resized');", imports: ['package:fiber_log/log.dart']);
 
     // Act
     final error = await refusalOf(scenario: 'background_log', task: task);
@@ -629,10 +577,7 @@ final class Stalled extends JobTask {
 
   test('a background task that names a widget is refused', () async {
     // Arrange
-    final task = backgroundTask(
-      body: "const label = Text('resized');",
-      imports: ['package:flutter/widgets.dart'],
-    );
+    final task = backgroundTask(body: "const label = Text('resized');", imports: ['package:flutter/widgets.dart']);
 
     // Act
     final error = await refusalOf(scenario: 'background_widget', task: task);
@@ -671,10 +616,7 @@ final class Log extends JobTask {
     );
 
     // Act
-    final outcome = await fixture.build(
-      scenario: 'main_log',
-      files: {'task.dart': task},
-    );
+    final outcome = await fixture.build(scenario: 'main_log', files: {'task.dart': task});
 
     // Assert
     expect(outcome.error, isNull);

@@ -42,8 +42,7 @@ import 'package:pointycastle/stream/chacha7539.dart';
 Uint8List _hex(String hex) {
   final digits = hex.replaceAll(' ', '');
   return Uint8List.fromList([
-    for (var index = 0; index < digits.length; index += 2)
-      int.parse(digits.substring(index, index + 2), radix: 16),
+    for (var index = 0; index < digits.length; index += 2) int.parse(digits.substring(index, index + 2), radix: 16),
   ]);
 }
 
@@ -101,16 +100,10 @@ void main() {
     const json = '{"name":"Ada Lovelace","pin":[1,2,3,4]}';
 
     // Act
-    final stored = cipher.encrypt(
-      key: const PreferenceKey('profile'),
-      json: json,
-    );
+    final stored = cipher.encrypt(key: const PreferenceKey('profile'), json: json);
 
     // Assert
-    expect(
-      cipher.decrypt(key: const PreferenceKey('profile'), stored: stored),
-      json,
-    );
+    expect(cipher.decrypt(key: const PreferenceKey('profile'), stored: stored), json);
   });
 
   test('the stored text is marked and holds nothing of the value', () {
@@ -118,10 +111,7 @@ void main() {
     const json = '"correct horse battery staple"';
 
     // Act
-    final stored = cipher.encrypt(
-      key: const PreferenceKey('password'),
-      json: json,
-    );
+    final stored = cipher.encrypt(key: const PreferenceKey('password'), json: json);
 
     // Assert
     expect(stored, startsWith(ValueCipher.prefix));
@@ -150,9 +140,7 @@ void main() {
       for (var index = 0; index < count; index++)
         base64Url
             .decode(
-              cipher
-                  .encrypt(key: const PreferenceKey('token'), json: '"same"')
-                  .substring(ValueCipher.prefix.length),
+              cipher.encrypt(key: const PreferenceKey('token'), json: '"same"').substring(ValueCipher.prefix.length),
             )
             .sublist(0, 12)
             .join(','),
@@ -164,16 +152,10 @@ void main() {
 
   test('a text moved to another key fails its authentication', () {
     // Arrange
-    final stored = cipher.encrypt(
-      key: const PreferenceKey('pin'),
-      json: '"1234"',
-    );
+    final stored = cipher.encrypt(key: const PreferenceKey('pin'), json: '"1234"');
 
     // Act
-    final moved = cipher.decrypt(
-      key: const PreferenceKey('theme'),
-      stored: stored,
-    );
+    final moved = cipher.decrypt(key: const PreferenceKey('theme'), stored: stored);
 
     // Assert
     expect(moved, isNull);
@@ -181,10 +163,7 @@ void main() {
 
   test('a text changed by one bit fails its authentication', () {
     // Arrange
-    final stored = cipher.encrypt(
-      key: const PreferenceKey('pin'),
-      json: '"1234"',
-    );
+    final stored = cipher.encrypt(key: const PreferenceKey('pin'), json: '"1234"');
     const bytes = [0, 11, 12, 17, 33];
 
     // Act
@@ -202,17 +181,11 @@ void main() {
 
   test('a text of another key cannot be decrypted', () {
     // Arrange
-    final stored = cipher.encrypt(
-      key: const PreferenceKey('pin'),
-      json: '"1234"',
-    );
+    final stored = cipher.encrypt(key: const PreferenceKey('pin'), json: '"1234"');
     final other = ValueCipher(DatabaseKey.generate());
 
     // Act
-    final decrypted = other.decrypt(
-      key: const PreferenceKey('pin'),
-      stored: stored,
-    );
+    final decrypted = other.decrypt(key: const PreferenceKey('pin'), stored: stored);
 
     // Assert
     expect(decrypted, isNull);
@@ -220,18 +193,10 @@ void main() {
 
   test('a text that is not of the format reads nothing', () {
     // Arrange
-    const texts = [
-      '"1234"',
-      ValueCipher.prefix,
-      '${ValueCipher.prefix}AAAA',
-      '${ValueCipher.prefix}not base64!',
-    ];
+    const texts = ['"1234"', ValueCipher.prefix, '${ValueCipher.prefix}AAAA', '${ValueCipher.prefix}not base64!'];
 
     // Act
-    final decrypted = [
-      for (final text in texts)
-        cipher.decrypt(key: const PreferenceKey('pin'), stored: text),
-    ];
+    final decrypted = [for (final text in texts) cipher.decrypt(key: const PreferenceKey('pin'), stored: text)];
 
     // Assert
     expect(decrypted, everyElement(isNull));
@@ -243,9 +208,7 @@ void main() {
       const lengths = [0, 1, 16, 17, 32, 33, 100, 1000, 2049, 4096];
 
       // Act
-      final padded = [
-        for (final length in lengths) ValueCipher.paddedLength(length),
-      ];
+      final padded = [for (final length in lengths) ValueCipher.paddedLength(length)];
 
       // Assert
       expect(padded, [16, 16, 16, 32, 32, 64, 128, 1024, 4096, 4096]);
@@ -256,9 +219,7 @@ void main() {
       const lengths = [4097, 5000, 5120, 5121, 1000000];
 
       // Act
-      final padded = [
-        for (final length in lengths) ValueCipher.paddedLength(length),
-      ];
+      final padded = [for (final length in lengths) ValueCipher.paddedLength(length)];
 
       // Assert
       expect(padded, [5120, 5120, 5120, 6144, 1000448]);
@@ -286,8 +247,7 @@ void main() {
       final cipher = ValueCipher(DatabaseKey.generate());
       const key = PreferenceKey('k');
       final texts = [
-        for (final length in [14, 15, 16, 30, 31, 62, 4094, 4095, 4096, 5200])
-          jsonEncode('x' * length),
+        for (final length in [14, 15, 16, 30, 31, 62, 4094, 4095, 4096, 5200]) jsonEncode('x' * length),
       ];
 
       // Act

@@ -44,8 +44,7 @@ void main() {
 
   test('the pubspec declares an executable for each command', () {
     // Arrange
-    final pubspec =
-        loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+    final pubspec = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
 
     // Act
     final executables = pubspec['executables'] as YamlMap;
@@ -60,8 +59,7 @@ void main() {
   test('build_runner is a dependency, so a services package does not list '
       'it', () {
     // Arrange
-    final pubspec =
-        loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+    final pubspec = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
 
     // Act
     final dependencies = pubspec['dependencies'] as YamlMap;

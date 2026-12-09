@@ -155,41 +155,24 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
 
   bool get _isFresh {
     final checkedAt = _checkedAt;
-    return _verdict != null &&
-        checkedAt != null &&
-        _clock.elapsed - checkedAt < staleAfter;
+    return _verdict != null && checkedAt != null && _clock.elapsed - checkedAt < staleAfter;
   }
 
   void _startWatching() {
     for (final event in [BrowserEvent.online, BrowserEvent.offline]) {
       browserWindow.addEventListener(event: event, listener: _changeListener);
     }
-    browserNavigator.connection?.addEventListener(
-      event: BrowserEvent.change,
-      listener: _changeListener,
-    );
-    browserDocument.addEventListener(
-      event: BrowserEvent.visibilityChange,
-      listener: _visibilityListener,
-    );
+    browserNavigator.connection?.addEventListener(event: BrowserEvent.change, listener: _changeListener);
+    browserDocument.addEventListener(event: BrowserEvent.visibilityChange, listener: _visibilityListener);
     if (!_isFresh) unawaited(_checkAndReport());
   }
 
   void _stopWatching() {
     for (final event in [BrowserEvent.online, BrowserEvent.offline]) {
-      browserWindow.removeEventListener(
-        event: event,
-        listener: _changeListener,
-      );
+      browserWindow.removeEventListener(event: event, listener: _changeListener);
     }
-    browserNavigator.connection?.removeEventListener(
-      event: BrowserEvent.change,
-      listener: _changeListener,
-    );
-    browserDocument.removeEventListener(
-      event: BrowserEvent.visibilityChange,
-      listener: _visibilityListener,
-    );
+    browserNavigator.connection?.removeEventListener(event: BrowserEvent.change, listener: _changeListener);
+    browserDocument.removeEventListener(event: BrowserEvent.visibilityChange, listener: _visibilityListener);
     _changeTimer?.cancel();
     _changeTimer = null;
     _cancelRetry();
@@ -230,9 +213,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
   void _afterCheck() {
     _cancelRetry();
     final verdict = _verdict;
-    final isFailing =
-        verdict == NetworkReachability.degraded ||
-        verdict == NetworkReachability.captive;
+    final isFailing = verdict == NetworkReachability.degraded || verdict == NetworkReachability.captive;
     if (!isFailing) {
       _retryDelay = firstRetry;
       return;
@@ -251,8 +232,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
 
   /// Checks whether the internet answers, sharing one request between
   /// concurrent checks. Without a network, nothing is sent.
-  Future<void> _probe() =>
-      _probing ??= _runProbe().whenComplete(() => _probing = null);
+  Future<void> _probe() => _probing ??= _runProbe().whenComplete(() => _probing = null);
 
   Future<void> _runProbe() async {
     if (!browserNavigator.onLine) {
@@ -262,10 +242,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
     }
     final custom = probeUrl;
     final target = (custom ?? Uri(path: 'version.json')).replace(
-      queryParameters: {
-        ...?custom?.queryParameters,
-        '_probe': '${DateTime.now().microsecondsSinceEpoch}',
-      },
+      queryParameters: {...?custom?.queryParameters, '_probe': '${DateTime.now().microsecondsSinceEpoch}'},
     );
     final signal = JsAbortSignal.after(probeTimeout);
     final options = custom == null
@@ -276,9 +253,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
         target.toString(),
         options,
       ).toDart.timeout(probeTimeout + const Duration(seconds: 1));
-      _verdict = response.type == 'opaqueredirect'
-          ? NetworkReachability.captive
-          : NetworkReachability.online;
+      _verdict = response.type == 'opaqueredirect' ? NetworkReachability.captive : NetworkReachability.online;
     } on Object {
       _verdict = NetworkReachability.degraded;
     }
@@ -286,9 +261,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
   }
 
   /// The transports the browser names, none where it does not.
-  static Set<NetworkTransport> _transportsOf(
-    JsNetworkInformation? connection,
-  ) => switch (connection?.type) {
+  static Set<NetworkTransport> _transportsOf(JsNetworkInformation? connection) => switch (connection?.type) {
     'wifi' => {NetworkTransport.wifi},
     'cellular' => {NetworkTransport.cellular},
     'ethernet' => {NetworkTransport.ethernet},

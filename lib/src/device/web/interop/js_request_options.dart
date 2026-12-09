@@ -50,12 +50,7 @@ extension type JsRequestOptions._(JSObject _) implements JSObject {
   /// does not follow a redirect, so that a login page that intercepts it
   /// shows as an `opaqueredirect` answer.
   factory JsRequestOptions.sameOriginProbe(JsAbortSignal? signal) =>
-      JsRequestOptions(
-        method: 'HEAD',
-        cache: 'no-store',
-        redirect: 'manual',
-        signal: signal,
-      );
+      JsRequestOptions(method: 'HEAD', cache: 'no-store', redirect: 'manual', signal: signal);
 
   /// A `GET` request to another server that skips the cache, without
   /// reading the answer: any answer proves the internet answers.

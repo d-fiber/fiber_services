@@ -34,8 +34,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('a phone reads every accessibility setting', (tester) async {
     // Arrange
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(boldText: true, invertColors: true);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      boldText: true,
+      invertColors: true,
+    );
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final source = AccessibilityDeviceSource.phone();
 
@@ -56,10 +58,7 @@ void main() {
       'unknown', (tester) async {
     // Arrange
     tester.platformDispatcher
-      ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
-        boldText: true,
-        highContrast: true,
-      )
+      ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(boldText: true, highContrast: true)
       ..textScaleFactorTestValue = 1.5;
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -79,17 +78,12 @@ void main() {
     expect(accessibility?.isInvertColors, isNull);
   });
 
-  testWidgets('a followed source reports each change of the text size', (
-    tester,
-  ) async {
+  testWidgets('a followed source reports each change of the text size', (tester) async {
     // Arrange
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final source = AccessibilityDeviceSource.phone();
     final received = <DeviceState>[];
-    await source.listen(
-      topics: {DaemonTopic.accessibility},
-      onChange: received.add,
-    );
+    await source.listen(topics: {DaemonTopic.accessibility}, onChange: received.add);
     addTearDown(() => source.listen(topics: {}, onChange: received.add));
 
     // Act
@@ -104,10 +98,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final source = AccessibilityDeviceSource.phone();
     final received = <DeviceState>[];
-    await source.listen(
-      topics: {DaemonTopic.accessibility},
-      onChange: received.add,
-    );
+    await source.listen(topics: {DaemonTopic.accessibility}, onChange: received.add);
     await source.listen(topics: {}, onChange: received.add);
 
     // Act

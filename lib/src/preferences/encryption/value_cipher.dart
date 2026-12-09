@@ -77,8 +77,7 @@ final class ValueCipher {
   final KeyParameter _secret;
 
   /// The cipher of [secret], the key that encrypts the values.
-  ValueCipher(DatabaseKey secret)
-    : _secret = KeyParameter(_bytesOf(secret.hex));
+  ValueCipher(DatabaseKey secret) : _secret = KeyParameter(_bytesOf(secret.hex));
 
   /// Whether [stored] is a text this cipher wrote, rather than JSON.
   static bool isEncrypted(String stored) => stored.startsWith(prefix);
@@ -86,12 +85,7 @@ final class ValueCipher {
   /// [json], the value of the preference of [key], encrypted.
   String encrypt({required PreferenceKey key, required String json}) {
     final nonce = _newNonce();
-    final sealed = _run(
-      forEncryption: true,
-      key: key,
-      nonce: nonce,
-      input: _padded(utf8.encode(json)),
-    );
+    final sealed = _run(forEncryption: true, key: key, nonce: nonce, input: _padded(utf8.encode(json)));
     return '$prefix${base64Url.encode([...nonce, ...sealed])}';
   }
 
@@ -123,10 +117,7 @@ final class ValueCipher {
     required Uint8List input,
   }) {
     final cipher = ChaCha20Poly1305(ChaCha7539Engine(), Poly1305())
-      ..init(
-        forEncryption,
-        AEADParameters(_secret, _tagBits, nonce, utf8.encode(key)),
-      );
+      ..init(forEncryption, AEADParameters(_secret, _tagBits, nonce, utf8.encode(key)));
     final output = Uint8List(cipher.getOutputSize(input.length));
     final written = cipher.processBytes(input, 0, input.length, output, 0);
     final total = written + cipher.doFinal(output, written);
@@ -169,12 +160,10 @@ final class ValueCipher {
     return Uint8List.sublistView(bytes, 0, end);
   }
 
-  static Uint8List _newNonce() => Uint8List.fromList([
-    for (var index = 0; index < _nonceLength; index++) _random.nextInt(256),
-  ]);
+  static Uint8List _newNonce() =>
+      Uint8List.fromList([for (var index = 0; index < _nonceLength; index++) _random.nextInt(256)]);
 
   static Uint8List _bytesOf(String hex) => Uint8List.fromList([
-    for (var index = 0; index < hex.length; index += 2)
-      int.parse(hex.substring(index, index + 2), radix: 16),
+    for (var index = 0; index < hex.length; index += 2) int.parse(hex.substring(index, index + 2), radix: 16),
   ]);
 }

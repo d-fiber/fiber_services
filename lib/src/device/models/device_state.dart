@@ -162,14 +162,10 @@ final class DeviceState with Parity {
     region: topics.contains(DaemonTopic.region) ? region : null,
     hdr: topics.contains(DaemonTopic.hdr) ? hdr : null,
     peripherals: topics.contains(DaemonTopic.peripherals) ? peripherals : null,
-    accessibility: topics.contains(DaemonTopic.accessibility)
-        ? accessibility
-        : null,
+    accessibility: topics.contains(DaemonTopic.accessibility) ? accessibility : null,
     access: topics.contains(DaemonTopic.access) ? access : null,
     cpu: topics.contains(DaemonTopic.cpu) ? cpu : null,
-    thermal: topics.contains(DaemonTopic.thermal)
-        ? thermal
-        : ThermalState.unknown,
+    thermal: topics.contains(DaemonTopic.thermal) ? thermal : ThermalState.unknown,
     app: app,
     hardware: hardware,
   );
@@ -235,6 +231,5 @@ final class DeviceState with Parity {
     ..value('hardware', hardware);
 
   @override
-  String toString() =>
-      'DeviceState(${changedTopics(null).map((topic) => topic.name).join(', ')})';
+  String toString() => 'DeviceState(${changedTopics(null).map((topic) => topic.name).join(', ')})';
 }

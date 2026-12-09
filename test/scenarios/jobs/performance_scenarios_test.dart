@@ -40,10 +40,7 @@ const int _count = 10000;
 Future<void> _enqueueMany() async {
   for (var index = 0; index < _count; index++) {
     await Jobs.enqueue(
-      task: ScriptedTask(
-        label: 'job $index',
-        priority: JobPriority.values[index % 3],
-      ),
+      task: ScriptedTask(label: 'job $index', priority: JobPriority.values[index % 3]),
     );
   }
 }
@@ -67,35 +64,29 @@ void main() {
     expect(counted, lessThan(const Duration(milliseconds: 50)));
   });
 
-  test(
-    'the next jobs are picked from ten thousand without sorting them',
-    () async {
-      // Arrange
-      final database = sqlite3.openInMemory();
-      await JobsBed.start(paused: true, database: database);
-      await _enqueueMany();
-      final dao = await JobsDao.open(database: database);
-      addTearDown(dao.close);
-      final stopwatch = Stopwatch()..start();
+  test('the next jobs are picked from ten thousand without sorting them', () async {
+    // Arrange
+    final database = sqlite3.openInMemory();
+    await JobsBed.start(paused: true, database: database);
+    await _enqueueMany();
+    final dao = await JobsDao.open(database: database);
+    addTearDown(dao.close);
+    final stopwatch = Stopwatch()..start();
 
-      // Act
-      for (var round = 0; round < 100; round++) {
-        dao.ready(now: DateTime.utc(2100), unmetMask: 0, limit: 4);
-      }
-      final picked = stopwatch.elapsed;
+    // Act
+    for (var round = 0; round < 100; round++) {
+      dao.ready(now: DateTime.utc(2100), unmetMask: 0, limit: 4);
+    }
+    final picked = stopwatch.elapsed;
 
-      // Assert
-      printOnFailure('100 picks: $picked');
-      expect(picked, lessThan(const Duration(milliseconds: 100)));
-    },
-  );
+    // Assert
+    printOnFailure('100 picks: $picked');
+    expect(picked, lessThan(const Duration(milliseconds: 100)));
+  });
 
   test('ten thousand queued jobs all run, by priority', () async {
     // Arrange
-    await JobsBed.start(
-      paused: true,
-      options: const JobsOptions(concurrency: 4, timeout: null),
-    );
+    await JobsBed.start(paused: true, options: const JobsOptions(concurrency: 4, timeout: null));
     await _enqueueMany();
     final stopwatch = Stopwatch()..start();
 

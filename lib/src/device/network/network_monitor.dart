@@ -103,11 +103,8 @@ final class NetworkMonitor implements DeviceSource {
 
   /// A monitor of the network of [_source], asking [_control] for checks,
   /// timed by [clock] (a stopwatch started now when `null`).
-  NetworkMonitor({
-    required this._source,
-    required this._control,
-    MonotonicClock? clock,
-  }) : _clock = clock ?? _stopwatchClock();
+  NetworkMonitor({required this._source, required this._control, MonotonicClock? clock})
+    : _clock = clock ?? _stopwatchClock();
 
   /// The address of the check of the platform, `null` for its default.
   Uri? get probeUrl => _probeUrl;
@@ -128,10 +125,7 @@ final class NetworkMonitor implements DeviceSource {
   }
 
   @override
-  Future<void> listen({
-    required Set<DaemonTopic> topics,
-    required ValueChanged<DeviceState> onChange,
-  }) {
+  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) {
     _onChange = onChange;
     final isWatched = topics.contains(DaemonTopic.network);
     if (_isWatched && !isWatched) _forgetShown();
@@ -187,8 +181,7 @@ final class NetworkMonitor implements DeviceSource {
     final previous = _platform;
     _platform = platform;
     if (previous == null) return;
-    if (previous.kind != platform.kind ||
-        !setEquals(previous.transports, platform.transports)) {
+    if (previous.kind != platform.kind || !setEquals(previous.transports, platform.transports)) {
       _estimator.clear();
       _stalls.clear();
     } else if (platform.isOnline && !previous.isOnline) {
@@ -219,10 +212,7 @@ final class NetworkMonitor implements DeviceSource {
     _pending = candidate;
     if (pending == null || pending.reachability != candidate.reachability) {
       _debounce?.cancel();
-      _debounce = Timer(
-        shown.isOnline ? offlineDelay : onlineDelay,
-        _flushPending,
-      );
+      _debounce = Timer(shown.isOnline ? offlineDelay : onlineDelay, _flushPending);
     }
     return shown;
   }
@@ -253,17 +243,12 @@ final class NetworkMonitor implements DeviceSource {
   /// [platform] marked degraded while the requests stall, with the quality
   /// measured.
   DeviceNetwork _refine(DeviceNetwork platform) {
-    final reachability =
-        platform.reachability == NetworkReachability.online && _stalls.isStalled
+    final reachability = platform.reachability == NetworkReachability.online && _stalls.isStalled
         ? NetworkReachability.degraded
         : platform.reachability;
     final quality = reachability == NetworkReachability.offline
         ? NetworkQuality.unknown
-        : _estimator.publish(
-            prior: platform.quality,
-            transports: platform.transports,
-            now: _clock(),
-          );
+        : _estimator.publish(prior: platform.quality, transports: platform.transports, now: _clock());
     if (reachability == platform.reachability && quality == platform.quality) {
       return platform;
     }
@@ -290,11 +275,7 @@ final class NetworkMonitor implements DeviceSource {
       final verdict = await _control.revalidate().timeout(revalidateTimeout);
       if (verdict != null && verdict.isOnline) _stalls.clear();
     } on Object catch (error, stack) {
-      reportDaemonError(
-        error: error,
-        stack: stack,
-        context: 'while checking the network again',
-      );
+      reportDaemonError(error: error, stack: stack, context: 'while checking the network again');
     } finally {
       _isRevalidating = false;
     }
@@ -305,8 +286,7 @@ final class NetworkMonitor implements DeviceSource {
   /// network, at most once every [confirmInterval].
   void _confirm(Duration now) {
     final reachability = _platform?.reachability;
-    if (reachability != NetworkReachability.degraded &&
-        reachability != NetworkReachability.waiting) {
+    if (reachability != NetworkReachability.degraded && reachability != NetworkReachability.waiting) {
       return;
     }
     final last = _lastConfirm;
@@ -319,25 +299,14 @@ final class NetworkMonitor implements DeviceSource {
     try {
       await call();
     } on Object catch (error, stack) {
-      reportDaemonError(
-        error: error,
-        stack: stack,
-        context: 'while talking to the network checks of the platform',
-      );
+      reportDaemonError(error: error, stack: stack, context: 'while talking to the network checks of the platform');
     }
   }
 
   /// [state] with [network] in place of its own.
-  static DeviceState _withNetwork({
-    required DeviceState state,
-    required DeviceNetwork network,
-  }) {
+  static DeviceState _withNetwork({required DeviceState state, required DeviceNetwork network}) {
     if (identical(state.network, network)) return state;
-    return DeviceState(
-      network: network,
-      app: state.app,
-      hardware: state.hardware,
-    ).mergedWith(state);
+    return DeviceState(network: network, app: state.app, hardware: state.hardware).mergedWith(state);
   }
 
   /// Whether [host] is the device itself, whose requests say nothing about

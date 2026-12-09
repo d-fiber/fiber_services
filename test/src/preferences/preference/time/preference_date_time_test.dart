@@ -56,10 +56,7 @@ void main() {
       // Arrange
       await loadPreferences();
       final time = DateTime(2026);
-      final installedAt = PreferenceDateTime(
-        key: 'installed_at',
-        defaultValue: time,
-      );
+      final installedAt = PreferenceDateTime(key: 'installed_at', defaultValue: time);
 
       // Act
       final value = installedAt.value;

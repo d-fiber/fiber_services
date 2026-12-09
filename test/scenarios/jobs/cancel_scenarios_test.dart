@@ -36,39 +36,35 @@ import '../../support/jobs/jobs_bed.dart';
 import '../../support/jobs/tasks/scripted_task.dart';
 import '../../support/jobs/tasks/scripts.dart';
 
-Matcher _throwsCode(JobsErrorCode code) => throwsA(
-  isA<JobsException>().having((failure) => failure.code, 'code', code),
-);
+Matcher _throwsCode(JobsErrorCode code) =>
+    throwsA(isA<JobsException>().having((failure) => failure.code, 'code', code));
 
 void main() {
-  test(
-    'a queued job is cancelled at once, with the jobs waiting for it',
-    () async {
-      // Arrange
-      final bed = await JobsBed.start();
-      final first = await Jobs.enqueue(
-        task: const ScriptedTask(label: 'first', unique: JobKey('first')),
-        runAt: bed.clock.now().add(const Duration(hours: 1)),
-      );
-      final second = await Jobs.enqueue(
-        task: const ScriptedTask(label: 'second'),
-        after: [first],
-      );
+  test('a queued job is cancelled at once, with the jobs waiting for it', () async {
+    // Arrange
+    final bed = await JobsBed.start();
+    final first = await Jobs.enqueue(
+      task: const ScriptedTask(label: 'first', unique: JobKey('first')),
+      runAt: bed.clock.now().add(const Duration(hours: 1)),
+    );
+    final second = await Jobs.enqueue(
+      task: const ScriptedTask(label: 'second'),
+      after: [first],
+    );
 
-      // Act
-      final cancelled = await Jobs.cancel(first);
-      await bed.advance(const Duration(hours: 2));
+    // Act
+    final cancelled = await Jobs.cancel(first);
+    await bed.advance(const Duration(hours: 2));
 
-      // Assert
-      expect(cancelled, isTrue);
-      expect(Jobs.byId(first).value?.state, JobState.cancelled);
-      expect(Jobs.byId(first).value?.error, isNull);
-      expect(Jobs.byId(second).value?.state, JobState.cancelled);
-      expect(Jobs.cancelled.count.value, 2);
-      expect(Scripts.started, isEmpty);
-      expect(bed.clock.pendingTimers, 0);
-    },
-  );
+    // Assert
+    expect(cancelled, isTrue);
+    expect(Jobs.byId(first).value?.state, JobState.cancelled);
+    expect(Jobs.byId(first).value?.error, isNull);
+    expect(Jobs.byId(second).value?.state, JobState.cancelled);
+    expect(Jobs.cancelled.count.value, 2);
+    expect(Scripts.started, isEmpty);
+    expect(bed.clock.pendingTimers, 0);
+  });
 
   test('a running job sees the cancel and ends cancelled', () async {
     // Arrange
@@ -171,10 +167,7 @@ void main() {
   test('a failed job is retried with its attempts counted from 0', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(
-      label: 'a',
-      script: (context) async => const JobOutcome.fail('No.'),
-    );
+    Scripts.on(label: 'a', script: (context) async => const JobOutcome.fail('No.'));
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await Jobs.idle;
     Scripts.on(label: 'a', script: (context) async => const JobOutcome.done());
@@ -200,9 +193,6 @@ void main() {
 
     // Assert
     await expectLater(retry, _throwsCode(JobsErrorCode.notRetryable));
-    await expectLater(
-      Jobs.retry(const JobId(404)),
-      _throwsCode(JobsErrorCode.jobNotFound),
-    );
+    await expectLater(Jobs.retry(const JobId(404)), _throwsCode(JobsErrorCode.jobNotFound));
   });
 }

@@ -68,11 +68,7 @@ ServiceSpec serviceSpec({
 
 /// A named parameter [name] of the type [type] of
 /// `package:app/<type>.dart`, required unless [isRequired] is `false`.
-DependencySpec needs({
-  required String name,
-  required String type,
-  bool isRequired = true,
-}) => DependencySpec(
+DependencySpec needs({required String name, required String type, bool isRequired = true}) => DependencySpec(
   name: name,
   typeName: type,
   typeLibraryUri: 'package:app/$type.dart',

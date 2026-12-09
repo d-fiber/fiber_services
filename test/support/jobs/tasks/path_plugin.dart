@@ -49,8 +49,7 @@ final class ChannelPathPlugin implements PathPlugin {
   const ChannelPathPlugin();
 
   @override
-  Future<String> temporaryDirectory() async =>
-      await _channel.invokeMethod<String>('temporaryDirectory') ?? '';
+  Future<String> temporaryDirectory() async => await _channel.invokeMethod<String>('temporaryDirectory') ?? '';
 }
 
 /// A plugin that answers without the platform, which `flutter test`

@@ -79,12 +79,7 @@ final class JobWorker {
     _exits = RawReceivePort(_exited, '$name exits');
     unawaited(
       _spawn(
-        start: WorkerStart(
-          registry: registry,
-          setup: setup,
-          token: token,
-          replies: _replies.sendPort,
-        ),
+        start: WorkerStart(registry: registry, setup: setup, token: token, replies: _replies.sendPort),
         name: name,
       ),
     );
@@ -98,17 +93,9 @@ final class JobWorker {
 
   /// Sends [order] to the isolate, once it is ready, and answers the run
   /// the engine follows.
-  WorkerRun run({
-    required AttemptOrder order,
-    required ValueChanged<double> onProgress,
-  }) {
+  WorkerRun run({required AttemptOrder order, required ValueChanged<double> onProgress}) {
     final number = ++_runs;
-    final run = WorkerRun(
-      number: number,
-      onProgress: onProgress,
-      onCancel: () => _cancel(number),
-      onStop: stop,
-    );
+    final run = WorkerRun(number: number, onProgress: onProgress, onCancel: () => _cancel(number), onStop: stop);
     _run = run;
     final message = WorkerOrder(
       run: number,
@@ -135,10 +122,7 @@ final class JobWorker {
     return _stopped.future;
   }
 
-  Future<void> _spawn({
-    required WorkerStart start,
-    required String name,
-  }) async {
+  Future<void> _spawn({required WorkerStart start, required String name}) async {
     try {
       final isolate = await Isolate.spawn<WorkerStart>(
         runWorker,
@@ -187,12 +171,7 @@ final class JobWorker {
         if (_run?.number == run) {
           _end(AttemptEnd.answered(outcome));
         }
-      case WorkerThrew(
-        :final run,
-        :final type,
-        :final message,
-        :final stackTrace,
-      ):
+      case WorkerThrew(:final run, :final type, :final message, :final stackTrace):
         if (_run?.number == run) {
           _end(
             AttemptThrew(
@@ -214,11 +193,7 @@ final class JobWorker {
 
   void _exited(Object? _) {
     if (_stopped.isCompleted) return;
-    _end(
-      AttemptCrashed(
-        _lastError ?? 'The worker isolate stopped during the attempt.',
-      ),
-    );
+    _end(AttemptCrashed(_lastError ?? 'The worker isolate stopped during the attempt.'));
     _isStopping = true;
     _replies.close();
     _errors.close();

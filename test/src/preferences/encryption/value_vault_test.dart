@@ -80,20 +80,17 @@ void main() {
     valueKeys = keys.named(ValueVault.keyName);
   });
 
-  test(
-    'the first cipher keeps a new key apart from the key of the database',
-    () async {
-      // Arrange
-      final vault = ValueVault(valueKeys);
+  test('the first cipher keeps a new key apart from the key of the database', () async {
+    // Arrange
+    final vault = ValueVault(valueKeys);
 
-      // Act
-      await vault.cipher();
+    // Act
+    await vault.cipher();
 
-      // Assert
-      expect(valueKeys.key, isNotNull);
-      expect(keys.key, isNull);
-    },
-  );
+    // Assert
+    expect(valueKeys.key, isNotNull);
+    expect(keys.key, isNull);
+  });
 
   test('the key is read once and the same cipher is given after', () async {
     // Arrange
@@ -138,12 +135,10 @@ void main() {
     // Arrange
     final key = DatabaseKey.generate();
     valueKeys.key = key;
-    final stored = ValueCipher(key)
-        .encrypt(key: const PreferenceKey('pin'), json: '"1234"');
+    final stored = ValueCipher(key).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
 
     // Act
-    final opened = await ValueVault(valueKeys)
-        .open({'pin': stored, 'theme': '"dark"'});
+    final opened = await ValueVault(valueKeys).open({'pin': stored, 'theme': '"dark"'});
 
     // Assert
     expect(opened.json, {'pin': '"1234"', 'theme': '"dark"'});
@@ -154,14 +149,10 @@ void main() {
 
   test('a lost key keeps the encrypted rows aside and makes no key', () async {
     // Arrange
-    final stored = ValueCipher(DatabaseKey.generate())
-        .encrypt(key: const PreferenceKey('pin'), json: '"1234"');
+    final stored = ValueCipher(DatabaseKey.generate()).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
 
     // Act
-    final opened = await ValueVault(
-      valueKeys,
-      delays: _noWait,
-    ).open({'pin': stored, 'theme': '"dark"'});
+    final opened = await ValueVault(valueKeys, delays: _noWait).open({'pin': stored, 'theme': '"dark"'});
 
     // Assert
     expect(opened.json, {'theme': '"dark"'});
@@ -175,14 +166,10 @@ void main() {
     // Arrange
     final key = DatabaseKey.generate();
     final flaky = _FlakyKeyStore(key: key, failures: 2);
-    final stored = ValueCipher(key)
-        .encrypt(key: const PreferenceKey('pin'), json: '"1234"');
+    final stored = ValueCipher(key).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
 
     // Act
-    final opened = await ValueVault(
-      flaky,
-      delays: _noWait,
-    ).open({'pin': stored});
+    final opened = await ValueVault(flaky, delays: _noWait).open({'pin': stored});
 
     // Assert
     expect(opened.json, {'pin': '"1234"'});
@@ -194,14 +181,10 @@ void main() {
     // Arrange
     final key = DatabaseKey.generate();
     final flaky = _FlakyKeyStore(key: key, absences: 1);
-    final stored = ValueCipher(key)
-        .encrypt(key: const PreferenceKey('pin'), json: '"1234"');
+    final stored = ValueCipher(key).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
 
     // Act
-    final opened = await ValueVault(
-      flaky,
-      delays: _noWait,
-    ).open({'pin': stored});
+    final opened = await ValueVault(flaky, delays: _noWait).open({'pin': stored});
 
     // Assert
     expect(opened.json, {'pin': '"1234"'});
@@ -212,14 +195,10 @@ void main() {
   test('a key store is read three times before an issue', () async {
     // Arrange
     final flaky = _FlakyKeyStore(key: DatabaseKey.generate(), failures: 9);
-    final stored = ValueCipher(DatabaseKey.generate())
-        .encrypt(key: const PreferenceKey('pin'), json: '"1234"');
+    final stored = ValueCipher(DatabaseKey.generate()).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
 
     // Act
-    final opened = await ValueVault(
-      flaky,
-      delays: _noWait,
-    ).open({'pin': stored});
+    final opened = await ValueVault(flaky, delays: _noWait).open({'pin': stored});
 
     // Assert
     expect(flaky.reads, 3);
@@ -230,8 +209,7 @@ void main() {
   test('the reads of the key are spaced by the delays given', () async {
     // Arrange
     final flaky = _FlakyKeyStore(key: DatabaseKey.generate(), failures: 9);
-    final stored = ValueCipher(DatabaseKey.generate())
-        .encrypt(key: const PreferenceKey('pin'), json: '"1234"');
+    final stored = ValueCipher(DatabaseKey.generate()).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
     final watch = Stopwatch()..start();
 
     // Act
@@ -241,24 +219,17 @@ void main() {
     ).open({'pin': stored});
 
     // Assert
-    expect(
-      watch.elapsed,
-      greaterThanOrEqualTo(const Duration(milliseconds: 60)),
-    );
+    expect(watch.elapsed, greaterThanOrEqualTo(const Duration(milliseconds: 60)));
     expect(ValueVault.retryDelays, hasLength(2));
   });
 
   test('a key store that refuses the key keeps the encrypted rows', () async {
     // Arrange
     valueKeys.refuses = true;
-    final stored = ValueCipher(DatabaseKey.generate())
-        .encrypt(key: const PreferenceKey('pin'), json: '"1234"');
+    final stored = ValueCipher(DatabaseKey.generate()).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
 
     // Act
-    final opened = await ValueVault(
-      valueKeys,
-      delays: _noWait,
-    ).open({'pin': stored});
+    final opened = await ValueVault(valueKeys, delays: _noWait).open({'pin': stored});
 
     // Assert
     expect(opened.json, isEmpty);
@@ -270,14 +241,11 @@ void main() {
     // Arrange
     final key = DatabaseKey.generate();
     valueKeys.key = key;
-    final good = ValueCipher(key)
-        .encrypt(key: const PreferenceKey('pin'), json: '"1234"');
-    final foreign = ValueCipher(DatabaseKey.generate())
-        .encrypt(key: const PreferenceKey('token'), json: '"abc"');
+    final good = ValueCipher(key).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
+    final foreign = ValueCipher(DatabaseKey.generate()).encrypt(key: const PreferenceKey('token'), json: '"abc"');
 
     // Act
-    final opened = await ValueVault(valueKeys)
-        .open({'pin': good, 'token': foreign});
+    final opened = await ValueVault(valueKeys).open({'pin': good, 'token': foreign});
 
     // Assert
     expect(opened.json, {'pin': '"1234"'});
@@ -289,8 +257,7 @@ void main() {
   test('a vault of the web encrypts nothing and reads no key', () async {
     // Arrange
     final vault = ValueVault(null);
-    final stored = ValueCipher(DatabaseKey.generate())
-        .encrypt(key: const PreferenceKey('pin'), json: '"1234"');
+    final stored = ValueCipher(DatabaseKey.generate()).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
 
     // Act
     final cipher = await vault.cipher();
@@ -305,14 +272,10 @@ void main() {
 
   test('an issue names the keys and never a value', () async {
     // Arrange
-    final stored = ValueCipher(DatabaseKey.generate())
-        .encrypt(key: const PreferenceKey('pin'), json: '"1234"');
+    final stored = ValueCipher(DatabaseKey.generate()).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
 
     // Act
-    final opened = await ValueVault(
-      valueKeys,
-      delays: _noWait,
-    ).open({'pin': stored});
+    final opened = await ValueVault(valueKeys, delays: _noWait).open({'pin': stored});
 
     // Assert
     expect(opened.issues.single.toString(), contains('pin'));

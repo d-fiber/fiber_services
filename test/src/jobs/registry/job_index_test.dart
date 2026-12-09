@@ -52,13 +52,10 @@ void main() {
 
   test('a kind stores its task and builds it back', () {
     // Arrange
-    final type = JobIndex(TestJobs.registry)
-        .typeOf(const ScriptedTask(label: 'a'))!;
+    final type = JobIndex(TestJobs.registry).typeOf(const ScriptedTask(label: 'a'))!;
 
     // Act
-    final params = type.encode(
-      const ScriptedTask(label: 'a', limit: Duration(seconds: 2)),
-    );
+    final params = type.encode(const ScriptedTask(label: 'a', limit: Duration(seconds: 2)));
     final task = type.decode(params) as ScriptedTask;
 
     // Assert

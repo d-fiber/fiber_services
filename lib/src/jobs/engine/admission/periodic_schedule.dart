@@ -98,6 +98,5 @@ final class PeriodicSchedule {
 
   /// Whether [row] is the job a periodic kind schedules: its kind is still
   /// periodic, and it holds the name of that kind.
-  bool _isScheduled(JobRow row) =>
-      index.named(row.name)?.every != null && row.key == JobKey(row.name.value);
+  bool _isScheduled(JobRow row) => index.named(row.name)?.every != null && row.key == JobKey(row.name.value);
 }

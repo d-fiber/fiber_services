@@ -47,12 +47,7 @@ final class WorkerRun implements AttemptRun {
 
   /// The run [number] of its worker, whose progress goes to `onProgress`,
   /// cancelled with `onCancel` and stopped with `onStop`.
-  WorkerRun({
-    required this.number,
-    required this._onProgress,
-    required this._onCancel,
-    required this._onStop,
-  });
+  WorkerRun({required this.number, required this._onProgress, required this._onCancel, required this._onStop});
 
   @override
   Future<AttemptEnd> get ended => _ended.future;

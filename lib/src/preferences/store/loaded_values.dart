@@ -54,9 +54,7 @@ final class LoadedValues {
   /// The values of [opened], decoded.
   factory LoadedValues(OpenedValues opened) {
     final json = <PreferenceKey, Object>{};
-    final unread = <PreferenceKey>{
-      for (final key in opened.unread) PreferenceKey(key),
-    };
+    final unread = <PreferenceKey>{for (final key in opened.unread) PreferenceKey(key)};
     for (final row in opened.json.entries) {
       final decoded = _decode(row.value);
       if (decoded == null) {
@@ -72,11 +70,7 @@ final class LoadedValues {
     );
   }
 
-  LoadedValues._({
-    required this._json,
-    required this._encrypted,
-    required this._unread,
-  });
+  LoadedValues._({required this._json, required this._encrypted, required this._unread});
 
   /// The keys kept now.
   Set<PreferenceKey> get keys => Set.unmodifiable(_json.keys);
@@ -88,8 +82,7 @@ final class LoadedValues {
   bool contains(PreferenceKey key) => _json.containsKey(key);
 
   /// Whether the storage keeps a row under [key], read or not.
-  bool hasRow(PreferenceKey key) =>
-      _json.containsKey(key) || _unread.contains(key);
+  bool hasRow(PreferenceKey key) => _json.containsKey(key) || _unread.contains(key);
 
   /// The decoded JSON kept under [key], `null` when none is.
   ///
@@ -104,11 +97,7 @@ final class LoadedValues {
   ///
   /// [decoded], when given, is what decoding [json] gives, which is then
   /// held without decoding [json] again.
-  void hold({
-    required PreferenceKey key,
-    required String json,
-    Object? decoded,
-  }) {
+  void hold({required PreferenceKey key, required String json, Object? decoded}) {
     _unread.remove(key);
     if (decoded ?? _decode(json) case final value?) {
       _json[key] = value;

@@ -103,18 +103,11 @@ final class JobEngine {
   /// An engine of [store], running the kinds of [index] with [options],
   /// reading the time, the requirements and the randomness of the retry waits
   /// from [environment].
-  JobEngine({
-    required this.store,
-    required this.index,
-    required this.options,
-    required JobsEnvironment environment,
-  }) : clock = environment.clock,
-       _hosts = AttemptHosts(registry: index.registry, options: options) {
+  JobEngine({required this.store, required this.index, required this.options, required JobsEnvironment environment})
+    : clock = environment.clock,
+      _hosts = AttemptHosts(registry: index.registry, options: options) {
     _picks = PickScheduler(onPick: _pick, isWorking: () => _running.count > 0);
-    _watch = RequirementWatch(
-      source: environment.requirements,
-      onChange: _picks.schedule,
-    );
+    _watch = RequirementWatch(source: environment.requirements, onChange: _picks.schedule);
     _wake = WakeTimer(clock: clock, onWake: _picks.schedule);
     _transitions = JobTransitions(store: store, watch: _watch);
     _admission = JobAdmission(
@@ -125,17 +118,8 @@ final class JobEngine {
       defaultRetry: options.retry,
       clock: clock,
     );
-    _periodic = PeriodicSchedule(
-      index: index,
-      store: store,
-      admission: _admission,
-      transitions: _transitions,
-    );
-    _recorder = AttemptRecorder(
-      store: store,
-      transitions: _transitions,
-      random: environment.random,
-    );
+    _periodic = PeriodicSchedule(index: index, store: store, admission: _admission, transitions: _transitions);
+    _recorder = AttemptRecorder(store: store, transitions: _transitions, random: environment.random);
     _starter = AttemptStarter(
       index: index,
       store: store,
@@ -172,16 +156,9 @@ final class JobEngine {
     final index = JobIndex(registry);
     final JobsDao dao;
     try {
-      dao = await JobsDao.open(
-        database: environment.database,
-        keys: environment.keys,
-      );
+      dao = await JobsDao.open(database: environment.database, keys: environment.keys);
     } on Object catch (failure, stackTrace) {
-      throw JobsException.of(
-        failure: failure,
-        stackTrace: stackTrace,
-        action: 'be opened',
-      );
+      throw JobsException.of(failure: failure, stackTrace: stackTrace, action: 'be opened');
     }
     final engine = JobEngine(
       store: JobStore(dao: dao, feed: JobsFeed()),
@@ -194,11 +171,7 @@ final class JobEngine {
     } on Object catch (failure, stackTrace) {
       await engine.dispose();
       dao.close();
-      throw JobsException.of(
-        failure: failure,
-        stackTrace: stackTrace,
-        action: 'be started',
-      );
+      throw JobsException.of(failure: failure, stackTrace: stackTrace, action: 'be started');
     }
     return engine;
   }
@@ -273,9 +246,7 @@ final class JobEngine {
     switch (row.state) {
       case JobState.queued:
         final now = clock.now();
-        store.dao.transaction(
-          () => _transitions.end(row: row, state: JobState.cancelled, now: now),
-        );
+        store.dao.transaction(() => _transitions.end(row: row, state: JobState.cancelled, now: now));
         _picks.schedule();
         return true;
       case JobState.running:
@@ -331,12 +302,7 @@ final class JobEngine {
       tryWrite(
         action: 'put back a running job',
         write: () {
-          store.putBack(
-            id: running.row.id,
-            attempt: running.attempt,
-            attempts: running.number - 1,
-            now: now,
-          );
+          store.putBack(id: running.row.id, attempt: running.attempt, attempts: running.number - 1, now: now);
         },
       );
     }
@@ -371,9 +337,7 @@ final class JobEngine {
     final free = options.concurrency - _running.count;
     if (free <= 0) return;
     final now = clock.now();
-    final started = store.dao.transaction(
-      () => _writeStarts(free: free, now: now),
-    );
+    final started = store.dao.transaction(() => _writeStarts(free: free, now: now));
     for (final running in started) {
       _launch(running: running, startedAt: now);
     }
@@ -383,14 +347,9 @@ final class JobEngine {
   /// background ones once every worker is busy, and answers them.
   List<RunningJob> _writeStarts({required int free, required DateTime now}) {
     var workerRoom = _hosts.background.room;
-    final window =
-        free + _running.abandonedCount + (workerRoom > 0 ? 0 : _blockedWindow);
+    final window = free + _running.abandonedCount + (workerRoom > 0 ? 0 : _blockedWindow);
     final started = <RunningJob>[];
-    final ready = store.dao.ready(
-      now: now,
-      unmetMask: _watch.unmetMask,
-      limit: window,
-    );
+    final ready = store.dao.ready(now: now, unmetMask: _watch.unmetMask, limit: window);
     for (final id in ready) {
       if (started.length == free) break;
       if (_running.isAbandoned(id)) continue;
@@ -415,8 +374,7 @@ final class JobEngine {
     _running.add(running);
     running.run = running.host.launch(
       order: running.order,
-      onProgress: (progress) =>
-          _progress.add(attempt: running, progress: progress),
+      onProgress: (progress) => _progress.add(attempt: running, progress: progress),
     );
     if (running.order.task.timeout ?? options.timeout case final timeout?) {
       running.timeout = clock.schedule(
@@ -428,20 +386,13 @@ final class JobEngine {
     unawaited(_follow(running: running, startedAt: startedAt));
   }
 
-  Future<void> _follow({
-    required RunningJob running,
-    required DateTime startedAt,
-  }) async {
+  Future<void> _follow({required RunningJob running, required DateTime startedAt}) async {
     final end = await running.run.ended;
     _ended(running: running, end: end, startedAt: startedAt);
     running.markEnded();
   }
 
-  void _ended({
-    required RunningJob running,
-    required AttemptEnd end,
-    required DateTime startedAt,
-  }) {
+  void _ended({required RunningJob running, required AttemptEnd end, required DateTime startedAt}) {
     if (_isDisposed) return;
     if (_running.release(running)) {
       _picks.scheduleAfterWork();
@@ -467,22 +418,13 @@ final class JobEngine {
 
   /// Writes what [end] means for the job of [running], whose attempt
   /// started at [startedAt], now when it is `null`, then picks again.
-  void _record({
-    required RunningJob running,
-    required AttemptEnd end,
-    required DateTime? startedAt,
-  }) {
+  void _record({required RunningJob running, required AttemptEnd end, required DateTime? startedAt}) {
     final now = clock.now();
     tryWrite(
       action: 'record an attempt',
       write: () {
         store.dao.transaction(
-          () => _recorder.record(
-            running: running,
-            end: end,
-            now: now,
-            startedAt: startedAt ?? now,
-          ),
+          () => _recorder.record(running: running, end: end, now: now, startedAt: startedAt ?? now),
         );
       },
     );

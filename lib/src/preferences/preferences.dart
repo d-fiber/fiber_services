@@ -69,9 +69,7 @@ abstract final class Preferences {
     @visibleForTesting DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
     @visibleForTesting bool encryptsValues = !kIsWeb,
   }) => PreferencesStore.load(
-    open: () async =>
-        storage ??
-        await DatabasePreferencesStorage.open(database: database, keys: keys),
+    open: () async => storage ?? await DatabasePreferencesStorage.open(database: database, keys: keys),
     vault: ValueVault(encryptsValues ? keys.named(ValueVault.keyName) : null),
   );
 

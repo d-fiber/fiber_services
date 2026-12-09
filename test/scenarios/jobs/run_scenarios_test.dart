@@ -61,17 +61,11 @@ void main() {
   test('the context of an attempt gives the id and the attempt', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(
-      label: 'a',
-      script: (context) async => const JobOutcome.retry(Duration.zero),
-    );
+    Scripts.on(label: 'a', script: (context) async => const JobOutcome.retry(Duration.zero));
 
     // Act
     final id = await Jobs.enqueue(
-      task: const ScriptedTask(
-        label: 'a',
-        retry: RetryPolicy.exponential(attempts: 2),
-      ),
+      task: const ScriptedTask(label: 'a', retry: RetryPolicy.exponential(attempts: 2)),
     );
     await Jobs.idle;
     await Jobs.idle;
@@ -84,10 +78,7 @@ void main() {
   test('a job that answers fail ends failed with its reason', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(
-      label: 'a',
-      script: (context) async => const JobOutcome.fail('Refused.'),
-    );
+    Scripts.on(label: 'a', script: (context) async => const JobOutcome.fail('Refused.'));
 
     // Act
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
@@ -97,101 +88,72 @@ void main() {
     final job = Jobs.byId(id).value!;
     expect(job.state, JobState.failed);
     expect(job.attempts, 1);
-    expect(
-      job.error,
-      const JobError(kind: JobErrorKind.failed, message: 'Refused.'),
-    );
+    expect(job.error, const JobError(kind: JobErrorKind.failed, message: 'Refused.'));
     expect(Jobs.failed.value.single.id, id);
   });
 
-  test(
-    'a job that throws is tried again after the wait of its policy',
-    () async {
-      // Arrange
-      final bed = await JobsBed.start();
-      Scripts.on(
+  test('a job that throws is tried again after the wait of its policy', () async {
+    // Arrange
+    final bed = await JobsBed.start();
+    Scripts.on(label: 'a', script: (context) async => throw const FormatException('Bad.'));
+
+    // Act
+    final id = await Jobs.enqueue(
+      task: const ScriptedTask(
         label: 'a',
-        script: (context) async => throw const FormatException('Bad.'),
-      );
+        retry: RetryPolicy.exponential(first: Duration(seconds: 10), attempts: 3),
+      ),
+    );
+    await Jobs.idle;
 
-      // Act
-      final id = await Jobs.enqueue(
-        task: const ScriptedTask(
-          label: 'a',
-          retry: RetryPolicy.exponential(
-            first: Duration(seconds: 10),
-            attempts: 3,
-          ),
-        ),
-      );
-      await Jobs.idle;
+    // Assert
+    final job = Jobs.byId(id).value!;
+    expect(job.state, JobState.queued);
+    expect(job.attempts, 1);
+    expect(job.error?.kind, JobErrorKind.thrown);
+    expect(job.error?.type, 'FormatException');
+    expect(job.error?.message, 'FormatException: Bad.');
+    final wait = job.nextRunAt.difference(bed.clock.now());
+    expect(wait, greaterThanOrEqualTo(const Duration(seconds: 8)));
+    expect(wait, lessThanOrEqualTo(const Duration(seconds: 10)));
+  });
 
-      // Assert
+  test('the waits double after each failed attempt, with their jitter', () async {
+    // Arrange
+    final bed = await JobsBed.start();
+    Scripts.on(label: 'a', script: (context) async => throw StateError('Down.'));
+    final waits = <Duration>[];
+    final id = await Jobs.enqueue(
+      task: const ScriptedTask(
+        label: 'a',
+        retry: RetryPolicy.exponential(first: Duration(seconds: 1), max: Duration(seconds: 6), attempts: 6),
+      ),
+    );
+    await Jobs.idle;
+
+    // Act
+    for (var attempt = 1; attempt < 6; attempt++) {
       final job = Jobs.byId(id).value!;
-      expect(job.state, JobState.queued);
-      expect(job.attempts, 1);
-      expect(job.error?.kind, JobErrorKind.thrown);
-      expect(job.error?.type, 'FormatException');
-      expect(job.error?.message, 'FormatException: Bad.');
       final wait = job.nextRunAt.difference(bed.clock.now());
-      expect(wait, greaterThanOrEqualTo(const Duration(seconds: 8)));
-      expect(wait, lessThanOrEqualTo(const Duration(seconds: 10)));
-    },
-  );
+      waits.add(wait);
+      await bed.advance(wait);
+    }
 
-  test(
-    'the waits double after each failed attempt, with their jitter',
-    () async {
-      // Arrange
-      final bed = await JobsBed.start();
-      Scripts.on(
-        label: 'a',
-        script: (context) async => throw StateError('Down.'),
-      );
-      final waits = <Duration>[];
-      final id = await Jobs.enqueue(
-        task: const ScriptedTask(
-          label: 'a',
-          retry: RetryPolicy.exponential(
-            first: Duration(seconds: 1),
-            max: Duration(seconds: 6),
-            attempts: 6,
-          ),
-        ),
-      );
-      await Jobs.idle;
-
-      // Act
-      for (var attempt = 1; attempt < 6; attempt++) {
-        final job = Jobs.byId(id).value!;
-        final wait = job.nextRunAt.difference(bed.clock.now());
-        waits.add(wait);
-        await bed.advance(wait);
-      }
-
-      // Assert
-      final bases = [1, 2, 4, 6, 6];
-      for (var index = 0; index < waits.length; index++) {
-        final base = Duration(seconds: bases[index]);
-        expect(waits[index], lessThanOrEqualTo(base), reason: 'wait $index');
-        expect(
-          waits[index],
-          greaterThanOrEqualTo(base * (1 - RetryPolicy.jitter)),
-          reason: 'wait $index',
-        );
-      }
-      expect(Jobs.byId(id).value?.state, JobState.failed);
-      expect(Jobs.attempts(id).value, hasLength(6));
-    },
-  );
+    // Assert
+    final bases = [1, 2, 4, 6, 6];
+    for (var index = 0; index < waits.length; index++) {
+      final base = Duration(seconds: bases[index]);
+      expect(waits[index], lessThanOrEqualTo(base), reason: 'wait $index');
+      expect(waits[index], greaterThanOrEqualTo(base * (1 - RetryPolicy.jitter)), reason: 'wait $index');
+    }
+    expect(Jobs.byId(id).value?.state, JobState.failed);
+    expect(Jobs.attempts(id).value, hasLength(6));
+  });
 
   test('a job does not run again before its wait is over', () async {
     // Arrange
     final bed = await JobsBed.start();
-    Scripts.on(
-      label: 'a',
-      script: (context) async => throw StateError('Down.'),
-    );
+    Scripts.on(label: 'a', script: (context) async => throw StateError('Down.'));
     final id = await Jobs.enqueue(
       task: const ScriptedTask(
         label: 'a',
@@ -214,9 +176,7 @@ void main() {
     Scripts.on(
       label: 'a',
       script: (context) async {
-        return context.attempt == 1
-            ? const JobOutcome.retry(Duration(seconds: 42))
-            : const JobOutcome.done();
+        return context.attempt == 1 ? const JobOutcome.retry(Duration(seconds: 42)) : const JobOutcome.done();
       },
     );
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
@@ -256,43 +216,31 @@ void main() {
     expect(wait, greaterThanOrEqualTo(const Duration(seconds: 48)));
   });
 
-  test(
-    'a job that always asks to retry fails once its attempts are used',
-    () async {
-      // Arrange
-      final bed = await JobsBed.start();
-      Scripts.on(
-        label: 'a',
-        script: (context) async => const JobOutcome.retry(Duration.zero),
-      );
+  test('a job that always asks to retry fails once its attempts are used', () async {
+    // Arrange
+    final bed = await JobsBed.start();
+    Scripts.on(label: 'a', script: (context) async => const JobOutcome.retry(Duration.zero));
 
-      // Act
-      final id = await Jobs.enqueue(
-        task: const ScriptedTask(
-          label: 'a',
-          retry: RetryPolicy.exponential(attempts: 3),
-        ),
-      );
-      for (var round = 0; round < 5; round++) {
-        await bed.advance(Duration.zero);
-      }
+    // Act
+    final id = await Jobs.enqueue(
+      task: const ScriptedTask(label: 'a', retry: RetryPolicy.exponential(attempts: 3)),
+    );
+    for (var round = 0; round < 5; round++) {
+      await bed.advance(Duration.zero);
+    }
 
-      // Assert
-      final job = Jobs.byId(id).value!;
-      expect(job.state, JobState.failed);
-      expect(job.attempts, 3);
-      expect(job.error?.kind, JobErrorKind.retried);
-      expect(Scripts.started, hasLength(3));
-    },
-  );
+    // Assert
+    final job = Jobs.byId(id).value!;
+    expect(job.state, JobState.failed);
+    expect(job.attempts, 3);
+    expect(job.error?.kind, JobErrorKind.retried);
+    expect(Scripts.started, hasLength(3));
+  });
 
   test('a job with RetryPolicy.none fails at its first error', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(
-      label: 'a',
-      script: (context) async => throw StateError('Down.'),
-    );
+    Scripts.on(label: 'a', script: (context) async => throw StateError('Down.'));
 
     // Act
     final id = await Jobs.enqueue(
@@ -305,24 +253,16 @@ void main() {
     expect(Jobs.byId(id).value?.maxAttempts, 1);
   });
 
-  test(
-    'the options give their retry policy to a job enqueued without one',
-    () async {
-      // Arrange
-      await JobsBed.start(
-        options: const JobsOptions(
-          retry: RetryPolicy.exponential(attempts: 4),
-          timeout: null,
-        ),
-      );
+  test('the options give their retry policy to a job enqueued without one', () async {
+    // Arrange
+    await JobsBed.start(options: const JobsOptions(retry: RetryPolicy.exponential(attempts: 4), timeout: null));
 
-      // Act
-      final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
+    // Act
+    final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
 
-      // Assert
-      expect(Jobs.byId(id).value?.maxAttempts, 4);
-    },
-  );
+    // Assert
+    expect(Jobs.byId(id).value?.maxAttempts, 4);
+  });
 
   test('a task keeps every type of field through the database', () async {
     // Arrange
@@ -434,13 +374,7 @@ void main() {
     // Assert
     await expectLater(
       enqueue,
-      throwsA(
-        isA<JobsException>().having(
-          (failure) => failure.code,
-          'code',
-          JobsErrorCode.unknownJob,
-        ),
-      ),
+      throwsA(isA<JobsException>().having((failure) => failure.code, 'code', JobsErrorCode.unknownJob)),
     );
   });
 
@@ -450,10 +384,7 @@ void main() {
     const policies = [
       RetryPolicy.exponential(attempts: 0),
       RetryPolicy.exponential(first: Duration.zero),
-      RetryPolicy.exponential(
-        first: Duration(minutes: 2),
-        max: Duration(minutes: 1),
-      ),
+      RetryPolicy.exponential(first: Duration(minutes: 2), max: Duration(minutes: 1)),
     ];
 
     // Act
@@ -528,9 +459,7 @@ void main() {
 
   test('an attempt longer than its timeout counts as timed out', () async {
     // Arrange
-    final bed = await JobsBed.start(
-      options: const JobsOptions(timeout: Duration(seconds: 30)),
-    );
+    final bed = await JobsBed.start(options: const JobsOptions(timeout: Duration(seconds: 30)));
     final gate = Completer<JobOutcome>();
     Scripts.on(label: 'a', script: (context) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
@@ -552,16 +481,12 @@ void main() {
 
   test('a timed out task still running blocks its next attempt', () async {
     // Arrange
-    final bed = await JobsBed.start(
-      options: const JobsOptions(timeout: Duration(seconds: 30)),
-    );
+    final bed = await JobsBed.start(options: const JobsOptions(timeout: Duration(seconds: 30)));
     final gate = Completer<JobOutcome>();
     Scripts.on(
       label: 'a',
       script: (context) {
-        return context.attempt == 1
-            ? gate.future
-            : Future.value(const JobOutcome.done());
+        return context.attempt == 1 ? gate.future : Future.value(const JobOutcome.done());
       },
     );
     final id = await Jobs.enqueue(
@@ -593,9 +518,7 @@ void main() {
 
   test('the timeout of a task wins over the one of the options', () async {
     // Arrange
-    final bed = await JobsBed.start(
-      options: const JobsOptions(timeout: Duration(hours: 1)),
-    );
+    final bed = await JobsBed.start(options: const JobsOptions(timeout: Duration(hours: 1)));
     final gate = Completer<JobOutcome>();
     Scripts.on(label: 'a', script: (context) => gate.future);
     final id = await Jobs.enqueue(
@@ -615,9 +538,7 @@ void main() {
 
   test('an attempt that ends in time cancels its timeout timer', () async {
     // Arrange
-    final bed = await JobsBed.start(
-      options: const JobsOptions(timeout: Duration(seconds: 30)),
-    );
+    final bed = await JobsBed.start(options: const JobsOptions(timeout: Duration(seconds: 30)));
 
     // Act
     await Jobs.enqueue(task: const ScriptedTask(label: 'a'));

@@ -45,30 +45,17 @@ FakeMessenger _native() => FakeMessenger()
   ..answer(
     channel: 'IdentityHostApi.read',
     value: IdentityMessage(
-      app: AppMessage(
-        name: 'Demo',
-        packageName: 'dev.caleb.demo',
-        version: '1.0.0',
-        buildNumber: '1',
-      ),
+      app: AppMessage(name: 'Demo', packageName: 'dev.caleb.demo', version: '1.0.0', buildNumber: '1'),
       hardware: HardwareMessage(osName: 'Android', osVersion: '14'),
     ),
     codec: IdentityHostApi.pigeonChannelCodec,
   )
   ..answer(
     channel: 'BatteryHostApi.read',
-    value: BatteryMessage(
-      level: 100,
-      state: BatteryStateMessage.full,
-      isPowerSaving: false,
-    ),
+    value: BatteryMessage(level: 100, state: BatteryStateMessage.full, isPowerSaving: false),
     codec: BatteryHostApi.pigeonChannelCodec,
   )
-  ..answer(
-    channel: 'BatteryHostApi.listen',
-    value: null,
-    codec: BatteryHostApi.pigeonChannelCodec,
-  );
+  ..answer(channel: 'BatteryHostApi.listen', value: null, codec: BatteryHostApi.pigeonChannelCodec);
 
 void _noop() {}
 
@@ -110,11 +97,7 @@ void main() {
       await messenger.deliver(
         channel: 'BatteryFlutterApi.changed',
         message: <Object?>[
-          BatteryMessage(
-            level: step % 100,
-            state: BatteryStateMessage.discharging,
-            isPowerSaving: false,
-          ),
+          BatteryMessage(level: step % 100, state: BatteryStateMessage.discharging, isPowerSaving: false),
         ],
         codec: BatteryFlutterApi.pigeonChannelCodec,
       );
@@ -152,9 +135,7 @@ void main() {
     final daemon = Daemon.withSource(source: source);
     var calls = 0;
     for (var step = 0; step < 10000; step++) {
-      daemon
-          .watch(topics: {DaemonTopic.battery}, onChange: () => calls++)
-          .cancel();
+      daemon.watch(topics: {DaemonTopic.battery}, onChange: () => calls++).cancel();
     }
     daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop);
     await pumpEventQueue();

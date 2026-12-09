@@ -52,21 +52,12 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 ///
 /// An app does not build one itself. For a type no `OrNull` preference
 /// covers, `PreferenceObjectOrNull` takes its `toJson` and `fromJson`.
-abstract base class PreferenceNullable<T extends Object>
-    extends Preference<T?> {
+abstract base class PreferenceNullable<T extends Object> extends Preference<T?> {
   /// The preference kept under [key], `null` while nothing is, its value
   /// turned into JSON by [codec], and kept encrypted when [encrypted] is
   /// `true`.
-  PreferenceNullable({
-    required String key,
-    required PreferenceCodec<T> codec,
-    required bool encrypted,
-  }) : super(
-         key: key,
-         defaultValue: null,
-         codec: NullablePreferenceCodec(codec),
-         encrypted: encrypted,
-       );
+  PreferenceNullable({required String key, required PreferenceCodec<T> codec, required bool encrypted})
+    : super(key: key, defaultValue: null, codec: NullablePreferenceCodec(codec), encrypted: encrypted);
 
   /// Whether a value is there.
   bool get hasValue => value != null;

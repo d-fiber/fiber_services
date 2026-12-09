@@ -50,29 +50,13 @@ final class PreferenceInt extends PreferenceNumber<int> {
   ///
   /// Throws a [PreferenceInvalidBoundsError] when [min] is greater than
   /// [max], or [defaultValue] is out of them.
-  PreferenceInt({
-    required String key,
-    int defaultValue = 0,
-    int? min,
-    int? max,
-    bool encrypted = false,
-  }) : super(
-         key: key,
-         defaultValue: defaultValue,
-         min: min,
-         max: max,
-         codec: _codec,
-         encrypted: encrypted,
-       );
+  PreferenceInt({required String key, int defaultValue = 0, int? min, int? max, bool encrypted = false})
+    : super(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec, encrypted: encrypted);
 
   /// [value] kept between `min` and `max`.
   ///
   /// Throws a [PreferenceIntPrecisionError] on the web when it is beyond
   /// what a browser keeps exactly.
   @override
-  int normalize(int value) => webSafeInt(
-    key: key,
-    value: super.normalize(value),
-    isEncrypted: isEncrypted,
-  );
+  int normalize(int value) => webSafeInt(key: key, value: super.normalize(value), isEncrypted: isEncrypted);
 }

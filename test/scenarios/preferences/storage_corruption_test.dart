@@ -49,11 +49,7 @@ import 'package:pointycastle/stream/chacha7539.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 /// [json] encrypted as 1.0.0 wrote it, without padding.
-String _encryptUnpadded({
-  required DatabaseKey secret,
-  required String key,
-  required String json,
-}) {
+String _encryptUnpadded({required DatabaseKey secret, required String key, required String json}) {
   final nonce = Uint8List(12)..[0] = 7;
   final engine = ChaCha20Poly1305(ChaCha7539Engine(), Poly1305())
     ..init(
@@ -131,21 +127,18 @@ void main() {
       expect(storage.values, isEmpty);
     });
 
-    test(
-      'a set of the default value replaces a row that is not JSON',
-      () async {
-        // Arrange
-        storage = MemoryPreferencesStorage({'count': 'NaN-ish'});
-        await start();
-        final count = PreferenceInt(key: 'count', defaultValue: 4);
+    test('a set of the default value replaces a row that is not JSON', () async {
+      // Arrange
+      storage = MemoryPreferencesStorage({'count': 'NaN-ish'});
+      await start();
+      final count = PreferenceInt(key: 'count', defaultValue: 4);
 
-        // Act
-        await count.set(4);
+      // Act
+      await count.set(4);
 
-        // Assert
-        expect(storage.values, {'count': '4'});
-      },
-    );
+      // Assert
+      expect(storage.values, {'count': '4'});
+    });
 
     test('a set of the value read replaces a value of another type', () async {
       // Arrange
@@ -162,21 +155,18 @@ void main() {
       expect(flag.value, isFalse);
     });
 
-    test(
-      'a set of the bound read replaces a value kept out of the bounds',
-      () async {
-        // Arrange
-        storage = MemoryPreferencesStorage({'level': '50'});
-        await start();
-        final level = PreferenceInt(key: 'level', max: 10);
+    test('a set of the bound read replaces a value kept out of the bounds', () async {
+      // Arrange
+      storage = MemoryPreferencesStorage({'level': '50'});
+      await start();
+      final level = PreferenceInt(key: 'level', max: 10);
 
-        // Act
-        await level.set(10);
+      // Act
+      await level.set(10);
 
-        // Assert
-        expect(storage.values, {'level': '10'});
-      },
-    );
+      // Assert
+      expect(storage.values, {'level': '10'});
+    });
 
     test('a JSON null row is deleted by a reset', () async {
       // Arrange
@@ -192,10 +182,7 @@ void main() {
 
     test('a JSON nested a million times deep loads without failing', () async {
       // Arrange
-      storage = MemoryPreferencesStorage({
-        'deep': '${'[' * 1000000}${']' * 1000000}',
-        'count': '3',
-      });
+      storage = MemoryPreferencesStorage({'deep': '${'[' * 1000000}${']' * 1000000}', 'count': '3'});
 
       // Act
       await start();
@@ -216,10 +203,7 @@ void main() {
       await pin.set('1234');
       final stored = storage.values['token']!;
       await Preferences.dispose();
-      storage = MemoryPreferencesStorage({
-        ...storage.values,
-        'token': stored.substring(0, stored.length - 5),
-      });
+      storage = MemoryPreferencesStorage({...storage.values, 'token': stored.substring(0, stored.length - 5)});
 
       // Act
       await start();
@@ -243,10 +227,7 @@ void main() {
       test('${damaged.key} is reported or ignored, never thrown', () async {
         // Arrange
         valueKeys.key = DatabaseKey.generate();
-        storage = MemoryPreferencesStorage({
-          'token': damaged.value,
-          'other': '1',
-        });
+        storage = MemoryPreferencesStorage({'token': damaged.value, 'other': '1'});
 
         // Act
         await start();
@@ -266,9 +247,7 @@ void main() {
       final token = PreferenceString(key: 'token', encrypted: true);
       await token.set('secret');
       final stored = storage.values['token']!;
-      final length = base64Url
-          .decode(stored.substring(ValueCipher.prefix.length))
-          .length;
+      final length = base64Url.decode(stored.substring(ValueCipher.prefix.length)).length;
       final cipher = ValueCipher(valueKeys.key!);
 
       // Act
@@ -323,47 +302,41 @@ void main() {
       expect(name.value, 'Ada');
     });
 
-    test(
-      'a value kept while the key store refuses is deleted by a reset',
-      () async {
-        // Arrange
-        await start();
-        final token = PreferenceString(key: 'token', encrypted: true);
-        await token.set('secret');
-        await Preferences.dispose();
-        valueKeys.refuses = true;
-        await start();
+    test('a value kept while the key store refuses is deleted by a reset', () async {
+      // Arrange
+      await start();
+      final token = PreferenceString(key: 'token', encrypted: true);
+      await token.set('secret');
+      await Preferences.dispose();
+      valueKeys.refuses = true;
+      await start();
 
-        // Act
-        final saved = await token.reset();
-        valueKeys.refuses = false;
-        await restart();
+      // Act
+      final saved = await token.reset();
+      valueKeys.refuses = false;
+      await restart();
 
-        // Assert
-        expect(saved, isTrue);
-        expect(token.value, '');
-        expect(storage.values, isEmpty);
-      },
-    );
+      // Assert
+      expect(saved, isTrue);
+      expect(token.value, '');
+      expect(storage.values, isEmpty);
+    });
 
-    test(
-      'values kept while the key store refuses are deleted by a clear',
-      () async {
-        // Arrange
-        await start();
-        await PreferenceString(key: 'token', encrypted: true).set('secret');
-        await Preferences.dispose();
-        valueKeys.refuses = true;
-        await start();
+    test('values kept while the key store refuses are deleted by a clear', () async {
+      // Arrange
+      await start();
+      await PreferenceString(key: 'token', encrypted: true).set('secret');
+      await Preferences.dispose();
+      valueKeys.refuses = true;
+      await start();
 
-        // Act
-        final cleared = await Preferences.store.clear();
+      // Act
+      final cleared = await Preferences.store.clear();
 
-        // Assert
-        expect(cleared, isTrue);
-        expect(storage.values, isEmpty);
-      },
-    );
+      // Assert
+      expect(cleared, isTrue);
+      expect(storage.values, isEmpty);
+    });
 
     test('a value kept while the key store refuses is replaced by a set once '
         'the key store gives the key', () async {
@@ -385,30 +358,27 @@ void main() {
       expect(token.value, 'new');
     });
 
-    test(
-      'every issue tells its message without throwing, whatever its keys',
-      () {
-        // Arrange
-        final strange = {
-          const PreferenceKey(''),
-          const PreferenceKey('\u0000'),
-          const PreferenceKey('\uD800'),
-          PreferenceKey('k' * 10000),
-        };
-        final issues = <PreferenceEncryptionIssue>[
-          PreferenceValueKeyLost(strange),
-          PreferenceValueKeyUnavailable(keys: strange, cause: Object()),
-          PreferenceValueKeyUnavailable(keys: const {}, cause: _Throwing()),
-          PreferenceValueRejected(PreferenceKey(String.fromCharCode(0x202E))),
-        ];
+    test('every issue tells its message without throwing, whatever its keys', () {
+      // Arrange
+      final strange = {
+        const PreferenceKey(''),
+        const PreferenceKey('\u0000'),
+        const PreferenceKey('\uD800'),
+        PreferenceKey('k' * 10000),
+      };
+      final issues = <PreferenceEncryptionIssue>[
+        PreferenceValueKeyLost(strange),
+        PreferenceValueKeyUnavailable(keys: strange, cause: Object()),
+        PreferenceValueKeyUnavailable(keys: const {}, cause: _Throwing()),
+        PreferenceValueRejected(PreferenceKey(String.fromCharCode(0x202E))),
+      ];
 
-        // Act
-        final texts = [for (final issue in issues) issue.toString()];
+      // Act
+      final texts = [for (final issue in issues) issue.toString()];
 
-        // Assert
-        expect(texts, everyElement(isNotEmpty));
-      },
-    );
+      // Assert
+      expect(texts, everyElement(isNotEmpty));
+    });
   });
 
   group('the cipher', () {
@@ -417,10 +387,7 @@ void main() {
       final cipher = ValueCipher(DatabaseKey.generate());
 
       // Act
-      final texts = {
-        for (var i = 0; i < 1000; i++)
-          cipher.encrypt(key: const PreferenceKey('flag'), json: 'true'),
-      };
+      final texts = {for (var i = 0; i < 1000; i++) cipher.encrypt(key: const PreferenceKey('flag'), json: 'true')};
 
       // Assert
       expect(texts, hasLength(1000));
@@ -444,10 +411,7 @@ void main() {
 
       // Act
       final short = cipher.encrypt(key: const PreferenceKey('p'), json: '1234');
-      final long = cipher.encrypt(
-        key: const PreferenceKey('p'),
-        json: '12345678',
-      );
+      final long = cipher.encrypt(key: const PreferenceKey('p'), json: '12345678');
 
       // Assert
       expect(short.length, long.length);
@@ -472,17 +436,10 @@ void main() {
       // Arrange
       final secret = DatabaseKey.generate();
       final cipher = ValueCipher(secret);
-      final unpadded = _encryptUnpadded(
-        secret: secret,
-        key: 'k',
-        json: '"Ada"',
-      );
+      final unpadded = _encryptUnpadded(secret: secret, key: 'k', json: '"Ada"');
 
       // Act
-      final opened = cipher.decrypt(
-        key: const PreferenceKey('k'),
-        stored: unpadded,
-      );
+      final opened = cipher.decrypt(key: const PreferenceKey('k'), stored: unpadded);
 
       // Assert
       expect(opened, '"Ada"');
@@ -512,11 +469,7 @@ void main() {
         'they are', () async {
       // Arrange
       final database = sqlite3.openInMemory();
-      final lease = await Database.open(
-        module: const _KeepOpenModule(),
-        database: database,
-        keys: MemoryKeyStore(),
-      );
+      final lease = await Database.open(module: const _KeepOpenModule(), database: database, keys: MemoryKeyStore());
       addTearDown(lease.release);
       await Preferences.initialize(database: database, keys: keys);
       final strange = [
@@ -542,41 +495,35 @@ void main() {
       );
     });
 
-    test(
-      'a write after the database was closed underneath returns false',
-      () async {
-        // Arrange
-        final database = sqlite3.openInMemory();
-        await Preferences.initialize(database: database, keys: keys);
-        final count = PreferenceInt(key: 'count');
-        await count.set(1);
-        database.close();
+    test('a write after the database was closed underneath returns false', () async {
+      // Arrange
+      final database = sqlite3.openInMemory();
+      await Preferences.initialize(database: database, keys: keys);
+      final count = PreferenceInt(key: 'count');
+      await count.set(1);
+      database.close();
 
-        // Act
-        final saved = await count.set(2);
+      // Act
+      final saved = await count.set(2);
 
-        // Assert
-        expect(saved, isFalse);
-        expect(count.value, 1);
-      },
-    );
+      // Assert
+      expect(saved, isFalse);
+      expect(count.value, 1);
+    });
   });
 
   group('the lifecycle of one value', () {
-    test(
-      'a reset of a key never kept writes nothing and returns true',
-      () async {
-        // Arrange
-        await start();
+    test('a reset of a key never kept writes nothing and returns true', () async {
+      // Arrange
+      await start();
 
-        // Act
-        final saved = await PreferenceInt(key: 'never').reset();
+      // Act
+      final saved = await PreferenceInt(key: 'never').reset();
 
-        // Assert
-        expect(saved, isTrue);
-        expect(storage.values, isEmpty);
-      },
-    );
+      // Assert
+      expect(saved, isTrue);
+      expect(storage.values, isEmpty);
+    });
 
     test('a set of the default value keeps it once a value is kept', () async {
       // Arrange
@@ -592,19 +539,16 @@ void main() {
       expect(storage.values, {'count': '0'});
     });
 
-    test(
-      'a clear of an empty store reaches no storage and returns true',
-      () async {
-        // Arrange
-        await start();
+    test('a clear of an empty store reaches no storage and returns true', () async {
+      // Arrange
+      await start();
 
-        // Act
-        final cleared = await Preferences.store.clear();
+      // Act
+      final cleared = await Preferences.store.clear();
 
-        // Assert
-        expect(cleared, isTrue);
-      },
-    );
+      // Assert
+      expect(cleared, isTrue);
+    });
   });
 }
 

@@ -67,13 +67,10 @@ final class PreferencesDao {
   static Future<PreferencesDao> open({
     CommonDatabase? database,
     DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-  }) async => PreferencesDao._(
-    await PreferencesTables.open(database: database, keys: keys),
-  );
+  }) async => PreferencesDao._(await PreferencesTables.open(database: database, keys: keys));
 
   /// Every row of the table, in the order of their keys.
-  List<StoredPreference> getAll() =>
-      _tables.values.order(column: (row) => row.key).get();
+  List<StoredPreference> getAll() => _tables.values.order(column: (row) => row.key).get();
 
   /// The row kept under [key], or `null` when there is none.
   StoredPreference? get(String key) => _tables.values.find(key);
@@ -83,15 +80,13 @@ final class PreferencesDao {
   ///
   /// A write that leaves the rows as they were, such as a value written
   /// again, gives nothing. The stream ends on [close].
-  Stream<List<StoredPreference>> watchAll() =>
-      _tables.values.order(column: (row) => row.key).stream();
+  Stream<List<StoredPreference>> watchAll() => _tables.values.order(column: (row) => row.key).stream();
 
   /// Keeps [preference] in place of the row under its key, or as a new row
   /// when there is none.
   ///
   /// Throws a `DatabaseWriteRejectedError` when the table refuses it.
-  void save(StoredPreference preference) =>
-      _tables.values.upsert(preference).orThrow();
+  void save(StoredPreference preference) => _tables.values.upsert(preference).orThrow();
 
   /// Deletes the row kept under [key]; nothing happens when there is none.
   void delete(String key) => _tables.values.deleteEach([key]).orThrow();

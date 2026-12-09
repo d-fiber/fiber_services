@@ -33,9 +33,7 @@ import 'package:fiber_services/src/preferences/storage/preferences_storage.dart'
 import 'package:fiber_services/src/preferences/store/preferences_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<PreferencesStorage> loadPreferences([
-  PreferencesStorage? storage,
-]) async {
+Future<PreferencesStorage> loadPreferences([PreferencesStorage? storage]) async {
   final used = storage ?? MemoryPreferencesStorage();
   await PreferencesStore.load(open: () async => used, vault: ValueVault(null));
   addTearDown(PreferencesStore.unload);
@@ -51,12 +49,10 @@ final class FailingPreferencesStorage implements PreferencesStorage {
   Future<Map<String, String>> readAll() async => Map.of(values);
 
   @override
-  Future<void> write({required String key, required String json}) async =>
-      throw StateError('The database is full.');
+  Future<void> write({required String key, required String json}) async => throw StateError('The database is full.');
 
   @override
-  Future<void> delete(String key) async =>
-      throw StateError('The database is full.');
+  Future<void> delete(String key) async => throw StateError('The database is full.');
 
   @override
   Future<void> clear() async => throw StateError('The database is full.');

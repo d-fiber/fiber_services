@@ -82,10 +82,7 @@ final class NetworkQualityEstimator {
     if (outcome.bytesReceived < minimumTransferBytes) return;
     final transfer = outcome.duration - (firstByte ?? Duration.zero);
     if (transfer <= Duration.zero) return;
-    _throughputs.add(
-      value: outcome.bytesReceived * 8 / (transfer.inMicroseconds / 1000),
-      at: now,
-    );
+    _throughputs.add(value: outcome.bytesReceived * 8 / (transfer.inMicroseconds / 1000), at: now);
   }
 
   /// The estimate now, from the observations, else from [prior], else
@@ -96,18 +93,10 @@ final class NetworkQualityEstimator {
     required Duration now,
   }) {
     final typical = _TypicalLink.of(transports);
-    final roundTrip =
-        _roundTrips.weightedMedian(now) ??
-        _millisecondsOf(prior.httpRtt) ??
-        typical?.roundTripMs;
-    final throughput =
-        _throughputs.weightedMedian(now) ??
-        prior.downlinkKbps?.toDouble() ??
-        typical?.throughputKbps;
+    final roundTrip = _roundTrips.weightedMedian(now) ?? _millisecondsOf(prior.httpRtt) ?? typical?.roundTripMs;
+    final throughput = _throughputs.weightedMedian(now) ?? prior.downlinkKbps?.toDouble() ?? typical?.throughputKbps;
     return NetworkQuality.measured(
-      httpRtt: roundTrip == null
-          ? null
-          : Duration(microseconds: (roundTrip * 1000).round()),
+      httpRtt: roundTrip == null ? null : Duration(microseconds: (roundTrip * 1000).round()),
       downlinkKbps: throughput?.round(),
     );
   }
@@ -134,15 +123,9 @@ final class NetworkQualityEstimator {
   /// Whether going [from] one estimate [to] another is worth telling: a
   /// new class, or a round trip or a throughput that moved by more than
   /// [hysteresis].
-  static bool isNoticeable({
-    required NetworkQuality from,
-    required NetworkQuality to,
-  }) =>
+  static bool isNoticeable({required NetworkQuality from, required NetworkQuality to}) =>
       from.effectiveType != to.effectiveType ||
-      _hasMoved(
-        from: from.httpRtt?.inMicroseconds,
-        to: to.httpRtt?.inMicroseconds,
-      ) ||
+      _hasMoved(from: from.httpRtt?.inMicroseconds, to: to.httpRtt?.inMicroseconds) ||
       _hasMoved(from: from.downlinkKbps, to: to.downlinkKbps);
 
   static bool _hasMoved({required int? from, required int? to}) {
@@ -151,8 +134,7 @@ final class NetworkQualityEstimator {
     return (to - from).abs() / from > hysteresis;
   }
 
-  static double? _millisecondsOf(Duration? duration) =>
-      duration == null ? null : duration.inMicroseconds / 1000;
+  static double? _millisecondsOf(Duration? duration) => duration == null ? null : duration.inMicroseconds / 1000;
 }
 
 /// The last observations of one measure, at most
@@ -190,10 +172,7 @@ final class _Observations {
       ..sort((a, b) => _values[a].compareTo(_values[b]));
     final halfLife = NetworkQualityEstimator.halfLife.inMicroseconds;
     final weights = [
-      for (final index in order)
-        math
-            .pow(0.5, (now - _times[index]).inMicroseconds / halfLife)
-            .toDouble(),
+      for (final index in order) math.pow(0.5, (now - _times[index]).inMicroseconds / halfLife).toDouble(),
     ];
     final total = weights.fold<double>(0, (sum, weight) => sum + weight);
     var running = 0.0;
@@ -208,14 +187,8 @@ final class _Observations {
 /// The typical round trip and throughput of a transport, as Chrome assumes
 /// them before it measured anything.
 final class _TypicalLink {
-  static const _TypicalLink _wifi = _TypicalLink(
-    roundTripMs: 116,
-    throughputKbps: 2658,
-  );
-  static const _TypicalLink _cellular = _TypicalLink(
-    roundTripMs: 137,
-    throughputKbps: 1708,
-  );
+  static const _TypicalLink _wifi = _TypicalLink(roundTripMs: 116, throughputKbps: 2658);
+  static const _TypicalLink _cellular = _TypicalLink(roundTripMs: 137, throughputKbps: 1708);
 
   /// The round trip, in milliseconds.
   final double roundTripMs;
@@ -228,8 +201,7 @@ final class _TypicalLink {
   /// The typical link of [transports]: Wi-Fi and wired networks alike,
   /// mobile networks as 4G, `null` for any other.
   static _TypicalLink? of(Set<NetworkTransport> transports) {
-    if (transports.contains(NetworkTransport.ethernet) ||
-        transports.contains(NetworkTransport.wifi)) {
+    if (transports.contains(NetworkTransport.ethernet) || transports.contains(NetworkTransport.wifi)) {
       return _wifi;
     }
     if (transports.contains(NetworkTransport.cellular)) return _cellular;

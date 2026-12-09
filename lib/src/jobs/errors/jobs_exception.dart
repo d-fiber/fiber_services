@@ -59,12 +59,7 @@ final class JobsException implements Exception {
 
   /// An exception of [code], explained by [message], caused by [cause].
   @internal
-  const JobsException({
-    required this.code,
-    required this.message,
-    this.cause,
-    this.causeStackTrace,
-  });
+  const JobsException({required this.code, required this.message, this.cause, this.causeStackTrace});
 
   /// The exception of a call before `Jobs.initialize()` or after
   /// `Jobs.dispose()`.
@@ -86,19 +81,16 @@ final class JobsException implements Exception {
   /// // JobsException(unavailable): The jobs could not be read on this device.
   /// ```
   @internal
-  factory JobsException.of({
-    required Object failure,
-    required StackTrace stackTrace,
-    required String action,
-  }) => switch (failure) {
-    final JobsException exception => exception,
-    _ => JobsException(
-      code: JobsErrorCode.unavailable,
-      message: 'The jobs could not $action on this device.',
-      cause: failure,
-      causeStackTrace: stackTrace,
-    ),
-  };
+  factory JobsException.of({required Object failure, required StackTrace stackTrace, required String action}) =>
+      switch (failure) {
+        final JobsException exception => exception,
+        _ => JobsException(
+          code: JobsErrorCode.unavailable,
+          message: 'The jobs could not $action on this device.',
+          cause: failure,
+          causeStackTrace: stackTrace,
+        ),
+      };
 
   @override
   String toString() => 'JobsException(${code.name}): $message';

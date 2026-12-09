@@ -56,17 +56,10 @@ void main() {
     const converter = RequirementsConverter();
 
     // Act
-    final mask = converter.toSql([
-      JobRequirement.charging,
-      JobRequirement.network,
-      JobRequirement.charging,
-    ]);
+    final mask = converter.toSql([JobRequirement.charging, JobRequirement.network, JobRequirement.charging]);
 
     // Assert
     expect(mask, 5);
-    expect(converter.fromSql(mask), [
-      JobRequirement.network,
-      JobRequirement.charging,
-    ]);
+    expect(converter.fromSql(mask), [JobRequirement.network, JobRequirement.charging]);
   });
 }

@@ -40,19 +40,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _prefix = 'dev.flutter.pigeon.daemon';
 
-final BatteryMessage _battery = BatteryMessage(
-  level: 120,
-  state: BatteryStateMessage.charging,
-  isPowerSaving: true,
-);
+final BatteryMessage _battery = BatteryMessage(level: 120, state: BatteryStateMessage.charging, isPowerSaving: true);
 
 final IdentityMessage _identity = IdentityMessage(
-  app: AppMessage(
-    name: 'Demo',
-    packageName: 'dev.caleb.demo',
-    version: '1.0.0',
-    buildNumber: '1',
-  ),
+  app: AppMessage(name: 'Demo', packageName: 'dev.caleb.demo', version: '1.0.0', buildNumber: '1'),
   hardware: HardwareMessage(osName: 'Android', osVersion: '14'),
 );
 
@@ -61,65 +52,33 @@ final IdentityMessage _identity = IdentityMessage(
 List<String> _fakeNative(WidgetTester tester) {
   final calls = <String>[];
   final messenger = tester.binding.defaultBinaryMessenger;
-  void answer({
-    required String channel,
-    required Object? reply,
-    required MessageCodec<Object?> codec,
-  }) {
+  void answer({required String channel, required Object? reply, required MessageCodec<Object?> codec}) {
     messenger.setMockMessageHandler('$_prefix.$channel', (message) async {
       calls.add(channel);
       return codec.encodeMessage(<Object?>[reply]);
     });
-    addTearDown(
-      () => messenger.setMockMessageHandler('$_prefix.$channel', null),
-    );
+    addTearDown(() => messenger.setMockMessageHandler('$_prefix.$channel', null));
   }
 
-  answer(
-    channel: 'IdentityHostApi.read',
-    reply: _identity,
-    codec: IdentityHostApi.pigeonChannelCodec,
-  );
-  answer(
-    channel: 'BatteryHostApi.read',
-    reply: _battery,
-    codec: BatteryHostApi.pigeonChannelCodec,
-  );
-  answer(
-    channel: 'BatteryHostApi.listen',
-    reply: _battery,
-    codec: BatteryHostApi.pigeonChannelCodec,
-  );
-  answer(
-    channel: 'LifecycleHostApi.reset',
-    reply: null,
-    codec: LifecycleHostApi.pigeonChannelCodec,
-  );
+  answer(channel: 'IdentityHostApi.read', reply: _identity, codec: IdentityHostApi.pigeonChannelCodec);
+  answer(channel: 'BatteryHostApi.read', reply: _battery, codec: BatteryHostApi.pigeonChannelCodec);
+  answer(channel: 'BatteryHostApi.listen', reply: _battery, codec: BatteryHostApi.pigeonChannelCodec);
+  answer(channel: 'LifecycleHostApi.reset', reply: null, codec: LifecycleHostApi.pigeonChannelCodec);
   return calls;
 }
 
 /// Answers [channels] like an app without the native code: no plugin
 /// replies, so the message comes back empty.
-void _withoutNative({
-  required WidgetTester tester,
-  required List<String> channels,
-}) {
+void _withoutNative({required WidgetTester tester, required List<String> channels}) {
   final messenger = tester.binding.defaultBinaryMessenger;
   for (final channel in channels) {
-    messenger.setMockMessageHandler(
-      '$_prefix.$channel',
-      (message) async => null,
-    );
-    addTearDown(
-      () => messenger.setMockMessageHandler('$_prefix.$channel', null),
-    );
+    messenger.setMockMessageHandler('$_prefix.$channel', (message) async => null);
+    addTearDown(() => messenger.setMockMessageHandler('$_prefix.$channel', null));
   }
 }
 
 void main() {
-  testWidgets('reads only the parts asked, clamping the battery level', (
-    tester,
-  ) async {
+  testWidgets('reads only the parts asked, clamping the battery level', (tester) async {
     // Arrange
     _fakeNative(tester);
     final source = PigeonDeviceSource();
@@ -136,10 +95,7 @@ void main() {
 
   testWidgets('without the native code, read returns null', (tester) async {
     // Arrange
-    _withoutNative(
-      tester: tester,
-      channels: ['IdentityHostApi.read', 'NetworkHostApi.read'],
-    );
+    _withoutNative(tester: tester, channels: ['IdentityHostApi.read', 'NetworkHostApi.read']);
     final source = PigeonDeviceSource();
 
     // Act
@@ -149,9 +105,7 @@ void main() {
     expect(state, isNull);
   });
 
-  testWidgets('listen starts and stops only the parts that change', (
-    tester,
-  ) async {
+  testWidgets('listen starts and stops only the parts that change', (tester) async {
     // Arrange
     final calls = _fakeNative(tester);
     final source = PigeonDeviceSource();
@@ -162,10 +116,7 @@ void main() {
     await source.listen(topics: {}, onChange: (_) {});
 
     // Assert
-    expect(
-      calls.where((call) => call == 'BatteryHostApi.listen'),
-      hasLength(2),
-    );
+    expect(calls.where((call) => call == 'BatteryHostApi.listen'), hasLength(2));
   });
 
   testWidgets('forwards a change of a watched part', (tester) async {

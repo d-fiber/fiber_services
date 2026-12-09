@@ -41,10 +41,7 @@ import 'package:meta/meta.dart';
 /// a pool of worker isolates, or the main isolate with
 /// `JobWorkers.none()`.
 @internal
-AttemptHost backgroundHost({
-  required JobRegistry registry,
-  required JobsOptions options,
-}) {
+AttemptHost backgroundHost({required JobRegistry registry, required JobsOptions options}) {
   if (options.workers.isNone) return MainHost(options.concurrency);
   return WorkerPool(
     size: options.workers.sizeFor(Platform.numberOfProcessors),

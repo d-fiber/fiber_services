@@ -45,14 +45,8 @@ final class MainRun implements AttemptRun {
   late final Future<AttemptEnd> ended;
 
   /// Starts [order], whose progress goes to [onProgress].
-  MainRun({
-    required AttemptOrder order,
-    required ValueChanged<double> onProgress,
-  }) : _context = JobContext(
-         id: order.id,
-         attempt: order.attempt,
-         onProgress: onProgress,
-       ) {
+  MainRun({required AttemptOrder order, required ValueChanged<double> onProgress})
+    : _context = JobContext(id: order.id, attempt: order.attempt, onProgress: onProgress) {
     ended = Future<AttemptEnd>.microtask(() => _run(order.task));
   }
 

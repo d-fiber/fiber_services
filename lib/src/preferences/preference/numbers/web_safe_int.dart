@@ -50,19 +50,10 @@ bool? debugIntsAreWeb;
 /// Throws a [PreferenceIntPrecisionError] on the web when [value] is
 /// beyond what a browser keeps exactly.
 @internal
-int webSafeInt({
-  required PreferenceKey key,
-  required int value,
-  required bool isEncrypted,
-}) {
+int webSafeInt({required PreferenceKey key, required int value, required bool isEncrypted}) {
   if (!(debugIntsAreWeb ?? _isWeb) ||
-      (value >= PreferenceIntPrecisionError.minSafe &&
-          value <= PreferenceIntPrecisionError.maxSafe)) {
+      (value >= PreferenceIntPrecisionError.minSafe && value <= PreferenceIntPrecisionError.maxSafe)) {
     return value;
   }
-  throw PreferenceIntPrecisionError(
-    key: key,
-    value: value,
-    isEncrypted: isEncrypted,
-  );
+  throw PreferenceIntPrecisionError(key: key, value: value, isEncrypted: isEncrypted);
 }

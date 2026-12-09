@@ -74,14 +74,10 @@ final class _Screens implements AnalytikaScreenPort {
   void started() {}
 
   @override
-  void sessionStarted({
-    required ScreenArrival arrival,
-    required DateTime now,
-  }) {}
+  void sessionStarted({required ScreenArrival arrival, required DateTime now}) {}
 
   @override
-  void sessionEnded({required ScreenExit exit, required DateTime at}) =>
-      _visit = null;
+  void sessionEnded({required ScreenExit exit, required DateTime at}) => _visit = null;
 
   @override
   void foreground(bool isForeground) {}

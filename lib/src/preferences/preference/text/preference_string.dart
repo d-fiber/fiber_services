@@ -40,19 +40,10 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// await AppPreferences.lastSearch.set('boiler');
 /// ```
 final class PreferenceString extends Preference<String> {
-  static const PreferenceCodec<String> _codec =
-      PrimitivePreferenceCodec<String>();
+  static const PreferenceCodec<String> _codec = PrimitivePreferenceCodec<String>();
 
   /// The `String` kept under [key], [defaultValue] while nothing is, and
   /// kept encrypted when [encrypted] is `true`, such as a token.
-  PreferenceString({
-    required String key,
-    String defaultValue = '',
-    bool encrypted = false,
-  }) : super(
-         key: key,
-         defaultValue: defaultValue,
-         codec: _codec,
-         encrypted: encrypted,
-       );
+  PreferenceString({required String key, String defaultValue = '', bool encrypted = false})
+    : super(key: key, defaultValue: defaultValue, codec: _codec, encrypted: encrypted);
 }

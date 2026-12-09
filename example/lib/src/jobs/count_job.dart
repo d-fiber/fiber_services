@@ -37,19 +37,13 @@ final class CountJob extends JobTask {
 
   final bool isUnique;
 
-  const CountJob({
-    required this.target,
-    this.failsOnce = false,
-    this.isUnique = false,
-  });
+  const CountJob({required this.target, this.failsOnce = false, this.isUnique = false});
 
   @override
   JobKey? get unique => isUnique ? JobKey('count:$target') : null;
 
   @override
-  RetryPolicy? get retry => failsOnce
-      ? const RetryPolicy.exponential(first: Duration(seconds: 2))
-      : null;
+  RetryPolicy? get retry => failsOnce ? const RetryPolicy.exponential(first: Duration(seconds: 2)) : null;
 
   @override
   Future<JobOutcome> run(JobContext context) async {

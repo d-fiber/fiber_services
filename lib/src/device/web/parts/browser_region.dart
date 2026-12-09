@@ -64,15 +64,9 @@ final class BrowserRegion extends BrowserPart<DeviceRegion> {
     if (isWatched == _isWatched) return;
     _isWatched = isWatched;
     if (isWatched) {
-      browserDocument.addEventListener(
-        event: BrowserEvent.visibilityChange,
-        listener: _visibilityListener,
-      );
+      browserDocument.addEventListener(event: BrowserEvent.visibilityChange, listener: _visibilityListener);
     } else {
-      browserDocument.removeEventListener(
-        event: BrowserEvent.visibilityChange,
-        listener: _visibilityListener,
-      );
+      browserDocument.removeEventListener(event: BrowserEvent.visibilityChange, listener: _visibilityListener);
     }
   }
 

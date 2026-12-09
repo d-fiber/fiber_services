@@ -31,14 +31,12 @@ import 'package:fiber_services/fiber_services.dart';
 
 /// Keeps a list of requirements as the mask of their bits, so that a test
 /// task can carry the requirements it declares.
-final class RequirementListConverter
-    extends ColumnConverter<List<JobRequirement>, int> {
+final class RequirementListConverter extends ColumnConverter<List<JobRequirement>, int> {
   /// The converter.
   const RequirementListConverter();
 
   @override
-  int toSql(List<JobRequirement> value) =>
-      value.fold(0, (mask, requirement) => mask | requirement.bit);
+  int toSql(List<JobRequirement> value) => value.fold(0, (mask, requirement) => mask | requirement.bit);
 
   @override
   List<JobRequirement> fromSql(int value) => [

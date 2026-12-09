@@ -43,11 +43,7 @@ void main() {
       // Arrange
       final storage = MemoryPreferencesStorage();
       await loadPreferences(storage);
-      final theme = PreferenceEnumeration(
-        key: 'theme',
-        defaultValue: _Theme.system,
-        values: _Theme.values,
-      );
+      final theme = PreferenceEnumeration(key: 'theme', defaultValue: _Theme.system, values: _Theme.values);
 
       // Act
       await theme.set(_Theme.dark);
@@ -59,11 +55,8 @@ void main() {
 
     test('refuses a default value missing from its values', () {
       // Act
-      PreferenceEnumeration<_Theme> declare() => PreferenceEnumeration(
-        key: 'theme',
-        defaultValue: _Theme.dark,
-        values: const [_Theme.system, _Theme.light],
-      );
+      PreferenceEnumeration<_Theme> declare() =>
+          PreferenceEnumeration(key: 'theme', defaultValue: _Theme.dark, values: const [_Theme.system, _Theme.light]);
 
       // Assert
       expect(declare, throwsA(isA<PreferenceInvalidValuesError>()));
@@ -71,8 +64,7 @@ void main() {
 
     test('nullable refuses an empty list of values', () {
       // Act
-      PreferenceEnumerationOrNull<_Theme> declare() =>
-          PreferenceEnumerationOrNull(key: 'theme', values: const []);
+      PreferenceEnumerationOrNull<_Theme> declare() => PreferenceEnumerationOrNull(key: 'theme', values: const []);
 
       // Assert
       expect(declare, throwsA(isA<PreferenceInvalidValuesError>()));
@@ -81,11 +73,7 @@ void main() {
     test('reads a name no value has anymore as the default value', () async {
       // Arrange
       await loadPreferences(MemoryPreferencesStorage({'theme': '"sepia"'}));
-      final theme = PreferenceEnumeration(
-        key: 'theme',
-        defaultValue: _Theme.light,
-        values: _Theme.values,
-      );
+      final theme = PreferenceEnumeration(key: 'theme', defaultValue: _Theme.light, values: _Theme.values);
 
       // Act
       final value = theme.value;
@@ -97,10 +85,7 @@ void main() {
     test('nullable reads null until a value is kept', () async {
       // Arrange
       await loadPreferences(MemoryPreferencesStorage({'theme': '"dark"'}));
-      final theme = PreferenceEnumerationOrNull(
-        key: 'theme',
-        values: _Theme.values,
-      );
+      final theme = PreferenceEnumerationOrNull(key: 'theme', values: _Theme.values);
 
       // Act
       final value = theme.value;

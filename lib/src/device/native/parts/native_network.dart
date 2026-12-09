@@ -51,11 +51,9 @@ final class NativeNetwork extends NativePart<NetworkMessage, DeviceNetwork>
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeNetwork({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = NetworkHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeNetwork({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = NetworkHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .network;
@@ -64,14 +62,11 @@ final class NativeNetwork extends NativePart<NetworkMessage, DeviceNetwork>
   Future<NetworkMessage?> readOnHost() => _host.read();
 
   @override
-  Future<NetworkMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<NetworkMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => NetworkFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) =>
+      NetworkFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   DeviceNetwork toModel(NetworkMessage message) => DeviceNetwork(
@@ -81,10 +76,7 @@ final class NativeNetwork extends NativePart<NetworkMessage, DeviceNetwork>
     isMetered: message.isMetered,
     isConstrained: message.isConstrained,
     quality: switch (message.linkDownstreamKbps) {
-      final kbps? when kbps > 0 => NetworkQuality(
-        effectiveType: .unknown,
-        downlinkKbps: kbps,
-      ),
+      final kbps? when kbps > 0 => NetworkQuality(effectiveType: .unknown, downlinkKbps: kbps),
       _ => NetworkQuality.unknown,
     },
   );
@@ -93,15 +85,11 @@ final class NativeNetwork extends NativePart<NetworkMessage, DeviceNetwork>
   void changed(NetworkMessage value) => receive(value);
 
   @override
-  Future<void> setProbeUrl(Uri? url) =>
-      guardPlatformCall(() => _host.setProbeUrl(url?.toString()));
+  Future<void> setProbeUrl(Uri? url) => guardPlatformCall(() => _host.setProbeUrl(url?.toString()));
 
   @override
   Future<DeviceNetwork?> revalidate() async {
-    final message = await guardPlatformCallWithin(
-      call: _host.revalidate,
-      timeout: revalidateTimeout,
-    );
+    final message = await guardPlatformCallWithin(call: _host.revalidate, timeout: revalidateTimeout);
     if (message == null) return null;
     final network = toModel(message);
     keep(network);

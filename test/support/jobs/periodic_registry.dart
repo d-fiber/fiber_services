@@ -55,8 +55,7 @@ final class UrgentTickTask extends JobTask {
   RetryPolicy get retry => const RetryPolicy.none();
 
   @override
-  Future<JobOutcome> run(JobContext context) =>
-      Scripts.run(label: 'tick', context: context);
+  Future<JobOutcome> run(JobContext context) => Scripts.run(label: 'tick', context: context);
 }
 
 /// The registry of the tests, its kind [tickName] run every [every] as

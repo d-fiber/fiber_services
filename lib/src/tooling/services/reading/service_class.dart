@@ -39,10 +39,7 @@ import 'package:source_gen/source_gen.dart';
 final class ServiceClass {
   /// Finds `ServiceImpl`, which every service extends or implements, by
   /// name so that the builder does not load the package it reads.
-  static const TypeChecker _serviceImpl = TypeChecker.typeNamedLiterally(
-    'ServiceImpl',
-    inPackage: 'fiber_services',
-  );
+  static const TypeChecker _serviceImpl = TypeChecker.typeNamedLiterally('ServiceImpl', inPackage: 'fiber_services');
 
   /// The class, as the analyzer resolved it.
   final ClassElement element;
@@ -64,9 +61,7 @@ final class ServiceClass {
   /// The type this service is read as: its abstract superclass, else its
   /// only interface, else the class itself; never `ServiceImpl`.
   InterfaceType get registeredType {
-    if (element.supertype
-        case InterfaceType(element: ClassElement(isAbstract: true)) &&
-            final superclass
+    if (element.supertype case InterfaceType(element: ClassElement(isAbstract: true)) && final superclass
         when !_serviceImpl.isExactlyType(superclass)) {
       return superclass;
     }
@@ -85,8 +80,7 @@ final class ServiceClass {
   /// which the builder does not call, and a [MissingConstructorError] when
   /// it has no public unnamed constructor.
   List<DependencySpec> get dependencies => [
-    for (final parameter in _constructor.formalParameters)
-      _dependencyOf(parameter),
+    for (final parameter in _constructor.formalParameters) _dependencyOf(parameter),
   ];
 
   /// Throws an [UnbuildableServiceError] when this class is private,
@@ -101,11 +95,7 @@ final class ServiceClass {
         ? UnbuildableReason.generic
         : null;
     if (reason != null) {
-      throw UnbuildableServiceError(
-        element: element,
-        className: name,
-        reason: reason,
-      );
+      throw UnbuildableServiceError(element: element, className: name, reason: reason);
     }
   }
 
@@ -161,9 +151,7 @@ final class ServiceClass {
     final display = type.getDisplayString();
     return DependencySpec(
       name: parameter.name ?? '',
-      typeName: isNullable && display.endsWith('?')
-          ? display.substring(0, display.length - 1)
-          : display,
+      typeName: isNullable && display.endsWith('?') ? display.substring(0, display.length - 1) : display,
       typeLibraryUri: switch (type) {
         InterfaceType(:final element) => '${element.library.uri}',
         _ => '',

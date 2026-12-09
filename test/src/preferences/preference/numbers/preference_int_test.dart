@@ -52,12 +52,7 @@ void main() {
     test('keeps a value set between min and max', () async {
       // Arrange
       await loadPreferences();
-      final quantity = PreferenceInt(
-        key: 'quantity',
-        defaultValue: 1,
-        min: 1,
-        max: 9,
-      );
+      final quantity = PreferenceInt(key: 'quantity', defaultValue: 1, min: 1, max: 9);
 
       // Act
       await quantity.set(42);
@@ -69,12 +64,7 @@ void main() {
     test('reads a value kept out of its bounds as the nearest bound', () async {
       // Arrange
       await loadPreferences(MemoryPreferencesStorage({'quantity': '-4'}));
-      final quantity = PreferenceInt(
-        key: 'quantity',
-        defaultValue: 1,
-        min: 1,
-        max: 9,
-      );
+      final quantity = PreferenceInt(key: 'quantity', defaultValue: 1, min: 1, max: 9);
 
       // Act
       final value = quantity.value;

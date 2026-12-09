@@ -62,10 +62,7 @@ final class JobsBed {
     int seed = 7,
   }) async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    final bed = JobsBed._(
-      clock: clock ?? JobsTestClock(),
-      requirements: requirements ?? FakeJobRequirements(),
-    );
+    final bed = JobsBed._(clock: clock ?? JobsTestClock(), requirements: requirements ?? FakeJobRequirements());
     addTearDown(() async {
       await Jobs.dispose();
       await Log.dispose();

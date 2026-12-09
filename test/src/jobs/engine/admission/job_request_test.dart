@@ -33,11 +33,7 @@ import 'package:fiber_services/testing.dart';
 
 import '../../../../support/jobs/tasks/scripted_task.dart';
 
-JobRequest _request({
-  RetryPolicy? retry,
-  List<JobRequirement> requires = const [],
-  Duration? interval,
-}) => JobRequest(
+JobRequest _request({RetryPolicy? retry, List<JobRequirement> requires = const [], Duration? interval}) => JobRequest(
   task: const ScriptedTask(label: 'a'),
   priority: JobPriority.normal,
   retry: retry,
@@ -48,8 +44,7 @@ JobRequest _request({
   interval: interval,
 );
 
-Matcher _refusedWith(JobsErrorCode code) =>
-    throwsA(isA<JobsException>().having((e) => e.code, 'code', code));
+Matcher _refusedWith(JobsErrorCode code) => throwsA(isA<JobsException>().having((e) => e.code, 'code', code));
 
 void main() {
   test('a request to run once takes how to run from its task', () {
@@ -63,11 +58,7 @@ void main() {
     );
 
     // Act
-    final request = JobRequest.once(
-      task: task,
-      after: [const JobId(3)],
-      runAt: null,
-    );
+    final request = JobRequest.once(task: task, after: [const JobId(3)], runAt: null);
 
     // Assert
     expect(request.priority, JobPriority.high);
@@ -80,17 +71,10 @@ void main() {
 
   test('a request keeps each job and requirement once', () {
     // Arrange
-    const task = ScriptedTask(
-      label: 'a',
-      requires: [JobRequirement.charging, JobRequirement.charging],
-    );
+    const task = ScriptedTask(label: 'a', requires: [JobRequirement.charging, JobRequirement.charging]);
 
     // Act
-    final request = JobRequest.once(
-      task: task,
-      after: [const JobId(3), const JobId(3), const JobId(4)],
-      runAt: null,
-    );
+    final request = JobRequest.once(task: task, after: [const JobId(3), const JobId(3), const JobId(4)], runAt: null);
 
     // Assert
     expect(request.requires, [JobRequirement.charging]);
@@ -103,11 +87,7 @@ void main() {
     const task = ScriptedTask(label: 'a', unique: JobKey('other'));
 
     // Act
-    final request = JobRequest.periodic(
-      task: task,
-      key: const JobKey('tick'),
-      interval: const Duration(hours: 1),
-    );
+    final request = JobRequest.periodic(task: task, key: const JobKey('tick'), interval: const Duration(hours: 1));
 
     // Assert
     expect(request.unique, const JobKey('tick'));

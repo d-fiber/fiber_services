@@ -132,12 +132,7 @@ final class AttemptThrew extends RetryableEnd {
   final StackTrace stackTrace;
 
   /// An attempt whose task threw [thrown], of [type], at [stackTrace].
-  const AttemptThrew({
-    required this.thrown,
-    required this.type,
-    required this.message,
-    required this.stackTrace,
-  });
+  const AttemptThrew({required this.thrown, required this.type, required this.message, required this.stackTrace});
 
   /// An attempt whose task threw [error] at [stackTrace] in this isolate.
   AttemptThrew.of({required Object error, required this.stackTrace})
@@ -149,8 +144,7 @@ final class AttemptThrew extends RetryableEnd {
   JobAttemptResult get result => JobAttemptResult.thrown;
 
   @override
-  JobError get error =>
-      JobError(kind: JobErrorKind.thrown, type: type, message: message);
+  JobError get error => JobError(kind: JobErrorKind.thrown, type: type, message: message);
 }
 
 /// The background task crashed before it answered, saying [message].
@@ -182,8 +176,5 @@ final class AttemptTimedOut extends RetryableEnd {
   JobAttemptResult get result => JobAttemptResult.timedOut;
 
   @override
-  JobError get error => JobError(
-    kind: JobErrorKind.timedOut,
-    message: 'The attempt ran longer than $timeout.',
-  );
+  JobError get error => JobError(kind: JobErrorKind.timedOut, message: 'The attempt ran longer than $timeout.');
 }

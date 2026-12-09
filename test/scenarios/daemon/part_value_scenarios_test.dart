@@ -52,25 +52,14 @@ FakeMessenger _native({String maker = 'Google'}) => FakeMessenger()
   ..answer(
     channel: 'IdentityHostApi.read',
     value: IdentityMessage(
-      app: AppMessage(
-        name: 'Demo',
-        packageName: 'dev.caleb.demo',
-        version: '1.0.0',
-        buildNumber: '1',
-      ),
-      hardware: HardwareMessage(
-        manufacturer: maker,
-        osName: 'Android',
-        osVersion: '14',
-      ),
+      app: AppMessage(name: 'Demo', packageName: 'dev.caleb.demo', version: '1.0.0', buildNumber: '1'),
+      hardware: HardwareMessage(manufacturer: maker, osName: 'Android', osVersion: '14'),
     ),
     codec: IdentityHostApi.pigeonChannelCodec,
   );
 
-Future<DeviceState?> _readWith({
-  required FakeMessenger messenger,
-  required DaemonTopic topic,
-}) => PigeonDeviceSource(messenger).read({topic});
+Future<DeviceState?> _readWith({required FakeMessenger messenger, required DaemonTopic topic}) =>
+    PigeonDeviceSource(messenger).read({topic});
 
 Future<List<T>> _valuesSent<T extends Object>({
   required FakeMessenger messenger,
@@ -84,11 +73,7 @@ Future<List<T>> _valuesSent<T extends Object>({
   part(daemon).stream.listen(values.add);
   await pumpEventQueue();
   for (final message in messages) {
-    await messenger.deliver(
-      channel: channel,
-      message: <Object?>[message],
-      codec: codec,
-    );
+    await messenger.deliver(channel: channel, message: <Object?>[message], codec: codec);
   }
   await pumpEventQueue();
   return values;
@@ -106,10 +91,7 @@ void main() {
       );
 
     // Act
-    final state = await _readWith(
-      messenger: messenger,
-      topic: DaemonTopic.memory,
-    );
+    final state = await _readWith(messenger: messenger, topic: DaemonTopic.memory);
 
     // Assert
     expect(state?.memory?.totalBytes, 8000 * _mebibyte);
@@ -132,10 +114,7 @@ void main() {
       );
 
     // Act
-    final state = await _readWith(
-      messenger: messenger,
-      topic: DaemonTopic.network,
-    );
+    final state = await _readWith(messenger: messenger, topic: DaemonTopic.network);
 
     // Assert
     expect(state?.network?.kind, isNull);
@@ -149,12 +128,7 @@ void main() {
     final messenger = _native()
       ..answer(
         channel: 'CpuHostApi.read',
-        value: CpuMessage(
-          cores: 8,
-          model: '   ',
-          architecture: CpuArchitectureMessage.arm64,
-          load: double.infinity,
-        ),
+        value: CpuMessage(cores: 8, model: '   ', architecture: CpuArchitectureMessage.arm64, load: double.infinity),
         codec: CpuHostApi.pigeonChannelCodec,
       )
       ..answer(
@@ -164,8 +138,7 @@ void main() {
       );
 
     // Act
-    final state = await PigeonDeviceSource(messenger)
-        .read({DaemonTopic.cpu, DaemonTopic.audio});
+    final state = await PigeonDeviceSource(messenger).read({DaemonTopic.cpu, DaemonTopic.audio});
 
     // Assert
     expect(state?.cpu?.load, 1);
@@ -178,18 +151,12 @@ void main() {
     final messenger = _native()
       ..answer(
         channel: 'StorageHostApi.read',
-        value: StorageMessage(
-          totalBytes: 1000 * _mebibyte,
-          freeBytes: 5000 * _mebibyte,
-        ),
+        value: StorageMessage(totalBytes: 1000 * _mebibyte, freeBytes: 5000 * _mebibyte),
         codec: StorageHostApi.pigeonChannelCodec,
       );
 
     // Act
-    final state = await _readWith(
-      messenger: messenger,
-      topic: DaemonTopic.storage,
-    );
+    final state = await _readWith(messenger: messenger, topic: DaemonTopic.storage);
 
     // Assert
     expect(state?.storage?.totalBytes, 1000 * _mebibyte);
@@ -207,10 +174,7 @@ void main() {
       );
 
     // Act
-    final state = await _readWith(
-      messenger: messenger,
-      topic: DaemonTopic.storage,
-    );
+    final state = await _readWith(messenger: messenger, topic: DaemonTopic.storage);
 
     // Assert
     expect(state?.storage?.totalBytes, 0);
@@ -229,10 +193,7 @@ void main() {
       );
 
     // Act
-    final state = await _readWith(
-      messenger: messenger,
-      topic: DaemonTopic.memory,
-    );
+    final state = await _readWith(messenger: messenger, topic: DaemonTopic.memory);
 
     // Assert
     expect(state?.memory?.availableBytes, 0);
@@ -243,17 +204,10 @@ void main() {
     final messenger = _native()
       ..answer(
         channel: 'StorageHostApi.read',
-        value: StorageMessage(
-          totalBytes: 64000 * _mebibyte,
-          freeBytes: 2050 * _mebibyte,
-        ),
+        value: StorageMessage(totalBytes: 64000 * _mebibyte, freeBytes: 2050 * _mebibyte),
         codec: StorageHostApi.pigeonChannelCodec,
       )
-      ..answer(
-        channel: 'StorageHostApi.listen',
-        value: null,
-        codec: StorageHostApi.pigeonChannelCodec,
-      );
+      ..answer(channel: 'StorageHostApi.listen', value: null, codec: StorageHostApi.pigeonChannelCodec);
 
     // Act
     final values = await _valuesSent<DeviceStorage>(
@@ -262,22 +216,13 @@ void main() {
       channel: 'StorageFlutterApi.changed',
       codec: StorageFlutterApi.pigeonChannelCodec,
       messages: [
-        StorageMessage(
-          totalBytes: 64000 * _mebibyte,
-          freeBytes: 2050 * _mebibyte - 4096,
-        ),
-        StorageMessage(
-          totalBytes: 64000 * _mebibyte,
-          freeBytes: 1950 * _mebibyte,
-        ),
+        StorageMessage(totalBytes: 64000 * _mebibyte, freeBytes: 2050 * _mebibyte - 4096),
+        StorageMessage(totalBytes: 64000 * _mebibyte, freeBytes: 1950 * _mebibyte),
       ],
     );
 
     // Assert
-    expect(values.map((storage) => storage.freeBytes ~/ _mebibyte), [
-      2000,
-      1900,
-    ]);
+    expect(values.map((storage) => storage.freeBytes ~/ _mebibyte), [2000, 1900]);
   });
 
   test('an empty time zone id is kept as an unknown time zone', () async {
@@ -290,10 +235,7 @@ void main() {
       );
 
     // Act
-    final state = await _readWith(
-      messenger: messenger,
-      topic: DaemonTopic.region,
-    );
+    final state = await _readWith(messenger: messenger, topic: DaemonTopic.region);
 
     // Assert
     expect(state?.region?.timeZoneId, isEmpty);
@@ -308,11 +250,7 @@ void main() {
         value: RegionMessage(timeZoneId: 'Europe/Paris'),
         codec: RegionHostApi.pigeonChannelCodec,
       )
-      ..answer(
-        channel: 'RegionHostApi.listen',
-        value: null,
-        codec: RegionHostApi.pigeonChannelCodec,
-      );
+      ..answer(channel: 'RegionHostApi.listen', value: null, codec: RegionHostApi.pigeonChannelCodec);
 
     // Act
     final values = await _valuesSent<DeviceRegion>(
@@ -329,11 +267,7 @@ void main() {
     );
 
     // Assert
-    expect(values.map((region) => region.timeZoneId), [
-      'Europe/Paris',
-      'America/New_York',
-      'Europe/Paris',
-    ]);
+    expect(values.map((region) => region.timeZoneId), ['Europe/Paris', 'America/New_York', 'Europe/Paris']);
   });
 
   test('odd country codes fall back to the metric system', () {
@@ -360,18 +294,10 @@ void main() {
     final messenger = _native()
       ..answer(
         channel: 'WindowHostApi.read',
-        value: WindowMessage(
-          isMaximized: false,
-          isFullscreen: false,
-          isMinimized: false,
-        ),
+        value: WindowMessage(isMaximized: false, isFullscreen: false, isMinimized: false),
         codec: WindowHostApi.pigeonChannelCodec,
       )
-      ..answer(
-        channel: 'WindowHostApi.listen',
-        value: null,
-        codec: WindowHostApi.pigeonChannelCodec,
-      );
+      ..answer(channel: 'WindowHostApi.listen', value: null, codec: WindowHostApi.pigeonChannelCodec);
 
     // Act
     final values = await _valuesSent<DeviceWindow>(
@@ -380,21 +306,9 @@ void main() {
       channel: 'WindowFlutterApi.changed',
       codec: WindowFlutterApi.pigeonChannelCodec,
       messages: [
-        WindowMessage(
-          isMaximized: true,
-          isFullscreen: false,
-          isMinimized: false,
-        ),
-        WindowMessage(
-          isMaximized: true,
-          isFullscreen: false,
-          isMinimized: false,
-        ),
-        WindowMessage(
-          isMaximized: false,
-          isFullscreen: false,
-          isMinimized: true,
-        ),
+        WindowMessage(isMaximized: true, isFullscreen: false, isMinimized: false),
+        WindowMessage(isMaximized: true, isFullscreen: false, isMinimized: false),
+        WindowMessage(isMaximized: false, isFullscreen: false, isMinimized: true),
       ],
     );
 
@@ -411,10 +325,7 @@ void main() {
     final messenger = _native(maker: ' \t ');
 
     // Act
-    final state = await _readWith(
-      messenger: messenger,
-      topic: DaemonTopic.identity,
-    );
+    final state = await _readWith(messenger: messenger, topic: DaemonTopic.identity);
 
     // Assert
     expect(state?.hardware.manufacturer, isNull);
@@ -467,11 +378,7 @@ void main() {
 
   test('the battery is low at 20 percent, not at 21', () {
     // Arrange
-    const charging = DeviceBattery(
-      level: 5,
-      state: BatteryState.charging,
-      isPowerSaving: false,
-    );
+    const charging = DeviceBattery(level: 5, state: BatteryState.charging, isPowerSaving: false);
 
     // Act
     final atLimit = fakeBattery(DeviceBattery.lowLevel).isLow;
@@ -485,14 +392,8 @@ void main() {
 
   test('the storage is low under 1 GiB, not at 1 GiB', () {
     // Arrange
-    const atLimit = DeviceStorage(
-      totalBytes: 64 * 1024 * _mebibyte,
-      freeBytes: DeviceStorage.lowFreeBytes,
-    );
-    const under = DeviceStorage(
-      totalBytes: 64 * 1024 * _mebibyte,
-      freeBytes: DeviceStorage.lowFreeBytes - 1,
-    );
+    const atLimit = DeviceStorage(totalBytes: 64 * 1024 * _mebibyte, freeBytes: DeviceStorage.lowFreeBytes);
+    const under = DeviceStorage(totalBytes: 64 * 1024 * _mebibyte, freeBytes: DeviceStorage.lowFreeBytes - 1);
 
     // Act
     final results = [atLimit.isLow, under.isLow];

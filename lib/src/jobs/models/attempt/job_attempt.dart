@@ -54,13 +54,7 @@ final class JobAttempt with Parity {
   final JobError? error;
 
   /// The [number]th attempt, started at [startedAt].
-  const JobAttempt({
-    required this.number,
-    required this.startedAt,
-    required this.result,
-    this.endedAt,
-    this.error,
-  });
+  const JobAttempt({required this.number, required this.startedAt, required this.result, this.endedAt, this.error});
 
   @override
   void props(ParityProps props) => props

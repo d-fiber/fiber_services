@@ -34,12 +34,7 @@ void main() {
   test('two errors and two attempts of the same values are equal', () {
     // Arrange
     const error = JobError(kind: JobErrorKind.thrown, type: 'A', message: 'b');
-    final attempt = JobAttempt(
-      number: 1,
-      startedAt: DateTime.utc(2026),
-      result: JobAttemptResult.thrown,
-      error: error,
-    );
+    final attempt = JobAttempt(number: 1, startedAt: DateTime.utc(2026), result: JobAttemptResult.thrown, error: error);
 
     // Act
     final copy = JobAttempt(

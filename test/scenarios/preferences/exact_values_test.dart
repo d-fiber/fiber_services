@@ -127,15 +127,9 @@ void main() {
     test('every int of 64 bits survives a restart, encrypted too', () async {
       // Arrange
       await start();
-      const values = [
-        9223372036854775807,
-        -9223372036854775808,
-        _maxSafe + 2,
-        -_maxSafe - 2,
-      ];
+      const values = [9223372036854775807, -9223372036854775808, _maxSafe + 2, -_maxSafe - 2];
       final preferences = [
-        for (var index = 0; index < values.length; index++)
-          PreferenceInt(key: 'int $index', encrypted: index.isOdd),
+        for (var index = 0; index < values.length; index++) PreferenceInt(key: 'int $index', encrypted: index.isOdd),
       ];
 
       // Act
@@ -151,11 +145,7 @@ void main() {
     test('an int of 64 bits survives the SQLite database exactly', () async {
       // Arrange
       final database = sqlite3.openInMemory();
-      final lease = await Database.open(
-        module: const _KeepOpenModule(),
-        database: database,
-        keys: MemoryKeyStore(),
-      );
+      final lease = await Database.open(module: const _KeepOpenModule(), database: database, keys: MemoryKeyStore());
       addTearDown(lease.release);
       await Preferences.initialize(database: database, keys: keys);
       final id = PreferenceIntOrNull(key: 'id');
@@ -171,34 +161,27 @@ void main() {
   });
 
   group('ints on the web', () {
-    test(
-      'an int beyond 2^53 - 1 makes set throw, and writes nothing',
-      () async {
-        // Arrange
-        debugIntsAreWeb = true;
-        await start();
-        final count = PreferenceInt(key: 'count');
+    test('an int beyond 2^53 - 1 makes set throw, and writes nothing', () async {
+      // Arrange
+      debugIntsAreWeb = true;
+      await start();
+      final count = PreferenceInt(key: 'count');
 
-        // Act
-        final set = count.set(_maxSafe + 1);
+      // Act
+      final set = count.set(_maxSafe + 1);
 
-        // Assert
-        await expectLater(
-          set,
-          throwsA(
-            isA<PreferenceIntPrecisionError>()
-                .having((error) => error.key, 'key', 'count')
-                .having(
-                  (error) => error.message,
-                  'message',
-                  contains('String'),
-                ),
-          ),
-        );
-        expect(count.value, 0);
-        expect(storage.values, isEmpty);
-      },
-    );
+      // Assert
+      await expectLater(
+        set,
+        throwsA(
+          isA<PreferenceIntPrecisionError>()
+              .having((error) => error.key, 'key', 'count')
+              .having((error) => error.message, 'message', contains('String')),
+        ),
+      );
+      expect(count.value, 0);
+      expect(storage.values, isEmpty);
+    });
 
     test('the largest and the smallest safe ints are kept', () async {
       // Arrange

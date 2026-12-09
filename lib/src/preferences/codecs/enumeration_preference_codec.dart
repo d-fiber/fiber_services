@@ -33,8 +33,7 @@ import 'package:meta/meta.dart';
 /// A value of an enum, kept by its name, so that adding or reordering the
 /// values of the enum keeps what was saved.
 @internal
-final class EnumerationPreferenceCodec<T extends Enum>
-    implements PreferenceCodec<T> {
+final class EnumerationPreferenceCodec<T extends Enum> implements PreferenceCodec<T> {
   /// Every value a name is read back as.
   final List<T> values;
 

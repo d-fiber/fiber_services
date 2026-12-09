@@ -52,12 +52,7 @@ final class DeviceCpu with Parity {
   final double? load;
 
   /// A processor of [cores] cores.
-  const DeviceCpu({
-    required this.cores,
-    required this.model,
-    required this.architecture,
-    this.load,
-  });
+  const DeviceCpu({required this.cores, required this.model, required this.architecture, this.load});
 
   @override
   void props(ParityProps props) => props

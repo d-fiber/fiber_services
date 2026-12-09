@@ -77,10 +77,7 @@ void main() {
     expect(key, 'onboarding_done');
     expect(Database.fileName, 'app.sqlite');
     expect(const LogOptions().keepFor, LogOptions.defaultKeepFor);
-    expect(
-      const AnalytikaOptions().retentionDays,
-      AnalytikaOptions.defaultRetentionDays,
-    );
+    expect(const AnalytikaOptions().retentionDays, AnalytikaOptions.defaultRetentionDays);
     expect(const JobsOptions().concurrency, 2);
     expect(Jobs.logTag, const LogTag('jobs'));
     expect(const JsonString().decode('a'), 'a');

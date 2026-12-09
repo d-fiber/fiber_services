@@ -46,10 +46,7 @@ import 'package:source_gen/source_gen.dart';
 final class ServiceReader {
   /// Finds `@Service()`, by name so that the builder does not load the
   /// package it reads.
-  static const TypeChecker _service = TypeChecker.typeNamedLiterally(
-    'Service',
-    inPackage: 'fiber_services',
-  );
+  static const TypeChecker _service = TypeChecker.typeNamedLiterally('Service', inPackage: 'fiber_services');
 
   /// `Service(`, also behind an import prefix as in `@app.Service()`, or a
   /// `part` directive, whose file may hold a service.
@@ -76,26 +73,15 @@ final class ServiceReader {
   /// private, abstract, generic, not a `ServiceImpl`, lazy with something
   /// to await or with an order, internal with a name, with nothing to
   /// create it with, or outside of [root].
-  List<ServiceSpec> servicesOf({
-    required LibraryElement library,
-    required String path,
-  }) => [
+  List<ServiceSpec> servicesOf({required LibraryElement library, required String path}) => [
     for (final element in library.classes)
       if (_service.firstAnnotationOf(element) case final annotation?)
-        _specOf(
-          service: ServiceClass(element),
-          options: ServiceOptions(ConstantReader(annotation)),
-          path: path,
-        ),
+        _specOf(service: ServiceClass(element), options: ServiceOptions(ConstantReader(annotation)), path: path),
   ];
 
   /// What the second pass needs to know of [service], annotated with
   /// [options], whose file is at [path].
-  ServiceSpec _specOf({
-    required ServiceClass service,
-    required ServiceOptions options,
-    required String path,
-  }) {
+  ServiceSpec _specOf({required ServiceClass service, required ServiceOptions options, required String path}) {
     service
       ..checkBuildable()
       ..checkServiceImpl();
@@ -129,17 +115,10 @@ final class ServiceReader {
   /// first `src` folder skipped.
   ///
   /// Throws a [ServiceOutsideRootError] when the file is not under [root].
-  List<String> _foldersOf({
-    required ClassElement element,
-    required String path,
-  }) {
+  List<String> _foldersOf({required ClassElement element, required String path}) {
     final folder = p.posix.dirname(path);
     if (folder != root && !p.posix.isWithin(root, folder)) {
-      throw ServiceOutsideRootError(
-        element: element,
-        folder: folder,
-        root: root,
-      );
+      throw ServiceOutsideRootError(element: element, folder: folder, root: root);
     }
     final folders = [
       for (final name in p.posix.split(p.posix.relative(folder, from: root)))

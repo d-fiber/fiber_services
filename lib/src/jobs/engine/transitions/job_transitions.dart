@@ -63,31 +63,16 @@ final class JobTransitions {
     required JobError? error,
     int? attempts,
   }) {
-    store.requeue(
-      id: row.id,
-      at: at,
-      now: now,
-      error: error,
-      attempts: attempts,
-    );
+    store.requeue(id: row.id, at: at, now: now, error: error, attempts: attempts);
     watch.follow(row.requirements);
   }
 
   /// Ends [row] in [state] at [now], with [error] as its last error, and
   /// cancels the jobs that wait for it unless it is done.
-  void end({
-    required JobRow row,
-    required JobState state,
-    required DateTime now,
-    JobError? error,
-  }) {
+  void end({required JobRow row, required JobState state, required DateTime now, JobError? error}) {
     store.finish(id: row.id, state: state, now: now, error: error);
     if (state == JobState.done) return;
-    final waiting = store.cancelWaiting(
-      id: row.id,
-      now: now,
-      error: dependencyFailureOf(row.id),
-    );
+    final waiting = store.cancelWaiting(id: row.id, now: now, error: dependencyFailureOf(row.id));
     if (state == JobState.cancelled) {
       row.log.cancelled(waiting.length);
     }
@@ -105,13 +90,7 @@ final class JobTransitions {
   }) {
     row.log.failed(error: error, thrown: thrown, stackTrace: stackTrace);
     if (row.interval case final interval?) {
-      requeue(
-        row: row,
-        at: now.add(interval),
-        now: now,
-        error: error,
-        attempts: 0,
-      );
+      requeue(row: row, at: now.add(interval), now: now, error: error, attempts: 0);
       return;
     }
     end(row: row, state: JobState.failed, now: now, error: error);

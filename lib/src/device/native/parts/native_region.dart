@@ -38,17 +38,14 @@ import 'package:flutter/services.dart';
 /// The region of the system: its time zone from the native code, its units
 /// from the locale Flutter already knows.
 @internal
-final class NativeRegion extends NativePart<RegionMessage, DeviceRegion>
-    implements RegionFlutterApi {
+final class NativeRegion extends NativePart<RegionMessage, DeviceRegion> implements RegionFlutterApi {
   final RegionHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeRegion({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = RegionHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeRegion({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = RegionHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .region;
@@ -57,21 +54,15 @@ final class NativeRegion extends NativePart<RegionMessage, DeviceRegion>
   Future<RegionMessage?> readOnHost() => _host.read();
 
   @override
-  Future<RegionMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<RegionMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => RegionFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) => RegionFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   DeviceRegion toModel(RegionMessage message) => DeviceRegion(
     timeZoneId: message.timeZoneId,
-    measurementSystem: MeasurementSystem.ofRegion(
-      PlatformDispatcher.instance.locale.countryCode,
-    ),
+    measurementSystem: MeasurementSystem.ofRegion(PlatformDispatcher.instance.locale.countryCode),
   );
 
   @override

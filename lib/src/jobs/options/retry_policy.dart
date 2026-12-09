@@ -81,16 +81,11 @@ final class RetryPolicy with Parity {
 
   /// A policy of one attempt: a job that fails, throws or asks to retry
   /// fails for good.
-  const RetryPolicy.none()
-    : first = Duration.zero,
-      max = Duration.zero,
-      attempts = 1;
+  const RetryPolicy.none() : first = Duration.zero, max = Duration.zero, attempts = 1;
 
   /// Whether the policy can be followed: at least one attempt and, with
   /// more than one, a positive [first] no longer than [max].
-  bool get isValid =>
-      attempts >= 1 &&
-      (attempts == 1 || (first > Duration.zero && max >= first));
+  bool get isValid => attempts >= 1 && (attempts == 1 || (first > Duration.zero && max >= first));
 
   /// The wait after the [attempt]th attempt failed, counted from 1, with a
   /// random part drawn from [random].

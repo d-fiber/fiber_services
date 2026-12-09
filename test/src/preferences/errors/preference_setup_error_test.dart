@@ -103,18 +103,9 @@ void main() {
       final errors = <PreferenceSetupError>[
         PreferencesNotInitializedError(),
         PreferenceInvalidKeyError(' '),
-        PreferenceKeyConflictError(
-          key: const PreferenceKey('theme'),
-          first: int,
-          second: String,
-        ),
+        PreferenceKeyConflictError(key: const PreferenceKey('theme'), first: int, second: String),
         PreferenceEncryptionConflictError(const PreferenceKey('theme')),
-        PreferenceInvalidBoundsError(
-          key: const PreferenceKey('count'),
-          min: 9,
-          max: 1,
-          defaultValue: 0,
-        ),
+        PreferenceInvalidBoundsError(key: const PreferenceKey('count'), min: 9, max: 1, defaultValue: 0),
       ];
 
       // Act

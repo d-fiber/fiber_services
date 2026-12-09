@@ -37,9 +37,8 @@ import '../../support/jobs/periodic_registry.dart';
 import '../../support/jobs/tasks/scripted_task.dart';
 import '../../support/jobs/tasks/scripts.dart';
 
-Matcher _throwsCode(JobsErrorCode code) => throwsA(
-  isA<JobsException>().having((failure) => failure.code, 'code', code),
-);
+Matcher _throwsCode(JobsErrorCode code) =>
+    throwsA(isA<JobsException>().having((failure) => failure.code, 'code', code));
 
 void main() {
   test('a job waits for the jobs of after to be done', () async {
@@ -90,10 +89,7 @@ void main() {
 
   test('a job of a higher priority still waits for its dependency', () async {
     // Arrange
-    await JobsBed.start(
-      paused: true,
-      options: const JobsOptions(concurrency: 1, timeout: null),
-    );
+    await JobsBed.start(paused: true, options: const JobsOptions(concurrency: 1, timeout: null));
     final first = await Jobs.enqueue(
       task: const ScriptedTask(label: 'first', priority: JobPriority.low),
     );
@@ -110,46 +106,38 @@ void main() {
     expect(Scripts.started, ['first', 'second']);
   });
 
-  test(
-    'a dependency that fails for good cancels the jobs waiting for it',
-    () async {
-      // Arrange
-      await JobsBed.start();
-      final gate = Completer<JobOutcome>();
-      Scripts.on(label: 'first', script: (context) => gate.future);
-      final first = await Jobs.enqueue(
-        task: const ScriptedTask(label: 'first'),
-      );
-      final second = await Jobs.enqueue(
-        task: const ScriptedTask(label: 'second'),
-        after: [first],
-      );
-      final third = await Jobs.enqueue(
-        task: const ScriptedTask(label: 'third'),
-        after: [second],
-      );
-      final free = await Jobs.enqueue(task: const ScriptedTask(label: 'free'));
-      await pumpEventQueue();
+  test('a dependency that fails for good cancels the jobs waiting for it', () async {
+    // Arrange
+    await JobsBed.start();
+    final gate = Completer<JobOutcome>();
+    Scripts.on(label: 'first', script: (context) => gate.future);
+    final first = await Jobs.enqueue(task: const ScriptedTask(label: 'first'));
+    final second = await Jobs.enqueue(
+      task: const ScriptedTask(label: 'second'),
+      after: [first],
+    );
+    final third = await Jobs.enqueue(
+      task: const ScriptedTask(label: 'third'),
+      after: [second],
+    );
+    final free = await Jobs.enqueue(task: const ScriptedTask(label: 'free'));
+    await pumpEventQueue();
 
-      // Act
-      gate.complete(const JobOutcome.fail('No.'));
-      await Jobs.idle;
+    // Act
+    gate.complete(const JobOutcome.fail('No.'));
+    await Jobs.idle;
 
-      // Assert
-      expect(Jobs.byId(first).value?.state, JobState.failed);
-      for (final id in [second, third]) {
-        final job = Jobs.byId(id).value!;
-        expect(job.state, JobState.cancelled);
-        expect(job.error?.kind, JobErrorKind.dependencyFailed);
-        expect(
-          job.error?.message,
-          'Job ${first.value} failed or was cancelled.',
-        );
-      }
-      expect(Jobs.byId(free).value?.state, JobState.done);
-      expect(Scripts.started, ['first', 'free']);
-    },
-  );
+    // Assert
+    expect(Jobs.byId(first).value?.state, JobState.failed);
+    for (final id in [second, third]) {
+      final job = Jobs.byId(id).value!;
+      expect(job.state, JobState.cancelled);
+      expect(job.error?.kind, JobErrorKind.dependencyFailed);
+      expect(job.error?.message, 'Job ${first.value} failed or was cancelled.');
+    }
+    expect(Jobs.byId(free).value?.state, JobState.done);
+    expect(Scripts.started, ['first', 'free']);
+  });
 
   test('a dependency that is retried keeps its dependents waiting', () async {
     // Arrange
@@ -157,9 +145,7 @@ void main() {
     Scripts.on(
       label: 'first',
       script: (context) async {
-        return context.attempt == 1
-            ? throw StateError('Once.')
-            : const JobOutcome.done();
+        return context.attempt == 1 ? throw StateError('Once.') : const JobOutcome.done();
       },
     );
     final first = await Jobs.enqueue(
@@ -203,10 +189,7 @@ void main() {
   test('a job after a job that already failed is kept cancelled', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(
-      label: 'first',
-      script: (context) async => const JobOutcome.fail('No.'),
-    );
+    Scripts.on(label: 'first', script: (context) async => const JobOutcome.fail('No.'));
     final first = await Jobs.enqueue(task: const ScriptedTask(label: 'first'));
     await Jobs.idle;
 
@@ -243,10 +226,7 @@ void main() {
 
   test('after a periodic job is refused', () async {
     // Arrange
-    await JobsBed.start(
-      registry: tickingEvery(const Duration(hours: 1)),
-      paused: true,
-    );
+    await JobsBed.start(registry: tickingEvery(const Duration(hours: 1)), paused: true);
     final periodic = Jobs.byKey(tickKey).value!.id;
 
     // Act
@@ -305,10 +285,7 @@ void main() {
   test('a job waiting for a stopped job cannot be retried before it', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(
-      label: 'first',
-      script: (context) async => const JobOutcome.fail('No.'),
-    );
+    Scripts.on(label: 'first', script: (context) async => const JobOutcome.fail('No.'));
     final first = await Jobs.enqueue(task: const ScriptedTask(label: 'first'));
     final second = await Jobs.enqueue(
       task: const ScriptedTask(label: 'second'),
@@ -321,10 +298,7 @@ void main() {
 
     // Assert
     await expectLater(retry, _throwsCode(JobsErrorCode.notRetryable));
-    Scripts.on(
-      label: 'first',
-      script: (context) async => const JobOutcome.done(),
-    );
+    Scripts.on(label: 'first', script: (context) async => const JobOutcome.done());
     await Jobs.retry(first);
     await Jobs.retry(second);
     await Jobs.idle;

@@ -46,10 +46,9 @@ enum MeasurementSystem {
   /// MeasurementSystem.ofRegion('GB'); // MeasurementSystem.uk
   /// MeasurementSystem.ofRegion(null); // MeasurementSystem.metric
   /// ```
-  static MeasurementSystem ofRegion(String? countryCode) =>
-      switch (countryCode?.toUpperCase()) {
-        'US' || 'LR' || 'MM' => us,
-        'GB' => uk,
-        _ => metric,
-      };
+  static MeasurementSystem ofRegion(String? countryCode) => switch (countryCode?.toUpperCase()) {
+    'US' || 'LR' || 'MM' => us,
+    'GB' => uk,
+    _ => metric,
+  };
 }

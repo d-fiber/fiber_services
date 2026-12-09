@@ -46,10 +46,7 @@ final class DeviceAccess with Parity {
   final bool hasPasscode;
 
   /// The access of the app.
-  const DeviceAccess({
-    required this.notificationsEnabled,
-    required this.hasPasscode,
-  });
+  const DeviceAccess({required this.notificationsEnabled, required this.hasPasscode});
 
   @override
   void props(ParityProps props) => props

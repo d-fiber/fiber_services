@@ -73,17 +73,11 @@ final class BrowserStorage extends BrowserPart<DeviceStorage> {
     if (isWatched == _isWatched) return;
     _isWatched = isWatched;
     if (!isWatched) {
-      browserDocument.removeEventListener(
-        event: BrowserEvent.visibilityChange,
-        listener: _visibilityListener,
-      );
+      browserDocument.removeEventListener(event: BrowserEvent.visibilityChange, listener: _visibilityListener);
       _stopTimer();
       return;
     }
-    browserDocument.addEventListener(
-      event: BrowserEvent.visibilityChange,
-      listener: _visibilityListener,
-    );
+    browserDocument.addEventListener(event: BrowserEvent.visibilityChange, listener: _visibilityListener);
     unawaited(_refreshAndReport());
     if (browserDocument.isVisible) _startTimer();
   }
@@ -122,10 +116,7 @@ final class BrowserStorage extends BrowserPart<DeviceStorage> {
       final estimate = await storage.estimate().toDart;
       final quota = estimate.quota;
       if (quota == null || !quota.isFinite) return null;
-      return DeviceStorage.rounded(
-        totalBytes: quota.round(),
-        freeBytes: (quota - (estimate.usage ?? 0)).round(),
-      );
+      return DeviceStorage.rounded(totalBytes: quota.round(), freeBytes: (quota - (estimate.usage ?? 0)).round());
     } on Object {
       return null;
     }

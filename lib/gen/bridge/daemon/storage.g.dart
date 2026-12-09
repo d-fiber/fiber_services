@@ -9,22 +9,14 @@ import 'dart:typed_data' show Float64List, Int32List, Int64List;
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
-Object? _extractReplyValueOrThrow(
-  List<Object?>? replyList,
-  String channelName, {
-  required bool isNullValid,
-}) {
+Object? _extractReplyValueOrThrow(List<Object?>? replyList, String channelName, {required bool isNullValid}) {
   if (replyList == null) {
     throw PlatformException(
       code: 'channel-error',
       message: 'Unable to establish connection on channel: "$channelName".',
     );
   } else if (replyList.length > 1) {
-    throw PlatformException(
-      code: replyList[0]! as String,
-      message: replyList[1] as String?,
-      details: replyList[2],
-    );
+    throw PlatformException(code: replyList[0]! as String, message: replyList[1] as String?, details: replyList[2]);
   } else if (!isNullValid && (replyList.isNotEmpty && replyList[0] == null)) {
     throw PlatformException(
       code: 'null-error',
@@ -34,11 +26,7 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
-List<Object?> wrapResponse({
-  Object? result,
-  PlatformException? error,
-  bool empty = false,
-}) {
+List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty = false}) {
   if (empty) {
     return <Object?>[];
   }
@@ -60,8 +48,7 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        Iterable<int>.generate(a.length)
-            .every((int index) => _deepEquals(a[index], b[index]));
+        Iterable<int>.generate(a.length).every((int index) => _deepEquals(a[index], b[index]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -130,10 +117,7 @@ class StorageMessage {
 
   static StorageMessage decode(Object result) {
     result as List<Object?>;
-    return StorageMessage(
-      totalBytes: result[0]! as int,
-      freeBytes: result[1]! as int,
-    );
+    return StorageMessage(totalBytes: result[0]! as int, freeBytes: result[1]! as int);
   }
 
   @override
@@ -145,8 +129,7 @@ class StorageMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(totalBytes, other.totalBytes) &&
-        _deepEquals(freeBytes, other.freeBytes);
+    return _deepEquals(totalBytes, other.totalBytes) && _deepEquals(freeBytes, other.freeBytes);
   }
 
   @override
@@ -189,13 +172,9 @@ class StorageHostApi {
   /// Constructor for [StorageHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  StorageHostApi({
-    BinaryMessenger? binaryMessenger,
-    String messageChannelSuffix = '',
-  }) : pigeonVar_binaryMessenger = binaryMessenger,
-       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
-           ? '.$messageChannelSuffix'
-           : '';
+  StorageHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -205,8 +184,7 @@ class StorageHostApi {
   /// The current value, read now on the platform thread.
   /// `null` when the read failed.
   Future<StorageMessage?> read() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.daemon.StorageHostApi.read$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.daemon.StorageHostApi.read$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -229,16 +207,13 @@ class StorageHostApi {
   /// Returns the current value when it starts, as [read] would, `null`
   /// when it stops.
   Future<StorageMessage?> listen(bool isListening) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.daemon.StorageHostApi.listen$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.daemon.StorageHostApi.listen$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[isListening],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[isListening]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
       pigeonVar_replyList,
@@ -257,14 +232,8 @@ abstract class StorageFlutterApi {
   /// from the last one sent.
   void changed(StorageMessage value);
 
-  static void setUp(
-    StorageFlutterApi? api, {
-    BinaryMessenger? binaryMessenger,
-    String messageChannelSuffix = '',
-  }) {
-    messageChannelSuffix = messageChannelSuffix.isNotEmpty
-        ? '.$messageChannelSuffix'
-        : '';
+  static void setUp(StorageFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''}) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
         'dev.flutter.pigeon.daemon.StorageFlutterApi.changed$messageChannelSuffix',

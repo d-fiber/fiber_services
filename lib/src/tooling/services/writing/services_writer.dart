@@ -58,20 +58,13 @@ const String _header = '''
 /// [GeneratedNameError] when two getters of a class share a name, a first
 /// folder would name its class `FiberServices`, or two types of the same
 /// name would meet in the generated file.
-String writeServices({
-  required List<ServiceSpec> services,
-  TypeReference? jobs,
-}) {
+String writeServices({required List<ServiceSpec> services, TypeReference? jobs}) {
   final graph = ServiceGraph(services);
   final facades = RootFacadeGroup([
     for (final service in services)
       if (!service.isInternal) service,
   ])..check();
-  final imports = importDirectivesOf(
-    services: services,
-    classNames: facades.classNames,
-    jobs: jobs,
-  );
+  final imports = importDirectivesOf(services: services, classNames: facades.classNames, jobs: jobs);
   final slots = ServiceSlots(graph.creationOrder);
   final source = [
     _header,
@@ -79,10 +72,7 @@ String writeServices({
     '\n',
     ServicesClassWriter(graph: graph, slots: slots, facades: facades).source,
     facades.folderClasses(slots),
-    fiberServicesSource(
-      jobs == null ? 'JobRegistry.empty' : '${jobs.name}.registry',
-    ),
+    fiberServicesSource(jobs == null ? 'JobRegistry.empty' : '${jobs.name}.registry'),
   ].join();
-  return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion)
-      .format(source);
+  return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion, pageWidth: 120).format(source);
 }

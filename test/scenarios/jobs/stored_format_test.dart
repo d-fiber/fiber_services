@@ -41,12 +41,8 @@ import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import '../../support/jobs/jobs_dao_support.dart';
 
-List<String> _columnsOf({
-  required CommonDatabase database,
-  required String table,
-}) => [
-  for (final row in database.select('PRAGMA table_info("$table")'))
-    row['name'] as String,
+List<String> _columnsOf({required CommonDatabase database, required String table}) => [
+  for (final row in database.select('PRAGMA table_info("$table")')) row['name'] as String,
 ];
 
 void main() {
@@ -105,10 +101,7 @@ void main() {
       'error_type',
       'error_message',
     ]);
-    expect(_columnsOf(database: database, table: 'jobs_dependencies'), [
-      'job',
-      'depends_on',
-    ]);
+    expect(_columnsOf(database: database, table: 'jobs_dependencies'), ['job', 'depends_on']);
   });
 
   test('a job is written as states by name, priorities by place, '
@@ -128,9 +121,7 @@ void main() {
     );
 
     // Assert
-    final row = database.select('SELECT * FROM jobs_jobs WHERE id = ?', [
-      id.value,
-    ]).single;
+    final row = database.select('SELECT * FROM jobs_jobs WHERE id = ?', [id.value]).single;
     expect(row['name'], 'upload');
     expect(row['state'], 'queued');
     expect(row['priority'], 2);
@@ -172,13 +163,6 @@ void main() {
     expect(row.key, const JobKey('photo:7'));
     expect(row.errorKind, JobErrorKind.thrown);
     expect(row.errorMessage, 'Connection reset');
-    expect(
-      dao.ready(
-        now: enqueuedAt,
-        unmetMask: JobRequirement.charging.bit,
-        limit: 4,
-      ),
-      [const JobId(41)],
-    );
+    expect(dao.ready(now: enqueuedAt, unmetMask: JobRequirement.charging.bit, limit: 4), [const JobId(41)]);
   });
 }

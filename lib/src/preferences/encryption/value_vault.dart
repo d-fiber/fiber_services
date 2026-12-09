@@ -47,10 +47,7 @@ final class ValueVault {
   /// has no key while encrypted values are kept: a key store busy for a
   /// moment, such as the Android Keystore right after a boot, gives the key
   /// at the next read.
-  static const List<Duration> retryDelays = [
-    Duration(milliseconds: 100),
-    Duration(milliseconds: 400),
-  ];
+  static const List<Duration> retryDelays = [Duration(milliseconds: 100), Duration(milliseconds: 400)];
   final DatabaseKeyStore? _keys;
   final List<Duration> _retryDelays;
   ValueCipher? _cipher;
@@ -59,9 +56,7 @@ final class ValueVault {
   /// the web, a vault that encrypts nothing.
   ///
   /// [delays] replaces [retryDelays], for a test that does not wait.
-  ValueVault(DatabaseKeyStore? keys, {List<Duration> delays = retryDelays})
-    : _keys = keys,
-      _retryDelays = delays;
+  ValueVault(DatabaseKeyStore? keys, {List<Duration> delays = retryDelays}) : _keys = keys, _retryDelays = delays;
 
   /// Whether the encrypted preferences are kept encrypted. On the web they
   /// are not: the key would sit in the same browser as the values.
@@ -98,16 +93,9 @@ final class ValueVault {
     if (kept != null) return sorted.decryptedWith(_cipher = ValueCipher(kept));
     final cause = read.error;
     if (cause != null) {
-      return OpenedValues.keyUnavailable(
-        plain: sorted.plain,
-        keys: sorted.encrypted.keys.toSet(),
-        cause: cause,
-      );
+      return OpenedValues.keyUnavailable(plain: sorted.plain, keys: sorted.encrypted.keys.toSet(), cause: cause);
     }
-    return OpenedValues.keyLost(
-      plain: sorted.plain,
-      keys: sorted.encrypted.keys.toSet(),
-    );
+    return OpenedValues.keyLost(plain: sorted.plain, keys: sorted.encrypted.keys.toSet());
   }
 
   /// The key kept in [keys], read again after each of [_retryDelays] while
@@ -172,10 +160,7 @@ final class _SortedRows {
     final decrypted = <String>{};
     final rejected = <String>{};
     for (final row in encrypted.entries) {
-      final text = cipher.decrypt(
-        key: PreferenceKey(row.key),
-        stored: row.value,
-      );
+      final text = cipher.decrypt(key: PreferenceKey(row.key), stored: row.value);
       if (text == null) {
         rejected.add(row.key);
       } else {
@@ -183,10 +168,6 @@ final class _SortedRows {
         decrypted.add(row.key);
       }
     }
-    return OpenedValues.decrypted(
-      json: json,
-      encrypted: decrypted,
-      rejected: rejected,
-    );
+    return OpenedValues.decrypted(json: json, encrypted: decrypted, rejected: rejected);
   }
 }

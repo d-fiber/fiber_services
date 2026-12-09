@@ -51,10 +51,5 @@ final class WorkerStart {
 
   /// A worker that builds its tasks with [registry], runs [setup] first,
   /// reaches the plugins with [token], and answers on [replies].
-  const WorkerStart({
-    required this.registry,
-    required this.setup,
-    required this.token,
-    required this.replies,
-  });
+  const WorkerStart({required this.registry, required this.setup, required this.token, required this.replies});
 }

@@ -56,9 +56,7 @@ const Map<String, List<String>> _ownImports = {
     'ServiceScope',
     'ServiceSlot',
   ],
-  'package:fiber_services/src/service/startup/services_startup.dart': [
-    'ServicesStartup',
-  ],
+  'package:fiber_services/src/service/startup/services_startup.dart': ['ServicesStartup'],
 };
 
 /// The owner of the names the generated code declares itself.
@@ -84,8 +82,7 @@ List<String> importDirectivesOf({
   final owners = <String, String>{
     for (final MapEntry(key: library, value: names) in _ownImports.entries)
       for (final name in names) name: library,
-    for (final name in ['Services', 'FiberServices', ...classNames])
-      name: _generatedCode,
+    for (final name in ['Services', 'FiberServices', ...classNames]) name: _generatedCode,
   };
   if (jobs != null) {
     final owner = owners.putIfAbsent(jobs.name, () => jobs.libraryUri);
@@ -96,16 +93,9 @@ List<String> importDirectivesOf({
   final libraries = <String>{};
   for (final service in services) {
     for (final reference in service.references) {
-      final owner = owners.putIfAbsent(
-        reference.name,
-        () => reference.libraryUri,
-      );
+      final owner = owners.putIfAbsent(reference.name, () => reference.libraryUri);
       if (owner != reference.libraryUri) {
-        throw SharedTypeNameError(
-          service: service,
-          reference: reference,
-          owner: owner,
-        );
+        throw SharedTypeNameError(service: service, reference: reference, owner: owner);
       }
       libraries.add(reference.libraryUri);
     }

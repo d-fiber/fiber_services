@@ -49,20 +49,16 @@ final class JobsPage extends StatelessWidget {
         ListTile(
           title: const Text('Count to 5, once'),
           subtitle: const Text('A second tap gives back the same job.'),
-          onTap: () =>
-              Jobs.enqueue(task: const CountJob(target: 5, isUnique: true)),
+          onTap: () => Jobs.enqueue(task: const CountJob(target: 5, isUnique: true)),
         ),
         ListTile(
           title: const Text('Count to 3 after a failure'),
-          onTap: () =>
-              Jobs.enqueue(task: const CountJob(target: 3, failsOnce: true)),
+          onTap: () => Jobs.enqueue(task: const CountJob(target: 3, failsOnce: true)),
         ),
         ListTile(
           title: const Text('Count to 3 in 10 seconds'),
-          onTap: () => Jobs.enqueue(
-            task: const CountJob(target: 3),
-            runAt: DateTime.now().add(const Duration(seconds: 10)),
-          ),
+          onTap: () =>
+              Jobs.enqueue(task: const CountJob(target: 3), runAt: DateTime.now().add(const Duration(seconds: 10))),
         ),
         ListTile(
           title: const Text('Hash 8 MB in the background'),
@@ -84,7 +80,6 @@ final class _Count extends StatelessWidget {
   Widget build(BuildContext context) => StreamBuilder<int>(
     initialData: count.value,
     stream: count.stream,
-    builder: (context, snapshot) =>
-        ListTile(title: Text('$label: ${snapshot.data}')),
+    builder: (context, snapshot) => ListTile(title: Text('$label: ${snapshot.data}')),
   );
 }

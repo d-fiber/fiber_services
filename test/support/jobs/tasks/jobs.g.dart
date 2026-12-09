@@ -6,14 +6,7 @@
 import 'dart:convert';
 
 import 'package:fiber_services/fiber_services.dart'
-    show
-        JobKey,
-        JobName,
-        JobParams,
-        JobPriority,
-        JobRegistry,
-        JobRunner,
-        JobType;
+    show JobKey, JobName, JobParams, JobPriority, JobRegistry, JobRunner, JobType;
 
 import 'background_tasks.dart';
 import 'probe_tasks.dart';
@@ -31,55 +24,29 @@ abstract final class TestJobs {
       decode: _decodeBackgroundSpinTask,
       runner: JobRunner.background,
     ),
-    JobType<OtherTask>(
-      name: JobName('other'),
-      encode: _encodeOtherTask,
-      decode: _decodeOtherTask,
-    ),
+    JobType<OtherTask>(name: JobName('other'), encode: _encodeOtherTask, decode: _decodeOtherTask),
     JobType<ProbeTask>(
       name: JobName('probe'),
       encode: _encodeProbeTask,
       decode: _decodeProbeTask,
       runner: JobRunner.background,
     ),
-    JobType<ScriptedTask>(
-      name: JobName('scripted'),
-      encode: _encodeScriptedTask,
-      decode: _decodeScriptedTask,
-    ),
-    JobType<SpinTask>(
-      name: JobName('spin'),
-      encode: _encodeSpinTask,
-      decode: _decodeSpinTask,
-    ),
-    JobType<TickTask>(
-      name: JobName('tick'),
-      encode: _encodeTickTask,
-      decode: _decodeTickTask,
-    ),
-    JobType<TypedTask>(
-      name: JobName('typed'),
-      encode: _encodeTypedTask,
-      decode: _decodeTypedTask,
-    ),
-    JobType<WaitTask>(
-      name: JobName('wait'),
-      encode: _encodeWaitTask,
-      decode: _decodeWaitTask,
-    ),
+    JobType<ScriptedTask>(name: JobName('scripted'), encode: _encodeScriptedTask, decode: _decodeScriptedTask),
+    JobType<SpinTask>(name: JobName('spin'), encode: _encodeSpinTask, decode: _decodeSpinTask),
+    JobType<TickTask>(name: JobName('tick'), encode: _encodeTickTask, decode: _decodeTickTask),
+    JobType<TypedTask>(name: JobName('typed'), encode: _encodeTypedTask, decode: _decodeTypedTask),
+    JobType<WaitTask>(name: JobName('wait'), encode: _encodeWaitTask, decode: _decodeWaitTask),
   ]);
 }
 
-JobParams _encodeBackgroundSpinTask(BackgroundSpinTask task) =>
-    JobParams({'spin': task.spin.inMicroseconds});
+JobParams _encodeBackgroundSpinTask(BackgroundSpinTask task) => JobParams({'spin': task.spin.inMicroseconds});
 
 BackgroundSpinTask _decodeBackgroundSpinTask(JobParams params) =>
     BackgroundSpinTask(Duration(microseconds: params['spin'] as int));
 
 JobParams _encodeOtherTask(OtherTask task) => JobParams({'label': task.label});
 
-OtherTask _decodeOtherTask(JobParams params) =>
-    OtherTask((params['label'] as String));
+OtherTask _decodeOtherTask(JobParams params) => OtherTask((params['label'] as String));
 
 JobParams _encodeProbeTask(ProbeTask task) => JobParams({
   'probe': task.probe.name,
@@ -122,14 +89,10 @@ ScriptedTask _decodeScriptedTask(JobParams params) => ScriptedTask(
     final Object value => Duration(microseconds: value as int),
   },
   priority: JobPriority.values.byName(params['priority'] as String),
-  requires: const RequirementListConverter().fromSql(
-    (params['requires'] as int),
-  ),
+  requires: const RequirementListConverter().fromSql((params['requires'] as int)),
   retry: switch (params['retry']) {
     null => null,
-    final Object value => const RetryPolicyConverter().fromSql(
-      (value as String),
-    ),
+    final Object value => const RetryPolicyConverter().fromSql((value as String)),
   },
   unique: switch (params['unique']) {
     null => null,
@@ -137,11 +100,9 @@ ScriptedTask _decodeScriptedTask(JobParams params) => ScriptedTask(
   },
 );
 
-JobParams _encodeSpinTask(SpinTask task) =>
-    JobParams({'spin': task.spin.inMicroseconds});
+JobParams _encodeSpinTask(SpinTask task) => JobParams({'spin': task.spin.inMicroseconds});
 
-SpinTask _decodeSpinTask(JobParams params) =>
-    SpinTask(Duration(microseconds: params['spin'] as int));
+SpinTask _decodeSpinTask(JobParams params) => SpinTask(Duration(microseconds: params['spin'] as int));
 
 JobParams _encodeTickTask(TickTask task) => JobParams({});
 
@@ -200,10 +161,7 @@ TypedTask _decodeTypedTask(JobParams params) => TypedTask(
   },
   maybeAt: switch (params['maybeAt']) {
     null => null,
-    final Object value => DateTime.fromMicrosecondsSinceEpoch(
-      value as int,
-      isUtc: true,
-    ),
+    final Object value => DateTime.fromMicrosecondsSinceEpoch(value as int, isUtc: true),
   },
   maybeShade: switch (params['maybeShade']) {
     null => null,
@@ -223,8 +181,7 @@ TypedTask _decodeTypedTask(JobParams params) => TypedTask(
   },
 );
 
-JobParams _encodeWaitTask(WaitTask task) =>
-    JobParams({'step': task.step.inMicroseconds, 'steps': task.steps});
+JobParams _encodeWaitTask(WaitTask task) => JobParams({'step': task.step.inMicroseconds, 'steps': task.steps});
 
 WaitTask _decodeWaitTask(JobParams params) => WaitTask(
   step: Duration(microseconds: params['step'] as int),

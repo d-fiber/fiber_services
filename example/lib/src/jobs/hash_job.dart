@@ -50,8 +50,6 @@ final class HashJob extends JobTask {
       }
       context.progress(done / megabytes);
     }
-    return hash == 0
-        ? const JobOutcome.fail('The data hashed to zero.')
-        : const JobOutcome.done();
+    return hash == 0 ? const JobOutcome.fail('The data hashed to zero.') : const JobOutcome.done();
   }
 }

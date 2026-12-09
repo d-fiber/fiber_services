@@ -51,10 +51,8 @@ final class DelayedPreferencesStorage implements PreferencesStorage {
   int writeCount = 0;
 
   /// A storage that starts with [values].
-  DelayedPreferencesStorage({
-    Map<String, String> values = const {},
-    this.delay = Duration.zero,
-  }) : _memory = MemoryPreferencesStorage(values);
+  DelayedPreferencesStorage({Map<String, String> values = const {}, this.delay = Duration.zero})
+    : _memory = MemoryPreferencesStorage(values);
 
   /// The JSON text kept under each key now.
   Map<String, String> get values => _memory.values;
@@ -68,8 +66,7 @@ final class DelayedPreferencesStorage implements PreferencesStorage {
   }
 
   @override
-  Future<void> write({required String key, required String json}) =>
-      _change(() => _memory.write(key: key, json: json));
+  Future<void> write({required String key, required String json}) => _change(() => _memory.write(key: key, json: json));
 
   @override
   Future<void> delete(String key) => _change(() => _memory.delete(key));

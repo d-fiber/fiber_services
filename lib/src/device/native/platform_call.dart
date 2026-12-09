@@ -54,10 +54,7 @@ Future<T?> guardPlatformCall<T>(Future<T> Function() call) =>
 /// [guardPlatformCall] with its own [timeout], for a call that may take
 /// longer, such as a check of the network.
 @internal
-Future<T?> guardPlatformCallWithin<T>({
-  required Future<T> Function() call,
-  required Duration timeout,
-}) async {
+Future<T?> guardPlatformCallWithin<T>({required Future<T> Function() call, required Duration timeout}) async {
   try {
     return await call().timeout(timeout);
   } on MissingPluginException {
@@ -76,16 +73,11 @@ Future<T?> guardPlatformCallWithin<T>({
     }
     return null;
   } on Object catch (error, stack) {
-    reportDaemonError(
-      error: error,
-      stack: stack,
-      context: 'while decoding an answer of the native code',
-    );
+    reportDaemonError(error: error, stack: stack, context: 'while decoding an answer of the native code');
     return null;
   }
 }
 
 /// Whether [error] means nothing answers on the channel: Pigeon reports a
 /// missing native handler this way.
-bool _isMissingChannel(PlatformException error) =>
-    error.code == 'channel-error';
+bool _isMissingChannel(PlatformException error) => error.code == 'channel-error';

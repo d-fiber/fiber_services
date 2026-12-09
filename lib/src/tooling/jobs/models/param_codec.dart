@@ -65,10 +65,7 @@ final class ValueCodec extends WrappableCodec {
 
   @override
   String encode(String value) => switch (kind) {
-    ValueKind.integer ||
-    ValueKind.real ||
-    ValueKind.boolean ||
-    ValueKind.text => value,
+    ValueKind.integer || ValueKind.real || ValueKind.boolean || ValueKind.text => value,
     ValueKind.dateTime => '$value.microsecondsSinceEpoch',
     ValueKind.duration => '$value.inMicroseconds',
     ValueKind.bytes => 'base64Encode($value)',
@@ -80,8 +77,7 @@ final class ValueCodec extends WrappableCodec {
     ValueKind.real => '($json as num).toDouble()',
     ValueKind.boolean => '($json as bool)',
     ValueKind.text => '($json as String)',
-    ValueKind.dateTime =>
-      'DateTime.fromMicrosecondsSinceEpoch($json as int, isUtc: true)',
+    ValueKind.dateTime => 'DateTime.fromMicrosecondsSinceEpoch($json as int, isUtc: true)',
     ValueKind.duration => 'Duration(microseconds: $json as int)',
     ValueKind.bytes => 'base64Decode($json as String)',
   };
@@ -159,10 +155,8 @@ final class ConverterCodec extends ParamCodec {
   bool get usesBase64 => stored.usesBase64;
 
   @override
-  String encode(String value) =>
-      stored.encode('const $converter.toSql($value)');
+  String encode(String value) => stored.encode('const $converter.toSql($value)');
 
   @override
-  String decode(String json) =>
-      'const $converter.fromSql(${stored.decode(json)})';
+  String decode(String json) => 'const $converter.fromSql(${stored.decode(json)})';
 }

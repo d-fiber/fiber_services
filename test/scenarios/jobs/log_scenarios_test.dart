@@ -41,9 +41,7 @@ void main() {
     Scripts.on(
       label: 'secret-label',
       script: (context) async {
-        return context.attempt == 1
-            ? throw StateError('Down.')
-            : const JobOutcome.done();
+        return context.attempt == 1 ? throw StateError('Down.') : const JobOutcome.done();
       },
     );
 
@@ -68,21 +66,13 @@ void main() {
     ]);
     expect(entries[2].severity, LogSeverity.warning);
     expect(entries[2].error?.type, 'StateError');
-    expect(
-      entries.where(
-        (entry) => '${entry.message}${entry.data}'.contains('secret'),
-      ),
-      isEmpty,
-    );
+    expect(entries.where((entry) => '${entry.message}${entry.data}'.contains('secret')), isEmpty);
   });
 
   test('a failure for good and a cancel are logged', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(
-      label: 'a',
-      script: (context) async => const JobOutcome.fail('No.'),
-    );
+    Scripts.on(label: 'a', script: (context) async => const JobOutcome.fail('No.'));
     final failed = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await Jobs.enqueue(
       task: const ScriptedTask(label: 'b'),
@@ -91,29 +81,15 @@ void main() {
     await Jobs.idle;
 
     // Act
-    final cancelled = await Jobs.enqueue(
-      task: const OtherTask('c'),
-      runAt: DateTime.utc(2100),
-    );
+    final cancelled = await Jobs.enqueue(task: const OtherTask('c'), runAt: DateTime.utc(2100));
     await Jobs.cancel(cancelled);
 
     // Assert
-    final messages = Log.logs
-        .tagged(Jobs.logTag)
-        .value
-        .map((entry) => entry.message)
-        .toList();
-    expect(
-      messages,
-      contains('scripted #${failed.value} failed for good: failed.'),
-    );
+    final messages = Log.logs.tagged(Jobs.logTag).value.map((entry) => entry.message).toList();
+    expect(messages, contains('scripted #${failed.value} failed for good: failed.'));
     expect(messages, contains('other #${cancelled.value} cancelled.'));
     expect(
-      Log.logs
-          .tagged(Jobs.logTag)
-          .value
-          .firstWhere((entry) => entry.message.contains('failed for good'))
-          .severity,
+      Log.logs.tagged(Jobs.logTag).value.firstWhere((entry) => entry.message.contains('failed for good')).severity,
       LogSeverity.error,
     );
   });

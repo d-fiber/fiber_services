@@ -39,8 +39,7 @@ import 'support/services_bed.dart';
 
 final class _MorningClock implements ClockService {
   @override
-  Observable<DateTime> get now =>
-      Observable(value: DateTime(2026, 1, 1, 9), stream: const Stream.empty());
+  Observable<DateTime> get now => Observable(value: DateTime(2026, 1, 1, 9), stream: const Stream.empty());
 }
 
 void main() {

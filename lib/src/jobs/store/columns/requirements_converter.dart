@@ -42,14 +42,12 @@ import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
 /// converter.toSql([JobRequirement.charging, JobRequirement.network]); // 5
 /// converter.fromSql(5); // [network, charging]
 /// ```
-final class RequirementsConverter
-    extends ColumnConverter<List<JobRequirement>, int> {
+final class RequirementsConverter extends ColumnConverter<List<JobRequirement>, int> {
   /// The converter of the requirements.
   const RequirementsConverter();
 
   @override
-  int toSql(List<JobRequirement> value) =>
-      value.fold(0, (mask, requirement) => mask | requirement.bit);
+  int toSql(List<JobRequirement> value) => value.fold(0, (mask, requirement) => mask | requirement.bit);
 
   @override
   List<JobRequirement> fromSql(int value) => [

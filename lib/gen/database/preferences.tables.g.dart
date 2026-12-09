@@ -23,22 +23,15 @@ final class PreferencesTables extends db.ModuleDatabase {
     sql.CommonDatabase? database,
     db.DatabaseKeyStore keys = const db.DatabaseKeyStore.secure(),
     db.DatabaseClock clock = db.systemClock,
-  }) async => PreferencesTables._(
-    await db.Database.open(
-      module: module,
-      database: database,
-      keys: keys,
-      clock: clock,
-    ),
-  ).._purgeExpired();
+  }) async =>
+      PreferencesTables._(await db.Database.open(module: module, database: database, keys: keys, clock: clock))
+        .._purgeExpired();
 
   /// Opens the tables on an empty database in memory, for a test.
   ///
   /// [clock] replaces the time the tables read (`@CreatedAt`, `@UpdatedAt`, expiry, trash), in a test.
   static Future<PreferencesTables> inMemory({db.DatabaseClock? clock}) async =>
-      PreferencesTables._(
-        await db.ModuleDatabase.leaseInMemory(module, clock: clock),
-      ).._purgeExpired();
+      PreferencesTables._(await db.ModuleDatabase.leaseInMemory(module, clock: clock)).._purgeExpired();
 
   @override
   List<String> get tableNames => const ['preferences_values'];
@@ -49,13 +42,7 @@ final class PreferencesTables extends db.ModuleDatabase {
   void _purgeExpired() {}
 
   /// The table of [StoredPreference].
-  late final db.TableClient<
-    StoredPreference,
-    String,
-    StoredPreferenceWhere,
-    StoredPreferenceUpdates,
-    StoredPreference
-  >
+  late final db.TableClient<StoredPreference, String, StoredPreferenceWhere, StoredPreferenceUpdates, StoredPreference>
   values = db.TableClient(database: this, shape: _storedPreferenceShape);
 }
 
@@ -75,13 +62,7 @@ final class _PreferencesModule extends db.DatabaseModule {
 }
 
 /// The shape of the table of [StoredPreference].
-const db.TableShape<
-  StoredPreference,
-  String,
-  StoredPreferenceWhere,
-  StoredPreferenceUpdates,
-  StoredPreference
->
+const db.TableShape<StoredPreference, String, StoredPreferenceWhere, StoredPreferenceUpdates, StoredPreference>
 _storedPreferenceShape = db.TableShape(
   name: 'preferences_values',
   columns: ['key', 'value'],
@@ -100,21 +81,13 @@ _storedPreferenceShape = db.TableShape(
   updates: StoredPreferenceUpdates.new,
 );
 
-StoredPreference _readStoredPreference(
-  db.RowValues row,
-  int at,
-  db.Loaded loaded,
-) => StoredPreference(key: row.text(at), value: row.text(at + 1));
+StoredPreference _readStoredPreference(db.RowValues row, int at, db.Loaded loaded) =>
+    StoredPreference(key: row.text(at), value: row.text(at + 1));
 
-StoredPreference _storedStoredPreference(
-  db.RowValues row,
-  StoredPreference source,
-) => StoredPreference(key: row.text(0), value: row.text(1));
+StoredPreference _storedStoredPreference(db.RowValues row, StoredPreference source) =>
+    StoredPreference(key: row.text(0), value: row.text(1));
 
-List<Object?> _writeStoredPreference(StoredPreference value) => [
-  value.key,
-  value.value,
-];
+List<Object?> _writeStoredPreference(StoredPreference value) => [value.key, value.value];
 
 String _keyOfStoredPreference(StoredPreference value) => value.key;
 
@@ -141,8 +114,7 @@ base class StoredPreferenceColumns<R extends Object> extends db.Columns<R> {
 }
 
 /// The typed columns of the table of [StoredPreference], to write the conditions of a query.
-final class StoredPreferenceWhere
-    extends StoredPreferenceColumns<StoredPreferenceWhere>
+final class StoredPreferenceWhere extends StoredPreferenceColumns<StoredPreferenceWhere>
     with db.Where<StoredPreferenceWhere> {
   /// The columns of the table called [alias] in the query.
   StoredPreferenceWhere(String alias) : super(db.ColumnScope(alias));
@@ -152,14 +124,12 @@ final class StoredPreferenceWhere
 }
 
 /// The values an update of [StoredPreference] sets, one setter per field but the key, the lists and the fields the table keeps.
-final class StoredPreferenceUpdates
-    extends db.Updates<StoredPreferenceUpdates> {
+final class StoredPreferenceUpdates extends db.Updates<StoredPreferenceUpdates> {
   /// The values of an update, empty.
   StoredPreferenceUpdates();
 
   /// Sets [StoredPreference.value] to [value].
-  StoredPreferenceUpdates value(String value) =>
-      assign(name: 'value', value: value);
+  StoredPreferenceUpdates value(String value) => assign(name: 'value', value: value);
 }
 
 /// The copies of a [StoredPreference].
@@ -174,9 +144,7 @@ base mixin StoredPreferenceEquality {
   @override
   bool operator ==(Object other) {
     final self = this as StoredPreference;
-    return other is StoredPreference &&
-        self.key == other.key &&
-        self.value == other.value;
+    return other is StoredPreference && self.key == other.key && self.value == other.value;
   }
 
   @override

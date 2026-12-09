@@ -39,9 +39,8 @@ import '../../support/jobs/tasks/jobs.g.dart';
 import '../../support/jobs/tasks/scripted_task.dart';
 import '../../support/jobs/tasks/scripts.dart';
 
-Matcher _throwsCode(JobsErrorCode code) => throwsA(
-  isA<JobsException>().having((failure) => failure.code, 'code', code),
-);
+Matcher _throwsCode(JobsErrorCode code) =>
+    throwsA(isA<JobsException>().having((failure) => failure.code, 'code', code));
 
 /// The tables of [database], held open across two starts of the queue, as
 /// the file of the app is across two launches.
@@ -105,44 +104,38 @@ void main() {
     expect(Jobs.byId(id).value?.state, JobState.done);
   });
 
-  test(
-    'options out of their bounds are refused, and a later start works',
-    () async {
-      // Arrange
-      TestWidgetsFlutterBinding.ensureInitialized();
-      addTearDown(Jobs.dispose);
-      const invalid = [
-        JobsOptions(concurrency: 0),
-        JobsOptions(retry: RetryPolicy.exponential(attempts: 0)),
-        JobsOptions(timeout: Duration.zero),
-        JobsOptions(keepFinishedFor: Duration.zero),
-      ];
+  test('options out of their bounds are refused, and a later start works', () async {
+    // Arrange
+    TestWidgetsFlutterBinding.ensureInitialized();
+    addTearDown(Jobs.dispose);
+    const invalid = [
+      JobsOptions(concurrency: 0),
+      JobsOptions(retry: RetryPolicy.exponential(attempts: 0)),
+      JobsOptions(timeout: Duration.zero),
+      JobsOptions(keepFinishedFor: Duration.zero),
+    ];
 
-      // Act
-      final codes = <JobsErrorCode>[];
-      for (final options in invalid) {
-        try {
-          await startJobsForTest(registry: TestJobs.registry, options: options);
-        } on JobsException catch (failure) {
-          codes.add(failure.code);
-        }
+    // Act
+    final codes = <JobsErrorCode>[];
+    for (final options in invalid) {
+      try {
+        await startJobsForTest(registry: TestJobs.registry, options: options);
+      } on JobsException catch (failure) {
+        codes.add(failure.code);
       }
-      await startJobsForTest(registry: TestJobs.registry);
+    }
+    await startJobsForTest(registry: TestJobs.registry);
 
-      // Assert
-      expect(codes, List.filled(4, JobsErrorCode.invalidOptions));
-      expect(Jobs.isInitialized.value, isTrue);
-    },
-  );
+    // Assert
+    expect(codes, List.filled(4, JobsErrorCode.invalidOptions));
+    expect(Jobs.isInitialized.value, isTrue);
+  });
 
   test('two jobs of one name in a registry are refused', () async {
     // Arrange
     TestWidgetsFlutterBinding.ensureInitialized();
     addTearDown(Jobs.dispose);
-    final doubled = JobRegistry([
-      ...TestJobs.registry.types,
-      ...TestJobs.registry.types,
-    ]);
+    final doubled = JobRegistry([...TestJobs.registry.types, ...TestJobs.registry.types]);
 
     // Act
     final start = startJobsForTest(registry: doubled);
@@ -158,10 +151,7 @@ void main() {
     final closed = sqlite3.openInMemory()..close();
 
     // Act
-    final start = startJobsForTest(
-      registry: TestJobs.registry,
-      database: closed,
-    );
+    final start = startJobsForTest(registry: TestJobs.registry, database: closed);
 
     // Assert
     await expectLater(start, _throwsCode(JobsErrorCode.unavailable));
@@ -185,46 +175,35 @@ void main() {
     expect(() => Jobs.pending.value, _throwsCode(JobsErrorCode.notInitialized));
   });
 
-  test(
-    'a job left running by a killed launch runs again after its wait',
-    () async {
-      // Arrange
-      final database = sqlite3.openInMemory();
-      final dao = await _holdTables(database);
-      await JobsBed.start(database: database, paused: true);
-      final id = await Jobs.enqueue(
-        task: const ScriptedTask(label: 'a', retry: RetryPolicy.exponential()),
-      );
-      await Jobs.dispose();
-      _killDuringAttempt(dao: dao, id: id);
+  test('a job left running by a killed launch runs again after its wait', () async {
+    // Arrange
+    final database = sqlite3.openInMemory();
+    final dao = await _holdTables(database);
+    await JobsBed.start(database: database, paused: true);
+    final id = await Jobs.enqueue(
+      task: const ScriptedTask(label: 'a', retry: RetryPolicy.exponential()),
+    );
+    await Jobs.dispose();
+    _killDuringAttempt(dao: dao, id: id);
 
-      // Act
-      final bed = await JobsBed.start(database: database);
-      await Jobs.idle;
-      final recovered = Jobs.byId(id).value!;
-      await bed.advance(const Duration(seconds: 5));
+    // Act
+    final bed = await JobsBed.start(database: database);
+    await Jobs.idle;
+    final recovered = Jobs.byId(id).value!;
+    await bed.advance(const Duration(seconds: 5));
 
-      // Assert
-      expect(recovered.state, JobState.queued);
-      expect(recovered.attempts, 1);
-      expect(recovered.error?.kind, JobErrorKind.interrupted);
-      expect(
-        recovered.nextRunAt.isAfter(
-          bed.clock.now().subtract(const Duration(seconds: 5)),
-        ),
-        isTrue,
-      );
-      expect(Jobs.byId(id).value?.state, JobState.done);
-      expect(Jobs.attempts(id).value.map((attempt) => attempt.result), [
-        JobAttemptResult.interrupted,
-        JobAttemptResult.done,
-      ]);
-      expect(
-        Jobs.attempts(id).value.first.error?.kind,
-        JobErrorKind.interrupted,
-      );
-    },
-  );
+    // Assert
+    expect(recovered.state, JobState.queued);
+    expect(recovered.attempts, 1);
+    expect(recovered.error?.kind, JobErrorKind.interrupted);
+    expect(recovered.nextRunAt.isAfter(bed.clock.now().subtract(const Duration(seconds: 5))), isTrue);
+    expect(Jobs.byId(id).value?.state, JobState.done);
+    expect(Jobs.attempts(id).value.map((attempt) => attempt.result), [
+      JobAttemptResult.interrupted,
+      JobAttemptResult.done,
+    ]);
+    expect(Jobs.attempts(id).value.first.error?.kind, JobErrorKind.interrupted);
+  });
 
   test('a job killed on its last attempt fails as interrupted', () async {
     // Arrange
@@ -289,9 +268,7 @@ void main() {
     final old = await Jobs.enqueue(task: const ScriptedTask(label: 'old'));
     await Jobs.idle;
     clock.advance(const Duration(days: 6));
-    final recent = await Jobs.enqueue(
-      task: const ScriptedTask(label: 'recent'),
-    );
+    final recent = await Jobs.enqueue(task: const ScriptedTask(label: 'recent'));
     final queued = await Jobs.enqueue(
       task: const ScriptedTask(label: 'later'),
       runAt: clock.now().add(const Duration(days: 30)),

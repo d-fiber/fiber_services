@@ -33,13 +33,7 @@ import 'package:fiber_services/src/tooling/jobs/models/type_reference.dart';
 import 'package:source_gen/source_gen.dart';
 
 /// The names the generated file imports from `fiber_services`.
-const List<String> _ownNames = [
-  'JobName',
-  'JobParams',
-  'JobRegistry',
-  'JobRunner',
-  'JobType',
-];
+const List<String> _ownNames = ['JobName', 'JobParams', 'JobRegistry', 'JobRunner', 'JobType'];
 
 /// The name the generated file imports only for a background task.
 const String _runnerName = 'JobRunner';
@@ -61,20 +55,12 @@ const String _privateLibraries = 'package:fiber_services/src/jobs/';
 ///
 /// Throws an [InvalidGenerationSourceError] when two of those types, or one
 /// of them and a name the generated code declares or imports, share a name.
-List<String> registryImportsOf({
-  required List<JobSpec> jobs,
-  required String registry,
-}) {
-  final owners = <String, String>{
-    for (final name in _ownNames) name: _jobsLibrary,
-    registry: 'the generated code',
-  };
+List<String> registryImportsOf({required List<JobSpec> jobs, required String registry}) {
+  final owners = <String, String>{for (final name in _ownNames) name: _jobsLibrary, registry: 'the generated code'};
   final libraries = <String>{};
   final reexported = <String>{};
   void own(TypeReference type) {
-    final library = type.libraryUri.startsWith(_privateLibraries)
-        ? _jobsLibrary
-        : type.libraryUri;
+    final library = type.libraryUri.startsWith(_privateLibraries) ? _jobsLibrary : type.libraryUri;
     final owner = owners[type.name];
     if (owner != null && owner != library) {
       throw InvalidGenerationSourceError(

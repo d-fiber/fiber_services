@@ -41,11 +41,9 @@ final class NativeHdr extends NativePart<bool, bool> implements HdrFlutterApi {
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeHdr({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = HdrHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeHdr({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = HdrHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .hdr;
@@ -57,10 +55,7 @@ final class NativeHdr extends NativePart<bool, bool> implements HdrFlutterApi {
   Future<bool?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => HdrFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) => HdrFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   bool toModel(bool message) => message;

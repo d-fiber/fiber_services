@@ -32,8 +32,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
-YamlMap _yaml(String path) =>
-    loadYaml(File(path).readAsStringSync()) as YamlMap;
+YamlMap _yaml(String path) => loadYaml(File(path).readAsStringSync()) as YamlMap;
 
 YamlMap _builders(String path) => _yaml(path)['builders'] as YamlMap;
 
@@ -73,22 +72,15 @@ void main() {
     final names = <String>['jobs', 'services', 'locator'];
 
     // Assert
-    expect(
-      own.keys,
-      unorderedEquals(<String>['tables', 'json', 'log', ...names]),
-    );
+    expect(own.keys, unorderedEquals(<String>['tables', 'json', 'log', ...names]));
     for (final name in names) {
       final builder = own[name] as YamlMap;
       expect(builder['import'], 'package:fiber_services/builder.dart');
       expect(builder['auto_apply'], 'dependents');
     }
     expect((own['jobs'] as YamlMap)['builder_factories'], ['jobsBuilder']);
-    expect((own['services'] as YamlMap)['builder_factories'], [
-      'serviceCollector',
-    ]);
-    expect((own['locator'] as YamlMap)['builder_factories'], [
-      'servicesBuilder',
-    ]);
+    expect((own['services'] as YamlMap)['builder_factories'], ['serviceCollector']);
+    expect((own['locator'] as YamlMap)['builder_factories'], ['servicesBuilder']);
   });
 
   test('the collector runs before the locator of this package', () {
@@ -145,10 +137,7 @@ void main() {
     final modules = (tables['options'] as YamlMap)['modules'] as YamlMap;
 
     // Assert
-    expect(modules, {
-      'jobs': 'lib/src/jobs/',
-      'preferences': 'lib/src/preferences/',
-    });
+    expect(modules, {'jobs': 'lib/src/jobs/', 'preferences': 'lib/src/preferences/'});
   });
 
   test('the models builder leaves the generated files of the tests', () {

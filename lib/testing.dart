@@ -72,22 +72,14 @@ export 'package:fiber_analytika_services/analytika_services.dart';
 export 'package:fiber_database/database.dart' show MemoryKeyStore;
 export 'package:fiber_log/log.dart' show Log, LogDeviceSource;
 export 'package:fiber_services/src/device/daemon.dart' show Daemon;
-export 'package:fiber_services/src/device/models/device_state.dart'
-    show DeviceState;
-export 'package:fiber_services/src/device/models/identity/app_info.dart'
-    show AppInfo;
-export 'package:fiber_services/src/device/models/identity/device_hardware.dart'
-    show DeviceHardware;
-export 'package:fiber_services/src/device/models/network/device_network.dart'
-    show DeviceNetwork;
-export 'package:fiber_services/src/device/models/network/network_kind.dart'
-    show NetworkKind;
-export 'package:fiber_services/src/device/models/power/battery_state.dart'
-    show BatteryState;
-export 'package:fiber_services/src/device/models/power/device_battery.dart'
-    show DeviceBattery;
-export 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart'
-    show MemoryPreferencesStorage;
+export 'package:fiber_services/src/device/models/device_state.dart' show DeviceState;
+export 'package:fiber_services/src/device/models/identity/app_info.dart' show AppInfo;
+export 'package:fiber_services/src/device/models/identity/device_hardware.dart' show DeviceHardware;
+export 'package:fiber_services/src/device/models/network/device_network.dart' show DeviceNetwork;
+export 'package:fiber_services/src/device/models/network/network_kind.dart' show NetworkKind;
+export 'package:fiber_services/src/device/models/power/battery_state.dart' show BatteryState;
+export 'package:fiber_services/src/device/models/power/device_battery.dart' show DeviceBattery;
+export 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart' show MemoryPreferencesStorage;
 export 'package:fiber_services/src/testing/fiber_services_initialize.dart';
 export 'package:fiber_services/src/testing/fiber_services_test_bed.dart';
 export 'package:fiber_services/src/testing/in_memory_database.dart';

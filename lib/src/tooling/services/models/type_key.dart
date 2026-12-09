@@ -36,6 +36,5 @@
 extension type const TypeKey._(String _value) {
   /// The key of the type [typeName] declared in [libraryUri], empty for a
   /// type no library declares, such as a function type.
-  TypeKey({required String libraryUri, required String typeName})
-    : this._('$libraryUri#$typeName');
+  TypeKey({required String libraryUri, required String typeName}) : this._('$libraryUri#$typeName');
 }

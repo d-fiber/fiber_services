@@ -239,10 +239,7 @@ final class Daemon {
 
   /// Each change of the time or the time zone, to reschedule what depends
   /// on the clock. Phones only.
-  late final DaemonEvent clockChanges = DaemonEvent(
-    source: _clockSource,
-    families: const {DeviceFamily.phone},
-  );
+  late final DaemonEvent clockChanges = DaemonEvent(source: _clockSource, families: const {DeviceFamily.phone});
 
   /// Each wake-up of the device from sleep, to refresh stale data: a
   /// computer waking up on desktops, a page restored or resumed by the
@@ -254,10 +251,7 @@ final class Daemon {
 
   /// Each shake of the phone, to open a feedback form for instance. Phones
   /// only.
-  late final DaemonEvent shakes = DaemonEvent(
-    source: _shakeSource,
-    families: const {DeviceFamily.phone},
-  );
+  late final DaemonEvent shakes = DaemonEvent(source: _shakeSource, families: const {DeviceFamily.phone});
 
   Daemon._({
     required DeviceSource source,
@@ -267,11 +261,7 @@ final class Daemon {
     required EventSource wakeSource,
     MonotonicClock? clock,
   }) : this._monitored(
-         monitor: NetworkMonitor(
-           source: source,
-           control: networkControl,
-           clock: clock,
-         ),
+         monitor: NetworkMonitor(source: source, control: networkControl, clock: clock),
          shakeSource: shakeSource,
          clockSource: clockSource,
          wakeSource: wakeSource,
@@ -338,10 +328,8 @@ final class Daemon {
   /// subscription.topics = {DaemonTopic.network};
   /// subscription.cancel();
   /// ```
-  DaemonSubscription watch({
-    required Set<DaemonTopic> topics,
-    required VoidCallback onChange,
-  }) => DaemonSubscription(hub: _hub, topics: topics, onChange: onChange);
+  DaemonSubscription watch({required Set<DaemonTopic> topics, required VoidCallback onChange}) =>
+      DaemonSubscription(hub: _hub, topics: topics, onChange: onChange);
 
   /// Makes every part and subscription report [state] instead of the real
   /// device, for tests; `null` goes back to the device.

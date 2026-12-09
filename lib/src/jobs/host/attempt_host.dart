@@ -39,10 +39,7 @@ abstract interface class AttemptHost {
   int get room;
 
   /// Starts [order], whose progress goes to [onProgress].
-  AttemptRun launch({
-    required AttemptOrder order,
-    required ValueChanged<double> onProgress,
-  });
+  AttemptRun launch({required AttemptOrder order, required ValueChanged<double> onProgress});
 
   /// Stops what it keeps while no attempt of it runs: the engine calls it
   /// once none is running nor ready.

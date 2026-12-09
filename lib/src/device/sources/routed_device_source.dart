@@ -52,31 +52,21 @@ final class RoutedDeviceSource implements DeviceSource {
 
   /// A source asking [routes] for their topics and [platform] for the
   /// others.
-  RoutedDeviceSource({
-    required DeviceSource platform,
-    required Map<DaemonTopic, DeviceSource> routes,
-  }) : _platform = platform,
-       _routes = routes,
-       _sources = List.unmodifiable({platform, ...routes.values});
+  RoutedDeviceSource({required DeviceSource platform, required Map<DaemonTopic, DeviceSource> routes})
+    : _platform = platform,
+      _routes = routes,
+      _sources = List.unmodifiable({platform, ...routes.values});
 
   /// Reads [topics] from the sources that know them.
   @override
   Future<DeviceState?> read(Set<DaemonTopic> topics) async {
-    final states = await Future.wait([
-      for (final source in _sources) _readFrom(source: source, topics: topics),
-    ]);
+    final states = await Future.wait([for (final source in _sources) _readFrom(source: source, topics: topics)]);
     return _merge(states.nonNulls);
   }
 
   @override
-  Future<void> listen({
-    required Set<DaemonTopic> topics,
-    required ValueChanged<DeviceState> onChange,
-  }) async {
-    await Future.wait([
-      for (final source in _sources)
-        _listenTo(source: source, topics: topics, onChange: onChange),
-    ]);
+  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async {
+    await Future.wait([for (final source in _sources) _listenTo(source: source, topics: topics, onChange: onChange)]);
   }
 
   /// Watches on [source] the topics of [topics] it answers, reporting a
@@ -106,10 +96,7 @@ final class RoutedDeviceSource implements DeviceSource {
 
   /// Reads from [source] the topics of [topics] it answers, and keeps its
   /// answer over what it knew.
-  Future<DeviceState?> _readFrom({
-    required DeviceSource source,
-    required Set<DaemonTopic> topics,
-  }) async {
+  Future<DeviceState?> _readFrom({required DeviceSource source, required Set<DaemonTopic> topics}) async {
     final state = await source.read(_topicsOf(source: source, topics: topics));
     if (state != null) {
       final known = _latest[source];
@@ -119,14 +106,10 @@ final class RoutedDeviceSource implements DeviceSource {
   }
 
   /// The topics of [topics] that [source] answers.
-  Set<DaemonTopic> _topicsOf({
-    required DeviceSource source,
-    required Set<DaemonTopic> topics,
-  }) =>
+  Set<DaemonTopic> _topicsOf({required DeviceSource source, required Set<DaemonTopic> topics}) =>
       topics.where((topic) => (_routes[topic] ?? _platform) == source).toSet();
 
   /// The states of every source joined in one, `null` without any.
-  static DeviceState? _merge(Iterable<DeviceState> states) => states.isEmpty
-      ? null
-      : states.reduce((joined, next) => joined.mergedWith(next));
+  static DeviceState? _merge(Iterable<DeviceState> states) =>
+      states.isEmpty ? null : states.reduce((joined, next) => joined.mergedWith(next));
 }

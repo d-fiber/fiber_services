@@ -39,17 +39,14 @@ import 'package:flutter/services.dart';
 /// The processor of a computer, read by the native code of macOS,
 /// Windows and Linux.
 @internal
-final class NativeCpu extends NativePart<CpuMessage, DeviceCpu>
-    implements CpuFlutterApi {
+final class NativeCpu extends NativePart<CpuMessage, DeviceCpu> implements CpuFlutterApi {
   final CpuHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeCpu({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = CpuHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeCpu({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = CpuHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .cpu;
@@ -58,14 +55,10 @@ final class NativeCpu extends NativePart<CpuMessage, DeviceCpu>
   Future<CpuMessage?> readOnHost() => _host.read();
 
   @override
-  Future<CpuMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<CpuMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => CpuFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) => CpuFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   DeviceCpu toModel(CpuMessage message) => DeviceCpu(

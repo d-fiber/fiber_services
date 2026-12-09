@@ -49,10 +49,7 @@ void main() {
 
       // Assert
       expect(PreferencesStore.current.keys, {'old_key', 'user_name'});
-      expect(
-        PreferencesStore.current.contains(const PreferenceKey('user_name')),
-        isTrue,
-      );
+      expect(PreferencesStore.current.contains(const PreferenceKey('user_name')), isTrue);
     });
 
     test('reset gives a preference its default value back', () async {
@@ -69,10 +66,7 @@ void main() {
 
     test('clear forgets every value and emits the default values', () async {
       // Arrange
-      final storage = MemoryPreferencesStorage({
-        'user_name': '"Ada"',
-        'launch_count': '4',
-      });
+      final storage = MemoryPreferencesStorage({'user_name': '"Ada"', 'launch_count': '4'});
       await loadPreferences(storage);
       final name = PreferenceString(key: 'user_name');
       final count = PreferenceInt(key: 'launch_count');
@@ -92,23 +86,18 @@ void main() {
       expect(emitted, [4, 0]);
     });
 
-    test(
-      'clear returns false and keeps the values when the storage fails',
-      () async {
-        // Arrange
-        await loadPreferences(
-          FailingPreferencesStorage({'user_name': '"Ada"'}),
-        );
-        final name = PreferenceString(key: 'user_name');
+    test('clear returns false and keeps the values when the storage fails', () async {
+      // Arrange
+      await loadPreferences(FailingPreferencesStorage({'user_name': '"Ada"'}));
+      final name = PreferenceString(key: 'user_name');
 
-        // Act
-        final cleared = await PreferencesStore.current.clear();
+      // Act
+      final cleared = await PreferencesStore.current.clear();
 
-        // Assert
-        expect(cleared, isFalse);
-        expect(name.value, 'Ada');
-      },
-    );
+      // Assert
+      expect(cleared, isFalse);
+      expect(name.value, 'Ada');
+    });
 
     test('load called twice reads the storage once', () async {
       // Arrange

@@ -74,8 +74,7 @@ final class DependencySpec {
 
   /// What tells its type apart from a type of the same name declared in
   /// another library, matched against `ServiceSpec.typeKey`.
-  TypeKey get typeKey =>
-      TypeKey(libraryUri: typeLibraryUri, typeName: typeName);
+  TypeKey get typeKey => TypeKey(libraryUri: typeLibraryUri, typeName: typeName);
 
   /// This parameter, saved between the two passes of the builder.
   Map<String, Object?> toJson() => {

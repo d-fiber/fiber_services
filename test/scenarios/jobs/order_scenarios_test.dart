@@ -37,42 +37,30 @@ import '../../support/jobs/tasks/scripted_task.dart';
 import '../../support/jobs/tasks/scripts.dart';
 
 void main() {
-  test(
-    'the jobs ready together run by priority, then by time, then in order',
-    () async {
-      // Arrange
-      final bed = await JobsBed.start(
-        paused: true,
-        options: const JobsOptions(concurrency: 1, timeout: null),
-      );
-      final now = bed.clock.now();
-      await Jobs.enqueue(
-        task: const ScriptedTask(label: 'low', priority: JobPriority.low),
-      );
-      await Jobs.enqueue(task: const ScriptedTask(label: 'normal 1'));
-      await Jobs.enqueue(
-        task: const ScriptedTask(label: 'normal early'),
-        runAt: now.subtract(const Duration(minutes: 1)),
-      );
-      await Jobs.enqueue(task: const ScriptedTask(label: 'normal 2'));
-      await Jobs.enqueue(
-        task: const ScriptedTask(label: 'high', priority: JobPriority.high),
-      );
+  test('the jobs ready together run by priority, then by time, then in order', () async {
+    // Arrange
+    final bed = await JobsBed.start(paused: true, options: const JobsOptions(concurrency: 1, timeout: null));
+    final now = bed.clock.now();
+    await Jobs.enqueue(
+      task: const ScriptedTask(label: 'low', priority: JobPriority.low),
+    );
+    await Jobs.enqueue(task: const ScriptedTask(label: 'normal 1'));
+    await Jobs.enqueue(
+      task: const ScriptedTask(label: 'normal early'),
+      runAt: now.subtract(const Duration(minutes: 1)),
+    );
+    await Jobs.enqueue(task: const ScriptedTask(label: 'normal 2'));
+    await Jobs.enqueue(
+      task: const ScriptedTask(label: 'high', priority: JobPriority.high),
+    );
 
-      // Act
-      Jobs.resume();
-      await Jobs.idle;
+    // Act
+    Jobs.resume();
+    await Jobs.idle;
 
-      // Assert
-      expect(Scripts.started, [
-        'high',
-        'normal early',
-        'normal 1',
-        'normal 2',
-        'low',
-      ]);
-    },
-  );
+    // Assert
+    expect(Scripts.started, ['high', 'normal early', 'normal 1', 'normal 2', 'low']);
+  });
 
   test('pending lists the jobs in the order they would run', () async {
     // Arrange
@@ -87,10 +75,7 @@ void main() {
     );
 
     // Assert
-    expect(Jobs.pending.value.map((job) => job.priority), [
-      JobPriority.high,
-      JobPriority.low,
-    ]);
+    expect(Jobs.pending.value.map((job) => job.priority), [JobPriority.high, JobPriority.low]);
   });
 
   test('no more jobs run at once than the concurrency', () async {

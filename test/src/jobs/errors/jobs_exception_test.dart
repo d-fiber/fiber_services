@@ -49,11 +49,7 @@ void main() {
     const failure = FormatException('disk full');
 
     // Act
-    final exception = JobsException.of(
-      failure: failure,
-      stackTrace: StackTrace.empty,
-      action: 'be read',
-    );
+    final exception = JobsException.of(failure: failure, stackTrace: StackTrace.empty, action: 'be read');
 
     // Assert
     expect(exception.code, JobsErrorCode.unavailable);
@@ -66,11 +62,7 @@ void main() {
     const original = JobsException.notInitialized();
 
     // Act
-    final exception = JobsException.of(
-      failure: original,
-      stackTrace: StackTrace.empty,
-      action: 'be read',
-    );
+    final exception = JobsException.of(failure: original, stackTrace: StackTrace.empty, action: 'be read');
 
     // Assert
     expect(exception, same(original));

@@ -48,15 +48,11 @@ abstract base class NativeEventSource {
 
   /// This source as the [EventSource] a `DaemonEvent` listens to.
   EventSource get events =>
-      (isListening, onEvent) =>
-          listen(isListening: isListening, onEvent: onEvent);
+      (isListening, onEvent) => listen(isListening: isListening, onEvent: onEvent);
 
   /// Starts or stops the native observers, reporting each event to
   /// [onEvent] while [isListening] is true.
-  Future<void> listen({
-    required bool isListening,
-    required VoidCallback onEvent,
-  }) async {
+  Future<void> listen({required bool isListening, required VoidCallback onEvent}) async {
     _onEvent = isListening ? onEvent : null;
     setUpReceiver(isListening);
     await guardPlatformCall(() => listenOnHost(isListening));

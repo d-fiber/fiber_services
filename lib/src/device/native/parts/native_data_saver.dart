@@ -36,17 +36,14 @@ import 'package:flutter/services.dart';
 /// Whether the user asked apps to use less data, read by the native code
 /// of Android (Data Saver) and iOS (Low Data Mode).
 @internal
-final class NativeDataSaver extends NativePart<bool, bool>
-    implements DataSaverFlutterApi {
+final class NativeDataSaver extends NativePart<bool, bool> implements DataSaverFlutterApi {
   final DataSaverHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeDataSaver({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = DataSaverHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeDataSaver({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = DataSaverHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .dataSaver;
@@ -58,10 +55,8 @@ final class NativeDataSaver extends NativePart<bool, bool>
   Future<bool?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => DataSaverFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) =>
+      DataSaverFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   bool toModel(bool message) => message;

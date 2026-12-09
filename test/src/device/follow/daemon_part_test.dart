@@ -33,34 +33,29 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/daemon/fake_device_source.dart';
 
 void main() {
-  test(
-    'listening to the stream wakes the part, cancelling lets it sleep',
-    () async {
-      // Arrange
-      final source = FakeDeviceSource();
-      final daemon = Daemon.withSource(source: source);
+  test('listening to the stream wakes the part, cancelling lets it sleep', () async {
+    // Arrange
+    final source = FakeDeviceSource();
+    final daemon = Daemon.withSource(source: source);
 
-      // Act
-      final subscription = daemon.battery.stream.listen((_) {});
-      await pumpEventQueue();
-      final whileListened = daemon.watchedTopics;
-      await subscription.cancel();
-      await pumpEventQueue();
+    // Act
+    final subscription = daemon.battery.stream.listen((_) {});
+    await pumpEventQueue();
+    final whileListened = daemon.watchedTopics;
+    await subscription.cancel();
+    await pumpEventQueue();
 
-      // Assert
-      expect(whileListened, {DaemonTopic.battery});
-      expect(daemon.watchedTopics, isEmpty);
-    },
-  );
+    // Assert
+    expect(whileListened, {DaemonTopic.battery});
+    expect(daemon.watchedTopics, isEmpty);
+  });
 
   test('the stream gives the current value, then each change', () async {
     // Arrange
     final source = FakeDeviceSource();
     final daemon = Daemon.withSource(source: source);
     final levels = <int?>[];
-    final subscription = daemon.battery.stream.listen(
-      (battery) => levels.add(battery.level),
-    );
+    final subscription = daemon.battery.stream.listen((battery) => levels.add(battery.level));
     await pumpEventQueue();
 
     // Act

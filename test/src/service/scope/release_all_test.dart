@@ -65,12 +65,7 @@ void main() {
     ]);
 
     // Assert
-    await expectLater(
-      release,
-      throwsA(
-        isA<_ReleaseFailed>().having((error) => error.step, 'step', 'jobs'),
-      ),
-    );
+    await expectLater(release, throwsA(isA<_ReleaseFailed>().having((error) => error.step, 'step', 'jobs')));
     expect(released, ['services']);
   });
 }

@@ -67,8 +67,7 @@ final class _Profile {
 
   const _Profile(this.name);
 
-  factory _Profile.fromJson(Object json) =>
-      _Profile((json as Map<String, Object?>)['name']! as String);
+  factory _Profile.fromJson(Object json) => _Profile((json as Map<String, Object?>)['name']! as String);
 
   Map<String, Object?> toJson() => {'name': name};
 
@@ -87,12 +86,7 @@ final class _RoundTrip<T> {
   final T value;
   final String secret;
 
-  const _RoundTrip({
-    required this.name,
-    required this.preference,
-    required this.value,
-    required this.secret,
-  });
+  const _RoundTrip({required this.name, required this.preference, required this.value, required this.secret});
 
   Future<bool> write() => preference.set(value);
 
@@ -132,22 +126,13 @@ final List<_RoundTrip<Object?>> _roundTrips = [
   ),
   _RoundTrip<_Shade>(
     name: 'PreferenceEnumeration',
-    preference: PreferenceEnumeration(
-      key: 'shade',
-      defaultValue: _Shade.white,
-      values: _Shade.values,
-      encrypted: true,
-    ),
+    preference: PreferenceEnumeration(key: 'shade', defaultValue: _Shade.white, values: _Shade.values, encrypted: true),
     value: _Shade.midnightBlue,
     secret: 'midnightBlue',
   ),
   _RoundTrip<DateTime>(
     name: 'PreferenceDateTime',
-    preference: PreferenceDateTime(
-      key: 'born',
-      defaultValue: DateTime.utc(2000),
-      encrypted: true,
-    ),
+    preference: PreferenceDateTime(key: 'born', defaultValue: DateTime.utc(2000), encrypted: true),
     value: DateTime.utc(2031, 5, 6, 7, 8),
     secret: '2031-05-06',
   ),
@@ -171,10 +156,7 @@ final List<_RoundTrip<Object?>> _roundTrips = [
   ),
   _RoundTrip<bool?>(
     name: 'PreferenceBooleanOrNull',
-    preference: PreferenceBooleanOrNull(
-      key: 'agreed_nullable',
-      encrypted: true,
-    ),
+    preference: PreferenceBooleanOrNull(key: 'agreed_nullable', encrypted: true),
     value: false,
     secret: 'false',
   ),
@@ -186,10 +168,7 @@ final List<_RoundTrip<Object?>> _roundTrips = [
   ),
   _RoundTrip<double?>(
     name: 'PreferenceDoubleOrNull',
-    preference: PreferenceDoubleOrNull(
-      key: 'balance_nullable',
-      encrypted: true,
-    ),
+    preference: PreferenceDoubleOrNull(key: 'balance_nullable', encrypted: true),
     value: 2.71828,
     secret: '2.71828',
   ),
@@ -201,20 +180,13 @@ final List<_RoundTrip<Object?>> _roundTrips = [
   ),
   _RoundTrip<List<String>?>(
     name: 'PreferenceStringListOrNull',
-    preference: PreferenceStringListOrNull(
-      key: 'codes_nullable',
-      encrypted: true,
-    ),
+    preference: PreferenceStringListOrNull(key: 'codes_nullable', encrypted: true),
     value: const ['alpha beta'],
     secret: 'alpha beta',
   ),
   _RoundTrip<_Shade?>(
     name: 'PreferenceEnumerationOrNull',
-    preference: PreferenceEnumerationOrNull(
-      key: 'shade_nullable',
-      values: _Shade.values,
-      encrypted: true,
-    ),
+    preference: PreferenceEnumerationOrNull(key: 'shade_nullable', values: _Shade.values, encrypted: true),
     value: _Shade.midnightBlue,
     secret: 'midnightBlue',
   ),
@@ -248,11 +220,8 @@ void main() {
   late MemoryKeyStore keys;
   late MemoryKeyStore valueKeys;
 
-  Future<void> start({bool encryptsValues = true}) => Preferences.initialize(
-    storage: storage,
-    keys: keys,
-    encryptsValues: encryptsValues,
-  );
+  Future<void> start({bool encryptsValues = true}) =>
+      Preferences.initialize(storage: storage, keys: keys, encryptsValues: encryptsValues);
 
   Future<void> restart({bool encryptsValues = true}) async {
     await Preferences.dispose();
@@ -294,17 +263,11 @@ void main() {
       final preferences = [
         PreferenceBoolean(key: 'a'),
         PreferenceStringOrNull(key: 'b'),
-        PreferenceEnumeration(
-          key: 'c',
-          defaultValue: _Shade.white,
-          values: _Shade.values,
-        ),
+        PreferenceEnumeration(key: 'c', defaultValue: _Shade.white, values: _Shade.values),
       ];
 
       // Act
-      final encrypted = preferences.where(
-        (preference) => preference.isEncrypted,
-      );
+      final encrypted = preferences.where((preference) => preference.isEncrypted);
 
       // Assert
       expect(encrypted, isEmpty);
@@ -384,11 +347,7 @@ void main() {
         throwsA(
           isA<PreferenceNotEncodableError>()
               .having((error) => '$error', 'message', contains('session'))
-              .having(
-                (error) => '$error',
-                'message',
-                isNot(contains('token-4242')),
-              )
+              .having((error) => '$error', 'message', isNot(contains('token-4242')))
               .having((error) => error.valueType, 'valueType', String),
         ),
       );
@@ -426,32 +385,26 @@ void main() {
   });
 
   group('swapped and damaged rows', () {
-    test(
-      'two rows swapped read their default values and are kept aside',
-      () async {
-        // Arrange
-        await start();
-        await PreferenceString(key: 'pin', encrypted: true).set('1234');
-        await PreferenceString(key: 'token', encrypted: true).set('abcd');
-        await Preferences.dispose();
-        final pin = storage.values['pin']!;
-        final token = storage.values['token']!;
-        storage = MemoryPreferencesStorage({'pin': token, 'token': pin});
+    test('two rows swapped read their default values and are kept aside', () async {
+      // Arrange
+      await start();
+      await PreferenceString(key: 'pin', encrypted: true).set('1234');
+      await PreferenceString(key: 'token', encrypted: true).set('abcd');
+      await Preferences.dispose();
+      final pin = storage.values['pin']!;
+      final token = storage.values['token']!;
+      storage = MemoryPreferencesStorage({'pin': token, 'token': pin});
 
-        // Act
-        await start();
+      // Act
+      await start();
 
-        // Assert
-        expect(PreferenceString(key: 'pin', encrypted: true).value, '');
-        expect(PreferenceString(key: 'token', encrypted: true).value, '');
-        expect(
-          Preferences.store.issues,
-          everyElement(isA<PreferenceValueRejected>()),
-        );
-        expect(Preferences.store.issues, hasLength(2));
-        expect(storage.values, {'pin': token, 'token': pin});
-      },
-    );
+      // Assert
+      expect(PreferenceString(key: 'pin', encrypted: true).value, '');
+      expect(PreferenceString(key: 'token', encrypted: true).value, '');
+      expect(Preferences.store.issues, everyElement(isA<PreferenceValueRejected>()));
+      expect(Preferences.store.issues, hasLength(2));
+      expect(storage.values, {'pin': token, 'token': pin});
+    });
 
     test('a damaged row reads its default value and is reported', () async {
       // Arrange
@@ -459,14 +412,9 @@ void main() {
       await PreferenceInt(key: 'pin', encrypted: true).set(1234);
       await PreferenceInt(key: 'launches').set(3);
       await Preferences.dispose();
-      final bytes = base64Url.decode(
-        storage.values['pin']!.substring(ValueCipher.prefix.length),
-      );
+      final bytes = base64Url.decode(storage.values['pin']!.substring(ValueCipher.prefix.length));
       bytes[14] ^= 1;
-      storage = MemoryPreferencesStorage({
-        ...storage.values,
-        'pin': '${ValueCipher.prefix}${base64Url.encode(bytes)}',
-      });
+      storage = MemoryPreferencesStorage({...storage.values, 'pin': '${ValueCipher.prefix}${base64Url.encode(bytes)}'});
 
       // Act
       await start();
@@ -482,30 +430,27 @@ void main() {
   });
 
   group('a lost key', () {
-    test(
-      'the encrypted values read their default and are kept aside',
-      () async {
-        // Arrange
-        await start();
-        await PreferenceString(key: 'token', encrypted: true).set('secret');
-        await PreferenceString(key: 'theme').set('dark');
-        await Preferences.dispose();
-        final kept = storage.values['token'];
-        valueKeys.key = null;
+    test('the encrypted values read their default and are kept aside', () async {
+      // Arrange
+      await start();
+      await PreferenceString(key: 'token', encrypted: true).set('secret');
+      await PreferenceString(key: 'theme').set('dark');
+      await Preferences.dispose();
+      final kept = storage.values['token'];
+      valueKeys.key = null;
 
-        // Act
-        await start();
+      // Act
+      await start();
 
-        // Assert
-        final issue = Preferences.store.issues.single;
-        expect(PreferenceString(key: 'token', encrypted: true).value, '');
-        expect(PreferenceString(key: 'theme').value, 'dark');
-        expect(issue, isA<PreferenceValueKeyLost>());
-        expect((issue as PreferenceValueKeyLost).keys, {'token'});
-        expect(storage.values, {'token': kept, 'theme': '"dark"'});
-        expect(valueKeys.key, isNull);
-      },
-    );
+      // Assert
+      final issue = Preferences.store.issues.single;
+      expect(PreferenceString(key: 'token', encrypted: true).value, '');
+      expect(PreferenceString(key: 'theme').value, 'dark');
+      expect(issue, isA<PreferenceValueKeyLost>());
+      expect((issue as PreferenceValueKeyLost).keys, {'token'});
+      expect(storage.values, {'token': kept, 'theme': '"dark"'});
+      expect(valueKeys.key, isNull);
+    });
 
     test('the values read again when the key comes back', () async {
       // Arrange
@@ -564,10 +509,7 @@ void main() {
       await restart();
 
       // Assert
-      expect(
-        PreferenceString(key: 'token', encrypted: true).value,
-        'new secret',
-      );
+      expect(PreferenceString(key: 'token', encrypted: true).value, 'new secret');
       expect(Preferences.store.issues, isEmpty);
     });
   });
@@ -580,10 +522,7 @@ void main() {
       await Preferences.dispose();
       valueKeys.refuses = true;
       await start();
-      final whileRefused = PreferenceString(
-        key: 'token',
-        encrypted: true,
-      ).value;
+      final whileRefused = PreferenceString(key: 'token', encrypted: true).value;
       final issue = Preferences.store.issues.single;
       valueKeys.refuses = false;
 
@@ -630,27 +569,21 @@ void main() {
       expect(name.value, 'Ada Lovelace');
     });
 
-    test(
-      'an encrypted value is written plain again at the first read',
-      () async {
-        // Arrange
-        await start();
-        await PreferenceStringOrNull(
-          key: 'name',
-          encrypted: true,
-        ).set('Ada Lovelace');
-        await restart();
-        final name = PreferenceStringOrNull(key: 'name');
+    test('an encrypted value is written plain again at the first read', () async {
+      // Arrange
+      await start();
+      await PreferenceStringOrNull(key: 'name', encrypted: true).set('Ada Lovelace');
+      await restart();
+      final name = PreferenceStringOrNull(key: 'name');
 
-        // Act
-        final read = name.value;
-        await pumpEventQueue();
+      // Act
+      final read = name.value;
+      await pumpEventQueue();
 
-        // Assert
-        expect(read, 'Ada Lovelace');
-        expect(storage.values['name'], '"Ada Lovelace"');
-      },
-    );
+      // Assert
+      expect(read, 'Ada Lovelace');
+      expect(storage.values['name'], '"Ada Lovelace"');
+    });
 
     test('the migration emits nothing to the streams', () async {
       // Arrange
@@ -727,10 +660,7 @@ void main() {
       await token.set('correct horse battery staple');
 
       // Assert
-      final rows = database.select(
-        'SELECT value FROM preferences_values WHERE key = ?',
-        ['token'],
-      );
+      final rows = database.select('SELECT value FROM preferences_values WHERE key = ?', ['token']);
       final stored = rows.single['value'] as String;
       expect(stored, startsWith(ValueCipher.prefix));
       expect(stored, isNot(contains('horse')));
@@ -739,34 +669,28 @@ void main() {
   });
 
   group('performance', () {
-    test(
-      'a thousand encrypted writes complete within a generous budget',
-      () async {
-        // Arrange
-        await start();
-        final count = PreferenceInt(key: 'count', encrypted: true);
-        final watch = Stopwatch()..start();
+    test('a thousand encrypted writes complete within a generous budget', () async {
+      // Arrange
+      await start();
+      final count = PreferenceInt(key: 'count', encrypted: true);
+      final watch = Stopwatch()..start();
 
-        // Act
-        for (var index = 0; index < 1000; index++) {
-          await count.update((value) => value + 1);
-        }
+      // Act
+      for (var index = 0; index < 1000; index++) {
+        await count.update((value) => value + 1);
+      }
 
-        // Assert
-        watch.stop();
-        expect(count.value, 1000);
-        expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
-      },
-    );
+      // Assert
+      watch.stop();
+      expect(count.value, 1000);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
+    });
 
     test('a thousand encrypted values load within a generous budget', () async {
       // Arrange
       await start();
       for (var index = 0; index < 1000; index++) {
-        await PreferenceString(
-          key: 'token_$index',
-          encrypted: true,
-        ).set('secret $index');
+        await PreferenceString(key: 'token_$index', encrypted: true).set('secret $index');
       }
       await Preferences.dispose();
       final watch = Stopwatch()..start();
@@ -776,10 +700,7 @@ void main() {
 
       // Assert
       watch.stop();
-      expect(
-        PreferenceString(key: 'token_999', encrypted: true).value,
-        'secret 999',
-      );
+      expect(PreferenceString(key: 'token_999', encrypted: true).value, 'secret 999');
       expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
     });
   });

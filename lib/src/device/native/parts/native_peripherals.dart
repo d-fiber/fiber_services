@@ -37,18 +37,15 @@ import 'package:flutter/services.dart';
 /// The input devices connected to a phone, read by the native code of
 /// Android and iOS.
 @internal
-final class NativePeripherals
-    extends NativePart<PeripheralsMessage, DevicePeripherals>
+final class NativePeripherals extends NativePart<PeripheralsMessage, DevicePeripherals>
     implements PeripheralsFlutterApi {
   final PeripheralsHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativePeripherals({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = PeripheralsHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativePeripherals({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = PeripheralsHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .peripherals;
@@ -57,21 +54,15 @@ final class NativePeripherals
   Future<PeripheralsMessage?> readOnHost() => _host.read();
 
   @override
-  Future<PeripheralsMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<PeripheralsMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => PeripheralsFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) =>
+      PeripheralsFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
-  DevicePeripherals toModel(PeripheralsMessage message) => DevicePeripherals(
-    hasKeyboard: message.hasKeyboard,
-    hasMouse: message.hasMouse,
-    hasGamepad: message.hasGamepad,
-  );
+  DevicePeripherals toModel(PeripheralsMessage message) =>
+      DevicePeripherals(hasKeyboard: message.hasKeyboard, hasMouse: message.hasMouse, hasGamepad: message.hasGamepad);
 
   @override
   void changed(PeripheralsMessage value) => receive(value);

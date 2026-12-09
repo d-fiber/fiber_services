@@ -94,12 +94,7 @@ final class JobStore {
   }
 
   /// Ends the attempt [id] at [now] with [result] and [error].
-  void endAttempt({
-    required AttemptId id,
-    required JobAttemptResult result,
-    required DateTime now,
-    JobError? error,
-  }) {
+  void endAttempt({required AttemptId id, required JobAttemptResult result, required DateTime now, JobError? error}) {
     dao.endAttempt(id: id, result: result, now: now, error: error);
     feed.changed();
   }
@@ -113,48 +108,28 @@ final class JobStore {
 
   /// Puts the job [id] back in the queue as if its attempt [attempt] never
   /// started: [attempts] attempts, and no row for the attempt.
-  void putBack({
-    required JobId id,
-    required AttemptId attempt,
-    required int attempts,
-    required DateTime now,
-  }) {
+  void putBack({required JobId id, required AttemptId attempt, required int attempts, required DateTime now}) {
     dao.putBack(id: id, attempt: attempt, attempts: attempts, now: now);
     feed.changed();
   }
 
   /// Queues the job [id] again, due [at], with [error] as its last error,
   /// and [attempts] as its count of attempts when given.
-  void requeue({
-    required JobId id,
-    required DateTime at,
-    required DateTime now,
-    JobError? error,
-    int? attempts,
-  }) {
+  void requeue({required JobId id, required DateTime at, required DateTime now, JobError? error, int? attempts}) {
     dao.requeue(id: id, at: at, now: now, error: error, attempts: attempts);
     feed.changed();
   }
 
   /// Ends the job [id] in [state] at [now], with [error] as its last error
   /// when it failed, and frees its key.
-  void finish({
-    required JobId id,
-    required JobState state,
-    required DateTime now,
-    JobError? error,
-  }) {
+  void finish({required JobId id, required JobState state, required DateTime now, JobError? error}) {
     dao.finish(id: id, state: state, now: now, error: error);
     feed.changed();
   }
 
   /// Cancels every queued job that waits for [id], directly or through
   /// other jobs, with [error], and answers their ids.
-  List<JobId> cancelWaiting({
-    required JobId id,
-    required DateTime now,
-    required JobError error,
-  }) {
+  List<JobId> cancelWaiting({required JobId id, required DateTime now, required JobError error}) {
     final cancelled = dao.cancelWaiting(id: id, now: now, error: error);
     if (cancelled.isNotEmpty) {
       feed.changed();

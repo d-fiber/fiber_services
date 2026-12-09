@@ -66,21 +66,17 @@ enum ValueKind {
     _ when type.isDartCoreDouble => real,
     _ when type.isDartCoreBool => boolean,
     _ when type.isDartCoreString => text,
-    InterfaceType(:final element) when element.library.isDartCore =>
-      switch (element.name) {
-        'DateTime' => dateTime,
-        'Duration' => duration,
-        _ => null,
-      },
-    InterfaceType(:final element)
-        when element.name == 'Uint8List' &&
-            '${element.library.uri}' == 'dart:typed_data' =>
+    InterfaceType(:final element) when element.library.isDartCore => switch (element.name) {
+      'DateTime' => dateTime,
+      'Duration' => duration,
+      _ => null,
+    },
+    InterfaceType(:final element) when element.name == 'Uint8List' && '${element.library.uri}' == 'dart:typed_data' =>
       bytes,
     _ => null,
   };
 
   /// Whether a `ColumnConverter` may store a value of this kind, as the
   /// tables of `database` do: an int, a double, a String or bytes.
-  bool get isStoredByConverters =>
-      this == integer || this == real || this == text || this == bytes;
+  bool get isStoredByConverters => this == integer || this == real || this == text || this == bytes;
 }

@@ -85,10 +85,7 @@ final class DaemonLogDevice implements LogDeviceSource {
   Future<LogCpuReading?> cpu() async {
     final cpu = await daemon.cpu.read();
     if (cpu == null) return null;
-    return LogCpuReading(
-      architecture: logCpuArchitectureOf(cpu.architecture),
-      cores: cpu.cores,
-    );
+    return LogCpuReading(architecture: logCpuArchitectureOf(cpu.architecture), cores: cpu.cores);
   }
 
   @override
@@ -101,10 +98,7 @@ final class DaemonLogDevice implements LogDeviceSource {
   Future<LogStorageReading?> storage() async {
     final storage = await daemon.storage.read();
     if (storage == null) return null;
-    return LogStorageReading(
-      totalBytes: storage.totalBytes,
-      freeBytes: storage.freeBytes,
-    );
+    return LogStorageReading(totalBytes: storage.totalBytes, freeBytes: storage.freeBytes);
   }
 
   @override
@@ -126,25 +120,18 @@ final class DaemonLogDevice implements LogDeviceSource {
 
   @override
   Stream<LogBatteryReading> get battery => daemon.battery.stream.map(
-    (battery) => LogBatteryReading(
-      level: battery.level,
-      isCharging: battery.isPluggedIn,
-      isPowerSaving: battery.isPowerSaving,
-    ),
+    (battery) =>
+        LogBatteryReading(level: battery.level, isCharging: battery.isPluggedIn, isPowerSaving: battery.isPowerSaving),
   );
 
   @override
-  Stream<LogMemoryReading> get memoryChanges =>
-      daemon.memory.stream.map(_memoryOf);
+  Stream<LogMemoryReading> get memoryChanges => daemon.memory.stream.map(_memoryOf);
 
   @override
-  Stream<LogThermalState> get thermal =>
-      daemon.thermal.stream.map(logThermalStateOf);
+  Stream<LogThermalState> get thermal => daemon.thermal.stream.map(logThermalStateOf);
 
-  static LogMemoryReading _memoryOf(DeviceMemory memory) => LogMemoryReading(
-    totalBytes: memory.totalBytes,
-    availableBytes: memory.availableBytes,
-  );
+  static LogMemoryReading _memoryOf(DeviceMemory memory) =>
+      LogMemoryReading(totalBytes: memory.totalBytes, availableBytes: memory.availableBytes);
 }
 
 /// The kind of network of log that has the name of [kind].
@@ -170,11 +157,10 @@ LogThermalState logThermalStateOf(ThermalState state) => switch (state) {
 /// The processor architecture of log that has the name of
 /// [architecture].
 @internal
-LogCpuArchitecture logCpuArchitectureOf(CpuArchitecture architecture) =>
-    switch (architecture) {
-      CpuArchitecture.arm64 => LogCpuArchitecture.arm64,
-      CpuArchitecture.x64 => LogCpuArchitecture.x64,
-      CpuArchitecture.x86 => LogCpuArchitecture.x86,
-      CpuArchitecture.arm => LogCpuArchitecture.arm,
-      CpuArchitecture.other => LogCpuArchitecture.other,
-    };
+LogCpuArchitecture logCpuArchitectureOf(CpuArchitecture architecture) => switch (architecture) {
+  CpuArchitecture.arm64 => LogCpuArchitecture.arm64,
+  CpuArchitecture.x64 => LogCpuArchitecture.x64,
+  CpuArchitecture.x86 => LogCpuArchitecture.x86,
+  CpuArchitecture.arm => LogCpuArchitecture.arm,
+  CpuArchitecture.other => LogCpuArchitecture.other,
+};

@@ -75,39 +75,30 @@ final class ExampleApp extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () => AppPreferences.theme.update(
-                  (theme) =>
-                      ThemeMode.values[(theme.index + 1) %
-                          ThemeMode.values.length],
+                  (theme) => ThemeMode.values[(theme.index + 1) % ThemeMode.values.length],
                 ),
                 child: Text('Theme: ${theme.data?.name}'),
               ),
               Builder(
                 builder: (context) => TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (context) => const DeviceStatePage(),
-                    ),
-                  ),
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: (context) => const DeviceStatePage())),
                   child: const Text('Device'),
                 ),
               ),
               Builder(
                 builder: (context) => TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (context) => const JobsPage(),
-                    ),
-                  ),
+                  onPressed: () =>
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (context) => const JobsPage())),
                   child: const Text('Jobs'),
                 ),
               ),
               Builder(
                 builder: (context) => TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (context) => const PreferencesPage(),
-                    ),
-                  ),
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: (context) => const PreferencesPage())),
                   child: const Text('Preferences'),
                 ),
               ),

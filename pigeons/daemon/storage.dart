@@ -49,16 +49,10 @@ import 'package:pigeon/pigeon.dart';
     ),
     cppHeaderOut: 'windows/daemon/bridge/storage.g.h',
     cppSourceOut: 'windows/daemon/bridge/storage.g.cpp',
-    cppOptions: CppOptions(
-      namespace: 'daemon_storage',
-      headerIncludePath: 'storage.g.h',
-    ),
+    cppOptions: CppOptions(namespace: 'daemon_storage', headerIncludePath: 'storage.g.h'),
     gobjectHeaderOut: 'linux/daemon/bridge/storage.g.h',
     gobjectSourceOut: 'linux/daemon/bridge/storage.g.cc',
-    gobjectOptions: GObjectOptions(
-      module: 'DaemonStorage',
-      headerIncludePath: 'daemon/bridge/storage.g.h',
-    ),
+    gobjectOptions: GObjectOptions(module: 'DaemonStorage', headerIncludePath: 'daemon/bridge/storage.g.h'),
   ),
 )
 /// The storage of the device where the app keeps its files.

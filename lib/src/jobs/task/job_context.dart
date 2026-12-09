@@ -60,11 +60,7 @@ final class JobContext {
 
   /// The context of the [attempt]th attempt of the job [id].
   @internal
-  JobContext({
-    required this.id,
-    required this.attempt,
-    required this._onProgress,
-  });
+  JobContext({required this.id, required this.attempt, required this._onProgress});
 
   /// Whether the task should stop: the job was cancelled with
   /// `Jobs.cancel`, its timeout passed, or the queue was stopped. What the

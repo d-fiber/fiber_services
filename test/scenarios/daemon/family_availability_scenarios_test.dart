@@ -33,39 +33,22 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/daemon/fake_device_source.dart';
 
 /// A desktop network as the native code sends it: no kind.
-const DeviceNetwork _desktopNetwork = DeviceNetwork(
-  kind: null,
-  isOnline: true,
-  isMetered: false,
-);
+const DeviceNetwork _desktopNetwork = DeviceNetwork(kind: null, isOnline: true, isMetered: false);
 
 /// A web network as the browser source reports it: online only.
-const DeviceNetwork _webNetwork = DeviceNetwork(
-  kind: null,
-  isOnline: true,
-  isMetered: null,
-);
+const DeviceNetwork _webNetwork = DeviceNetwork(kind: null, isOnline: true, isMetered: null);
 
 /// The memory of a phone as the native code sends it: no available bytes.
-const DeviceMemory _phoneMemory = DeviceMemory(
-  totalBytes: 8000,
-  availableBytes: 3000,
-);
+const DeviceMemory _phoneMemory = DeviceMemory(totalBytes: 8000, availableBytes: 3000);
 
 /// A device that reports [network] and [memory], and nothing else.
 DeviceState _device({DeviceNetwork? network, DeviceMemory? memory}) =>
-    DeviceState(
-      network: network,
-      memory: memory,
-      app: fakeApp,
-      hardware: DeviceHardware.unknown,
-    );
+    DeviceState(network: network, memory: memory, app: fakeApp, hardware: DeviceHardware.unknown);
 
 void main() {
   test('a desktop network reads its kind as unknown', () async {
     // Arrange
-    final source = FakeDeviceSource()
-      ..device = _device(network: _desktopNetwork);
+    final source = FakeDeviceSource()..device = _device(network: _desktopNetwork);
     final daemon = Daemon.withSource(source: source);
 
     // Act
@@ -110,10 +93,7 @@ void main() {
     const totalBytes = 8 * DeviceMemory.granularity;
 
     // Act
-    final memory = DeviceMemory.rounded(
-      totalBytes: totalBytes,
-      availableBytes: null,
-    );
+    final memory = DeviceMemory.rounded(totalBytes: totalBytes, availableBytes: null);
 
     // Assert
     expect(memory, const DeviceMemory(totalBytes: totalBytes));

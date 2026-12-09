@@ -48,34 +48,23 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 ///
 /// final theme = AppPreferences.forcedTheme.value ?? ThemeMode.system;
 /// ```
-final class PreferenceEnumerationOrNull<T extends Enum>
-    extends PreferenceNullable<T> {
+final class PreferenceEnumerationOrNull<T extends Enum> extends PreferenceNullable<T> {
   final List<T> _values;
 
   /// The value kept under `key`, among `values`, `null` while nothing is,
   /// and kept encrypted when `encrypted` is `true`.
   ///
   /// Throws a [PreferenceInvalidValuesError] when `values` is empty.
-  PreferenceEnumerationOrNull({
-    required String key,
-    required List<T> values,
-    bool encrypted = false,
-  }) : this._(
-         key: key,
-         values: _checked(key: key, values: values),
-         encrypted: encrypted,
-       );
+  PreferenceEnumerationOrNull({required String key, required List<T> values, bool encrypted = false})
+    : this._(
+        key: key,
+        values: _checked(key: key, values: values),
+        encrypted: encrypted,
+      );
 
-  PreferenceEnumerationOrNull._({
-    required String key,
-    required List<T> values,
-    required bool encrypted,
-  }) : _values = values,
-       super(
-         key: key,
-         codec: EnumerationPreferenceCodec(values),
-         encrypted: encrypted,
-       );
+  PreferenceEnumerationOrNull._({required String key, required List<T> values, required bool encrypted})
+    : _values = values,
+      super(key: key, codec: EnumerationPreferenceCodec(values), encrypted: encrypted);
 
   /// A value left out of the values declared is `null`, as it would read
   /// once kept.
@@ -83,16 +72,9 @@ final class PreferenceEnumerationOrNull<T extends Enum>
   T? normalize(T? value) => _values.contains(value) ? value : null;
 
   /// [values], unmodifiable, once it checked that they are not empty.
-  static List<E> _checked<E extends Enum>({
-    required String key,
-    required List<E> values,
-  }) {
+  static List<E> _checked<E extends Enum>({required String key, required List<E> values}) {
     if (values.isEmpty) {
-      throw PreferenceInvalidValuesError(
-        key: PreferenceKey(key),
-        values: values,
-        defaultValue: null,
-      );
+      throw PreferenceInvalidValuesError(key: PreferenceKey(key), values: values, defaultValue: null);
     }
     return List<E>.unmodifiable(values);
   }

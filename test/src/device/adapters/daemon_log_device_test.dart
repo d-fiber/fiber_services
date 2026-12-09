@@ -32,12 +32,7 @@ import 'package:fiber_services/src/device/adapters/daemon_log_device.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const AppInfo _app = AppInfo(
-  name: 'Shop',
-  packageName: 'com.example.shop',
-  version: '2.4.0',
-  buildNumber: '118',
-);
+const AppInfo _app = AppInfo(name: 'Shop', packageName: 'com.example.shop', version: '2.4.0', buildNumber: '118');
 
 const DeviceHardware _hardware = DeviceHardware(
   manufacturer: 'Apple',
@@ -49,27 +44,12 @@ const DeviceHardware _hardware = DeviceHardware(
 const DeviceState _state = DeviceState(
   app: _app,
   hardware: _hardware,
-  cpu: DeviceCpu(
-    cores: 10,
-    model: 'Apple M1 Pro',
-    architecture: CpuArchitecture.arm64,
-  ),
+  cpu: DeviceCpu(cores: 10, model: 'Apple M1 Pro', architecture: CpuArchitecture.arm64),
   memory: DeviceMemory(totalBytes: 17179869184, availableBytes: 4194304000),
   storage: DeviceStorage(totalBytes: 494384795648, freeBytes: 104857600000),
-  region: DeviceRegion(
-    timeZoneId: 'Europe/Paris',
-    measurementSystem: MeasurementSystem.metric,
-  ),
-  network: DeviceNetwork(
-    kind: NetworkKind.cellular,
-    isOnline: true,
-    isMetered: true,
-  ),
-  battery: DeviceBattery(
-    level: 42,
-    state: BatteryState.full,
-    isPowerSaving: true,
-  ),
+  region: DeviceRegion(timeZoneId: 'Europe/Paris', measurementSystem: MeasurementSystem.metric),
+  network: DeviceNetwork(kind: NetworkKind.cellular, isOnline: true, isMetered: true),
+  battery: DeviceBattery(level: 42, state: BatteryState.full, isPowerSaving: true),
   thermal: ThermalState.serious,
 );
 
@@ -104,15 +84,10 @@ void main() {
     const architectures = CpuArchitecture.values;
 
     // Act
-    final mapped = [
-      for (final architecture in architectures)
-        logCpuArchitectureOf(architecture).name,
-    ];
+    final mapped = [for (final architecture in architectures) logCpuArchitectureOf(architecture).name];
 
     // Assert
-    expect(mapped, [
-      for (final architecture in architectures) architecture.name,
-    ]);
+    expect(mapped, [for (final architecture in architectures) architecture.name]);
   });
 
   test('the description of a run is read field by field', () async {
@@ -131,40 +106,15 @@ void main() {
     // Assert
     expect(
       app,
-      const LogAppReading(
-        name: 'Shop',
-        packageName: 'com.example.shop',
-        version: '2.4.0',
-        buildNumber: '118',
-      ),
+      const LogAppReading(name: 'Shop', packageName: 'com.example.shop', version: '2.4.0', buildNumber: '118'),
     );
     expect(
       hardware,
-      const LogHardwareReading(
-        osName: 'macOS',
-        osVersion: '14.4',
-        manufacturer: 'Apple',
-        model: 'MacBookPro18,3',
-      ),
+      const LogHardwareReading(osName: 'macOS', osVersion: '14.4', manufacturer: 'Apple', model: 'MacBookPro18,3'),
     );
-    expect(
-      cpu,
-      const LogCpuReading(architecture: LogCpuArchitecture.arm64, cores: 10),
-    );
-    expect(
-      memory,
-      const LogMemoryReading(
-        totalBytes: 17179869184,
-        availableBytes: 4194304000,
-      ),
-    );
-    expect(
-      storage,
-      const LogStorageReading(
-        totalBytes: 494384795648,
-        freeBytes: 104857600000,
-      ),
-    );
+    expect(cpu, const LogCpuReading(architecture: LogCpuArchitecture.arm64, cores: 10));
+    expect(memory, const LogMemoryReading(totalBytes: 17179869184, availableBytes: 4194304000));
+    expect(storage, const LogStorageReading(totalBytes: 494384795648, freeBytes: 104857600000));
     expect(timeZone, 'Europe/Paris');
   });
 
@@ -180,10 +130,7 @@ void main() {
     final thermal = await device.thermal.first;
 
     // Assert
-    expect(
-      network,
-      const LogNetworkReading(kind: LogNetworkKind.cellular, isOnline: true),
-    );
+    expect(network, const LogNetworkReading(kind: LogNetworkKind.cellular, isOnline: true));
     expect(
       battery,
       const LogBatteryReading(level: 42, isCharging: true, isPowerSaving: true),

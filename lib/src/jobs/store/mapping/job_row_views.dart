@@ -55,11 +55,7 @@ extension JobRowViewsExtension on JobRow {
     interval: interval,
     error: switch (errorKind) {
       null => null,
-      final kind => JobError(
-        kind: kind,
-        type: errorType,
-        message: errorMessage,
-      ),
+      final kind => JobError(kind: kind, type: errorType, message: errorMessage),
     },
     progress: progress,
     finishedAt: finishedAt,
@@ -67,11 +63,7 @@ extension JobRowViewsExtension on JobRow {
 
   /// The retry policy the job was enqueued with, from the columns that
   /// keep it.
-  RetryPolicy get retryPolicy => RetryPolicy.exponential(
-    first: retryFirst,
-    max: retryMax,
-    attempts: maxAttempts,
-  );
+  RetryPolicy get retryPolicy => RetryPolicy.exponential(first: retryFirst, max: retryMax, attempts: maxAttempts);
 
   /// The log of the job.
   JobLog get log => JobLog(name: name, id: id);

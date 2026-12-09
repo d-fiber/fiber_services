@@ -45,12 +45,7 @@ final class ParamSpec {
 
   /// The parameter [name], named when [isNamed], whose field is kept
   /// through [codec], nullable when [isNullable].
-  const ParamSpec({
-    required this.name,
-    required this.isNamed,
-    required this.isNullable,
-    required this.codec,
-  });
+  const ParamSpec({required this.name, required this.isNamed, required this.isNullable, required this.codec});
 
   /// The code of the JSON value of the field of `task`.
   String get encoded {

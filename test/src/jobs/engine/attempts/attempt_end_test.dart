@@ -34,25 +34,14 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('each answer of a task becomes the end it stands for', () {
     // Arrange
-    const outcomes = [
-      JobOutcome.done(),
-      JobOutcome.retry(Duration(seconds: 30)),
-      JobOutcome.fail('refused'),
-    ];
+    const outcomes = [JobOutcome.done(), JobOutcome.retry(Duration(seconds: 30)), JobOutcome.fail('refused')];
 
     // Act
     final ends = outcomes.map(AttemptEnd.answered).toList();
 
     // Assert
     expect(ends[0], isA<AttemptDone>());
-    expect(
-      ends[1],
-      isA<AttemptRetried>().having(
-        (end) => end.retryAfter,
-        'retryAfter',
-        const Duration(seconds: 30),
-      ),
-    );
+    expect(ends[1], isA<AttemptRetried>().having((end) => end.retryAfter, 'retryAfter', const Duration(seconds: 30)));
     expect(
       ends[2],
       isA<AttemptFailed>().having(
@@ -67,10 +56,7 @@ void main() {
     // Arrange
     final setbacks = <RetryableEnd>[
       const AttemptRetried(null),
-      AttemptThrew.of(
-        error: const FormatException('bad'),
-        stackTrace: StackTrace.empty,
-      ),
+      AttemptThrew.of(error: const FormatException('bad'), stackTrace: StackTrace.empty),
       const AttemptCrashed('out of memory'),
       const AttemptTimedOut(Duration(seconds: 2)),
     ];
@@ -88,25 +74,15 @@ void main() {
     ]);
     expect(errors, [
       const JobError(kind: JobErrorKind.retried),
-      const JobError(
-        kind: JobErrorKind.thrown,
-        type: 'FormatException',
-        message: 'FormatException: bad',
-      ),
+      const JobError(kind: JobErrorKind.thrown, type: 'FormatException', message: 'FormatException: bad'),
       const JobError(kind: JobErrorKind.crashed, message: 'out of memory'),
-      const JobError(
-        kind: JobErrorKind.timedOut,
-        message: 'The attempt ran longer than 0:00:02.000000.',
-      ),
+      const JobError(kind: JobErrorKind.timedOut, message: 'The attempt ran longer than 0:00:02.000000.'),
     ]);
   });
 
   test('only a thrown error is logged with what was thrown', () {
     // Arrange
-    final threw = AttemptThrew.of(
-      error: const FormatException('bad'),
-      stackTrace: StackTrace.empty,
-    );
+    final threw = AttemptThrew.of(error: const FormatException('bad'), stackTrace: StackTrace.empty);
     const crashed = AttemptCrashed('out of memory');
 
     // Act

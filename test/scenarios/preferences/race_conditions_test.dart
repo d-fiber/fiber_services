@@ -54,27 +54,19 @@ CommonDatabase _openFile(String path) => sqlite3.open(path)
 
 /// Writes [value] under [key] in the database file at [path], from an
 /// isolate of its own, as a second engine of the app would.
-Future<void> _writeFromIsolate({
-  required String path,
-  required String key,
-  required int value,
-}) => Isolate.run(() async {
-  await Preferences.initialize(
-    database: _openFile(path),
-    keys: MemoryKeyStore(),
-  );
-  await PreferenceInt(key: key).set(value);
-  await Preferences.dispose();
-});
+Future<void> _writeFromIsolate({required String path, required String key, required int value}) =>
+    Isolate.run(() async {
+      await Preferences.initialize(database: _openFile(path), keys: MemoryKeyStore());
+      await PreferenceInt(key: key).set(value);
+      await Preferences.dispose();
+    });
 
 void main() {
   group('writes racing each other', () {
     test('sets, updates and resets interleaved end on the last one asked '
         'for, in memory and in the storage', () async {
       // Arrange
-      final storage = await loadPreferences(
-        DelayedPreferencesStorage(delay: const Duration(microseconds: 50)),
-      );
+      final storage = await loadPreferences(DelayedPreferencesStorage(delay: const Duration(microseconds: 50)));
       final count = PreferenceInt(key: 'count');
       final writes = <Future<bool>>[];
 
@@ -99,15 +91,10 @@ void main() {
         'count', () async {
       // Arrange
       await loadPreferences(DelayedPreferencesStorage());
-      final counts = [
-        for (var i = 0; i < 10; i++) PreferenceInt(key: 'count_$i'),
-      ];
+      final counts = [for (var i = 0; i < 10; i++) PreferenceInt(key: 'count_$i')];
 
       // Act
-      await Future.wait([
-        for (var i = 0; i < 1000; i++)
-          counts[i % 10].update((value) => value + 1),
-      ]);
+      await Future.wait([for (var i = 0; i < 1000; i++) counts[i % 10].update((value) => value + 1)]);
 
       // Assert
       expect([for (final count in counts) count.value], List.filled(10, 100));
@@ -116,9 +103,7 @@ void main() {
     test('an update whose change throws in the middle of others leaves '
         'them all counted', () async {
       // Arrange
-      await loadPreferences(
-        DelayedPreferencesStorage(delay: const Duration(microseconds: 10)),
-      );
+      await loadPreferences(DelayedPreferencesStorage(delay: const Duration(microseconds: 10)));
       final count = PreferenceInt(key: 'count');
 
       // Act
@@ -130,8 +115,7 @@ void main() {
           }),
       ];
       final results = await Future.wait([
-        for (final write in writes)
-          write.then<bool?>((saved) => saved, onError: (Object _) => null),
+        for (final write in writes) write.then<bool?>((saved) => saved, onError: (Object _) => null),
       ]);
 
       // Assert
@@ -141,9 +125,7 @@ void main() {
 
     test('an update reads the value a slow write before it kept', () async {
       // Arrange
-      await loadPreferences(
-        DelayedPreferencesStorage(delay: const Duration(milliseconds: 20)),
-      );
+      await loadPreferences(DelayedPreferencesStorage(delay: const Duration(milliseconds: 20)));
       final name = PreferenceString(key: 'name');
       final seen = <String>[];
 
@@ -204,49 +186,36 @@ void main() {
       expect(count.value, 5);
     });
 
-    test(
-      'a list changed by its owner after set is kept as it was given',
-      () async {
-        // Arrange
-        await loadPreferences(
-          DelayedPreferencesStorage(delay: const Duration(milliseconds: 10)),
-        );
-        final ids = PreferenceStringList(key: 'ids');
-        final given = ['a'];
+    test('a list changed by its owner after set is kept as it was given', () async {
+      // Arrange
+      await loadPreferences(DelayedPreferencesStorage(delay: const Duration(milliseconds: 10)));
+      final ids = PreferenceStringList(key: 'ids');
+      final given = ['a'];
 
-        // Act
-        final slow = ids.set(const ['first']);
-        final queued = ids.set(given);
-        given.add('added after set');
-        await Future.wait([slow, queued]);
+      // Act
+      final slow = ids.set(const ['first']);
+      final queued = ids.set(given);
+      given.add('added after set');
+      await Future.wait([slow, queued]);
 
-        // Assert
-        expect(ids.value, ['a']);
-      },
-    );
+      // Assert
+      expect(ids.value, ['a']);
+    });
   });
 
   group('writes around the lifecycle', () {
-    test(
-      'a write before the end of the load fails with a typed error',
-      () async {
-        // Arrange
-        final loading = Preferences.initialize(
-          storage: MemoryPreferencesStorage(),
-        );
-        addTearDown(Preferences.dispose);
+    test('a write before the end of the load fails with a typed error', () async {
+      // Arrange
+      final loading = Preferences.initialize(storage: MemoryPreferencesStorage());
+      addTearDown(Preferences.dispose);
 
-        // Act
-        final write = PreferenceInt(key: 'count').set(1);
+      // Act
+      final write = PreferenceInt(key: 'count').set(1);
 
-        // Assert
-        await expectLater(
-          write,
-          throwsA(isA<PreferencesNotInitializedError>()),
-        );
-        await loading;
-      },
-    );
+      // Assert
+      await expectLater(write, throwsA(isA<PreferencesNotInitializedError>()));
+      await loading;
+    });
 
     test('a write after the release fails with a typed error and keeps '
         'nothing', () async {
@@ -267,9 +236,7 @@ void main() {
     test('an update waiting behind a slow write when the preferences are '
         'released returns false', () async {
       // Arrange
-      final storage = DelayedPreferencesStorage(
-        delay: const Duration(milliseconds: 20),
-      );
+      final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 20));
       await Preferences.initialize(storage: storage);
       final count = PreferenceInt(key: 'count');
 
@@ -304,17 +271,13 @@ void main() {
     test('a load asked for while a release closes the storage reads the new '
         'storage', () async {
       // Arrange
-      await Preferences.initialize(
-        storage: MemoryPreferencesStorage({'count': '1'}),
-      );
+      await Preferences.initialize(storage: MemoryPreferencesStorage({'count': '1'}));
       final count = PreferenceInt(key: 'count');
 
       // Act
       final release = Preferences.dispose();
       await Future<void>.delayed(Duration.zero);
-      final load = Preferences.initialize(
-        storage: MemoryPreferencesStorage({'count': '2'}),
-      );
+      final load = Preferences.initialize(storage: MemoryPreferencesStorage({'count': '2'}));
       await Future.wait([release, load]);
       addTearDown(Preferences.dispose);
 
@@ -330,9 +293,7 @@ void main() {
       // Act
       final first = Preferences.dispose();
       final second = Preferences.dispose();
-      final load = Preferences.initialize(
-        storage: MemoryPreferencesStorage({'count': '3'}),
-      );
+      final load = Preferences.initialize(storage: MemoryPreferencesStorage({'count': '3'}));
       await Future.wait([first, second, load]);
       addTearDown(Preferences.dispose);
 
@@ -368,10 +329,7 @@ void main() {
       // Act
       final steps = [
         for (var i = 0; i < 100; i++)
-          if (i.isEven)
-            Preferences.initialize(storage: storage)
-          else
-            Preferences.dispose(),
+          if (i.isEven) Preferences.initialize(storage: storage) else Preferences.dispose(),
       ];
       await Future.wait(steps);
 
@@ -382,9 +340,7 @@ void main() {
     test('a write the storage already started when released is kept for '
         'the next load', () async {
       // Arrange
-      final storage = DelayedPreferencesStorage(
-        delay: const Duration(milliseconds: 10),
-      );
+      final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 10));
       await Preferences.initialize(storage: storage);
       final name = PreferenceStringOrNull(key: 'name');
 
@@ -409,31 +365,22 @@ void main() {
       path = '${folder.path}/app.db';
     });
 
-    test(
-      'a value written by another isolate is read at the next load',
-      () async {
-        // Arrange
-        await _writeFromIsolate(path: path, key: 'count', value: 41);
+    test('a value written by another isolate is read at the next load', () async {
+      // Arrange
+      await _writeFromIsolate(path: path, key: 'count', value: 41);
 
-        // Act
-        await Preferences.initialize(
-          database: _openFile(path),
-          keys: MemoryKeyStore(),
-        );
-        addTearDown(Preferences.dispose);
+      // Act
+      await Preferences.initialize(database: _openFile(path), keys: MemoryKeyStore());
+      addTearDown(Preferences.dispose);
 
-        // Assert
-        expect(PreferenceInt(key: 'count').value, 41);
-      },
-    );
+      // Assert
+      expect(PreferenceInt(key: 'count').value, 41);
+    });
 
     test('a value written by another isolate after the load is not seen '
         'before the next one, and the last write wins', () async {
       // Arrange
-      await Preferences.initialize(
-        database: _openFile(path),
-        keys: MemoryKeyStore(),
-      );
+      await Preferences.initialize(database: _openFile(path), keys: MemoryKeyStore());
       final count = PreferenceInt(key: 'count');
       await count.set(1);
 
@@ -442,10 +389,7 @@ void main() {
       final seen = count.value;
       await count.set(3);
       await Preferences.dispose();
-      await Preferences.initialize(
-        database: _openFile(path),
-        keys: MemoryKeyStore(),
-      );
+      await Preferences.initialize(database: _openFile(path), keys: MemoryKeyStore());
       addTearDown(Preferences.dispose);
 
       // Assert
@@ -458,21 +402,12 @@ void main() {
       await _writeFromIsolate(path: path, key: 'warm_up', value: 0);
 
       // Act
-      await Future.wait([
-        for (var i = 0; i < 4; i++)
-          _writeFromIsolate(path: path, key: 'key_$i', value: i),
-      ]);
-      await Preferences.initialize(
-        database: _openFile(path),
-        keys: MemoryKeyStore(),
-      );
+      await Future.wait([for (var i = 0; i < 4; i++) _writeFromIsolate(path: path, key: 'key_$i', value: i)]);
+      await Preferences.initialize(database: _openFile(path), keys: MemoryKeyStore());
       addTearDown(Preferences.dispose);
 
       // Assert
-      expect(
-        [for (var i = 0; i < 4; i++) PreferenceInt(key: 'key_$i').value],
-        [0, 1, 2, 3],
-      );
+      expect([for (var i = 0; i < 4; i++) PreferenceInt(key: 'key_$i').value], [0, 1, 2, 3]);
     });
   });
 }

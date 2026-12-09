@@ -35,18 +35,9 @@ void main() {
     final clock = JobsTestClock(DateTime.utc(2026));
     final fired = <String>[];
     clock
-      ..schedule(
-        after: const Duration(seconds: 3),
-        callback: () => fired.add('3 at ${clock.now().second}'),
-      )
-      ..schedule(
-        after: const Duration(seconds: 1),
-        callback: () => fired.add('1 at ${clock.now().second}'),
-      )
-      ..schedule(
-        after: const Duration(seconds: 9),
-        callback: () => fired.add('9'),
-      );
+      ..schedule(after: const Duration(seconds: 3), callback: () => fired.add('3 at ${clock.now().second}'))
+      ..schedule(after: const Duration(seconds: 1), callback: () => fired.add('1 at ${clock.now().second}'))
+      ..schedule(after: const Duration(seconds: 9), callback: () => fired.add('9'));
 
     // Act
     clock.advance(const Duration(seconds: 5));
@@ -61,10 +52,7 @@ void main() {
     // Arrange
     final clock = JobsTestClock();
     var fired = false;
-    final timer = clock.schedule(
-      after: Duration.zero,
-      callback: () => fired = true,
-    );
+    final timer = clock.schedule(after: Duration.zero, callback: () => fired = true);
 
     // Act
     timer.cancel();
@@ -84,10 +72,7 @@ void main() {
       after: const Duration(seconds: 1),
       callback: () {
         fired.add(1);
-        clock.schedule(
-          after: const Duration(seconds: 1),
-          callback: () => fired.add(2),
-        );
+        clock.schedule(after: const Duration(seconds: 1), callback: () => fired.add(2));
       },
     );
 

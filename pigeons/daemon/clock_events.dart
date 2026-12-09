@@ -34,8 +34,7 @@ import 'package:pigeon/pigeon.dart';
     dartOut: 'lib/gen/bridge/daemon/clock_events.g.dart',
     dartOptions: DartOptions(),
     dartPackageName: 'daemon',
-    kotlinOut:
-        'android/src/main/kotlin/dev/caleb/daemon/bridge/ClockEvents.g.kt',
+    kotlinOut: 'android/src/main/kotlin/dev/caleb/daemon/bridge/ClockEvents.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'dev.caleb.daemon.bridge',
       errorClassName: 'BridgeError',

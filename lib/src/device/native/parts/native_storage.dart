@@ -37,17 +37,14 @@ import 'package:flutter/services.dart';
 /// The storage of the app, read by the native code of the phones and the
 /// desktops.
 @internal
-final class NativeStorage extends NativePart<StorageMessage, DeviceStorage>
-    implements StorageFlutterApi {
+final class NativeStorage extends NativePart<StorageMessage, DeviceStorage> implements StorageFlutterApi {
   final StorageHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeStorage({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = StorageHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeStorage({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = StorageHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .storage;
@@ -56,20 +53,15 @@ final class NativeStorage extends NativePart<StorageMessage, DeviceStorage>
   Future<StorageMessage?> readOnHost() => _host.read();
 
   @override
-  Future<StorageMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<StorageMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => StorageFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) =>
+      StorageFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
-  DeviceStorage toModel(StorageMessage message) => DeviceStorage.rounded(
-    totalBytes: message.totalBytes,
-    freeBytes: message.freeBytes,
-  );
+  DeviceStorage toModel(StorageMessage message) =>
+      DeviceStorage.rounded(totalBytes: message.totalBytes, freeBytes: message.freeBytes);
 
   @override
   void changed(StorageMessage value) => receive(value);

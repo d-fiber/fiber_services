@@ -49,16 +49,10 @@ import 'package:pigeon/pigeon.dart';
     ),
     cppHeaderOut: 'windows/daemon/bridge/region.g.h',
     cppSourceOut: 'windows/daemon/bridge/region.g.cpp',
-    cppOptions: CppOptions(
-      namespace: 'daemon_region',
-      headerIncludePath: 'region.g.h',
-    ),
+    cppOptions: CppOptions(namespace: 'daemon_region', headerIncludePath: 'region.g.h'),
     gobjectHeaderOut: 'linux/daemon/bridge/region.g.h',
     gobjectSourceOut: 'linux/daemon/bridge/region.g.cc',
-    gobjectOptions: GObjectOptions(
-      module: 'DaemonRegion',
-      headerIncludePath: 'daemon/bridge/region.g.h',
-    ),
+    gobjectOptions: GObjectOptions(module: 'DaemonRegion', headerIncludePath: 'daemon/bridge/region.g.h'),
   ),
 )
 /// The time zone of the system.

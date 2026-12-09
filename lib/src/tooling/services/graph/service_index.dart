@@ -71,11 +71,7 @@ final class ServiceIndex {
     for (final parameter in service.dependencies) {
       final match = _byType[parameter.typeKey];
       if (match == null && parameter.isRequired) {
-        throw MissingDependencyError(
-          service: service,
-          parameter: parameter,
-          namesake: _namesakeOf(parameter),
-        );
+        throw MissingDependencyError(service: service, parameter: parameter, namesake: _namesakeOf(parameter));
       }
       if (!parameter.isNamed && (match == null || skipsPositional)) {
         skipsPositional = true;
@@ -90,7 +86,6 @@ final class ServiceIndex {
 
   /// The service read as a type of the same name as the type of
   /// [parameter], declared in another library, `null` when there is none.
-  ServiceSpec? _namesakeOf(DependencySpec parameter) => _byType.values
-      .where((service) => service.typeName == parameter.typeName)
-      .firstOrNull;
+  ServiceSpec? _namesakeOf(DependencySpec parameter) =>
+      _byType.values.where((service) => service.typeName == parameter.typeName).firstOrNull;
 }

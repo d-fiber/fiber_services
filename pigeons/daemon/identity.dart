@@ -41,22 +41,13 @@ import 'package:pigeon/pigeon.dart';
       fileSpecificClassNameComponent: 'Identity',
     ),
     swiftOut: 'darwin/fiber_services/Sources/fiber_services/daemon/bridge/Identity.g.swift',
-    swiftOptions: SwiftOptions(
-      errorClassName: 'BridgeError',
-      fileSpecificClassNameComponent: 'Identity',
-    ),
+    swiftOptions: SwiftOptions(errorClassName: 'BridgeError', fileSpecificClassNameComponent: 'Identity'),
     cppHeaderOut: 'windows/daemon/bridge/identity.g.h',
     cppSourceOut: 'windows/daemon/bridge/identity.g.cpp',
-    cppOptions: CppOptions(
-      namespace: 'daemon_identity',
-      headerIncludePath: 'identity.g.h',
-    ),
+    cppOptions: CppOptions(namespace: 'daemon_identity', headerIncludePath: 'identity.g.h'),
     gobjectHeaderOut: 'linux/daemon/bridge/identity.g.h',
     gobjectSourceOut: 'linux/daemon/bridge/identity.g.cc',
-    gobjectOptions: GObjectOptions(
-      module: 'DaemonIdentity',
-      headerIncludePath: 'daemon/bridge/identity.g.h',
-    ),
+    gobjectOptions: GObjectOptions(module: 'DaemonIdentity', headerIncludePath: 'daemon/bridge/identity.g.h'),
   ),
 )
 /// The app itself, as installed.
@@ -119,13 +110,7 @@ final class HardwareMessage {
   /// `null` on macOS, Windows and Linux.
   bool? hasHaptics;
 
-  HardwareMessage({
-    this.manufacturer,
-    this.model,
-    required this.osName,
-    required this.osVersion,
-    this.hasHaptics,
-  });
+  HardwareMessage({this.manufacturer, this.model, required this.osName, required this.osVersion, this.hasHaptics});
 }
 
 /// The app and the device, which do not change while the app runs.

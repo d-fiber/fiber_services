@@ -37,17 +37,14 @@ import 'package:flutter/services.dart';
 
 /// The battery, read by the native code of the phones and the desktops.
 @internal
-final class NativeBattery extends NativePart<BatteryMessage, DeviceBattery>
-    implements BatteryFlutterApi {
+final class NativeBattery extends NativePart<BatteryMessage, DeviceBattery> implements BatteryFlutterApi {
   final BatteryHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeBattery({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = BatteryHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeBattery({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = BatteryHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .battery;
@@ -56,14 +53,11 @@ final class NativeBattery extends NativePart<BatteryMessage, DeviceBattery>
   Future<BatteryMessage?> readOnHost() => _host.read();
 
   @override
-  Future<BatteryMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<BatteryMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => BatteryFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) =>
+      BatteryFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   DeviceBattery toModel(BatteryMessage message) => DeviceBattery(

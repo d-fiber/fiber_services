@@ -49,8 +49,7 @@ final class JobsTestClock implements JobsClock {
 
   /// A clock that starts at [start], the first of January 2026 in UTC when
   /// it is `null`.
-  JobsTestClock([DateTime? start])
-    : _now = (start ?? DateTime.utc(2026)).toUtc();
+  JobsTestClock([DateTime? start]) : _now = (start ?? DateTime.utc(2026)).toUtc();
 
   @override
   DateTime now() => _now;
@@ -75,10 +74,7 @@ final class JobsTestClock implements JobsClock {
           .where((timer) => !timer.dueAt.isAfter(target))
           .fold<_TestTimer?>(
             null,
-            (earliest, timer) =>
-                earliest == null || timer.dueAt.isBefore(earliest.dueAt)
-                ? timer
-                : earliest,
+            (earliest, timer) => earliest == null || timer.dueAt.isBefore(earliest.dueAt) ? timer : earliest,
           );
       if (due == null) break;
       if (due.dueAt.isAfter(_now)) {

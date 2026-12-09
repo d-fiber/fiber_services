@@ -54,7 +54,4 @@ external JsDocument get browserDocument;
 /// Sends a request to [url], like the `fetch` function of the browser.
 @internal
 @JS('fetch')
-external JSPromise<JsResponse> browserFetch(
-  String url, [
-  JsRequestOptions? options,
-]);
+external JSPromise<JsResponse> browserFetch(String url, [JsRequestOptions? options]);

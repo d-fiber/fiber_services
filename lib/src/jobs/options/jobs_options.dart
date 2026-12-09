@@ -89,11 +89,7 @@ final class JobsOptions {
   /// a valid [retry], a positive [timeout] and [keepFinishedFor], and
   /// valid [workers].
   bool get isValid =>
-      concurrency >= 1 &&
-      retry.isValid &&
-      _isTimeoutValid &&
-      keepFinishedFor > Duration.zero &&
-      workers.isValid;
+      concurrency >= 1 && retry.isValid && _isTimeoutValid && keepFinishedFor > Duration.zero && workers.isValid;
 
   bool get _isTimeoutValid => switch (timeout) {
     null => true,

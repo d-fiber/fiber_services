@@ -46,28 +46,17 @@ import '../../support/daemon/fake_messenger.dart';
 
 const String _shaken = 'ShakeFlutterApi.shaken';
 
-FakeMessenger _phone() => FakeMessenger()
-  ..answer(
-    channel: 'ShakeHostApi.listen',
-    value: null,
-    codec: ShakeHostApi.pigeonChannelCodec,
-  );
+FakeMessenger _phone() =>
+    FakeMessenger()..answer(channel: 'ShakeHostApi.listen', value: null, codec: ShakeHostApi.pigeonChannelCodec);
 
-Daemon _daemonOn(FakeMessenger messenger) => Daemon.withSource(
-  source: FakeDeviceSource(),
-  shakeSource: ShakeEventSource(messenger).events,
-);
+Daemon _daemonOn(FakeMessenger messenger) =>
+    Daemon.withSource(source: FakeDeviceSource(), shakeSource: ShakeEventSource(messenger).events);
 
 Future<void> _shake(FakeMessenger messenger) async {
-  await messenger.deliver(
-    channel: _shaken,
-    message: null,
-    codec: ShakeFlutterApi.pigeonChannelCodec,
-  );
+  await messenger.deliver(channel: _shaken, message: null, codec: ShakeFlutterApi.pigeonChannelCodec);
 }
 
-List<Object?> _listenCalls(FakeMessenger messenger) =>
-    messenger.arguments['ShakeHostApi.listen'] ?? const [];
+List<Object?> _listenCalls(FakeMessenger messenger) => messenger.arguments['ShakeHostApi.listen'] ?? const [];
 
 void main() {
   test('several listeners share one native listen', () async {
@@ -141,11 +130,7 @@ void main() {
     await pumpEventQueue();
 
     // Act
-    final reply = await messenger.deliver(
-      channel: _shaken,
-      message: null,
-      codec: ShakeFlutterApi.pigeonChannelCodec,
-    );
+    final reply = await messenger.deliver(channel: _shaken, message: null, codec: ShakeFlutterApi.pigeonChannelCodec);
 
     // Assert
     expect(reply, isNull);
@@ -170,33 +155,30 @@ void main() {
     expect(count, 1000);
   });
 
-  test(
-    'a listener cancelling during a shake does not stop the others',
-    () async {
-      // Arrange
-      final messenger = _phone();
-      final daemon = _daemonOn(messenger);
-      var cancelledCount = 0;
-      var otherCount = 0;
-      late final StreamSubscription<void> cancelling;
-      cancelling = daemon.shakes.stream.listen((_) {
-        cancelledCount++;
-        unawaited(cancelling.cancel());
-      });
-      daemon.shakes.stream.listen((_) => otherCount++);
-      await pumpEventQueue();
+  test('a listener cancelling during a shake does not stop the others', () async {
+    // Arrange
+    final messenger = _phone();
+    final daemon = _daemonOn(messenger);
+    var cancelledCount = 0;
+    var otherCount = 0;
+    late final StreamSubscription<void> cancelling;
+    cancelling = daemon.shakes.stream.listen((_) {
+      cancelledCount++;
+      unawaited(cancelling.cancel());
+    });
+    daemon.shakes.stream.listen((_) => otherCount++);
+    await pumpEventQueue();
 
-      // Act
-      await _shake(messenger);
-      await pumpEventQueue();
-      await _shake(messenger);
-      await pumpEventQueue();
+    // Act
+    await _shake(messenger);
+    await pumpEventQueue();
+    await _shake(messenger);
+    await pumpEventQueue();
 
-      // Assert
-      expect(cancelledCount, 1);
-      expect(otherCount, 2);
-    },
-  );
+    // Assert
+    expect(cancelledCount, 1);
+    expect(otherCount, 2);
+  });
 
   test('two shakes in a row are two events', () async {
     // Arrange
@@ -217,18 +199,13 @@ void main() {
 
   test('a platform without sensor keeps the stream open and silent', () async {
     // Arrange
-    final messenger = FakeMessenger()
-      ..fail(channel: 'ShakeHostApi.listen', code: 'no-sensor');
+    final messenger = FakeMessenger()..fail(channel: 'ShakeHostApi.listen', code: 'no-sensor');
     final daemon = _daemonOn(messenger);
     final errors = <Object>[];
     var done = false;
 
     // Act
-    daemon.shakes.stream.listen(
-      (_) {},
-      onError: errors.add,
-      onDone: () => done = true,
-    );
+    daemon.shakes.stream.listen((_) {}, onError: errors.add, onDone: () => done = true);
     await pumpEventQueue();
 
     // Assert
@@ -273,12 +250,10 @@ void main() {
     final messenger = _phone();
     final before = <void>[];
     final after = <void>[];
-    await ShakeEventSource(messenger)
-        .listen(isListening: true, onEvent: () => before.add(null));
+    await ShakeEventSource(messenger).listen(isListening: true, onEvent: () => before.add(null));
 
     // Act
-    await ShakeEventSource(messenger)
-        .listen(isListening: true, onEvent: () => after.add(null));
+    await ShakeEventSource(messenger).listen(isListening: true, onEvent: () => after.add(null));
     await _shake(messenger);
 
     // Assert
@@ -289,15 +264,8 @@ void main() {
   test('a clock change reaches the clock stream', () async {
     // Arrange
     final messenger = FakeMessenger()
-      ..answer(
-        channel: 'ClockEventsHostApi.listen',
-        value: null,
-        codec: ClockEventsHostApi.pigeonChannelCodec,
-      );
-    final daemon = Daemon.withSource(
-      source: FakeDeviceSource(),
-      clockSource: ClockEventSource(messenger).events,
-    );
+      ..answer(channel: 'ClockEventsHostApi.listen', value: null, codec: ClockEventsHostApi.pigeonChannelCodec);
+    final daemon = Daemon.withSource(source: FakeDeviceSource(), clockSource: ClockEventSource(messenger).events);
     var count = 0;
     daemon.clockChanges.stream.listen((_) => count++);
     await pumpEventQueue();
@@ -317,15 +285,8 @@ void main() {
   test('a wake-up reaches the wake stream', () async {
     // Arrange
     final messenger = FakeMessenger()
-      ..answer(
-        channel: 'PowerEventsHostApi.listen',
-        value: null,
-        codec: PowerEventsHostApi.pigeonChannelCodec,
-      );
-    final daemon = Daemon.withSource(
-      source: FakeDeviceSource(),
-      wakeSource: WakeEventSource(messenger).events,
-    );
+      ..answer(channel: 'PowerEventsHostApi.listen', value: null, codec: PowerEventsHostApi.pigeonChannelCodec);
+    final daemon = Daemon.withSource(source: FakeDeviceSource(), wakeSource: WakeEventSource(messenger).events);
     var count = 0;
     daemon.wakes.stream.listen((_) => count++);
     await pumpEventQueue();

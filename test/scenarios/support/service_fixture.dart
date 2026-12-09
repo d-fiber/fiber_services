@@ -57,16 +57,10 @@ final class BuildOutcome {
 
   /// The outcome of a build that stopped with [error], or wrote [code]
   /// whose compile errors are [compileErrors].
-  const BuildOutcome({
-    required this.services,
-    required this.error,
-    required this.code,
-    required this.compileErrors,
-  });
+  const BuildOutcome({required this.services, required this.error, required this.code, required this.compileErrors});
 
   @override
-  String toString() =>
-      'error: $error\ncompile errors: ${compileErrors.join('\n')}\n$code';
+  String toString() => 'error: $error\ncompile errors: ${compileErrors.join('\n')}\n$code';
 }
 
 /// A package `app` on disk, resolved by the analyzer with the real
@@ -81,47 +75,29 @@ final class ServiceFixture {
 
   /// A new package in the temporary folder.
   static Future<ServiceFixture> create() async {
-    final root = (await Directory.systemTemp.createTemp('services_fixture'))
-        .resolveSymbolicLinksSync();
+    final root = (await Directory.systemTemp.createTemp('services_fixture')).resolveSymbolicLinksSync();
     final source = File('.dart_tool/package_config.json');
     final json = jsonDecode(source.readAsStringSync()) as Map<String, Object?>;
     final packages = [
       for (final package in json['packages']! as List<Object?>)
-        _absolute(
-          package: package! as Map<String, Object?>,
-          config: source.absolute.uri,
-        ),
+        _absolute(package: package! as Map<String, Object?>, config: source.absolute.uri),
       {'name': 'app', 'rootUri': '../', 'packageUri': 'lib/'},
     ];
     File(p.join(root, '.dart_tool', 'package_config.json'))
       ..createSync(recursive: true)
-      ..writeAsStringSync(
-        jsonEncode({'configVersion': 2, 'packages': packages}),
-      );
+      ..writeAsStringSync(jsonEncode({'configVersion': 2, 'packages': packages}));
     File(p.join(root, 'pubspec.yaml')).writeAsStringSync('name: app\n');
     Directory(p.join(root, 'lib')).createSync();
-    final flutter = packages.firstWhere(
-      (package) => package['name'] == 'flutter',
-    );
-    final sdk = p.join(
-      p.fromUri(Uri.parse('${flutter['rootUri']}')),
-      '..',
-      '..',
-      'bin',
-      'cache',
-      'dart-sdk',
-    );
-    final collection = AnalysisContextCollection(
-      includedPaths: [root],
-      sdkPath: p.normalize(sdk),
-    );
+    final flutter = packages.firstWhere((package) => package['name'] == 'flutter');
+    final sdk = p.join(p.fromUri(Uri.parse('${flutter['rootUri']}')), '..', '..', 'bin', 'cache', 'dart-sdk');
+    final collection = AnalysisContextCollection(includedPaths: [root], sdkPath: p.normalize(sdk));
     return ServiceFixture._(root: root, context: collection.contextFor(root));
   }
 
-  static Map<String, Object?> _absolute({
-    required Map<String, Object?> package,
-    required Uri config,
-  }) => {...package, 'rootUri': '${config.resolve('${package['rootUri']}')}'};
+  static Map<String, Object?> _absolute({required Map<String, Object?> package, required Uri config}) => {
+    ...package,
+    'rootUri': '${config.resolve('${package['rootUri']}')}',
+  };
 
   /// Deletes the package.
   void dispose() => Directory(_root).deleteSync(recursive: true);
@@ -155,17 +131,9 @@ final class ServiceFixture {
     final generated = p.join(_root, folder, 'gen', 'services.g.dart');
     final usagePath = p.join(_root, folder, 'usage.dart');
     try {
-      final services = await _readServices(
-        folder: folder,
-        root: root == null ? folder : '$folder/$root',
-      );
+      final services = await _readServices(folder: folder, root: root == null ? folder : '$folder/$root');
       if (services.isEmpty) {
-        return BuildOutcome(
-          services: services,
-          error: null,
-          code: null,
-          compileErrors: const [],
-        );
+        return BuildOutcome(services: services, error: null, code: null, compileErrors: const []);
       }
       final code = writeServices(services: services);
       _write(relative: '$folder/gen/services.g.dart', content: code);
@@ -177,18 +145,10 @@ final class ServiceFixture {
         services: services,
         error: null,
         code: code,
-        compileErrors: [
-          ...await _errorsOf(generated),
-          if (usage != null) ...await _errorsOf(usagePath),
-        ],
+        compileErrors: [...await _errorsOf(generated), if (usage != null) ...await _errorsOf(usagePath)],
       );
     } on InvalidGenerationSourceError catch (error) {
-      return BuildOutcome(
-        services: const [],
-        error: error.message,
-        code: null,
-        compileErrors: const [],
-      );
+      return BuildOutcome(services: const [], error: error.message, code: null, compileErrors: const []);
     }
   }
 
@@ -196,10 +156,7 @@ final class ServiceFixture {
   /// reads them with [root] as the root of the facades, saved to JSON and
   /// read back as the second pass does, then sorted by class as the second
   /// pass sorts them.
-  Future<List<ServiceSpec>> _readServices({
-    required String folder,
-    required String root,
-  }) async {
+  Future<List<ServiceSpec>> _readServices({required String folder, required String root}) async {
     final reader = ServiceReader(root);
     final services = <ServiceSpec>[];
     final directory = Directory(p.join(_root, folder));
@@ -219,9 +176,7 @@ final class ServiceFixture {
       if (result is! ResolvedLibraryResult) continue;
       final relative = p.relative(path, from: _root);
       final read = reader.servicesOf(library: result.element, path: relative);
-      final saved = jsonDecode(
-        jsonEncode([for (final service in read) service.toJson()]),
-      );
+      final saved = jsonDecode(jsonEncode([for (final service in read) service.toJson()]));
       for (final json in saved as List<Object?>) {
         services.add(ServiceSpec.fromJson(json! as Map<String, Object?>));
       }
@@ -243,8 +198,7 @@ final class ServiceFixture {
     if (result is! ErrorsResult) return ['$path: $result'];
     return [
       for (final diagnostic in result.diagnostics)
-        if (diagnostic.severity == Severity.error)
-          '${p.basename(path)}:${diagnostic.offset}: ${diagnostic.message}',
+        if (diagnostic.severity == Severity.error) '${p.basename(path)}:${diagnostic.offset}: ${diagnostic.message}',
     ];
   }
 }
@@ -282,11 +236,7 @@ final class $className extends ServiceImpl {
 
 /// A library of scenario [scenario] that runs [body] against its generated
 /// code, with [imports] of its own.
-String usageOf({
-  required String scenario,
-  required String body,
-  List<String> imports = const [],
-}) => [
+String usageOf({required String scenario, required String body, List<String> imports = const []}) => [
   "import 'package:app/$scenario/gen/services.g.dart';",
   for (final import in imports) "import '$import';",
   '',

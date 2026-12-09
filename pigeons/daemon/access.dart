@@ -63,10 +63,7 @@ final class AccessMessage {
   /// `LAContext.canEvaluatePolicy(.deviceOwnerAuthentication)` on iOS.
   bool hasPasscode;
 
-  AccessMessage({
-    required this.notificationsEnabled,
-    required this.hasPasscode,
-  });
+  AccessMessage({required this.notificationsEnabled, required this.hasPasscode});
 }
 
 /// Called by Dart.

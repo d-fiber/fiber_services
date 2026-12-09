@@ -47,10 +47,7 @@ final DateTime enqueuedAt = DateTime.utc(2026, 1, 1, 12);
 /// A DAO on [database], or on a new database in memory, closed at the end
 /// of the test.
 Future<JobsDao> openJobsDao([CommonDatabase? database]) async {
-  final dao = await JobsDao.open(
-    database: database ?? sqlite3.openInMemory(),
-    keys: MemoryKeyStore(),
-  );
+  final dao = await JobsDao.open(database: database ?? sqlite3.openInMemory(), keys: MemoryKeyStore());
   addTearDown(dao.close);
   return dao;
 }

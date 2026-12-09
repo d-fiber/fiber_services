@@ -163,21 +163,13 @@ void main() {
       // Assert
       expect(
         build,
-        throwsA(
-          isA<DependencyCycleError>().having(
-            (error) => error.message,
-            'message',
-            contains('A needs B needs A'),
-          ),
-        ),
+        throwsA(isA<DependencyCycleError>().having((error) => error.message, 'message', contains('A needs B needs A'))),
       );
     });
 
     test('an internal lazy service that no service needs', () {
       // Arrange
-      final services = [
-        serviceSpec(className: 'Client', isLazy: true, isInternal: true),
-      ];
+      final services = [serviceSpec(className: 'Client', isLazy: true, isInternal: true)];
 
       // Act
       ServiceGraph build() => ServiceGraph(services);

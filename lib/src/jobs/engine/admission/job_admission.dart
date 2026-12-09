@@ -200,18 +200,9 @@ final class JobAdmission {
   /// Makes the job [existing], which holds the key of [request], wait for
   /// the dependencies of [request] too while it is queued, and gives a
   /// periodic one the interval and the options of [request].
-  void _join({
-    required JobRow existing,
-    required JobRequest request,
-    required DateTime now,
-  }) {
+  void _join({required JobRow existing, required JobRequest request, required DateTime now}) {
     if (request.interval case final interval?) {
-      _refresh(
-        existing: existing,
-        request: request,
-        interval: interval,
-        now: now,
-      );
+      _refresh(existing: existing, request: request, interval: interval, now: now);
     }
     if (request.after.isEmpty || existing.state != JobState.queued) return;
     final stopped = _stoppedAmong(request.after);

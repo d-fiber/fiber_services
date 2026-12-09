@@ -44,35 +44,25 @@ const int _mebibyte = 1024 * 1024;
 
 JSObject get _object => globalContext.getProperty<JSObject>('Object'.toJS);
 
-JSObject get _navigator =>
-    globalContext.getProperty<JSObject>('navigator'.toJS);
+JSObject get _navigator => globalContext.getProperty<JSObject>('navigator'.toJS);
 
 void _defineOnNavigator({required String name, required JSAny? value}) {
   final descriptor = JSObject()
     ..['configurable'] = true.toJS
     ..['value'] = value;
-  _object.callMethod<JSAny?>(
-    'defineProperty'.toJS,
-    _navigator,
-    name.toJS,
-    descriptor,
-  );
+  _object.callMethod<JSAny?>('defineProperty'.toJS, _navigator, name.toJS, descriptor);
   addTearDown(() => _navigator.delete(name.toJS));
 }
 
 JSObject _fakeBattery({required double level, required bool charging}) {
-  final battery = globalContext
-      .getProperty<JSFunction>('EventTarget'.toJS)
-      .callAsConstructor<JSObject>();
+  final battery = globalContext.getProperty<JSFunction>('EventTarget'.toJS).callAsConstructor<JSObject>();
   battery['level'] = level.toJS;
   battery['charging'] = charging.toJS;
   return battery;
 }
 
-void _useBattery(JSObject battery) => _defineOnNavigator(
-  name: 'getBattery',
-  value: (() => Future<JSObject>.value(battery).toJS).toJS,
-);
+void _useBattery(JSObject battery) =>
+    _defineOnNavigator(name: 'getBattery', value: (() => Future<JSObject>.value(battery).toJS).toJS);
 
 void _useStorageEstimate(JSFunction estimate) {
   final storage = JSObject()..['estimate'] = estimate;
@@ -130,9 +120,7 @@ void main() {
 
   test('a storage estimate refused in private browsing is null', () async {
     // Arrange
-    _useStorageEstimate(
-      (() => Future<JSObject>.error('SecurityError').toJS).toJS,
-    );
+    _useStorageEstimate((() => Future<JSObject>.error('SecurityError').toJS).toJS);
     final storage = BrowserStorage(() {});
 
     // Act
@@ -144,9 +132,7 @@ void main() {
 
   test('an estimate without a quota is null', () async {
     // Arrange
-    _useStorageEstimate(
-      (() => Future<JSObject>.value(_estimate(usage: 10)).toJS).toJS,
-    );
+    _useStorageEstimate((() => Future<JSObject>.value(_estimate(usage: 10)).toJS).toJS);
     final storage = BrowserStorage(() {});
 
     // Act
@@ -159,9 +145,7 @@ void main() {
   test('a usage above the quota leaves no free space', () async {
     // Arrange
     _useStorageEstimate(
-      (() => Future<JSObject>.value(
-        _estimate(quota: 500.0 * _mebibyte, usage: 900.0 * _mebibyte),
-      ).toJS).toJS,
+      (() => Future<JSObject>.value(_estimate(quota: 500.0 * _mebibyte, usage: 900.0 * _mebibyte)).toJS).toJS,
     );
     final storage = BrowserStorage(() {});
 
@@ -175,11 +159,7 @@ void main() {
 
   test('an infinite quota is null', () async {
     // Arrange
-    _useStorageEstimate(
-      (() => Future<JSObject>.value(
-        _estimate(quota: double.infinity, usage: 0),
-      ).toJS).toJS,
-    );
+    _useStorageEstimate((() => Future<JSObject>.value(_estimate(quota: double.infinity, usage: 0)).toJS).toJS);
     final storage = BrowserStorage(() {});
 
     // Act
@@ -290,8 +270,7 @@ void main() {
       'offline', () async {
     // Arrange
     _defineOnNavigator(name: 'onLine', value: true.toJS);
-    final network = BrowserNetwork(() {})
-      ..probeUrl = Uri.parse('http://127.0.0.1:9/never');
+    final network = BrowserNetwork(() {})..probeUrl = Uri.parse('http://127.0.0.1:9/never');
 
     // Act
     final verdict = await network.revalidate();
@@ -304,8 +283,7 @@ void main() {
   test('confirm turns a degraded network online', () async {
     // Arrange
     _defineOnNavigator(name: 'onLine', value: true.toJS);
-    final network = BrowserNetwork(() {})
-      ..probeUrl = Uri.parse('http://127.0.0.1:9/never');
+    final network = BrowserNetwork(() {})..probeUrl = Uri.parse('http://127.0.0.1:9/never');
     await network.revalidate();
 
     // Act
@@ -318,9 +296,7 @@ void main() {
   test('the storage and the region are read once watching starts', () async {
     // Arrange
     _useStorageEstimate(
-      (() => Future<JSObject>.value(
-        _estimate(quota: 500.0 * _mebibyte, usage: 100.0 * _mebibyte),
-      ).toJS).toJS,
+      (() => Future<JSObject>.value(_estimate(quota: 500.0 * _mebibyte, usage: 100.0 * _mebibyte)).toJS).toJS,
     );
     var changes = 0;
     final storage = BrowserStorage(() => changes++);
@@ -376,11 +352,7 @@ void main() {
       'throw', () async {
     // Arrange
     final source = BrowserDeviceSource();
-    final topics = {
-      DaemonTopic.network,
-      DaemonTopic.battery,
-      DaemonTopic.storage,
-    };
+    final topics = {DaemonTopic.network, DaemonTopic.battery, DaemonTopic.storage};
 
     // Act
     await source.listen(topics: topics, onChange: (_) {});

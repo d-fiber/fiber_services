@@ -60,22 +60,14 @@ final class WorkerAttempt {
 
   /// Where the messages go.
   final SendPort replies;
-  late final JobContext _context = JobContext(
-    id: order.id,
-    attempt: order.attempt,
-    onProgress: _progress,
-  );
+  late final JobContext _context = JobContext(id: order.id, attempt: order.attempt, onProgress: _progress);
   final Stopwatch _sinceSent = Stopwatch();
   Timer? _pending;
   double _unsent = 0;
 
   /// The attempt of [order], whose task is found in [index], answering on
   /// [replies].
-  WorkerAttempt({
-    required this.order,
-    required this.index,
-    required this.replies,
-  });
+  WorkerAttempt({required this.order, required this.index, required this.replies});
 
   /// Asks the task to stop.
   void cancel() => _context.cancel();
@@ -86,17 +78,9 @@ final class WorkerAttempt {
     try {
       final type =
           index.named(order.name) ??
-          (throw JobsException(
-            code: JobsErrorCode.unknownJob,
-            message: 'No @Job is named ${order.name.value}.',
-          ));
-      final task = type.decode(
-        JobParams(jsonDecode(order.params) as Map<String, Object?>),
-      );
-      answer = WorkerAnswered(
-        run: order.run,
-        outcome: await task.run(_context),
-      );
+          (throw JobsException(code: JobsErrorCode.unknownJob, message: 'No @Job is named ${order.name.value}.'));
+      final task = type.decode(JobParams(jsonDecode(order.params) as Map<String, Object?>));
+      answer = WorkerAnswered(run: order.run, outcome: await task.run(_context));
     } on Object catch (error, stackTrace) {
       answer = WorkerThrew(
         run: order.run,

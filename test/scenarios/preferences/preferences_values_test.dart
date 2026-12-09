@@ -75,16 +75,9 @@ void main() {
         PreferenceDouble(key: 'd', defaultValue: 1.5).value,
         PreferenceString(key: 's', defaultValue: 'x').value,
         PreferenceStringList(key: 'l', defaultValue: const ['a']).value,
-        PreferenceEnumeration(
-          key: 'e',
-          defaultValue: _Theme.dark,
-          values: _Theme.values,
-        ).value,
+        PreferenceEnumeration(key: 'e', defaultValue: _Theme.dark, values: _Theme.values).value,
         PreferenceDateTime(key: 't', defaultValue: DateTime.utc(2020)).value,
-        PreferenceDuration(
-          key: 'u',
-          defaultValue: const Duration(seconds: 3),
-        ).value,
+        PreferenceDuration(key: 'u', defaultValue: const Duration(seconds: 3)).value,
         PreferenceStringOrNull(key: 'n').value,
       ];
 
@@ -105,20 +98,13 @@ void main() {
     test('keeps what was set across a restart on the same storage', () async {
       // Arrange
       final storage = MemoryPreferencesStorage();
-      await PreferencesStore.load(
-        open: () async => storage,
-        vault: ValueVault(null),
-      );
+      await PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
       await PreferenceBoolean(key: 'b').set(true);
       await PreferenceInt(key: 'i').set(-42);
       await PreferenceDouble(key: 'd').set(0.1);
       await PreferenceString(key: 's').set('text');
       await PreferenceStringList(key: 'l').set(['a', 'b']);
-      await PreferenceEnumeration(
-        key: 'e',
-        defaultValue: _Theme.system,
-        values: _Theme.values,
-      ).set(_Theme.light);
+      await PreferenceEnumeration(key: 'e', defaultValue: _Theme.system, values: _Theme.values).set(_Theme.light);
       await PreferenceDateTimeOrNull(key: 't').set(DateTime.utc(2024, 2, 29));
       await PreferenceDuration(key: 'u').set(const Duration(microseconds: -5));
       await Preferences.dispose();
@@ -132,22 +118,9 @@ void main() {
       expect(PreferenceDouble(key: 'd').value, 0.1);
       expect(PreferenceString(key: 's').value, 'text');
       expect(PreferenceStringList(key: 'l').value, ['a', 'b']);
-      expect(
-        PreferenceEnumeration(
-          key: 'e',
-          defaultValue: _Theme.system,
-          values: _Theme.values,
-        ).value,
-        _Theme.light,
-      );
-      expect(
-        PreferenceDateTimeOrNull(key: 't').value,
-        DateTime.utc(2024, 2, 29),
-      );
-      expect(
-        PreferenceDuration(key: 'u').value,
-        const Duration(microseconds: -5),
-      );
+      expect(PreferenceEnumeration(key: 'e', defaultValue: _Theme.system, values: _Theme.values).value, _Theme.light);
+      expect(PreferenceDateTimeOrNull(key: 't').value, DateTime.utc(2024, 2, 29));
+      expect(PreferenceDuration(key: 'u').value, const Duration(microseconds: -5));
     });
 
     test('a nullable preference set to null forgets its key', () async {
@@ -181,67 +154,55 @@ void main() {
       expect(storage.values, isEmpty);
     });
 
-    test(
-      'setting the default value while nothing is kept keeps nothing',
-      () async {
-        // Arrange
-        final storage = MemoryPreferencesStorage();
-        await loadPreferences(storage);
-        final dark = PreferenceBoolean(key: 'dark');
+    test('setting the default value while nothing is kept keeps nothing', () async {
+      // Arrange
+      final storage = MemoryPreferencesStorage();
+      await loadPreferences(storage);
+      final dark = PreferenceBoolean(key: 'dark');
 
-        // Act
-        final saved = await dark.set(false);
+      // Act
+      final saved = await dark.set(false);
 
-        // Assert
-        expect(saved, isTrue);
-        expect(dark.isStored, isFalse);
-        expect(storage.values, isEmpty);
-      },
-    );
+      // Assert
+      expect(saved, isTrue);
+      expect(dark.isStored, isFalse);
+      expect(storage.values, isEmpty);
+    });
   });
 
   group('a value kept by another version', () {
-    test(
-      'a text kept where an int is expected reads the default value',
-      () async {
-        // Arrange
-        await loadPreferences(MemoryPreferencesStorage({'count': '"three"'}));
+    test('a text kept where an int is expected reads the default value', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'count': '"three"'}));
 
-        // Act
-        final count = PreferenceInt(key: 'count', defaultValue: 1).value;
+      // Act
+      final count = PreferenceInt(key: 'count', defaultValue: 1).value;
 
-        // Assert
-        expect(count, 1);
-      },
-    );
+      // Assert
+      expect(count, 1);
+    });
 
-    test(
-      'a double kept where an int is expected reads the default value',
-      () async {
-        // Arrange
-        await loadPreferences(MemoryPreferencesStorage({'count': '2.5'}));
+    test('a double kept where an int is expected reads the default value', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'count': '2.5'}));
 
-        // Act
-        final count = PreferenceInt(key: 'count').value;
+      // Act
+      final count = PreferenceInt(key: 'count').value;
 
-        // Assert
-        expect(count, 0);
-      },
-    );
+      // Assert
+      expect(count, 0);
+    });
 
-    test(
-      'a whole number kept where a double is expected reads as a double',
-      () async {
-        // Arrange
-        await loadPreferences(MemoryPreferencesStorage({'scale': '2'}));
+    test('a whole number kept where a double is expected reads as a double', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'scale': '2'}));
 
-        // Act
-        final scale = PreferenceDouble(key: 'scale').value;
+      // Act
+      final scale = PreferenceDouble(key: 'scale').value;
 
-        // Assert
-        expect(scale, 2.0);
-      },
-    );
+      // Assert
+      expect(scale, 2.0);
+    });
 
     test('a text that is not JSON reads the default value', () async {
       // Arrange
@@ -279,51 +240,38 @@ void main() {
       expect(tags, isEmpty);
     });
 
-    test(
-      'an enum value renamed or removed since reads the default value',
-      () async {
-        // Arrange
-        await loadPreferences(MemoryPreferencesStorage({'theme': '"sepia"'}));
+    test('an enum value renamed or removed since reads the default value', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'theme': '"sepia"'}));
 
-        // Act
-        final theme = PreferenceEnumeration(
-          key: 'theme',
-          defaultValue: _Theme.system,
-          values: _Theme.values,
-        );
+      // Act
+      final theme = PreferenceEnumeration(key: 'theme', defaultValue: _Theme.system, values: _Theme.values);
 
-        // Assert
-        expect(theme.value, _Theme.system);
-      },
-    );
+      // Assert
+      expect(theme.value, _Theme.system);
+    });
 
     test('a nullable enum whose value was removed reads null', () async {
       // Arrange
       await loadPreferences(MemoryPreferencesStorage({'theme': '"sepia"'}));
 
       // Act
-      final theme = PreferenceEnumerationOrNull(
-        key: 'theme',
-        values: _Theme.values,
-      );
+      final theme = PreferenceEnumerationOrNull(key: 'theme', values: _Theme.values);
 
       // Assert
       expect(theme.value, isNull);
     });
 
-    test(
-      'an int out of the bounds declared since reads the nearest bound',
-      () async {
-        // Arrange
-        await loadPreferences(MemoryPreferencesStorage({'volume': '150'}));
+    test('an int out of the bounds declared since reads the nearest bound', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'volume': '150'}));
 
-        // Act
-        final volume = PreferenceInt(key: 'volume', min: 0, max: 100);
+      // Act
+      final volume = PreferenceInt(key: 'volume', min: 0, max: 100);
 
-        // Assert
-        expect(volume.value, 100);
-      },
-    );
+      // Assert
+      expect(volume.value, 100);
+    });
 
     test('an object whose fields changed reads the default value', () async {
       // Arrange
@@ -334,8 +282,7 @@ void main() {
         key: 'filters',
         defaultValue: const _Filters(''),
         toJson: (filters) => {'query': filters.query},
-        fromJson: (json) =>
-            _Filters((json as Map<String, Object?>)['query']! as String),
+        fromJson: (json) => _Filters((json as Map<String, Object?>)['query']! as String),
       );
 
       // Assert
@@ -347,10 +294,7 @@ void main() {
       await loadPreferences(MemoryPreferencesStorage({'at': '"yesterday"'}));
 
       // Act
-      final at = PreferenceDateTime(
-        key: 'at',
-        defaultValue: DateTime.utc(2000),
-      );
+      final at = PreferenceDateTime(key: 'at', defaultValue: DateTime.utc(2000));
 
       // Assert
       expect(at.value, DateTime.utc(2000));
@@ -401,29 +345,23 @@ void main() {
       expect(big.value, value);
     });
 
-    test(
-      'a double that is not a number or infinite is kept and read back',
-      () async {
-        // Arrange
-        final storage = MemoryPreferencesStorage();
-        await PreferencesStore.load(
-          open: () async => storage,
-          vault: ValueVault(null),
-        );
-        await PreferenceDouble(key: 'nan').set(double.nan);
-        await PreferenceDouble(key: 'up').set(double.infinity);
-        await PreferenceDouble(key: 'down').set(double.negativeInfinity);
-        await Preferences.dispose();
+    test('a double that is not a number or infinite is kept and read back', () async {
+      // Arrange
+      final storage = MemoryPreferencesStorage();
+      await PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
+      await PreferenceDouble(key: 'nan').set(double.nan);
+      await PreferenceDouble(key: 'up').set(double.infinity);
+      await PreferenceDouble(key: 'down').set(double.negativeInfinity);
+      await Preferences.dispose();
 
-        // Act
-        await loadPreferences(storage);
+      // Act
+      await loadPreferences(storage);
 
-        // Assert
-        expect(PreferenceDouble(key: 'nan').value, isNaN);
-        expect(PreferenceDouble(key: 'up').value, double.infinity);
-        expect(PreferenceDouble(key: 'down').value, double.negativeInfinity);
-      },
-    );
+      // Assert
+      expect(PreferenceDouble(key: 'nan').value, isNaN);
+      expect(PreferenceDouble(key: 'up').value, double.infinity);
+      expect(PreferenceDouble(key: 'down').value, double.negativeInfinity);
+    });
 
     test('NaN set twice is written once', () async {
       // Arrange
@@ -444,12 +382,7 @@ void main() {
     test('NaN set on a bounded double reads its default value', () async {
       // Arrange
       await loadPreferences();
-      final scale = PreferenceDouble(
-        key: 'scale',
-        defaultValue: 1,
-        min: 0,
-        max: 2,
-      );
+      final scale = PreferenceDouble(key: 'scale', defaultValue: 1, min: 0, max: 2);
 
       // Act
       await scale.set(double.nan);
@@ -458,22 +391,19 @@ void main() {
       expect(scale.value, 1);
     });
 
-    test(
-      'a date set in local time reads back in UTC, the same moment',
-      () async {
-        // Arrange
-        await loadPreferences();
-        final at = PreferenceDateTimeOrNull(key: 'at');
-        final local = DateTime(2024, 6, 1, 12, 30);
+    test('a date set in local time reads back in UTC, the same moment', () async {
+      // Arrange
+      await loadPreferences();
+      final at = PreferenceDateTimeOrNull(key: 'at');
+      final local = DateTime(2024, 6, 1, 12, 30);
 
-        // Act
-        await at.set(local);
+      // Act
+      await at.set(local);
 
-        // Assert
-        expect(at.value!.isUtc, isTrue);
-        expect(at.value!.isAtSameMomentAs(local), isTrue);
-      },
-    );
+      // Assert
+      expect(at.value!.isUtc, isTrue);
+      expect(at.value!.isAtSameMomentAs(local), isTrue);
+    });
 
     test('a list read back cannot be changed in place', () async {
       // Arrange
@@ -537,8 +467,7 @@ void main() {
       const key = 'scale';
 
       // Act
-      PreferenceDouble declare() =>
-          PreferenceDouble(key: key, defaultValue: 1, max: double.nan);
+      PreferenceDouble declare() => PreferenceDouble(key: key, defaultValue: 1, max: double.nan);
 
       // Assert
       expect(declare, throwsA(isA<PreferenceInvalidBoundsError>()));
@@ -549,8 +478,7 @@ void main() {
       const values = <_Theme>[];
 
       // Act
-      PreferenceEnumerationOrNull<_Theme> declare() =>
-          PreferenceEnumerationOrNull(key: 'theme', values: values);
+      PreferenceEnumerationOrNull<_Theme> declare() => PreferenceEnumerationOrNull(key: 'theme', values: values);
 
       // Assert
       expect(declare, throwsA(isA<PreferenceInvalidValuesError>()));
@@ -561,11 +489,8 @@ void main() {
       const values = [_Theme.light, _Theme.dark];
 
       // Act
-      PreferenceEnumeration<_Theme> declare() => PreferenceEnumeration(
-        key: 'theme',
-        defaultValue: _Theme.system,
-        values: values,
-      );
+      PreferenceEnumeration<_Theme> declare() =>
+          PreferenceEnumeration(key: 'theme', defaultValue: _Theme.system, values: values);
 
       // Assert
       expect(
@@ -615,11 +540,7 @@ void main() {
       await expectLater(
         saved,
         throwsA(
-          isA<PreferenceNotEncodableError>().having(
-            (error) => error.unsupportedType,
-            'unsupportedType',
-            DateTime,
-          ),
+          isA<PreferenceNotEncodableError>().having((error) => error.unsupportedType, 'unsupportedType', DateTime),
         ),
       );
     });
@@ -666,47 +587,37 @@ void main() {
   });
 
   group('enumerations', () {
-    test(
-      'a value kept outside the declared values reads the default value',
-      () async {
-        // Arrange
-        await loadPreferences(MemoryPreferencesStorage({'theme': '"system"'}));
+    test('a value kept outside the declared values reads the default value', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'theme': '"system"'}));
 
-        // Act
-        final theme = PreferenceEnumeration(
-          key: 'theme',
-          defaultValue: _Theme.light,
-          values: const [_Theme.light, _Theme.dark],
-        );
+      // Act
+      final theme = PreferenceEnumeration(
+        key: 'theme',
+        defaultValue: _Theme.light,
+        values: const [_Theme.light, _Theme.dark],
+      );
 
-        // Assert
-        expect(theme.value, _Theme.light);
-      },
-    );
+      // Assert
+      expect(theme.value, _Theme.light);
+    });
 
-    test(
-      'a single value enum set to its value writes and emits nothing more',
-      () async {
-        // Arrange
-        final values = <_Single>[];
-        final storage = MemoryPreferencesStorage();
-        await loadPreferences(storage);
-        final single = PreferenceEnumeration(
-          key: 'single',
-          defaultValue: _Single.only,
-          values: _Single.values,
-        );
-        final subscription = single.stream.listen(values.add);
+    test('a single value enum set to its value writes and emits nothing more', () async {
+      // Arrange
+      final values = <_Single>[];
+      final storage = MemoryPreferencesStorage();
+      await loadPreferences(storage);
+      final single = PreferenceEnumeration(key: 'single', defaultValue: _Single.only, values: _Single.values);
+      final subscription = single.stream.listen(values.add);
 
-        // Act
-        await single.set(_Single.only);
+      // Act
+      await single.set(_Single.only);
 
-        // Assert
-        await subscription.cancel();
-        expect(values, [_Single.only]);
-        expect(storage.values, isEmpty);
-      },
-    );
+      // Assert
+      await subscription.cancel();
+      expect(values, [_Single.only]);
+      expect(storage.values, isEmpty);
+    });
   });
 
   group('notifications', () {
@@ -759,32 +670,26 @@ void main() {
       expect(values, hasLength(2));
     });
 
-    test(
-      'a clear emits the default value of each preference that had one',
-      () async {
-        // Arrange
-        final values = <int>[];
-        await loadPreferences();
-        final count = PreferenceInt(key: 'count', defaultValue: 1);
-        await count.set(4);
-        final subscription = count.stream.listen(values.add);
+    test('a clear emits the default value of each preference that had one', () async {
+      // Arrange
+      final values = <int>[];
+      await loadPreferences();
+      final count = PreferenceInt(key: 'count', defaultValue: 1);
+      await count.set(4);
+      final subscription = count.stream.listen(values.add);
 
-        // Act
-        await PreferencesStore.current.clear();
+      // Act
+      await PreferencesStore.current.clear();
 
-        // Assert
-        await Future<void>.delayed(Duration.zero);
-        await subscription.cancel();
-        expect(values, [4, 1]);
-      },
-    );
+      // Assert
+      await Future<void>.delayed(Duration.zero);
+      await subscription.cancel();
+      expect(values, [4, 1]);
+    });
 
     test('the stream ends when the preferences are released', () async {
       // Arrange
-      await PreferencesStore.load(
-        open: () async => MemoryPreferencesStorage(),
-        vault: ValueVault(null),
-      );
+      await PreferencesStore.load(open: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
       final done = PreferenceBoolean(key: 'flag').stream.toList();
 
       // Act

@@ -35,10 +35,7 @@ void main() {
   group('an encryption issue', () {
     test('names the keys concerned and the class it is', () {
       // Arrange
-      const issue = PreferenceValueKeyLost({
-        PreferenceKey('token'),
-        PreferenceKey('pin'),
-      });
+      const issue = PreferenceValueKeyLost({PreferenceKey('token'), PreferenceKey('pin')});
 
       // Act
       final text = issue.toString();

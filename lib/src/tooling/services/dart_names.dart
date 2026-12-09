@@ -51,8 +51,7 @@ String camelCase(String text) {
 String pascalCase(String text) => wordsOf(text).map(_capitalized).join();
 
 /// Whether [name] can name a Dart member.
-bool isIdentifier(String name) =>
-    _identifier.hasMatch(name) && !_reservedWords.contains(name);
+bool isIdentifier(String name) => _identifier.hasMatch(name) && !_reservedWords.contains(name);
 
 /// A small letter or a digit followed by a capital, where camelCase starts
 /// a new word.
@@ -66,8 +65,7 @@ final RegExp _separators = RegExp('[_-]+');
 final RegExp _identifier = RegExp(r'^[a-zA-Z_$][a-zA-Z0-9_$]*$');
 
 /// [word] with its first letter in capital: `cart` gives `Cart`.
-String _capitalized(String word) =>
-    word.isEmpty ? word : word[0].toUpperCase() + word.substring(1);
+String _capitalized(String word) => word.isEmpty ? word : word[0].toUpperCase() + word.substring(1);
 
 /// The reserved words of Dart, which cannot name a member.
 const Set<String> _reservedWords = {

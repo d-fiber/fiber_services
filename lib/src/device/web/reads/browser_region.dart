@@ -36,7 +36,5 @@ import 'package:flutter/foundation.dart';
 @internal
 DeviceRegion readBrowserRegion() => DeviceRegion(
   timeZoneId: JsDateTimeFormat().resolvedOptions().timeZone ?? '',
-  measurementSystem: MeasurementSystem.ofRegion(
-    PlatformDispatcher.instance.locale.countryCode,
-  ),
+  measurementSystem: MeasurementSystem.ofRegion(PlatformDispatcher.instance.locale.countryCode),
 );

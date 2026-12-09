@@ -48,9 +48,7 @@ final PigeonDeviceSource _native = PigeonDeviceSource();
 @internal
 DeviceSource createDeviceSource() => RoutedDeviceSource(
   platform: _native,
-  routes: {
-    if (_isPhone) DaemonTopic.accessibility: AccessibilityDeviceSource.phone(),
-  },
+  routes: {if (_isPhone) DaemonTopic.accessibility: AccessibilityDeviceSource.phone()},
 );
 
 /// The network checks of this platform, run by the native code.
@@ -60,22 +58,17 @@ NetworkControl createNetworkControl() => _native;
 /// The shakes of this platform: detected by the native code on Android and
 /// iOS, none on a desktop.
 @internal
-EventSource createShakeSource() =>
-    _isPhone ? ShakeEventSource().events : silentEvents;
+EventSource createShakeSource() => _isPhone ? ShakeEventSource().events : silentEvents;
 
 /// The changes of the clock of this platform: reported by the native code
 /// on Android and iOS, none on a desktop.
 @internal
-EventSource createClockSource() =>
-    _isPhone ? ClockEventSource().events : silentEvents;
+EventSource createClockSource() => _isPhone ? ClockEventSource().events : silentEvents;
 
 /// The wake-ups of this platform: reported by the native code on macOS,
 /// Windows and Linux, none on a phone.
 @internal
-EventSource createWakeSource() =>
-    _isPhone ? silentEvents : WakeEventSource().events;
+EventSource createWakeSource() => _isPhone ? silentEvents : WakeEventSource().events;
 
 /// Whether this platform is a phone: Android or iOS.
-bool get _isPhone =>
-    defaultTargetPlatform == TargetPlatform.android ||
-    defaultTargetPlatform == TargetPlatform.iOS;
+bool get _isPhone => defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;

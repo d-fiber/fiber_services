@@ -49,8 +49,7 @@ final class JobIndex {
   /// kinds share a name or a task class.
   JobIndex(this.registry) {
     for (final type in registry.types) {
-      if (_byName.containsKey(type.name) ||
-          _byClass.containsKey(type.taskType)) {
+      if (_byName.containsKey(type.name) || _byClass.containsKey(type.taskType)) {
         throw JobsException(
           code: JobsErrorCode.unknownJob,
           message:

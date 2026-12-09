@@ -74,11 +74,7 @@ abstract base class PreferenceNumber<T extends num> extends Preference<T> {
   }) : _bounds = bounds,
        super(
          key: key,
-         defaultValue: _checkedDefault(
-           key: key,
-           defaultValue: defaultValue,
-           bounds: bounds,
-         ),
+         defaultValue: _checkedDefault(key: key, defaultValue: defaultValue, bounds: bounds),
          codec: codec,
          encrypted: encrypted,
        );
@@ -91,11 +87,7 @@ abstract base class PreferenceNumber<T extends num> extends Preference<T> {
   T normalize(T value) => _bounds.clamp(value);
 
   /// [defaultValue], once checked against [bounds].
-  static T _checkedDefault<T extends num>({
-    required String key,
-    required T defaultValue,
-    required Bounds<T> bounds,
-  }) {
+  static T _checkedDefault<T extends num>({required String key, required T defaultValue, required Bounds<T> bounds}) {
     if (!bounds.isValid || !bounds.contains(defaultValue)) {
       throw PreferenceInvalidBoundsError(
         key: PreferenceKey(key),

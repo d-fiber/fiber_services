@@ -41,10 +41,7 @@ void main() {
     final written = [dateTime.encode('task.at'), bytes.encode('task.data')];
 
     // Assert
-    expect(written, [
-      'task.at.microsecondsSinceEpoch',
-      'base64Encode(task.data)',
-    ]);
+    expect(written, ['task.at.microsecondsSinceEpoch', 'base64Encode(task.data)']);
     expect(bytes.usesBase64, isTrue);
     expect(dateTime.usesBase64, isFalse);
   });

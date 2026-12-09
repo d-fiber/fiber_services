@@ -54,12 +54,8 @@ final class JobGroup extends JobsObservable<List<JobInfo>> {
   /// The jobs in [state].
   @internal
   JobGroup.internal(this.state)
-    : super.internal(
-        read: (store) => [for (final row in store.dao.inState(state)) row.info],
-        same: sameList(),
-      );
+    : super.internal(read: (store) => [for (final row in store.dao.inState(state)) row.info], same: sameList());
 
   /// How many jobs are in [state], cheaper than reading them to count.
-  JobsObservable<int> get count =>
-      JobsObservable.internal(read: (store) => store.dao.countInState(state));
+  JobsObservable<int> get count => JobsObservable.internal(read: (store) => store.dao.countInState(state));
 }

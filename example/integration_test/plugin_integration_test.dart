@@ -36,8 +36,7 @@ import 'package:integration_test/integration_test.dart';
 
 final bool _isPhone = Platform.isIOS || Platform.isAndroid;
 final bool _isApple = Platform.isIOS || Platform.isMacOS;
-final bool _isDesktop =
-    Platform.isMacOS || Platform.isLinux || Platform.isWindows;
+final bool _isDesktop = Platform.isMacOS || Platform.isLinux || Platform.isWindows;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -83,10 +82,7 @@ void main() {
     if (battery?.state == BatteryState.noBattery) {
       expect(battery?.level, isNull);
     }
-    expect(
-      thermal,
-      Platform.isIOS ? isNot(ThermalState.unknown) : ThermalState.unknown,
-    );
+    expect(thermal, Platform.isIOS ? isNot(ThermalState.unknown) : ThermalState.unknown);
   });
 
   testWidgets('storage, memory and processor are consistent', (tester) async {
@@ -112,9 +108,7 @@ void main() {
     }
   });
 
-  testWidgets('region, window and settings answer where reported', (
-    tester,
-  ) async {
+  testWidgets('region, window and settings answer where reported', (tester) async {
     final region = await daemon.region.read();
     final window = await daemon.window.read();
     final accessibility = await daemon.accessibility.read();
@@ -158,9 +152,7 @@ void main() {
     expect(daemon.network.value, read);
   });
 
-  testWidgets('the network turns online once the internet answers', (
-    tester,
-  ) async {
+  testWidgets('the network turns online once the internet answers', (tester) async {
     final online = Completer<DeviceNetwork>();
 
     final subscription = daemon.network.stream.listen((network) {
@@ -192,9 +184,7 @@ void main() {
       daemon.app,
     ];
 
-    final subscriptions = <StreamSubscription<Object>>[
-      for (final part in parts) part.stream.listen((_) {}),
-    ];
+    final subscriptions = <StreamSubscription<Object>>[for (final part in parts) part.stream.listen((_) {})];
     await tester.pump(const Duration(seconds: 1));
     final whileListened = daemon.watchedTopics;
     for (final subscription in subscriptions) {
@@ -207,10 +197,7 @@ void main() {
   });
 
   testWidgets('a subscription follows the topics it is given', (tester) async {
-    final subscription = daemon.watch(
-      topics: {DaemonTopic.network, DaemonTopic.battery},
-      onChange: () {},
-    );
+    final subscription = daemon.watch(topics: {DaemonTopic.network, DaemonTopic.battery}, onChange: () {});
     await tester.pump(const Duration(milliseconds: 500));
     final first = daemon.watchedTopics;
     subscription.topics = {DaemonTopic.region};
@@ -247,10 +234,7 @@ void main() {
       DeviceState(
         app: app!,
         hardware: DeviceHardware.unknown,
-        region: const DeviceRegion(
-          timeZoneId: 'Pacific/Auckland',
-          measurementSystem: MeasurementSystem.metric,
-        ),
+        region: const DeviceRegion(timeZoneId: 'Pacific/Auckland', measurementSystem: MeasurementSystem.metric),
       ),
     );
     final overridden = daemon.region.value;
@@ -262,9 +246,7 @@ void main() {
   });
 
   testWidgets('a thousand reads in a row stay consistent', (tester) async {
-    final regions = await Future.wait<DeviceRegion?>([
-      for (var index = 0; index < 1000; index++) daemon.region.read(),
-    ]);
+    final regions = await Future.wait<DeviceRegion?>([for (var index = 0; index < 1000; index++) daemon.region.read()]);
 
     expect(regions.toSet(), hasLength(1));
   });

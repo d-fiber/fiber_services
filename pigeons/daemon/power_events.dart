@@ -42,16 +42,10 @@ import 'package:pigeon/pigeon.dart';
     ),
     cppHeaderOut: 'windows/daemon/bridge/power_events.g.h',
     cppSourceOut: 'windows/daemon/bridge/power_events.g.cpp',
-    cppOptions: CppOptions(
-      namespace: 'daemon_power_events',
-      headerIncludePath: 'power_events.g.h',
-    ),
+    cppOptions: CppOptions(namespace: 'daemon_power_events', headerIncludePath: 'power_events.g.h'),
     gobjectHeaderOut: 'linux/daemon/bridge/power_events.g.h',
     gobjectSourceOut: 'linux/daemon/bridge/power_events.g.cc',
-    gobjectOptions: GObjectOptions(
-      module: 'DaemonPowerEvents',
-      headerIncludePath: 'daemon/bridge/power_events.g.h',
-    ),
+    gobjectOptions: GObjectOptions(module: 'DaemonPowerEvents', headerIncludePath: 'daemon/bridge/power_events.g.h'),
   ),
 )
 /// Called by Dart. Waking up is an event, not a value: there is nothing to

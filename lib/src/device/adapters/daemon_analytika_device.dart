@@ -88,10 +88,7 @@ final class DaemonAnalytikaDevice implements AnalytikaDeviceSource {
   Future<AnalytikaCpuReading?> cpu() async {
     final cpu = await _device.cpu.read();
     if (cpu == null) return null;
-    return AnalytikaCpuReading(
-      architecture: analytikaCpuArchitectureOf(cpu.architecture),
-      cores: cpu.cores,
-    );
+    return AnalytikaCpuReading(architecture: analytikaCpuArchitectureOf(cpu.architecture), cores: cpu.cores);
   }
 
   @override
@@ -105,10 +102,7 @@ final class DaemonAnalytikaDevice implements AnalytikaDeviceSource {
   Future<AnalytikaStorageReading?> storage() async {
     final storage = await _device.storage.read();
     if (storage == null) return null;
-    return AnalytikaStorageReading(
-      totalBytes: storage.totalBytes,
-      freeBytes: storage.freeBytes,
-    );
+    return AnalytikaStorageReading(totalBytes: storage.totalBytes, freeBytes: storage.freeBytes);
   }
 
   @override
@@ -119,16 +113,13 @@ final class DaemonAnalytikaDevice implements AnalytikaDeviceSource {
   }
 
   @override
-  Stream<AnalytikaNetworkReading> get network =>
-      _device.network.stream.map(analytikaNetworkOf);
+  Stream<AnalytikaNetworkReading> get network => _device.network.stream.map(analytikaNetworkOf);
 
   @override
-  Stream<AnalytikaBatteryReading> get battery =>
-      _device.battery.stream.map(analytikaBatteryOf);
+  Stream<AnalytikaBatteryReading> get battery => _device.battery.stream.map(analytikaBatteryOf);
 
   @override
-  Stream<AnalytikaThermalState> get thermal =>
-      _device.thermal.stream.map(analytikaThermalStateOf);
+  Stream<AnalytikaThermalState> get thermal => _device.thermal.stream.map(analytikaThermalStateOf);
 
   @override
   Stream<void> get clockChanges => _device.clockChanges.stream;
@@ -137,25 +128,23 @@ final class DaemonAnalytikaDevice implements AnalytikaDeviceSource {
 /// [network] as the analytics keep it: its kind and whether the internet
 /// answered.
 @internal
-AnalytikaNetworkReading analytikaNetworkOf(DeviceNetwork network) =>
-    AnalytikaNetworkReading(
-      kind: switch (network.kind) {
-        final NetworkKind kind => analytikaNetworkKindOf(kind),
-        null => null,
-      },
-      isOnline: network.isOnline,
-    );
+AnalytikaNetworkReading analytikaNetworkOf(DeviceNetwork network) => AnalytikaNetworkReading(
+  kind: switch (network.kind) {
+    final NetworkKind kind => analytikaNetworkKindOf(kind),
+    null => null,
+  },
+  isOnline: network.isOnline,
+);
 
 /// [battery] as the analytics keep it, plugged in and low as `daemon`
 /// says.
 @internal
-AnalytikaBatteryReading analytikaBatteryOf(DeviceBattery battery) =>
-    AnalytikaBatteryReading(
-      level: battery.level,
-      isPluggedIn: battery.isPluggedIn,
-      isPowerSaving: battery.isPowerSaving,
-      isLow: battery.isLow,
-    );
+AnalytikaBatteryReading analytikaBatteryOf(DeviceBattery battery) => AnalytikaBatteryReading(
+  level: battery.level,
+  isPluggedIn: battery.isPluggedIn,
+  isPowerSaving: battery.isPowerSaving,
+  isLow: battery.isLow,
+);
 
 /// The value of the analytics of the same name as [kind].
 @internal
@@ -169,20 +158,17 @@ AnalytikaNetworkKind analytikaNetworkKindOf(NetworkKind kind) => switch (kind) {
 
 /// The value of the analytics of the same name as [state].
 @internal
-AnalytikaThermalState analytikaThermalStateOf(ThermalState state) =>
-    switch (state) {
-      ThermalState.unknown => AnalytikaThermalState.unknown,
-      ThermalState.nominal => AnalytikaThermalState.nominal,
-      ThermalState.fair => AnalytikaThermalState.fair,
-      ThermalState.serious => AnalytikaThermalState.serious,
-      ThermalState.critical => AnalytikaThermalState.critical,
-    };
+AnalytikaThermalState analytikaThermalStateOf(ThermalState state) => switch (state) {
+  ThermalState.unknown => AnalytikaThermalState.unknown,
+  ThermalState.nominal => AnalytikaThermalState.nominal,
+  ThermalState.fair => AnalytikaThermalState.fair,
+  ThermalState.serious => AnalytikaThermalState.serious,
+  ThermalState.critical => AnalytikaThermalState.critical,
+};
 
 /// The value of the analytics of the same name as [architecture].
 @internal
-AnalytikaCpuArchitecture analytikaCpuArchitectureOf(
-  CpuArchitecture architecture,
-) => switch (architecture) {
+AnalytikaCpuArchitecture analytikaCpuArchitectureOf(CpuArchitecture architecture) => switch (architecture) {
   CpuArchitecture.arm64 => AnalytikaCpuArchitecture.arm64,
   CpuArchitecture.x64 => AnalytikaCpuArchitecture.x64,
   CpuArchitecture.x86 => AnalytikaCpuArchitecture.x86,

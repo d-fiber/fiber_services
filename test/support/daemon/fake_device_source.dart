@@ -32,34 +32,18 @@ import 'package:fiber_services/src/device/sources/device_source.dart';
 import 'package:flutter/foundation.dart';
 
 /// An app the fake device reports.
-const AppInfo fakeApp = AppInfo(
-  name: 'Demo',
-  packageName: 'dev.caleb.demo',
-  version: '1.0.0',
-  buildNumber: '1',
-);
+const AppInfo fakeApp = AppInfo(name: 'Demo', packageName: 'dev.caleb.demo', version: '1.0.0', buildNumber: '1');
 
 /// A network the fake device reports.
-const DeviceNetwork fakeEthernet = DeviceNetwork(
-  kind: NetworkKind.ethernet,
-  isOnline: true,
-  isMetered: false,
-);
+const DeviceNetwork fakeEthernet = DeviceNetwork(kind: NetworkKind.ethernet, isOnline: true, isMetered: false);
 
 /// A battery at [level] percent, discharging.
-DeviceBattery fakeBattery(int level) => DeviceBattery(
-  level: level,
-  state: BatteryState.discharging,
-  isPowerSaving: false,
-);
+DeviceBattery fakeBattery(int level) =>
+    DeviceBattery(level: level, state: BatteryState.discharging, isPowerSaving: false);
 
 /// A device with every part, the battery at [level] percent.
-DeviceState fakeDevice(int level) => DeviceState(
-  network: fakeEthernet,
-  battery: fakeBattery(level),
-  app: fakeApp,
-  hardware: DeviceHardware.unknown,
-);
+DeviceState fakeDevice(int level) =>
+    DeviceState(network: fakeEthernet, battery: fakeBattery(level), app: fakeApp, hardware: DeviceHardware.unknown);
 
 /// A device source the test drives: it records what is watched, answers
 /// reads from [device] and sends changes with [emit].
@@ -81,10 +65,7 @@ final class FakeDeviceSource implements DeviceSource {
   }
 
   @override
-  Future<void> listen({
-    required Set<DaemonTopic> topics,
-    required ValueChanged<DeviceState> onChange,
-  }) async {
+  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async {
     listened.add(topics);
     _onChange = onChange;
   }

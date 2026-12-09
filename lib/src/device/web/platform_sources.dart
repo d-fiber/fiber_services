@@ -43,10 +43,8 @@ final BrowserDeviceSource _browser = BrowserDeviceSource();
 
 /// The source of the web: the browser, and Flutter for the text size.
 @internal
-DeviceSource createDeviceSource() => RoutedDeviceSource(
-  platform: _browser,
-  routes: {DaemonTopic.accessibility: AccessibilityDeviceSource.web()},
-);
+DeviceSource createDeviceSource() =>
+    RoutedDeviceSource(platform: _browser, routes: {DaemonTopic.accessibility: AccessibilityDeviceSource.web()});
 
 /// The network checks of the web, run by the browser.
 @internal

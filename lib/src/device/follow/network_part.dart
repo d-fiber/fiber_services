@@ -57,11 +57,7 @@ final class NetworkPart extends DaemonPart<DeviceNetwork> {
   /// The network of the device, refined by [_monitor].
   @internal
   NetworkPart({required super.hub, required this._monitor})
-    : super(
-        topic: DaemonTopic.network,
-        select: (state) => state.network,
-        families: DeviceFamily.all,
-      );
+    : super(topic: DaemonTopic.network, select: (state) => state.network, families: DeviceFamily.all);
 
   /// The address the platform loads to check that the internet answers,
   /// `null` for the default of the platform.

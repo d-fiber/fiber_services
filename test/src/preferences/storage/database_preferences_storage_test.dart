@@ -36,9 +36,7 @@ import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import '../../../support/preferences/legacy_preferences_module.dart';
 
-Future<DatabasePreferencesStorage> _openStorage([
-  CommonDatabase? database,
-]) async {
+Future<DatabasePreferencesStorage> _openStorage([CommonDatabase? database]) async {
   final storage = await DatabasePreferencesStorage.open(
     database: database ?? sqlite3.openInMemory(),
     keys: MemoryKeyStore(),
@@ -109,10 +107,7 @@ void main() {
 
     test('close gives back its lease of the database', () async {
       // Arrange
-      final storage = await DatabasePreferencesStorage.open(
-        database: sqlite3.openInMemory(),
-        keys: MemoryKeyStore(),
-      );
+      final storage = await DatabasePreferencesStorage.open(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
 
       // Act
       await storage.close();
@@ -123,22 +118,18 @@ void main() {
   });
 
   group('the schema of before', () {
-    test(
-      'the generated table has the columns of the hand-written one',
-      () async {
-        // Arrange
-        final legacy = sqlite3.openInMemory()
-          ..execute(LegacyPreferencesModule.createValues);
-        addTearDown(legacy.close);
+    test('the generated table has the columns of the hand-written one', () async {
+      // Arrange
+      final legacy = sqlite3.openInMemory()..execute(LegacyPreferencesModule.createValues);
+      addTearDown(legacy.close);
 
-        // Act
-        final tables = await PreferencesTables.inMemory();
-        addTearDown(tables.close);
+      // Act
+      final tables = await PreferencesTables.inMemory();
+      addTearDown(tables.close);
 
-        // Assert
-        expect(_columnsOf(tables.database), _columnsOf(legacy));
-      },
-    );
+      // Assert
+      expect(_columnsOf(tables.database), _columnsOf(legacy));
+    });
 
     test('the generated module has the name and the version of the '
         'hand-written one', () {
@@ -153,29 +144,23 @@ void main() {
       expect(module.version, legacy.version);
     });
 
-    test(
-      'a database made by the hand-written module keeps its values',
-      () async {
-        // Arrange
-        final database = sqlite3.openInMemory();
-        final lease = await Database.open(
-          module: const LegacyPreferencesModule(),
-          database: database,
-          keys: MemoryKeyStore(),
-        );
-        addTearDown(lease.release);
-        lease.database.execute(
-          'INSERT INTO preferences_values (key, value) VALUES (?, ?)',
-          ['launch_count', '3'],
-        );
+    test('a database made by the hand-written module keeps its values', () async {
+      // Arrange
+      final database = sqlite3.openInMemory();
+      final lease = await Database.open(
+        module: const LegacyPreferencesModule(),
+        database: database,
+        keys: MemoryKeyStore(),
+      );
+      addTearDown(lease.release);
+      lease.database.execute('INSERT INTO preferences_values (key, value) VALUES (?, ?)', ['launch_count', '3']);
 
-        // Act
-        final storage = await _openStorage(database);
+      // Act
+      final storage = await _openStorage(database);
 
-        // Assert
-        expect(await storage.readAll(), {'launch_count': '3'});
-        expect(Database.versionOf(PreferencesTables.module.name), 1);
-      },
-    );
+      // Assert
+      expect(await storage.readAll(), {'launch_count': '3'});
+      expect(Database.versionOf(PreferencesTables.module.name), 1);
+    });
   });
 }

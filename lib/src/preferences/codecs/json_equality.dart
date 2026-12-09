@@ -54,9 +54,7 @@ bool _isJson(Object? value) {
   if (value is num) return value.isFinite;
   if (value is List<Object?>) return value.every(_isJson);
   if (value is Map<Object?, Object?>) {
-    return value.entries.every(
-      (entry) => entry.key is String && _isJson(entry.value),
-    );
+    return value.entries.every((entry) => entry.key is String && _isJson(entry.value));
   }
   return false;
 }
@@ -102,5 +100,4 @@ bool isSameValue(Object? a, Object? b) {
 }
 
 /// Whether [a] and [b] are the same number, the sign of a zero included.
-bool _isSameNumber(num a, num b) =>
-    a == b && (a != 0 || a.isNegative == b.isNegative);
+bool _isSameNumber(num a, num b) => a == b && (a != 0 || a.isNegative == b.isNegative);

@@ -38,13 +38,8 @@ extension type JsAbortSignal._(JSObject _) implements JSObject {
   /// A signal that aborts after [timeout], `null` in a browser without
   /// `AbortSignal.timeout` (Safari before 16).
   static JsAbortSignal? after(Duration timeout) {
-    final constructor = globalContext.getProperty<JSObject?>(
-      'AbortSignal'.toJS,
-    );
+    final constructor = globalContext.getProperty<JSObject?>('AbortSignal'.toJS);
     if (constructor == null || !constructor.has('timeout')) return null;
-    return constructor.callMethod<JsAbortSignal>(
-      'timeout'.toJS,
-      timeout.inMilliseconds.toJS,
-    );
+    return constructor.callMethod<JsAbortSignal>('timeout'.toJS, timeout.inMilliseconds.toJS);
   }
 }

@@ -110,8 +110,7 @@ void main() {
   test('a lazy service that needs itself throws instead of looping', () {
     // Arrange
     late final ServiceSlot<_Clock> slot;
-    slot = scope.slot<_Clock>()
-      ..setLazy(() => CreatedService(service: slot.service));
+    slot = scope.slot<_Clock>()..setLazy(() => CreatedService(service: slot.service));
 
     // Act
     _Clock read() => slot.service;
@@ -125,21 +124,10 @@ void main() {
     // Arrange
     final released = <String>[];
     final lazy = scope.slot<_Clock>()
-      ..setLazy(
-        () => CreatedService(
-          service: _FakeClock(),
-          dispose: () => released.add('lazy'),
-        ),
-      );
-    final ready = scope.slot<_FakeClock>()
-      ..set(service: _FakeClock(), dispose: () => released.add('ready'));
+      ..setLazy(() => CreatedService(service: _FakeClock(), dispose: () => released.add('lazy')));
+    final ready = scope.slot<_FakeClock>()..set(service: _FakeClock(), dispose: () => released.add('ready'));
     final neverRead = scope.slot<Object>()
-      ..setLazy(
-        () => CreatedService(
-          service: Object(),
-          dispose: () => released.add('never'),
-        ),
-      );
+      ..setLazy(() => CreatedService(service: Object(), dispose: () => released.add('never')));
     lazy.service;
 
     // Act
@@ -160,26 +148,23 @@ void main() {
       expect(isInitialized, isFalse);
     });
 
-    test(
-      'emits false, true, then false over one initialize and dispose',
-      () async {
-        // Arrange
-        final slot = scope.slot<_Clock>();
-        final values = <bool>[];
-        final subscription = scope.isInitialized.stream.listen(values.add);
-        addTearDown(subscription.cancel);
-        await pumpEventQueue();
+    test('emits false, true, then false over one initialize and dispose', () async {
+      // Arrange
+      final slot = scope.slot<_Clock>();
+      final values = <bool>[];
+      final subscription = scope.isInitialized.stream.listen(values.add);
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
 
-        // Act
-        await scope.initialize(() async => slot.set(service: _FakeClock()));
-        await pumpEventQueue();
-        await scope.dispose();
-        await pumpEventQueue();
+      // Act
+      await scope.initialize(() async => slot.set(service: _FakeClock()));
+      await pumpEventQueue();
+      await scope.dispose();
+      await pumpEventQueue();
 
-        // Assert
-        expect(values, [false, true, false]);
-      },
-    );
+      // Assert
+      expect(values, [false, true, false]);
+    });
 
     test('stays false when initialize fails', () async {
       // Arrange

@@ -38,17 +38,14 @@ import 'package:flutter/services.dart';
 /// The memory of the device, read by the native code of the phones and
 /// the desktops.
 @internal
-final class NativeMemory extends NativePart<MemoryMessage, DeviceMemory>
-    implements MemoryFlutterApi {
+final class NativeMemory extends NativePart<MemoryMessage, DeviceMemory> implements MemoryFlutterApi {
   final MemoryHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeMemory({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = MemoryHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeMemory({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = MemoryHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .memory;
@@ -57,14 +54,10 @@ final class NativeMemory extends NativePart<MemoryMessage, DeviceMemory>
   Future<MemoryMessage?> readOnHost() => _host.read();
 
   @override
-  Future<MemoryMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<MemoryMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => MemoryFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) => MemoryFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   DeviceMemory toModel(MemoryMessage message) => DeviceMemory.rounded(

@@ -78,17 +78,11 @@ final class ServiceGraph {
     );
   }
 
-  const ServiceGraph._({
-    required this.dependencies,
-    required this.creationOrder,
-    required this.stages,
-  });
+  const ServiceGraph._({required this.dependencies, required this.creationOrder, required this.stages});
 
   /// Throws an [UnreachableInternalServiceError] when an internal service
   /// is lazy and no service of [dependencies] needs it.
-  static void _checkInternals(
-    Map<ServiceSpec, List<ResolvedDependency>> dependencies,
-  ) {
+  static void _checkInternals(Map<ServiceSpec, List<ResolvedDependency>> dependencies) {
     final needed = <ServiceSpec>{
       for (final resolved in dependencies.values)
         for (final dependency in resolved) dependency.service,
@@ -104,22 +98,16 @@ final class ServiceGraph {
   /// services it needs.
   ///
   /// Throws a [DependencyCycleError] when services need one another.
-  static List<ServiceSpec> _byDependencies(
-    Map<ServiceSpec, List<ResolvedDependency>> dependencies,
-  ) {
+  static List<ServiceSpec> _byDependencies(Map<ServiceSpec, List<ResolvedDependency>> dependencies) {
     final ordered = <ServiceSpec>{};
     final visiting = <ServiceSpec>{};
     void visit(ServiceSpec service) {
       if (ordered.contains(service)) return;
       if (!visiting.add(service)) {
         final path = visiting.toList();
-        throw DependencyCycleError([
-          ...path.skip(path.indexOf(service)),
-          service,
-        ]);
+        throw DependencyCycleError([...path.skip(path.indexOf(service)), service]);
       }
-      for (final dependency
-          in dependencies[service] ?? const <ResolvedDependency>[]) {
+      for (final dependency in dependencies[service] ?? const <ResolvedDependency>[]) {
         visit(dependency.service);
       }
       visiting.remove(service);

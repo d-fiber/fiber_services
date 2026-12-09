@@ -40,7 +40,5 @@ import 'package:meta/meta.dart';
 /// // 'Job 3 failed or was cancelled.'
 /// ```
 @internal
-JobError dependencyFailureOf(JobId stopped) => JobError(
-  kind: JobErrorKind.dependencyFailed,
-  message: 'Job ${stopped.value} failed or was cancelled.',
-);
+JobError dependencyFailureOf(JobId stopped) =>
+    JobError(kind: JobErrorKind.dependencyFailed, message: 'Job ${stopped.value} failed or was cancelled.');

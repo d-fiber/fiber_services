@@ -56,11 +56,7 @@ final class ConverterReader {
   /// Refuses a converter that is not a public `ColumnConverter` with a
   /// const constructor without argument, that converts another type, or
   /// that stores what a job cannot keep.
-  ConverterCodec read({
-    required DartObject annotation,
-    required DartType type,
-    required String field,
-  }) {
+  ConverterCodec read({required DartObject annotation, required DartType type, required String field}) {
     final converter = annotation.getField('converter')?.type;
     if (converter is! InterfaceType) {
       refuse('has a @Convert on $field whose converter cannot be read');
@@ -82,10 +78,7 @@ final class ConverterReader {
     }
     final [converted, storedType] = supertype.typeArguments;
     final library = converter.element.library;
-    if (!library.typeSystem.isSubtypeOf(
-          library.typeSystem.promoteToNonNull(type),
-          converted,
-        ) ||
+    if (!library.typeSystem.isSubtypeOf(library.typeSystem.promoteToNonNull(type), converted) ||
         !library.typeSystem.isSubtypeOf(converted, type)) {
       refuse(
         'keeps $field, a ${type.getDisplayString()}, through $converterName, '
@@ -102,10 +95,7 @@ final class ConverterReader {
     }
     types.add(TypeReference(name: converterName, libraryUri: '${library.uri}'));
     _addTypeArguments(converter);
-    return ConverterCodec(
-      converter: '${converter.getDisplayString()}()',
-      stored: ValueCodec(stored),
-    );
+    return ConverterCodec(converter: '${converter.getDisplayString()}()', stored: ValueCodec(stored));
   }
 
   /// Adds the types [converter] is written with, such as `Money` of
@@ -114,12 +104,7 @@ final class ConverterReader {
     for (final argument in converter.typeArguments) {
       if (argument.element case final Element element?) {
         if (element.library case final library? when !library.isDartCore) {
-          types.add(
-            TypeReference(
-              name: element.name ?? '',
-              libraryUri: '${library.uri}',
-            ),
-          );
+          types.add(TypeReference(name: element.name ?? '', libraryUri: '${library.uri}'));
         }
       }
     }

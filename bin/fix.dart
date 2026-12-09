@@ -41,7 +41,4 @@ import 'package:fiber_services_lints/services_lints.dart';
 /// dart run fiber_services:fix lib/tasks
 /// ```
 Future<void> main(List<String> arguments) async =>
-    exitCode = await runFixCommand(
-      arguments: arguments,
-      lints: <Lint>[...commonLints, ...servicesLints],
-    );
+    exitCode = await runFixCommand(arguments: arguments, lints: <Lint>[...commonLints, ...servicesLints]);

@@ -36,8 +36,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/jobs/jobs_bed.dart';
 import '../../../support/jobs/tasks/scripted_task.dart';
 
-Matcher _isJobsException(JobsErrorCode code) =>
-    isA<JobsException>().having((failure) => failure.code, 'code', code);
+Matcher _isJobsException(JobsErrorCode code) => isA<JobsException>().having((failure) => failure.code, 'code', code);
 
 /// A read of the count of the queued jobs that counts how many times it
 /// reads the database.
@@ -53,8 +52,7 @@ final class _CountingRead {
 
 int get _feedListenerCount => CurrentEngine.require().store.feed.listenerCount;
 
-Future<void> _enqueue(String label) =>
-    Jobs.enqueue(task: ScriptedTask(label: label));
+Future<void> _enqueue(String label) => Jobs.enqueue(task: ScriptedTask(label: label));
 
 void main() {
   group('several listeners of one stream', () {
@@ -132,9 +130,7 @@ void main() {
       await pumpEventQueue();
 
       // Act
-      await Future.wait([
-        for (var index = 0; index < 50; index++) _enqueue('$index'),
-      ]);
+      await Future.wait([for (var index = 0; index < 50; index++) _enqueue('$index')]);
       await pumpEventQueue();
 
       // Assert
@@ -153,9 +149,7 @@ void main() {
       await pumpEventQueue();
 
       // Act
-      await Future.wait([
-        for (var index = 0; index < 50; index++) _enqueue('$index'),
-      ]);
+      await Future.wait([for (var index = 0; index < 50; index++) _enqueue('$index')]);
       await pumpEventQueue();
 
       // Assert
@@ -185,13 +179,7 @@ void main() {
       final stream = Jobs.byId(const JobId(1)).stream;
 
       // Assert
-      await expectLater(
-        stream,
-        emitsInOrder([
-          emitsError(_isJobsException(JobsErrorCode.notInitialized)),
-          emitsDone,
-        ]),
-      );
+      await expectLater(stream, emitsInOrder([emitsError(_isJobsException(JobsErrorCode.notInitialized)), emitsDone]));
     });
 
     test('a stream listened to after dispose adds notInitialized and '
@@ -204,22 +192,14 @@ void main() {
       await Jobs.dispose();
 
       // Assert
-      await expectLater(
-        stream,
-        emitsInOrder([
-          emitsError(_isJobsException(JobsErrorCode.notInitialized)),
-          emitsDone,
-        ]),
-      );
+      await expectLater(stream, emitsInOrder([emitsError(_isJobsException(JobsErrorCode.notInitialized)), emitsDone]));
     });
   });
 
   test('value and stream fail with the same JobsException', () async {
     // Arrange
     await JobsBed.start(paused: true);
-    final broken = JobsObservable<int>.internal(
-      read: (store) => throw StateError('The disk is gone.'),
-    );
+    final broken = JobsObservable<int>.internal(read: (store) => throw StateError('The disk is gone.'));
     Object? thrown;
 
     // Act
@@ -231,9 +211,6 @@ void main() {
 
     // Assert
     expect(thrown, _isJobsException(JobsErrorCode.unavailable));
-    await expectLater(
-      broken.stream,
-      emitsError(_isJobsException(JobsErrorCode.unavailable)),
-    );
+    await expectLater(broken.stream, emitsError(_isJobsException(JobsErrorCode.unavailable)));
   });
 }

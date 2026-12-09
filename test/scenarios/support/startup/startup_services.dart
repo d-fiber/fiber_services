@@ -74,8 +74,7 @@ abstract final class StartupJournal {
     slowDelay = Duration.zero;
   }
 
-  static void _created(String name) =>
-      created.update(name, (count) => count + 1, ifAbsent: () => 1);
+  static void _created(String name) => created.update(name, (count) => count + 1, ifAbsent: () => 1);
 }
 
 /// Thrown by the services told to fail.
@@ -186,11 +185,7 @@ final class DependentService extends ServiceImpl {
   final HiddenService hidden;
 
   /// Records its creation, with what it needs.
-  DependentService({
-    required this.slow,
-    required this.flaky,
-    required this.hidden,
-  }) {
+  DependentService({required this.slow, required this.flaky, required this.hidden}) {
     StartupJournal._created('dependent');
   }
 

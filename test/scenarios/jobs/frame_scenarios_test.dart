@@ -40,17 +40,8 @@ import '../../support/jobs/tasks/scripts.dart';
 
 const int _count = 10000;
 
-Future<void> _start({
-  required WidgetTester tester,
-  required JobsOptions options,
-}) async {
-  await tester.runAsync(
-    () => startJobsForTest(
-      registry: TestJobs.registry,
-      options: options,
-      paused: true,
-    ),
-  );
+Future<void> _start({required WidgetTester tester, required JobsOptions options}) async {
+  await tester.runAsync(() => startJobsForTest(registry: TestJobs.registry, options: options, paused: true));
   addTearDown(() async {
     await tester.runAsync(Jobs.dispose);
     Scripts.reset();
@@ -71,10 +62,7 @@ Future<FrameReport> _watch(WidgetTester tester) async {
 void main() {
   testWidgets('ten thousand ready jobs let the frames through', (tester) async {
     // Arrange
-    await _start(
-      tester: tester,
-      options: const JobsOptions(concurrency: 4, timeout: null),
-    );
+    await _start(tester: tester, options: const JobsOptions(concurrency: 4, timeout: null));
     await tester.runAsync(() async {
       for (var index = 0; index < _count; index++) {
         await Jobs.enqueue(task: ScriptedTask(label: 'job $index'));
@@ -94,45 +82,30 @@ void main() {
     expect(report.worst, lessThan(FrameReport.budget * 2));
   });
 
-  testWidgets(
-    'short jobs that each take a millisecond let the frames through',
-    (tester) async {
-      // Arrange
-      await _start(
-        tester: tester,
-        options: const JobsOptions(concurrency: 4, timeout: null),
-      );
-      await tester.runAsync(() async {
-        for (var index = 0; index < 400; index++) {
-          await Jobs.enqueue(
-            task: const SpinTask(Duration(microseconds: 1200)),
-          );
-        }
-      });
-
-      // Act
-      final report = await _watch(tester);
-
-      // Assert
-      debugPrint('400 jobs of 1.2 ms: $report');
-      expect(Jobs.done.count.value, 400);
-      expect(report.worst, lessThan(FrameReport.budget * 2));
-    },
-  );
-
-  testWidgets('jobs that wait on input and output never hold a frame', (
-    tester,
-  ) async {
+  testWidgets('short jobs that each take a millisecond let the frames through', (tester) async {
     // Arrange
-    await _start(
-      tester: tester,
-      options: const JobsOptions(concurrency: 4, timeout: null),
-    );
+    await _start(tester: tester, options: const JobsOptions(concurrency: 4, timeout: null));
+    await tester.runAsync(() async {
+      for (var index = 0; index < 400; index++) {
+        await Jobs.enqueue(task: const SpinTask(Duration(microseconds: 1200)));
+      }
+    });
+
+    // Act
+    final report = await _watch(tester);
+
+    // Assert
+    debugPrint('400 jobs of 1.2 ms: $report');
+    expect(Jobs.done.count.value, 400);
+    expect(report.worst, lessThan(FrameReport.budget * 2));
+  });
+
+  testWidgets('jobs that wait on input and output never hold a frame', (tester) async {
+    // Arrange
+    await _start(tester: tester, options: const JobsOptions(concurrency: 4, timeout: null));
     await tester.runAsync(() async {
       for (var index = 0; index < 40; index++) {
-        await Jobs.enqueue(
-          task: const WaitTask(step: Duration(milliseconds: 5), steps: 10),
-        );
+        await Jobs.enqueue(task: const WaitTask(step: Duration(milliseconds: 5), steps: 10));
       }
     });
 
@@ -145,16 +118,10 @@ void main() {
     expect(report.worst, lessThan(FrameReport.budget));
   });
 
-  testWidgets('a task busy for 200 ms in a worker keeps every frame', (
-    tester,
-  ) async {
+  testWidgets('a task busy for 200 ms in a worker keeps every frame', (tester) async {
     // Arrange
     await _start(tester: tester, options: const JobsOptions(timeout: null));
-    await tester.runAsync(
-      () => Jobs.enqueue(
-        task: const BackgroundSpinTask(Duration(milliseconds: 200)),
-      ),
-    );
+    await tester.runAsync(() => Jobs.enqueue(task: const BackgroundSpinTask(Duration(milliseconds: 200))));
 
     // Act
     final report = await _watch(tester);
@@ -165,14 +132,10 @@ void main() {
     expect(report.dropped, 0);
   });
 
-  testWidgets('a task busy for 200 ms on the main isolate holds the frames', (
-    tester,
-  ) async {
+  testWidgets('a task busy for 200 ms on the main isolate holds the frames', (tester) async {
     // Arrange
     await _start(tester: tester, options: const JobsOptions(timeout: null));
-    await tester.runAsync(
-      () => Jobs.enqueue(task: const SpinTask(Duration(milliseconds: 200))),
-    );
+    await tester.runAsync(() => Jobs.enqueue(task: const SpinTask(Duration(milliseconds: 200))));
 
     // Act
     final report = await _watch(tester);

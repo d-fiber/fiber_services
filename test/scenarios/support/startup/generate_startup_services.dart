@@ -34,12 +34,9 @@ import 'package:fiber_services/src/tooling/services/writing/services_writer.dart
 import 'startup_specs.dart';
 
 /// The generated file of the startup scenarios, relative to the package.
-const String startupServicesPath =
-    'test/scenarios/support/startup/startup_services.g.dart';
+const String startupServicesPath = 'test/scenarios/support/startup/startup_services.g.dart';
 
 /// Writes `startup_services.g.dart` again from [startupSpecs], after a
 /// change of the builder:
 /// `dart run test/scenarios/support/startup/generate_startup_services.dart`.
-void main() =>
-    File(startupServicesPath)
-        .writeAsStringSync(writeServices(services: startupSpecs()));
+void main() => File(startupServicesPath).writeAsStringSync(writeServices(services: startupSpecs()));

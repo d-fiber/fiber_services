@@ -55,8 +55,7 @@ final class RequestTimer {
   RequestTimer._({required this.host, required this._watch});
 
   /// A timer of a request to [url], started now.
-  factory RequestTimer.start(Uri url) =>
-      RequestTimer._(host: url.host, watch: Stopwatch()..start());
+  factory RequestTimer.start(Uri url) => RequestTimer._(host: url.host, watch: Stopwatch()..start());
 
   /// Notes that the first byte of the answer arrived now. Only the first
   /// call counts.
@@ -64,20 +63,14 @@ final class RequestTimer {
 
   /// The outcome of the request, which succeeded with [bytesReceived]
   /// bytes of body.
-  RequestOutcome succeeded({required int bytesReceived}) =>
-      _outcome(bytesReceived: bytesReceived, failure: null);
+  RequestOutcome succeeded({required int bytesReceived}) => _outcome(bytesReceived: bytesReceived, failure: null);
 
   /// The outcome of the request, which failed with [failure] after
   /// [bytesReceived] bytes of body.
-  RequestOutcome failed({
-    required RequestFailure failure,
-    int bytesReceived = 0,
-  }) => _outcome(bytesReceived: bytesReceived, failure: failure);
+  RequestOutcome failed({required RequestFailure failure, int bytesReceived = 0}) =>
+      _outcome(bytesReceived: bytesReceived, failure: failure);
 
-  RequestOutcome _outcome({
-    required int bytesReceived,
-    required RequestFailure? failure,
-  }) => RequestOutcome(
+  RequestOutcome _outcome({required int bytesReceived, required RequestFailure? failure}) => RequestOutcome(
     host: host,
     duration: _watch.elapsed,
     timeToFirstByte: _firstByte,

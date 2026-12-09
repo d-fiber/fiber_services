@@ -92,8 +92,6 @@ final class ServiceOptions {
   static String _withoutServiceSuffix(String typeName) {
     const suffix = 'Service';
     final base = typeName.replaceAll(RegExp('<.*'), '');
-    return base.endsWith(suffix) && base != suffix
-        ? base.substring(0, base.length - suffix.length)
-        : base;
+    return base.endsWith(suffix) && base != suffix ? base.substring(0, base.length - suffix.length) : base;
   }
 }

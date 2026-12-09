@@ -43,9 +43,7 @@ import 'package:flutter/widgets.dart';
 /// It only answers [DaemonTopic.accessibility]. Phones report every setting,
 /// browsers the text size only, desktops have no such source.
 @internal
-sealed class AccessibilityDeviceSource
-    with WidgetsBindingObserver
-    implements DeviceSource {
+sealed class AccessibilityDeviceSource with WidgetsBindingObserver implements DeviceSource {
   ValueChanged<DeviceState>? _onChange;
   bool _isObserving = false;
 
@@ -58,15 +56,11 @@ sealed class AccessibilityDeviceSource
   AccessibilityDeviceSource._();
 
   @override
-  Future<DeviceState?> read(Set<DaemonTopic> topics) async => _stateWith(
-    topics.contains(DaemonTopic.accessibility) ? _settings() : null,
-  );
+  Future<DeviceState?> read(Set<DaemonTopic> topics) async =>
+      _stateWith(topics.contains(DaemonTopic.accessibility) ? _settings() : null);
 
   @override
-  Future<void> listen({
-    required Set<DaemonTopic> topics,
-    required ValueChanged<DeviceState> onChange,
-  }) async {
+  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async {
     _onChange = onChange;
     final isWanted = topics.contains(DaemonTopic.accessibility);
     if (isWanted == _isObserving) return;
@@ -87,10 +81,7 @@ sealed class AccessibilityDeviceSource
 
   /// The settings this source reports, out of [features] and [textScale].
   @protected
-  DeviceAccessibility settingsOf({
-    required AccessibilityFeatures features,
-    required double textScale,
-  });
+  DeviceAccessibility settingsOf({required AccessibilityFeatures features, required double textScale});
 
   void _report() {
     if (_isObserving) {
@@ -121,11 +112,7 @@ sealed class AccessibilityDeviceSource
 
   /// A state holding only [accessibility].
   static DeviceState _stateWith(DeviceAccessibility? accessibility) =>
-      DeviceState(
-        accessibility: accessibility,
-        app: AppInfo.unknown,
-        hardware: DeviceHardware.unknown,
-      );
+      DeviceState(accessibility: accessibility, app: AppInfo.unknown, hardware: DeviceHardware.unknown);
 }
 
 /// The accessibility settings of Android and iOS, every one of them.
@@ -133,17 +120,15 @@ final class _PhoneAccessibilitySource extends AccessibilityDeviceSource {
   _PhoneAccessibilitySource() : super._();
 
   @override
-  DeviceAccessibility settingsOf({
-    required AccessibilityFeatures features,
-    required double textScale,
-  }) => DeviceAccessibility(
-    isScreenReaderOn: features.accessibleNavigation,
-    isBoldText: features.boldText,
-    isHighContrast: features.highContrast,
-    isReduceMotion: features.reduceMotion || features.disableAnimations,
-    isInvertColors: features.invertColors,
-    textScale: textScale,
-  );
+  DeviceAccessibility settingsOf({required AccessibilityFeatures features, required double textScale}) =>
+      DeviceAccessibility(
+        isScreenReaderOn: features.accessibleNavigation,
+        isBoldText: features.boldText,
+        isHighContrast: features.highContrast,
+        isReduceMotion: features.reduceMotion || features.disableAnimations,
+        isInvertColors: features.invertColors,
+        textScale: textScale,
+      );
 }
 
 /// The accessibility settings of a browser: the text size only.
@@ -151,15 +136,13 @@ final class _WebAccessibilitySource extends AccessibilityDeviceSource {
   _WebAccessibilitySource() : super._();
 
   @override
-  DeviceAccessibility settingsOf({
-    required AccessibilityFeatures features,
-    required double textScale,
-  }) => DeviceAccessibility(
-    isScreenReaderOn: null,
-    isBoldText: null,
-    isHighContrast: null,
-    isReduceMotion: null,
-    isInvertColors: null,
-    textScale: textScale,
-  );
+  DeviceAccessibility settingsOf({required AccessibilityFeatures features, required double textScale}) =>
+      DeviceAccessibility(
+        isScreenReaderOn: null,
+        isBoldText: null,
+        isHighContrast: null,
+        isReduceMotion: null,
+        isInvertColors: null,
+        textScale: textScale,
+      );
 }

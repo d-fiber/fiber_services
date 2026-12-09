@@ -35,8 +35,7 @@ abstract interface class LaunchCounterService {
 }
 
 @Service()
-final class LaunchCounterServiceImpl extends ServiceImpl
-    implements LaunchCounterService {
+final class LaunchCounterServiceImpl extends ServiceImpl implements LaunchCounterService {
   late final int _count;
 
   @override

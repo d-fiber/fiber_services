@@ -35,11 +35,7 @@ import '../support/service_specs.dart';
 void main() {
   test('a slot is named after the folders and the getter of its service', () {
     // Arrange
-    final network = serviceSpec(
-      className: 'NetworkImpl',
-      name: 'network',
-      folders: ['device'],
-    );
+    final network = serviceSpec(className: 'NetworkImpl', name: 'network', folders: ['device']);
 
     // Act
     final slots = ServiceSlots([network]);
@@ -52,11 +48,7 @@ void main() {
   test('the second service to want a name gets it with a number', () {
     // Arrange
     final root = serviceSpec(className: 'RootRequest', name: 'appSyncRequest');
-    final nested = serviceSpec(
-      className: 'NestedRequest',
-      name: 'request',
-      folders: ['app', 'sync'],
-    );
+    final nested = serviceSpec(className: 'NestedRequest', name: 'request', folders: ['app', 'sync']);
 
     // Act
     final slots = ServiceSlots([root, nested]);

@@ -134,13 +134,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   ///
   /// Throws a [PreferenceInvalidKeyError] when [key] is empty or only white
   /// space.
-  Preference({
-    required String key,
-    required this.defaultValue,
-    required this._codec,
-    bool encrypted = false,
-  }) : key = _checked(key),
-       isEncrypted = encrypted;
+  Preference({required String key, required this.defaultValue, required this._codec, bool encrypted = false})
+    : key = _checked(key),
+      isEncrypted = encrypted;
 
   /// The value now: the one kept under [key], or [defaultValue].
   ///
@@ -182,9 +178,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// ```
   Future<bool> update(T Function(T value) change) async {
     final store = _store();
-    return store.runInOrder(
-      () => _write(store: store, next: normalize(change(_read(store)))),
-    );
+    return store.runInOrder(() => _write(store: store, next: normalize(change(_read(store)))));
   }
 
   /// Removes the saved value, so the preference reads [defaultValue] again.
@@ -222,9 +216,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     return store.save(
       key: key,
       json: json,
-      decoded: encoded is String || encoded is num || encoded is bool
-          ? encoded
-          : null,
+      decoded: encoded is String || encoded is num || encoded is bool ? encoded : null,
     );
   }
 
@@ -234,8 +226,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     final initial = defaultValue;
     if (isSameValue(next, initial)) return true;
     if (initial == null) return false;
-    return isSameJson(encoded, _codec.encode(initial)) ??
-        _jsonOf(value: next, encoded: encoded) == _encode(initial);
+    return isSameJson(encoded, _codec.encode(initial)) ?? _jsonOf(value: next, encoded: encoded) == _encode(initial);
   }
 
   /// The loaded store, once it checked that [key] is not used by another
@@ -300,8 +291,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   ///
   /// Throws a [PreferenceNotEncodableError] when the codec gives `null` or
   /// something that is not JSON.
-  String _encode(T value) =>
-      _jsonOf(value: value, encoded: _codec.encode(value));
+  String _encode(T value) => _jsonOf(value: value, encoded: _codec.encode(value));
 
   /// The JSON text of [encoded], what the codec made of [value].
   ///
@@ -323,23 +313,20 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
 
   /// The error of [value], whose codec gave [unsupported] where JSON was
   /// expected.
-  PreferenceNotEncodableError _notEncodable({
-    required T value,
-    required Object? unsupported,
-  }) => PreferenceNotEncodableError(
-    key: key,
-    value: value,
-    isEncrypted: isEncrypted,
-    unsupportedType: unsupported?.runtimeType,
-  );
+  PreferenceNotEncodableError _notEncodable({required T value, required Object? unsupported}) =>
+      PreferenceNotEncodableError(
+        key: key,
+        value: value,
+        isEncrypted: isEncrypted,
+        unsupportedType: unsupported?.runtimeType,
+      );
 
   /// Whether [next] and [last] are equal or give the same JSON, so that two
   /// lists of the same items count as the same value.
   bool _isSame({required T next, required T last}) {
     if (isSameValue(next, last)) return true;
     if (next == null || last == null) return false;
-    return isSameJson(_codec.encode(next), _codec.encode(last)) ??
-        _encode(next) == _encode(last);
+    return isSameJson(_codec.encode(next), _codec.encode(last)) ?? _encode(next) == _encode(last);
   }
 
   static PreferenceKey _checked(String key) {
@@ -361,11 +348,7 @@ final class _CachedValue<T> {
   /// The value of the preference for [json].
   final T value;
 
-  const _CachedValue({
-    required this.store,
-    required this.json,
-    required this.value,
-  });
+  const _CachedValue({required this.store, required this.json, required this.value});
 
   /// Whether [value] is still the value of the preference.
   bool holds({required PreferencesStore store, required Object? json}) =>

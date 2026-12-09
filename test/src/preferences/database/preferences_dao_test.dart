@@ -35,10 +35,7 @@ import 'package:sqlite3/common.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 Future<PreferencesDao> _openDao([CommonDatabase? database]) async {
-  final dao = await PreferencesDao.open(
-    database: database ?? sqlite3.openInMemory(),
-    keys: MemoryKeyStore(),
-  );
+  final dao = await PreferencesDao.open(database: database ?? sqlite3.openInMemory(), keys: MemoryKeyStore());
   addTearDown(dao.close);
   return dao;
 }
@@ -54,10 +51,7 @@ void main() {
       dao.save(const StoredPreference(key: 'launch_count', value: '2'));
 
       // Assert
-      expect(
-        [for (final row in dao.getAll()) '${row.key}=${row.value}'],
-        ['launch_count=2', 'theme="dark"'],
-      );
+      expect([for (final row in dao.getAll()) '${row.key}=${row.value}'], ['launch_count=2', 'theme="dark"']);
     });
 
     test('get gives the row of a key, and null for a key never kept', () async {
@@ -130,9 +124,7 @@ void main() {
       final dao = await _openDao();
       dao.save(const StoredPreference(key: 'a', value: '1'));
       final seen = <List<String>>[];
-      final subscription = dao.watchAll().listen(
-        (rows) => seen.add([for (final row in rows) row.value]),
-      );
+      final subscription = dao.watchAll().listen((rows) => seen.add([for (final row in rows) row.value]));
       addTearDown(subscription.cancel);
       await pumpEventQueue();
 
@@ -163,10 +155,7 @@ void main() {
 
     test('close gives back its lease of the database', () async {
       // Arrange
-      final dao = await PreferencesDao.open(
-        database: sqlite3.openInMemory(),
-        keys: MemoryKeyStore(),
-      );
+      final dao = await PreferencesDao.open(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
 
       // Act
       dao.close();

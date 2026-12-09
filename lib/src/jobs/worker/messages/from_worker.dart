@@ -92,10 +92,5 @@ final class WorkerThrew extends FromWorker {
 
   /// The error of a run, in text, since what a task throws may not cross
   /// isolates.
-  const WorkerThrew({
-    required this.run,
-    required this.type,
-    required this.message,
-    required this.stackTrace,
-  });
+  const WorkerThrew({required this.run, required this.type, required this.message, required this.stackTrace});
 }

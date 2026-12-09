@@ -72,37 +72,29 @@ Future<String?> _reasonOf(JobTask task) async {
 Future<bool> _answers(Isolate isolate) async {
   final port = ReceivePort();
   isolate.ping(port.sendPort, response: true);
-  final answer = await port.first.timeout(
-    const Duration(milliseconds: 500),
-    onTimeout: () => false,
-  );
+  final answer = await port.first.timeout(const Duration(milliseconds: 500), onTimeout: () => false);
   port.close();
   return answer == true;
 }
 
 void main() {
-  test(
-    'a background task runs in a worker isolate, not the main one',
-    () async {
-      // Arrange
-      await _start();
+  test('a background task runs in a worker isolate, not the main one', () async {
+    // Arrange
+    await _start();
 
-      // Act
-      final name = await _reasonOf(const ProbeTask(probe: Probe.isolateName));
+    // Act
+    final name = await _reasonOf(const ProbeTask(probe: Probe.isolateName));
 
-      // Assert
-      expect(name, 'jobs worker 1');
-      expect(Isolate.current.debugName, isNot(name));
-    },
-  );
+    // Assert
+    expect(name, 'jobs worker 1');
+    expect(Isolate.current.debugName, isNot(name));
+  });
 
   test('the progress and the cancel of a background task cross the '
       'ports', () async {
     // Arrange
     await _start();
-    final id = await Jobs.enqueue(
-      task: const ProbeTask(probe: Probe.progressUntilCancelled),
-    );
+    final id = await Jobs.enqueue(task: const ProbeTask(probe: Probe.progressUntilCancelled));
     await _until(() => Jobs.byId(id).value?.progress == 0.5);
 
     // Act
@@ -121,10 +113,7 @@ void main() {
     // Arrange
     await _start();
     final id = await Jobs.enqueue(
-      task: const ProbeTask(
-        probe: Probe.spinForever,
-        limit: Duration(milliseconds: 200),
-      ),
+      task: const ProbeTask(probe: Probe.spinForever, limit: Duration(milliseconds: 200)),
     );
 
     // Act
@@ -141,14 +130,10 @@ void main() {
   test('the pool runs no more workers than its size, and the tasks of the '
       'main isolate start while every worker is busy', () async {
     // Arrange
-    await _start(
-      const JobsOptions(concurrency: 4, workers: JobWorkers(2), timeout: null),
-    );
+    await _start(const JobsOptions(concurrency: 4, workers: JobWorkers(2), timeout: null));
     final busy = [
       for (var index = 0; index < 4; index++)
-        await Jobs.enqueue(
-          task: const BackgroundSpinTask(Duration(milliseconds: 150)),
-        ),
+        await Jobs.enqueue(task: const BackgroundSpinTask(Duration(milliseconds: 150))),
     ];
     await Jobs.enqueue(
       task: const ScriptedTask(label: 'main', priority: JobPriority.low),
@@ -211,9 +196,7 @@ void main() {
   test('dispose kills every worker', () async {
     // Arrange
     await _start();
-    final id = await Jobs.enqueue(
-      task: const ProbeTask(probe: Probe.progressUntilCancelled),
-    );
+    final id = await Jobs.enqueue(task: const ProbeTask(probe: Probe.progressUntilCancelled));
     await _until(() => Jobs.byId(id).value?.progress == 0.5);
     final isolates = _pool.isolates;
     final answeredBefore = await _answers(isolates.single);

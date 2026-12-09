@@ -60,10 +60,7 @@ void main() {
     // Arrange
     final source = FakeDeviceSource();
     final daemon = Daemon.withSource(source: source);
-    final subscription = daemon.watch(
-      topics: {DaemonTopic.network},
-      onChange: _noop,
-    );
+    final subscription = daemon.watch(topics: {DaemonTopic.network}, onChange: _noop);
     await pumpEventQueue();
 
     // Act
@@ -79,10 +76,7 @@ void main() {
     final source = FakeDeviceSource();
     final daemon = Daemon.withSource(source: source);
     final stream = daemon.battery.stream.listen((_) {});
-    final subscription = daemon.watch(
-      topics: {DaemonTopic.battery},
-      onChange: _noop,
-    );
+    final subscription = daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop);
     await pumpEventQueue();
 
     // Act
@@ -102,9 +96,7 @@ void main() {
     final source = FakeDeviceSource();
     final daemon = Daemon.withSource(source: source);
     final levels = <int?>[];
-    final stream = daemon.battery.stream.listen(
-      (battery) => levels.add(battery.level),
-    );
+    final stream = daemon.battery.stream.listen((battery) => levels.add(battery.level));
     await pumpEventQueue();
     levels.clear();
 

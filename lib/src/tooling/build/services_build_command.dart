@@ -46,8 +46,5 @@ enum ServicesBuildCommand {
 
   /// Runs this command with the extra [arguments], such as `--verbose`,
   /// and returns its exit code.
-  Future<int> run(List<String> arguments) => BuildRunner(
-    arguments: [name, ...arguments],
-    builderFactories: null,
-  ).run();
+  Future<int> run(List<String> arguments) => BuildRunner(arguments: [name, ...arguments], builderFactories: null).run();
 }

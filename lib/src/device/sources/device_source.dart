@@ -41,8 +41,5 @@ abstract interface class DeviceSource {
 
   /// Watches exactly [topics] from now on, reporting each change to
   /// [onChange]. An empty set stops everything.
-  Future<void> listen({
-    required Set<DaemonTopic> topics,
-    required ValueChanged<DeviceState> onChange,
-  });
+  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange});
 }

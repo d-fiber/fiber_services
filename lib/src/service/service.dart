@@ -130,10 +130,5 @@ final class Service {
   /// Marks a service, created at the start of the app unless [lazy] is
   /// `true`, and read through a getter of `Services` unless [internal] is
   /// `true`.
-  const Service({
-    this.name,
-    this.lazy = false,
-    this.order,
-    this.internal = false,
-  });
+  const Service({this.name, this.lazy = false, this.order, this.internal = false});
 }

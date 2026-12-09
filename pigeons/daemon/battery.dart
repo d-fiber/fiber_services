@@ -49,16 +49,10 @@ import 'package:pigeon/pigeon.dart';
     ),
     cppHeaderOut: 'windows/daemon/bridge/battery.g.h',
     cppSourceOut: 'windows/daemon/bridge/battery.g.cpp',
-    cppOptions: CppOptions(
-      namespace: 'daemon_battery',
-      headerIncludePath: 'battery.g.h',
-    ),
+    cppOptions: CppOptions(namespace: 'daemon_battery', headerIncludePath: 'battery.g.h'),
     gobjectHeaderOut: 'linux/daemon/bridge/battery.g.h',
     gobjectSourceOut: 'linux/daemon/bridge/battery.g.cc',
-    gobjectOptions: GObjectOptions(
-      module: 'DaemonBattery',
-      headerIncludePath: 'daemon/bridge/battery.g.h',
-    ),
+    gobjectOptions: GObjectOptions(module: 'DaemonBattery', headerIncludePath: 'daemon/bridge/battery.g.h'),
   ),
 )
 /// The charge state of the battery. `notCharging` is last so that the
@@ -91,11 +85,7 @@ final class BatteryMessage {
   /// power-saver profile).
   bool isPowerSaving;
 
-  BatteryMessage({
-    required this.level,
-    required this.state,
-    required this.isPowerSaving,
-  });
+  BatteryMessage({required this.level, required this.state, required this.isPowerSaving});
 }
 
 @HostApi()

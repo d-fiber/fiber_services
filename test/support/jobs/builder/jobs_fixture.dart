@@ -57,15 +57,10 @@ final class BuildOutcome {
 
   /// The outcome of a build that stopped with [error], or wrote [code]
   /// whose compile errors are [compileErrors].
-  const BuildOutcome({
-    required this.error,
-    required this.code,
-    required this.compileErrors,
-  });
+  const BuildOutcome({required this.error, required this.code, required this.compileErrors});
 
   @override
-  String toString() =>
-      'error: $error\ncompile errors: ${compileErrors.join('\n')}\n$code';
+  String toString() => 'error: $error\ncompile errors: ${compileErrors.join('\n')}\n$code';
 }
 
 /// A package `app` on disk, resolved by the analyzer with the real `jobs`,
@@ -79,36 +74,27 @@ final class JobsFixture {
 
   /// A new package in the temporary folder.
   static Future<JobsFixture> create() async {
-    final root = (await Directory.systemTemp.createTemp('jobs_fixture'))
-        .resolveSymbolicLinksSync();
+    final root = (await Directory.systemTemp.createTemp('jobs_fixture')).resolveSymbolicLinksSync();
     final source = File('.dart_tool/package_config.json');
     final json = jsonDecode(source.readAsStringSync()) as Map<String, Object?>;
     final packages = [
       for (final package in json['packages']! as List<Object?>)
-        _absolute(
-          package: package! as Map<String, Object?>,
-          config: source.absolute.uri,
-        ),
+        _absolute(package: package! as Map<String, Object?>, config: source.absolute.uri),
       {'name': 'app', 'rootUri': '../', 'packageUri': 'lib/'},
     ];
     File(p.join(root, '.dart_tool', 'package_config.json'))
       ..createSync(recursive: true)
-      ..writeAsStringSync(
-        jsonEncode({'configVersion': 2, 'packages': packages}),
-      );
+      ..writeAsStringSync(jsonEncode({'configVersion': 2, 'packages': packages}));
     File(p.join(root, 'pubspec.yaml')).writeAsStringSync('name: app\n');
     Directory(p.join(root, 'lib')).createSync();
-    final collection = AnalysisContextCollection(
-      includedPaths: [root],
-      sdkPath: dartSdkPath(),
-    );
+    final collection = AnalysisContextCollection(includedPaths: [root], sdkPath: dartSdkPath());
     return JobsFixture._(root: root, context: collection.contextFor(root));
   }
 
-  static Map<String, Object?> _absolute({
-    required Map<String, Object?> package,
-    required Uri config,
-  }) => {...package, 'rootUri': '${config.resolve('${package['rootUri']}')}'};
+  static Map<String, Object?> _absolute({required Map<String, Object?> package, required Uri config}) => {
+    ...package,
+    'rootUri': '${config.resolve('${package['rootUri']}')}',
+  };
 
   /// Deletes the package.
   void dispose() => Directory(_root).deleteSync(recursive: true);
@@ -116,29 +102,19 @@ final class JobsFixture {
   /// Writes [files] (paths relative to `lib/<scenario>/`) and runs the
   /// builder on them. [usage], when given, is the body of a function that
   /// uses the generated registry, checked with it.
-  Future<BuildOutcome> build({
-    required String scenario,
-    required Map<String, String> files,
-    String? usage,
-  }) async {
+  Future<BuildOutcome> build({required String scenario, required Map<String, String> files, String? usage}) async {
     final folder = 'lib/$scenario';
     for (final MapEntry(:key, :value) in files.entries) {
       _write(relative: '$folder/$key', content: value);
     }
     await _context.applyPendingFileChanges();
     try {
-      final jobs = await readJobs(
-        libraries: await _librariesOf(folder),
-        declarationOf: resolvedDeclarationOf,
-      );
+      final jobs = await readJobs(libraries: await _librariesOf(folder), declarationOf: resolvedDeclarationOf);
       if (jobs.isEmpty) {
         return const BuildOutcome(error: null, code: null, compileErrors: []);
       }
       final code = writeJobs(jobs: jobs, package: 'app');
-      final generated = _write(
-        relative: '$folder/gen/jobs.g.dart',
-        content: code,
-      );
+      final generated = _write(relative: '$folder/gen/jobs.g.dart', content: code);
       final usagePath = usage == null
           ? null
           : _write(
@@ -146,8 +122,7 @@ final class JobsFixture {
               content: [
                 "import 'package:fiber_services/fiber_services.dart';",
                 "import 'package:app/$scenario/gen/jobs.g.dart';",
-                for (final file in files.keys)
-                  "import 'package:app/$scenario/$file';",
+                for (final file in files.keys) "import 'package:app/$scenario/$file';",
                 '',
                 'void use() {',
                 usage,
@@ -158,25 +133,16 @@ final class JobsFixture {
       return BuildOutcome(
         error: null,
         code: code,
-        compileErrors: [
-          ...await _errorsOf(generated),
-          if (usagePath != null) ...await _errorsOf(usagePath),
-        ],
+        compileErrors: [...await _errorsOf(generated), if (usagePath != null) ...await _errorsOf(usagePath)],
       );
     } on InvalidGenerationSourceError catch (error) {
-      return BuildOutcome(
-        error: error.message,
-        code: null,
-        compileErrors: const [],
-      );
+      return BuildOutcome(error: error.message, code: null, compileErrors: const []);
     }
   }
 
   Future<List<LibraryElement>> _librariesOf(String folder) async {
     final paths = [
-      for (final entity in Directory(
-        p.join(_root, folder),
-      ).listSync(recursive: true))
+      for (final entity in Directory(p.join(_root, folder)).listSync(recursive: true))
         if (entity is File &&
             entity.path.endsWith('.dart') &&
             !entity.path.endsWith('.g.dart') &&
@@ -186,8 +152,7 @@ final class JobsFixture {
     ]..sort();
     return [
       for (final path in paths)
-        if (await _context.currentSession.getResolvedLibrary(path)
-            case final ResolvedLibraryResult result)
+        if (await _context.currentSession.getResolvedLibrary(path) case final ResolvedLibraryResult result)
           result.element,
     ];
   }
@@ -206,8 +171,7 @@ final class JobsFixture {
     if (result is! ErrorsResult) return ['$path: $result'];
     return [
       for (final diagnostic in result.diagnostics)
-        if (diagnostic.severity == Severity.error)
-          '${p.basename(path)}:${diagnostic.offset}: ${diagnostic.message}',
+        if (diagnostic.severity == Severity.error) '${p.basename(path)}:${diagnostic.offset}: ${diagnostic.message}',
     ];
   }
 }

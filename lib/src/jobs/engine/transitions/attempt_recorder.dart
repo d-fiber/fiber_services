@@ -59,11 +59,7 @@ final class AttemptRecorder {
 
   /// A recorder that writes to [store] through [transitions], and draws
   /// the randomness of the waits from [random].
-  const AttemptRecorder({
-    required this.store,
-    required this.transitions,
-    required this.random,
-  });
+  const AttemptRecorder({required this.store, required this.transitions, required this.random});
 
   /// Writes that the attempt of [running], started at [startedAt], ended
   /// with [end] at [now]. The caller holds the transaction.
@@ -74,11 +70,7 @@ final class AttemptRecorder {
     required DateTime startedAt,
   }) {
     if (running.isCancelRequested) {
-      _endAttempt(
-        running: running,
-        result: JobAttemptResult.cancelled,
-        now: now,
-      );
+      _endAttempt(running: running, result: JobAttemptResult.cancelled, now: now);
       transitions.end(row: running.row, state: JobState.cancelled, now: now);
       return;
     }
@@ -86,12 +78,7 @@ final class AttemptRecorder {
       case AttemptDone():
         _complete(running: running, now: now, startedAt: startedAt);
       case AttemptFailed(:final error):
-        _endAttempt(
-          running: running,
-          result: JobAttemptResult.failed,
-          now: now,
-          error: error,
-        );
+        _endAttempt(running: running, result: JobAttemptResult.failed, now: now, error: error);
         transitions.failForGood(row: running.row, error: error, now: now);
       case final RetryableEnd setback:
         _retryOrFail(running: running, setback: setback, now: now);
@@ -110,36 +97,18 @@ final class AttemptRecorder {
           transitions.failForGood(row: row, error: error, now: now);
           return;
         }
-        final delay = row.retryPolicy.delayAfter(
-          attempt: row.attempts,
-          random: random,
-        );
-        transitions.requeue(
-          row: row,
-          at: now.add(delay),
-          now: now,
-          error: error,
-        );
+        final delay = row.retryPolicy.delayAfter(attempt: row.attempts, random: random);
+        transitions.requeue(row: row, at: now.add(delay), now: now, error: error);
       });
     }
   }
 
-  void _complete({
-    required RunningJob running,
-    required DateTime now,
-    required DateTime startedAt,
-  }) {
+  void _complete({required RunningJob running, required DateTime now, required DateTime startedAt}) {
     final row = running.row;
     _endAttempt(running: running, result: JobAttemptResult.done, now: now);
     row.log.done(attempt: running.number, elapsed: now.difference(startedAt));
     if (row.interval case final interval?) {
-      transitions.requeue(
-        row: row,
-        at: now.add(interval),
-        now: now,
-        error: null,
-        attempts: 0,
-      );
+      transitions.requeue(row: row, at: now.add(interval), now: now, error: null, attempts: 0);
       return;
     }
     transitions.end(row: row, state: JobState.done, now: now);
@@ -148,32 +117,15 @@ final class AttemptRecorder {
   /// Queues the job of [running] again after the wait [setback] asked for
   /// or the wait of its policy, or fails it for good once its attempts are
   /// used up.
-  void _retryOrFail({
-    required RunningJob running,
-    required RetryableEnd setback,
-    required DateTime now,
-  }) {
+  void _retryOrFail({required RunningJob running, required RetryableEnd setback, required DateTime now}) {
     final row = running.row;
     final error = setback.error;
-    _endAttempt(
-      running: running,
-      result: setback.result,
-      now: now,
-      error: error,
-    );
+    _endAttempt(running: running, result: setback.result, now: now, error: error);
     if (running.number >= row.maxAttempts) {
-      transitions.failForGood(
-        row: row,
-        error: error,
-        now: now,
-        thrown: setback.thrown,
-        stackTrace: setback.stackTrace,
-      );
+      transitions.failForGood(row: row, error: error, now: now, thrown: setback.thrown, stackTrace: setback.stackTrace);
       return;
     }
-    final delay =
-        setback.retryAfter ??
-        row.retryPolicy.delayAfter(attempt: running.number, random: random);
+    final delay = setback.retryAfter ?? row.retryPolicy.delayAfter(attempt: running.number, random: random);
     row.log.retried(
       attempt: running.number,
       error: error,
@@ -189,10 +141,5 @@ final class AttemptRecorder {
     required JobAttemptResult result,
     required DateTime now,
     JobError? error,
-  }) => store.endAttempt(
-    id: running.attempt,
-    result: result,
-    now: now,
-    error: error,
-  );
+  }) => store.endAttempt(id: running.attempt, result: result, now: now, error: error);
 }

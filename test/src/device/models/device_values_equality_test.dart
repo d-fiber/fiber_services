@@ -37,18 +37,11 @@ void main() {
     const second = DeviceAudio(double.nan);
 
     // Act
-    final changed =
-        const DeviceState(
-          audio: first,
-          app: AppInfo.unknown,
-          hardware: DeviceHardware.unknown,
-        ).changedTopics(
-          const DeviceState(
-            audio: second,
-            app: AppInfo.unknown,
-            hardware: DeviceHardware.unknown,
-          ),
-        );
+    final changed = const DeviceState(
+      audio: first,
+      app: AppInfo.unknown,
+      hardware: DeviceHardware.unknown,
+    ).changedTopics(const DeviceState(audio: second, app: AppInfo.unknown, hardware: DeviceHardware.unknown));
 
     // Assert
     expect(first, second);
@@ -58,33 +51,15 @@ void main() {
 
   test('a processor compares every field, its load included', () {
     // Arrange
-    const idle = DeviceCpu(
-      cores: 8,
-      model: 'M2',
-      architecture: CpuArchitecture.arm64,
-      load: 0.1,
-    );
-    const busy = DeviceCpu(
-      cores: 8,
-      model: 'M2',
-      architecture: CpuArchitecture.arm64,
-      load: 0.9,
-    );
+    const idle = DeviceCpu(cores: 8, model: 'M2', architecture: CpuArchitecture.arm64, load: 0.1);
+    const busy = DeviceCpu(cores: 8, model: 'M2', architecture: CpuArchitecture.arm64, load: 0.9);
 
     // Act
     final isSame = idle == busy;
 
     // Assert
     expect(isSame, isFalse);
-    expect(
-      idle,
-      const DeviceCpu(
-        cores: 8,
-        model: 'M2',
-        architecture: CpuArchitecture.arm64,
-        load: 0.1,
-      ),
-    );
+    expect(idle, const DeviceCpu(cores: 8, model: 'M2', architecture: CpuArchitecture.arm64, load: 0.1));
     expect(idle.toString(), 'DeviceCpu(M2, 8 cores, arm64, load: 0.1)');
   });
 

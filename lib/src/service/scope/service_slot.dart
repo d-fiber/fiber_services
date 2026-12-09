@@ -94,11 +94,7 @@ final class ServiceSlot<T extends Object> {
   /// When [init] throws, the slot stays empty and [service] is not
   /// released. Throws a [ServiceAlreadyRegisteredError] when the slot was
   /// filled meanwhile.
-  Future<void> start({
-    required T service,
-    required ServiceInit init,
-    ServiceDispose? dispose,
-  }) async {
+  Future<void> start({required T service, required ServiceInit init, ServiceDispose? dispose}) async {
     await init();
     set(service: service, dispose: dispose);
   }

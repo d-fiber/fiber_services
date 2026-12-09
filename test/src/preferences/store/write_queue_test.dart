@@ -64,9 +64,7 @@ void main() {
       final writes = WriteQueue();
 
       // Act
-      final failed = writes.run(
-        () async => throw StateError('The disk is full.'),
-      );
+      final failed = writes.run(() async => throw StateError('The disk is full.'));
       final next = writes.run(() async => true);
 
       // Assert
@@ -116,26 +114,23 @@ void main() {
       expect(order, ['outer started', 'outer done', 'inner']);
     });
 
-    test(
-      'runs ten thousand writes in order without growing the stack',
-      () async {
-        // Arrange
-        final writes = WriteQueue();
-        final order = <int>[];
+    test('runs ten thousand writes in order without growing the stack', () async {
+      // Arrange
+      final writes = WriteQueue();
+      final order = <int>[];
 
-        // Act
-        final done = [
-          for (var i = 0; i < 10000; i++)
-            writes.run(() async {
-              order.add(i);
-              return true;
-            }),
-        ];
-        await Future.wait(done);
+      // Act
+      final done = [
+        for (var i = 0; i < 10000; i++)
+          writes.run(() async {
+            order.add(i);
+            return true;
+          }),
+      ];
+      await Future.wait(done);
 
-        // Assert
-        expect(order, [for (var i = 0; i < 10000; i++) i]);
-      },
-    );
+      // Assert
+      expect(order, [for (var i = 0; i < 10000; i++) i]);
+    });
   });
 }

@@ -38,11 +38,7 @@ void main() {
   group('loaded values', () {
     test('leave out the rows that hold no JSON or the JSON null', () {
       // Arrange
-      const opened = OpenedValues.plain({
-        'count': '3',
-        'broken': '{oops',
-        'empty': 'null',
-      });
+      const opened = OpenedValues.plain({'count': '3', 'broken': '{oops', 'empty': 'null'});
 
       // Act
       final values = LoadedValues(opened);
@@ -55,8 +51,7 @@ void main() {
     test('hold the decoded JSON of a write, the same object until the '
         'next one', () {
       // Arrange
-      final values = LoadedValues(const OpenedValues.plain({}))
-        ..hold(key: _count, json: '[1, 2]');
+      final values = LoadedValues(const OpenedValues.plain({}))..hold(key: _count, json: '[1, 2]');
 
       // Act
       final first = values.jsonOf(_count);
@@ -70,11 +65,7 @@ void main() {
     test('remember which keys the storage keeps encrypted', () {
       // Arrange
       final values = LoadedValues(
-        OpenedValues.decrypted(
-          json: const {'count': '1'},
-          encrypted: const {'count'},
-          rejected: const {},
-        ),
+        OpenedValues.decrypted(json: const {'count': '1'}, encrypted: const {'count'}, rejected: const {}),
       );
 
       // Act
@@ -88,9 +79,7 @@ void main() {
 
     test('forget a key, and every key', () {
       // Arrange
-      final values = LoadedValues(
-        const OpenedValues.plain({'count': '1', 'name': '"Ada"'}),
-      );
+      final values = LoadedValues(const OpenedValues.plain({'count': '1', 'name': '"Ada"'}));
 
       // Act
       values.forget(_count);
@@ -105,9 +94,7 @@ void main() {
     test('remember the rows they could not read, until one is held or '
         'forgotten', () {
       // Arrange
-      final values = LoadedValues(
-        const OpenedValues.plain({'broken': '{oops', 'empty': 'null'}),
-      );
+      final values = LoadedValues(const OpenedValues.plain({'broken': '{oops', 'empty': 'null'}));
       const broken = PreferenceKey('broken');
       const empty = PreferenceKey('empty');
 
@@ -126,9 +113,7 @@ void main() {
 
     test('count rows they could not read as rows, but not as keys', () {
       // Arrange
-      final values = LoadedValues(
-        const OpenedValues.plain({'broken': '{oops'}),
-      );
+      final values = LoadedValues(const OpenedValues.plain({'broken': '{oops'}));
 
       // Act
       final keys = values.keys;

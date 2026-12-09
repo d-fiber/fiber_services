@@ -69,43 +69,35 @@ final class ApiImpl extends ServiceImpl implements ApiB {}
       expect(outcome.error, contains('rename one of them'));
     });
 
-    test(
-      'a service type named like a type of Flutter foundation compiles',
-      () async {
-        // Arrange
-        final files = {
-          'key.dart': serviceFile(
-            body: '''
+    test('a service type named like a type of Flutter foundation compiles', () async {
+      // Arrange
+      final files = {
+        'key.dart': serviceFile(
+          body: '''
 abstract interface class Key {}
 
 @Service()
 final class KeyImpl extends ServiceImpl implements Key {}
 ''',
-          ),
-          'listenable.dart': simpleService(className: 'Listenable'),
-        };
+        ),
+        'listenable.dart': simpleService(className: 'Listenable'),
+      };
 
-        // Act
-        final outcome = await fixture.build(
-          scenario: 'foundation_names',
-          files: files,
-          usage: usageOf(
-            scenario: 'foundation_names',
-            body: 'Services.key; Services.listenable;',
-          ),
-        );
+      // Act
+      final outcome = await fixture.build(
+        scenario: 'foundation_names',
+        files: files,
+        usage: usageOf(scenario: 'foundation_names', body: 'Services.key; Services.listenable;'),
+      );
 
-        // Assert
-        expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      },
-    );
+      // Assert
+      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+    });
 
     test('a service type named like a type the generated code writes is '
         'refused', () async {
       // Arrange
-      final files = {
-        'log_options.dart': simpleService(className: 'LogOptions'),
-      };
+      final files = {'log_options.dart': simpleService(className: 'LogOptions')};
 
       // Act
       final outcome = await fixture.build(scenario: 'own_names', files: files);
@@ -123,10 +115,7 @@ final class KeyImpl extends ServiceImpl implements Key {}
       };
 
       // Act
-      final outcome = await fixture.build(
-        scenario: 'facade_names',
-        files: files,
-      );
+      final outcome = await fixture.build(scenario: 'facade_names', files: files);
 
       // Assert
       expect(outcome.error, contains('the generated code'));
@@ -135,18 +124,10 @@ final class KeyImpl extends ServiceImpl implements Key {}
     test('a service read as a type exported by service_core, such as '
         'Daemon, is not refused when it is the same type', () async {
       // Arrange
-      final files = {
-        'clock_service.dart': simpleService(
-          className: 'ClockService',
-          parameters: '[Daemon? daemon]',
-        ),
-      };
+      final files = {'clock_service.dart': simpleService(className: 'ClockService', parameters: '[Daemon? daemon]')};
 
       // Act
-      final outcome = await fixture.build(
-        scenario: 'exported_names',
-        files: files,
-      );
+      final outcome = await fixture.build(scenario: 'exported_names', files: files);
 
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
@@ -154,32 +135,25 @@ final class KeyImpl extends ServiceImpl implements Key {}
   });
 
   group('names of getters and slots', () {
-    test(
-      'a root service named scope compiles beside the scope of Services',
-      () async {
-        // Arrange
-        final files = {
-          'scope_service.dart': simpleService(className: 'ScopeService'),
-        };
+    test('a root service named scope compiles beside the scope of Services', () async {
+      // Arrange
+      final files = {'scope_service.dart': simpleService(className: 'ScopeService')};
 
-        // Act
-        final outcome = await fixture.build(
-          scenario: 'scope_name',
-          files: files,
-          usage: usageOf(scenario: 'scope_name', body: 'Services.scope;'),
-        );
+      // Act
+      final outcome = await fixture.build(
+        scenario: 'scope_name',
+        files: files,
+        usage: usageOf(scenario: 'scope_name', body: 'Services.scope;'),
+      );
 
-        // Assert
-        expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      },
-    );
+      // Assert
+      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+    });
 
     test('a root service named create compiles beside the creation of the '
         'services', () async {
       // Arrange
-      final files = {
-        'create_service.dart': simpleService(className: 'CreateService'),
-      };
+      final files = {'create_service.dart': simpleService(className: 'CreateService')};
 
       // Act
       final outcome = await fixture.build(
@@ -196,9 +170,7 @@ final class KeyImpl extends ServiceImpl implements Key {}
         'their own', () async {
       // Arrange
       final files = {
-        'app_sync_request_service.dart': simpleService(
-          className: 'AppSyncRequestService',
-        ),
+        'app_sync_request_service.dart': simpleService(className: 'AppSyncRequestService'),
         'app/sync/request_service.dart': serviceFile(
           body: '''
 abstract interface class SyncRequest {}
@@ -213,10 +185,7 @@ final class SyncRequestImpl extends ServiceImpl implements SyncRequest {}
       final outcome = await fixture.build(
         scenario: 'slot_names',
         files: files,
-        usage: usageOf(
-          scenario: 'slot_names',
-          body: 'Services.appSyncRequest; Services.app.sync.request;',
-        ),
+        usage: usageOf(scenario: 'slot_names', body: 'Services.appSyncRequest; Services.app.sync.request;'),
       );
 
       // Assert
@@ -227,17 +196,12 @@ final class SyncRequestImpl extends ServiceImpl implements SyncRequest {}
     test('two folders that give the same facade class are refused', () async {
       // Arrange
       final files = {
-        'app_sync/request_service.dart': simpleService(
-          className: 'RequestService',
-        ),
+        'app_sync/request_service.dart': simpleService(className: 'RequestService'),
         'app/sync/clock_service.dart': simpleService(className: 'ClockService'),
       };
 
       // Act
-      final outcome = await fixture.build(
-        scenario: 'class_names',
-        files: files,
-      );
+      final outcome = await fixture.build(scenario: 'class_names', files: files);
 
       // Assert
       expect(
@@ -252,15 +216,10 @@ final class SyncRequestImpl extends ServiceImpl implements SyncRequest {}
     test('a folder named with a reserved word is refused with a message that '
         'says so', () async {
       // Arrange
-      final files = {
-        'class/clock_service.dart': simpleService(className: 'ClockService'),
-      };
+      final files = {'class/clock_service.dart': simpleService(className: 'ClockService')};
 
       // Act
-      final outcome = await fixture.build(
-        scenario: 'reserved_folder',
-        files: files,
-      );
+      final outcome = await fixture.build(scenario: 'reserved_folder', files: files);
 
       // Assert
       expect(outcome.error, contains('reserved word'));
@@ -268,62 +227,39 @@ final class SyncRequestImpl extends ServiceImpl implements SyncRequest {}
 
     test('a folder that starts with a digit is refused', () async {
       // Arrange
-      final files = {
-        '2fa/code_service.dart': simpleService(className: 'CodeService'),
-      };
+      final files = {'2fa/code_service.dart': simpleService(className: 'CodeService')};
 
       // Act
-      final outcome = await fixture.build(
-        scenario: 'digit_folder',
-        files: files,
-      );
+      final outcome = await fixture.build(scenario: 'digit_folder', files: files);
 
       // Assert
       expect(outcome.error, contains('starting with a letter'));
     });
 
-    test(
-      'a kebab or snake case folder becomes a lowerCamelCase getter',
-      () async {
-        // Arrange
-        final files = {
-          'shop-cart/cart_service.dart': simpleService(
-            className: 'CartService',
-          ),
-          'user_profile/avatar_service.dart': simpleService(
-            className: 'AvatarService',
-          ),
-        };
-
-        // Act
-        final outcome = await fixture.build(
-          scenario: 'folder_case',
-          files: files,
-          usage: usageOf(
-            scenario: 'folder_case',
-            body: 'Services.shopCart.cart; Services.userProfile.avatar;',
-          ),
-        );
-
-        // Assert
-        expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      },
-    );
-
-    test('a name that is a reserved word is refused', () async {
+    test('a kebab or snake case folder becomes a lowerCamelCase getter', () async {
       // Arrange
       final files = {
-        'clock_service.dart': simpleService(
-          className: 'ClockService',
-          annotation: "name: 'new'",
-        ),
+        'shop-cart/cart_service.dart': simpleService(className: 'CartService'),
+        'user_profile/avatar_service.dart': simpleService(className: 'AvatarService'),
       };
 
       // Act
       final outcome = await fixture.build(
-        scenario: 'reserved_name',
+        scenario: 'folder_case',
         files: files,
+        usage: usageOf(scenario: 'folder_case', body: 'Services.shopCart.cart; Services.userProfile.avatar;'),
       );
+
+      // Assert
+      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+    });
+
+    test('a name that is a reserved word is refused', () async {
+      // Arrange
+      final files = {'clock_service.dart': simpleService(className: 'ClockService', annotation: "name: 'new'")};
+
+      // Act
+      final outcome = await fixture.build(scenario: 'reserved_name', files: files);
 
       // Assert
       expect(outcome.error, contains('must be a lowerCamelCase name'));
@@ -331,65 +267,43 @@ final class SyncRequestImpl extends ServiceImpl implements SyncRequest {}
 
     test('a name that collides with a member of Services is refused', () async {
       // Arrange
-      final files = {
-        'dispose_service.dart': simpleService(className: 'DisposeService'),
-      };
+      final files = {'dispose_service.dart': simpleService(className: 'DisposeService')};
 
       // Act
-      final outcome = await fixture.build(
-        scenario: 'member_name',
-        files: files,
-      );
+      final outcome = await fixture.build(scenario: 'member_name', files: files);
 
       // Assert
       expect(outcome.error, contains('Services.dispose()'));
     });
 
-    test(
-      'a name that collides with a member every object has is refused',
-      () async {
-        // Arrange
-        final files = {
-          'hash_service.dart': simpleService(
-            className: 'HashService',
-            annotation: "name: 'hashCode'",
-          ),
-        };
+    test('a name that collides with a member every object has is refused', () async {
+      // Arrange
+      final files = {'hash_service.dart': simpleService(className: 'HashService', annotation: "name: 'hashCode'")};
 
-        // Act
-        final outcome = await fixture.build(
-          scenario: 'object_member',
-          files: files,
-        );
+      // Act
+      final outcome = await fixture.build(scenario: 'object_member', files: files);
 
-        // Assert
-        expect(outcome.error, contains('hashCode'));
-      },
-    );
+      // Assert
+      expect(outcome.error, contains('hashCode'));
+    });
 
-    test(
-      'a class named Service is read as service, not as an empty name',
-      () async {
-        // Arrange
-        final files = {
-          'service.dart': serviceFile(
-            body: '''
+    test('a class named Service is read as service, not as an empty name', () async {
+      // Arrange
+      final files = {
+        'service.dart': serviceFile(
+          body: '''
 @Service()
 final class AppService extends ServiceImpl {}
 ''',
-          ),
-        };
+        ),
+      };
 
-        // Act
-        final outcome = await fixture.build(
-          scenario: 'service_suffix',
-          files: files,
-        );
+      // Act
+      final outcome = await fixture.build(scenario: 'service_suffix', files: files);
 
-        // Assert
-        expect(outcome.services.single.name, 'app');
-      },
-    );
+      // Assert
+      expect(outcome.services.single.name, 'app');
+    });
   });
 
   group('options', () {
@@ -413,17 +327,11 @@ final class AppService extends ServiceImpl {}
     test('an internal service with a name is refused', () async {
       // Arrange
       final files = {
-        'client_service.dart': simpleService(
-          className: 'ClientService',
-          annotation: "internal: true, name: 'http'",
-        ),
+        'client_service.dart': simpleService(className: 'ClientService', annotation: "internal: true, name: 'http'"),
       };
 
       // Act
-      final outcome = await fixture.build(
-        scenario: 'internal_name',
-        files: files,
-      );
+      final outcome = await fixture.build(scenario: 'internal_name', files: files);
 
       // Assert
       expect(outcome.error, contains('remove name'));
@@ -431,12 +339,7 @@ final class AppService extends ServiceImpl {}
 
     test('an internal service has no getter', () async {
       // Arrange
-      final files = {
-        'client_service.dart': simpleService(
-          className: 'ClientService',
-          annotation: 'internal: true',
-        ),
-      };
+      final files = {'client_service.dart': simpleService(className: 'ClientService', annotation: 'internal: true')};
 
       // Act
       final outcome = await fixture.build(
@@ -516,11 +419,7 @@ enum Mode { light, dark }
       };
 
       // Act
-      final outcome = await fixture.build(
-        scenario: 'outside',
-        files: files,
-        root: 'features',
-      );
+      final outcome = await fixture.build(scenario: 'outside', files: files, root: 'features');
 
       // Assert
       expect(outcome.error, contains('outside of the root of the facades'));
@@ -528,11 +427,7 @@ enum Mode { light, dark }
 
     test('a service under the root is grouped from it', () async {
       // Arrange
-      final files = {
-        'features/cart/cart_service.dart': simpleService(
-          className: 'CartService',
-        ),
-      };
+      final files = {'features/cart/cart_service.dart': simpleService(className: 'CartService')};
 
       // Act
       final outcome = await fixture.build(

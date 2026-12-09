@@ -47,10 +47,7 @@ final class DeviceRegion with Parity {
   final MeasurementSystem measurementSystem;
 
   /// The region in [timeZoneId], using [measurementSystem].
-  const DeviceRegion({
-    required this.timeZoneId,
-    required this.measurementSystem,
-  });
+  const DeviceRegion({required this.timeZoneId, required this.measurementSystem});
 
   @override
   void props(ParityProps props) => props

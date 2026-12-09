@@ -52,29 +52,26 @@ void main() {
       expect(declare, throwsA(isA<PreferenceInvalidKeyError>()));
     });
 
-    test(
-      'used by two types of preference is refused on the second read',
-      () async {
-        // Arrange
-        await loadPreferences();
-        final count = PreferenceInt(key: 'shared_key');
-        final name = PreferenceString(key: 'shared_key');
-        count.value;
+    test('used by two types of preference is refused on the second read', () async {
+      // Arrange
+      await loadPreferences();
+      final count = PreferenceInt(key: 'shared_key');
+      final name = PreferenceString(key: 'shared_key');
+      count.value;
 
-        // Act
-        String read() => name.value;
+      // Act
+      String read() => name.value;
 
-        // Assert
-        expect(
-          read,
-          throwsA(
-            isA<PreferenceKeyConflictError>()
-                .having((error) => error.first, 'first', PreferenceInt)
-                .having((error) => error.second, 'second', PreferenceString),
-          ),
-        );
-      },
-    );
+      // Assert
+      expect(
+        read,
+        throwsA(
+          isA<PreferenceKeyConflictError>()
+              .having((error) => error.first, 'first', PreferenceInt)
+              .having((error) => error.second, 'second', PreferenceString),
+        ),
+      );
+    });
 
     test('used by two preferences of the same type is shared', () async {
       // Arrange
@@ -106,9 +103,7 @@ void main() {
 
     test('reads what the storage kept at load', () async {
       // Arrange
-      await loadPreferences(
-        MemoryPreferencesStorage({'legal_conditions_accepted': 'true'}),
-      );
+      await loadPreferences(MemoryPreferencesStorage({'legal_conditions_accepted': 'true'}));
       final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
 
       // Act
@@ -130,20 +125,17 @@ void main() {
       expect(value, 3);
     });
 
-    test(
-      'reads its default value when the JSON kept is of another type',
-      () async {
-        // Arrange
-        await loadPreferences(MemoryPreferencesStorage({'count': '"three"'}));
-        final count = PreferenceInt(key: 'count', defaultValue: 3);
+    test('reads its default value when the JSON kept is of another type', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'count': '"three"'}));
+      final count = PreferenceInt(key: 'count', defaultValue: 3);
 
-        // Act
-        final value = count.value;
+      // Act
+      final value = count.value;
 
-        // Assert
-        expect(value, 3);
-      },
-    );
+      // Assert
+      expect(value, 3);
+    });
 
     test('set keeps the value as JSON in the storage', () async {
       // Arrange
@@ -160,26 +152,23 @@ void main() {
       expect(storage.values, {'user_name': '"Ada"'});
     });
 
-    test(
-      'set returns false and emits nothing when the storage fails',
-      () async {
-        // Arrange
-        await loadPreferences(FailingPreferencesStorage());
-        final name = PreferenceString(key: 'user_name');
-        final emitted = <String>[];
-        name.stream.listen(emitted.add);
-        await pumpEventQueue();
+    test('set returns false and emits nothing when the storage fails', () async {
+      // Arrange
+      await loadPreferences(FailingPreferencesStorage());
+      final name = PreferenceString(key: 'user_name');
+      final emitted = <String>[];
+      name.stream.listen(emitted.add);
+      await pumpEventQueue();
 
-        // Act
-        final saved = await name.set('Ada');
-        await pumpEventQueue();
+      // Act
+      final saved = await name.set('Ada');
+      await pumpEventQueue();
 
-        // Assert
-        expect(saved, isFalse);
-        expect(name.value, '');
-        expect(emitted, ['']);
-      },
-    );
+      // Assert
+      expect(saved, isFalse);
+      expect(name.value, '');
+      expect(emitted, ['']);
+    });
 
     test('set of the value now neither writes nor emits', () async {
       // Arrange
@@ -271,11 +260,7 @@ void main() {
       await loadPreferences();
       final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
       final count = PreferenceInt(key: 'launch_count');
-      final canStart = Combined.of2(
-        a: accepted,
-        b: count,
-        combine: (a, b) => a && b > 0,
-      );
+      final canStart = Combined.of2(a: accepted, b: count, combine: (a, b) => a && b > 0);
       final isRefused = accepted.map((accepted) => !accepted);
 
       // Act
@@ -290,10 +275,7 @@ void main() {
 
     test('stream ends when the preferences are unloaded', () async {
       // Arrange
-      await PreferencesStore.load(
-        open: () async => MemoryPreferencesStorage(),
-        vault: ValueVault(null),
-      );
+      await PreferencesStore.load(open: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
       final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
       var isDone = false;
       accepted.stream.listen(null, onDone: () => isDone = true);
@@ -305,20 +287,14 @@ void main() {
 
       // Assert
       expect(isDone, isTrue);
-      expect(
-        () => accepted.value,
-        throwsA(isA<PreferencesNotInitializedError>()),
-      );
+      expect(() => accepted.value, throwsA(isA<PreferencesNotInitializedError>()));
     });
 
     test('a value kept survives a restart of the app', () async {
       // Arrange
       final storage = MemoryPreferencesStorage();
       final count = PreferenceInt(key: 'launch_count');
-      await PreferencesStore.load(
-        open: () async => storage,
-        vault: ValueVault(null),
-      );
+      await PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
       await count.update((value) => value + 1);
       await PreferencesStore.unload();
 

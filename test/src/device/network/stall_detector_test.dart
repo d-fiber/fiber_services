@@ -31,11 +31,8 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/src/device/network/stall_detector.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-RequestOutcome _outcome(RequestFailure? failure) => RequestOutcome(
-  host: 'api.example.com',
-  duration: const Duration(seconds: 1),
-  failure: failure,
-);
+RequestOutcome _outcome(RequestFailure? failure) =>
+    RequestOutcome(host: 'api.example.com', duration: const Duration(seconds: 1), failure: failure);
 
 void main() {
   test('three timeouts in a row stall the network', () {

@@ -217,14 +217,9 @@ abstract final class Jobs {
   /// jobs would wait for each other, `unsupportedRequirement` for a
   /// requirement this platform cannot check, and `unavailable` when the job
   /// cannot be saved.
-  static Future<JobId> enqueue({
-    required JobTask task,
-    List<JobId> after = const [],
-    DateTime? runAt,
-  }) => _write(
+  static Future<JobId> enqueue({required JobTask task, List<JobId> after = const [], DateTime? runAt}) => _write(
     action: 'be written',
-    write: (engine) =>
-        engine.enqueue(JobRequest.once(task: task, after: after, runAt: runAt)),
+    write: (engine) => engine.enqueue(JobRequest.once(task: task, after: after, runAt: runAt)),
   );
 
   /// Cancels the job [id], and answers whether it was queued or running.
@@ -236,8 +231,7 @@ abstract final class Jobs {
   ///
   /// Throws a `JobsException` of code `JobsErrorCode.jobNotFound` when no
   /// job has the id, and what [enqueue] throws without the queue.
-  static Future<bool> cancel(JobId id) =>
-      _write(action: 'be cancelled', write: (engine) => engine.cancel(id));
+  static Future<bool> cancel(JobId id) => _write(action: 'be cancelled', write: (engine) => engine.cancel(id));
 
   /// Runs the failed or cancelled job [id] again, as if it were just
   /// enqueued, for example from a "Try again" button.
@@ -249,8 +243,7 @@ abstract final class Jobs {
   /// job has the id, `notRetryable` when it is not failed or cancelled, or
   /// waits for a job that is, and `keyInUse` when another queued or running
   /// job holds its key.
-  static Future<void> retry(JobId id) =>
-      _write(action: 'be retried', write: (engine) => engine.retry(id));
+  static Future<void> retry(JobId id) => _write(action: 'be retried', write: (engine) => engine.retry(id));
 
   /// Starts no new job until [resume]. The running ones go on, and jobs can
   /// still be enqueued.
@@ -295,34 +288,28 @@ abstract final class Jobs {
   /// ```dart
   /// Jobs.byId(id).stream.listen(showUpload);
   /// ```
-  static JobsObservable<JobInfo?> byId(JobId id) =>
-      JobsObservable.internal(read: (store) => store.dao.find(id)?.info);
+  static JobsObservable<JobInfo?> byId(JobId id) => JobsObservable.internal(read: (store) => store.dao.find(id)?.info);
 
   /// The job queued or running that holds [key], or else the last one
   /// enqueued with it, `null` when none was.
-  static JobsObservable<JobInfo?> byKey(JobKey key) => JobsObservable.internal(
-    read: (store) =>
-        (store.dao.activeWithKey(key) ?? store.dao.latestWithKey(key))?.info,
-  );
+  static JobsObservable<JobInfo?> byKey(JobKey key) =>
+      JobsObservable.internal(read: (store) => (store.dao.activeWithKey(key) ?? store.dao.latestWithKey(key))?.info);
 
   /// The attempts of the job [id], the first one first, kept for
   /// `JobsOptions.keepFinishedFor`.
-  static JobsObservable<List<JobAttempt>> attempts(JobId id) =>
-      JobsObservable.internal(
-        read: (store) => [for (final row in store.dao.attemptsOf(id)) row.info],
-        same: sameList(),
-      );
+  static JobsObservable<List<JobAttempt>> attempts(JobId id) => JobsObservable.internal(
+    read: (store) => [for (final row in store.dao.attemptsOf(id)) row.info],
+    same: sameList(),
+  );
 
   /// Completes once no job runs and no job is ready to start.
   @visibleForTesting
-  static Future<void> get idle =>
-      CurrentEngine.value?.settle() ?? Future<void>.value();
+  static Future<void> get idle => CurrentEngine.value?.settle() ?? Future<void>.value();
 
   /// The requirements the queue watches now, those a queued job needs, in
   /// the order of `JobRequirement.values`.
   @visibleForTesting
-  static List<JobRequirement> get followedRequirements =>
-      CurrentEngine.require().followedRequirements;
+  static List<JobRequirement> get followedRequirements => CurrentEngine.require().followedRequirements;
 
   /// Whether the queue waits for a job due later.
   @visibleForTesting
@@ -353,11 +340,7 @@ abstract final class Jobs {
       await engine.dispose();
       engine.store.dao.close();
     } on Object catch (failure, stackTrace) {
-      JobLog.unavailable(
-        action: 'be released',
-        failure: failure,
-        stackTrace: stackTrace,
-      );
+      JobLog.unavailable(action: 'be released', failure: failure, stackTrace: stackTrace);
     } finally {
       if (generation == _generation) {
         _disposing = null;
@@ -391,19 +374,12 @@ abstract final class Jobs {
   }
 
   /// Runs [write] on the engine, waiting for [initialize] when it runs.
-  static Future<T> _write<T>({
-    required T Function(JobEngine engine) write,
-    required String action,
-  }) async {
+  static Future<T> _write<T>({required T Function(JobEngine engine) write, required String action}) async {
     final engine = CurrentEngine.value ?? await _waitForEngine();
     try {
       return write(engine);
     } on Object catch (failure, stackTrace) {
-      throw JobsException.of(
-        failure: failure,
-        stackTrace: stackTrace,
-        action: action,
-      );
+      throw JobsException.of(failure: failure, stackTrace: stackTrace, action: action);
     }
   }
 

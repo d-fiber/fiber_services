@@ -83,29 +83,23 @@ final class JobRequest {
   /// [after], as the getters of [task] say.
   ///
   /// A job or a requirement listed twice counts once.
-  JobRequest.once({
-    required this.task,
-    required List<JobId> after,
-    required this.runAt,
-  }) : priority = task.priority,
-       retry = task.retry,
-       requires = task.requires.toSet().toList(),
-       after = after.toSet().toList(),
-       unique = task.unique,
-       interval = null;
+  JobRequest.once({required this.task, required List<JobId> after, required this.runAt})
+    : priority = task.priority,
+      retry = task.retry,
+      requires = task.requires.toSet().toList(),
+      after = after.toSet().toList(),
+      unique = task.unique,
+      interval = null;
 
   /// A request to run [task] now and again [interval] after each run,
   /// kept under [key], as the getters of [task] say.
-  JobRequest.periodic({
-    required this.task,
-    required JobKey key,
-    required Duration this.interval,
-  }) : priority = task.priority,
-       retry = task.retry,
-       requires = task.requires.toSet().toList(),
-       after = const [],
-       unique = key,
-       runAt = null;
+  JobRequest.periodic({required this.task, required JobKey key, required Duration this.interval})
+    : priority = task.priority,
+      retry = task.retry,
+      requires = task.requires.toSet().toList(),
+      after = const [],
+      unique = key,
+      runAt = null;
 
   /// Throws a `JobsException` when this request cannot be kept as it is:
   /// of code `JobsErrorCode.invalidOptions` for a [retry] that cannot be

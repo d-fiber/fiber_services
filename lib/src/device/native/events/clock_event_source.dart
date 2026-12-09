@@ -35,8 +35,7 @@ import 'package:flutter/services.dart';
 /// The changes of the clock or the time zone, reported by the native code
 /// of Android and iOS.
 @internal
-final class ClockEventSource extends NativeEventSource
-    implements ClockEventsFlutterApi {
+final class ClockEventSource extends NativeEventSource implements ClockEventsFlutterApi {
   final ClockEventsHostApi _host;
 
   /// A source on the default messenger, or on [messenger] in the tests.
@@ -45,10 +44,8 @@ final class ClockEventSource extends NativeEventSource
       super(messenger);
 
   @override
-  void setUpReceiver(bool isListening) => ClockEventsFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) =>
+      ClockEventsFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   Future<void> listenOnHost(bool isListening) => _host.listen(isListening);

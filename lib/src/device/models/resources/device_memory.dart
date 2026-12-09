@@ -65,27 +65,17 @@ final class DeviceMemory with Parity {
   final MemoryPressure? pressure;
 
   /// A device with [totalBytes] of memory, [availableBytes] of it free.
-  const DeviceMemory({
-    required this.totalBytes,
-    this.availableBytes,
-    this.pressure,
-  });
+  const DeviceMemory({required this.totalBytes, this.availableBytes, this.pressure});
 
   /// A device with [totalBytes], [availableBytes] rounded down to
   /// [granularity] and kept between zero and the total, `null` when the
   /// platform does not report it.
-  factory DeviceMemory.rounded({
-    required int totalBytes,
-    required int? availableBytes,
-    MemoryPressure? pressure,
-  }) {
+  factory DeviceMemory.rounded({required int totalBytes, required int? availableBytes, MemoryPressure? pressure}) {
     final total = totalBytes < 0 ? 0 : totalBytes;
     final available = availableBytes?.clamp(0, total);
     return DeviceMemory(
       totalBytes: total,
-      availableBytes: available == null
-          ? null
-          : available - available % granularity,
+      availableBytes: available == null ? null : available - available % granularity,
       pressure: pressure,
     );
   }

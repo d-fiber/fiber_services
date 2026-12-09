@@ -58,29 +58,18 @@ final class JobLog {
 
   /// Writes that the queue could not [action], because of [failure] thrown
   /// at [stackTrace].
-  static void unavailable({
-    required String action,
-    required Object failure,
-    required StackTrace stackTrace,
-  }) => Log.error(
-    message: 'The jobs could not $action.',
-    error: failure,
-    stackTrace: stackTrace,
-    tag: tag,
-  );
+  static void unavailable({required String action, required Object failure, required StackTrace stackTrace}) =>
+      Log.error(message: 'The jobs could not $action.', error: failure, stackTrace: stackTrace, tag: tag);
 
   /// Writes that the job was enqueued.
   void enqueued() => Log.debug(message: '$_label queued.', tag: tag);
 
   /// Writes that its [attempt]th attempt started.
-  void started(int attempt) =>
-      Log.debug(message: '$_label: attempt $attempt started.', tag: tag);
+  void started(int attempt) => Log.debug(message: '$_label: attempt $attempt started.', tag: tag);
 
   /// Writes that its [attempt]th attempt ended the job, after [elapsed].
-  void done({required int attempt, required Duration elapsed}) => Log.info(
-    message: '$_label: attempt $attempt done in ${elapsed.inMilliseconds} ms.',
-    tag: tag,
-  );
+  void done({required int attempt, required Duration elapsed}) =>
+      Log.info(message: '$_label: attempt $attempt done in ${elapsed.inMilliseconds} ms.', tag: tag);
 
   /// Writes that its [attempt]th attempt failed with [error], what it
   /// [thrown] at [stackTrace] attached, and that the job runs again after
@@ -102,11 +91,7 @@ final class JobLog {
 
   /// Writes that the job failed for good with [error], what its last
   /// attempt [thrown] at [stackTrace] attached.
-  void failed({
-    required JobError error,
-    Object? thrown,
-    StackTrace? stackTrace,
-  }) => Log.error(
+  void failed({required JobError error, Object? thrown, StackTrace? stackTrace}) => Log.error(
     message: '$_label failed for good: ${error.kind.name}.',
     error: thrown,
     stackTrace: stackTrace,

@@ -39,11 +39,7 @@ void main() {
     const error = FormatException('the native code disagrees');
 
     // Act
-    reportDaemonError(
-      error: error,
-      stack: StackTrace.empty,
-      context: 'while reading the battery',
-    );
+    reportDaemonError(error: error, stack: StackTrace.empty, context: 'while reading the battery');
 
     // Assert
     expect(errors.single.exception, same(error));

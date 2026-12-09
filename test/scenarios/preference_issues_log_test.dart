@@ -36,33 +36,30 @@ import 'support/startup/startup_services.g.dart';
 void main() {
   tearDown(FiberServices.dispose);
 
-  test(
-    'an encrypted preference whose key was lost is written to the logs',
-    () async {
-      // Arrange
-      final storage = MemoryPreferencesStorage({
-        'token': 'encrypted:v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        'theme': '"dark"',
-      });
+  test('an encrypted preference whose key was lost is written to the logs', () async {
+    // Arrange
+    final storage = MemoryPreferencesStorage({
+      'token': 'encrypted:v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      'theme': '"dark"',
+    });
 
-      // Act
-      await FiberServices.initialize(
-        log: const LogOptions(printToConsole: false),
-        database: sqlite3.openInMemory(),
-        keys: MemoryKeyStore(),
-        logDevice: const LogDeviceSource.none(),
-        analytikaDevice: const AnalytikaDeviceSource.none(),
-        preferences: storage,
-      );
+    // Act
+    await FiberServices.initialize(
+      log: const LogOptions(printToConsole: false),
+      database: sqlite3.openInMemory(),
+      keys: MemoryKeyStore(),
+      logDevice: const LogDeviceSource.none(),
+      analytikaDevice: const AnalytikaDeviceSource.none(),
+      preferences: storage,
+    );
 
-      // Assert
-      final entry = Log.logs.latest(1).value.single;
-      expect(entry.severity, LogSeverity.warning);
-      expect(entry.message, contains('token'));
-      expect(entry.data, {'issue': 'PreferenceValueKeyLost'});
-      expect(storage.values.keys, unorderedEquals(['token', 'theme']));
-    },
-  );
+    // Assert
+    final entry = Log.logs.latest(1).value.single;
+    expect(entry.severity, LogSeverity.warning);
+    expect(entry.message, contains('token'));
+    expect(entry.data, {'issue': 'PreferenceValueKeyLost'});
+    expect(storage.values.keys, unorderedEquals(['token', 'theme']));
+  });
 
   test('a launch without encrypted preferences writes no warning', () async {
     // Arrange
@@ -79,10 +76,7 @@ void main() {
     );
 
     // Assert
-    final warnings = Log.logs
-        .latest(50)
-        .value
-        .where((entry) => entry.severity == LogSeverity.warning);
+    final warnings = Log.logs.latest(50).value.where((entry) => entry.severity == LogSeverity.warning);
     expect(warnings, isEmpty);
   });
 }

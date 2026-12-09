@@ -31,9 +31,7 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:flutter/material.dart';
 
 abstract final class AppPreferences {
-  static final PreferenceStringOrNull name = PreferenceStringOrNull(
-    key: 'name',
-  );
+  static final PreferenceStringOrNull name = PreferenceStringOrNull(key: 'name');
 
   static final PreferenceBoolean excited = PreferenceBoolean(key: 'excited');
 
@@ -43,8 +41,5 @@ abstract final class AppPreferences {
     values: ThemeMode.values,
   );
 
-  static final PreferenceInt launchCount = PreferenceInt(
-    key: 'launch_count',
-    min: 0,
-  );
+  static final PreferenceInt launchCount = PreferenceInt(key: 'launch_count', min: 0);
 }

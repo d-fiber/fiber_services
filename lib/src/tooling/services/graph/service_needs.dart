@@ -52,8 +52,7 @@ final class ServiceNeeds {
     final created = <ServiceSpec>{};
     final seen = <ServiceSpec>{};
     void visit(ServiceSpec current) {
-      for (final dependency
-          in dependencies[current] ?? const <ResolvedDependency>[]) {
+      for (final dependency in dependencies[current] ?? const <ResolvedDependency>[]) {
         final needed = dependency.service;
         if (!seen.add(needed)) continue;
         if (needed.isLazy) {

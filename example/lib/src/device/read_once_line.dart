@@ -36,12 +36,7 @@ final class ReadOnceLine<T extends Object> extends StatelessWidget {
 
   final String Function(T value) describe;
 
-  const ReadOnceLine({
-    required this.future,
-    required this.label,
-    required this.describe,
-    super.key,
-  });
+  const ReadOnceLine({required this.future, required this.label, required this.describe, super.key});
 
   @override
   Widget build(BuildContext context) => FutureBuilder<T?>(

@@ -47,8 +47,7 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 ///   encrypted: true,
 /// );
 /// ```
-final class PreferenceObjectOrNull<T extends Object>
-    extends PreferenceNullable<T> {
+final class PreferenceObjectOrNull<T extends Object> extends PreferenceNullable<T> {
   /// The value kept under [key], `null` while nothing is, turned into JSON
   /// by [toJson] and read back by [fromJson], which throws when the JSON
   /// holds no [T], and kept encrypted when [encrypted] is `true`.

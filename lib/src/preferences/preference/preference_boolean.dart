@@ -46,14 +46,6 @@ final class PreferenceBoolean extends Preference<bool> {
 
   /// The `bool` kept under [key], [defaultValue] while nothing is, and
   /// kept encrypted when [encrypted] is `true`.
-  PreferenceBoolean({
-    required String key,
-    bool defaultValue = false,
-    bool encrypted = false,
-  }) : super(
-         key: key,
-         defaultValue: defaultValue,
-         codec: _codec,
-         encrypted: encrypted,
-       );
+  PreferenceBoolean({required String key, bool defaultValue = false, bool encrypted = false})
+    : super(key: key, defaultValue: defaultValue, codec: _codec, encrypted: encrypted);
 }

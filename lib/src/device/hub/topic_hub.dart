@@ -57,10 +57,7 @@ final class TopicHub {
 
   /// The listeners of each topic, by the index of the topic. A list is
   /// replaced, never changed, so a change walks it safely.
-  final List<List<TopicListener>> _listeners = List.filled(
-    DaemonTopic.values.length,
-    const [],
-  );
+  final List<List<TopicListener>> _listeners = List.filled(DaemonTopic.values.length, const []);
   DeviceState? _state;
   DeviceState? _override;
 
@@ -104,8 +101,7 @@ final class TopicHub {
   bool get isOverridden => _override != null;
 
   /// Whether the changes of [topic] reach the listeners now.
-  bool reports(DaemonTopic topic) =>
-      _override != null || _watchedMask & topic.bit != 0;
+  bool reports(DaemonTopic topic) => _override != null || _watchedMask & topic.bit != 0;
 
   /// Adds one user of [topic]; the first one starts watching it.
   void retain(DaemonTopic topic) {
@@ -138,18 +134,13 @@ final class TopicHub {
     try {
       return await _source.read(topics).timeout(callTimeout);
     } on Object catch (error, stack) {
-      reportDaemonError(
-        error: error,
-        stack: stack,
-        context: 'while reading the device',
-      );
+      reportDaemonError(error: error, stack: stack, context: 'while reading the device');
       return null;
     }
   }
 
   /// Calls [listener] after each change of a topic of its mask.
-  void addListener(TopicListener listener) =>
-      _fileListener(listener: listener, mask: listener.mask);
+  void addListener(TopicListener listener) => _fileListener(listener: listener, mask: listener.mask);
 
   /// Stops calling [listener].
   void removeListener(TopicListener listener) {
@@ -198,16 +189,12 @@ final class TopicHub {
     _watchedMask = 0;
     _watched = const {};
     unawaited(
-      _source
-          .listen(topics: const {}, onChange: (_) {})
-          .timeout(callTimeout)
-          .catchError((Object error, StackTrace stack) {
-            reportDaemonError(
-              error: error,
-              stack: stack,
-              context: 'while stopping the device',
-            );
-          }),
+      _source.listen(topics: const {}, onChange: (_) {}).timeout(callTimeout).catchError((
+        Object error,
+        StackTrace stack,
+      ) {
+        reportDaemonError(error: error, stack: stack, context: 'while stopping the device');
+      }),
     );
   }
 
@@ -279,17 +266,11 @@ final class TopicHub {
     _setWatched(wanted);
     _knownMask &= wanted;
     try {
-      await _source
-          .listen(topics: _watched, onChange: _onSourceChange)
-          .timeout(callTimeout);
+      await _source.listen(topics: _watched, onChange: _onSourceChange).timeout(callTimeout);
     } on Object catch (error, stack) {
       _setWatched(previous);
       _needsFullRead = needsFullRead;
-      reportDaemonError(
-        error: error,
-        stack: stack,
-        context: 'while changing the topics the device watches',
-      );
+      reportDaemonError(error: error, stack: stack, context: 'while changing the topics the device watches');
       return;
     }
     if (_override != null || _isDisposed) return;
@@ -317,11 +298,7 @@ final class TopicHub {
     try {
       fresh = await _source.read(topicsOf(added)).timeout(callTimeout);
     } on Object catch (error, stack) {
-      reportDaemonError(
-        error: error,
-        stack: stack,
-        context: 'while reading the topics the device starts watching',
-      );
+      reportDaemonError(error: error, stack: stack, context: 'while reading the topics the device starts watching');
       return;
     }
     final stillAdded = added & _watchedMask;
@@ -363,11 +340,7 @@ final class TopicHub {
         try {
           listener.onChanged(next, changed);
         } on Object catch (error, stack) {
-          reportDaemonError(
-            error: error,
-            stack: stack,
-            context: 'while telling a listener about the device',
-          );
+          reportDaemonError(error: error, stack: stack, context: 'while telling a listener about the device');
         }
       }
     }

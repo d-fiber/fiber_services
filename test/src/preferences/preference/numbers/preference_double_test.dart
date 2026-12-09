@@ -38,12 +38,7 @@ void main() {
     test('update keeps the value in its bounds', () async {
       // Arrange
       await loadPreferences();
-      final scale = PreferenceDouble(
-        key: 'text_scale',
-        defaultValue: 1,
-        min: 0.8,
-        max: 2,
-      );
+      final scale = PreferenceDouble(key: 'text_scale', defaultValue: 1, min: 0.8, max: 2);
 
       // Act
       await scale.update((value) => value + 0.5);

@@ -95,14 +95,11 @@ final class JobsDao {
   /// The job queued or running that holds [key], `null` when none does.
   ///
   /// The column `active_key` is unique, so there is one such job at most.
-  JobRow? activeWithKey(JobKey key) =>
-      _tables.jobs.where((o) => o.activeKey.eq(key)).first();
+  JobRow? activeWithKey(JobKey key) => _tables.jobs.where((o) => o.activeKey.eq(key)).first();
 
   /// The job inserted last with [key], ended or not, `null` when none was.
-  JobRow? latestWithKey(JobKey key) => _tables.jobs
-      .where((o) => o.key.eq(key))
-      .order(column: (o) => o.id, descending: true)
-      .first();
+  JobRow? latestWithKey(JobKey key) =>
+      _tables.jobs.where((o) => o.key.eq(key)).order(column: (o) => o.id, descending: true).first();
 
   /// The jobs in [state]: the queued ones in the order [ready] picks them,
   /// the running ones in the order they were inserted, the ended ones the
@@ -111,30 +108,20 @@ final class JobsDao {
     final jobs = _tables.jobs.where((o) => o.state.eq(state));
     return switch (state) {
       JobState.queued =>
-        jobs
-            .order(column: (o) => o.priority)
-            .order(column: (o) => o.nextRunAt)
-            .order(column: (o) => o.id)
-            .get(),
+        jobs.order(column: (o) => o.priority).order(column: (o) => o.nextRunAt).order(column: (o) => o.id).get(),
       JobState.running => jobs.order(column: (o) => o.id).get(),
       JobState.done || JobState.failed || JobState.cancelled =>
-        jobs
-            .order(column: (o) => o.finishedAt, descending: true)
-            .order(column: (o) => o.id, descending: true)
-            .get(),
+        jobs.order(column: (o) => o.finishedAt, descending: true).order(column: (o) => o.id, descending: true).get(),
     };
   }
 
   /// How many jobs are in [state], counted on the index without reading
   /// the rows.
-  int countInState(JobState state) =>
-      _tables.jobs.where((o) => o.state.eq(state)).count();
+  int countInState(JobState state) => _tables.jobs.where((o) => o.state.eq(state)).count();
 
   /// The attempts of the job [id], the first one first.
-  List<AttemptRow> attemptsOf(JobId id) => _tables.attempts
-      .where((o) => o.job.eq(id))
-      .order(column: (o) => o.number)
-      .get();
+  List<AttemptRow> attemptsOf(JobId id) =>
+      _tables.attempts.where((o) => o.job.eq(id)).order(column: (o) => o.number).get();
 
   /// Up to [limit] queued jobs due at [now], none of whose requirements is
   /// in [unmetMask], whose dependencies are all done: the most urgent
@@ -144,11 +131,8 @@ final class JobsDao {
   /// device does not offer now. The query walks the index of the pick and
   /// stops at [limit] without sorting, so it costs the same with ten
   /// thousand jobs ready as with ten.
-  List<JobId> ready({
-    required DateTime now,
-    required int unmetMask,
-    required int limit,
-  }) => _tables.jobsQueries.ready(now: now, unmet: unmetMask, count: limit);
+  List<JobId> ready({required DateTime now, required int unmetMask, required int limit}) =>
+      _tables.jobsQueries.ready(now: now, unmet: unmetMask, count: limit);
 
   /// The first time after [now] a queued job is due, `null` when none is,
   /// so that the caller sets one timer instead of polling.
@@ -156,8 +140,7 @@ final class JobsDao {
 
   /// Whether a queued job requires [requirement], so that the caller stops
   /// following a requirement no job needs anymore.
-  bool anyQueuedRequiring(JobRequirement requirement) =>
-      _tables.jobsQueries.queuedRequiring(requirement.bit) != null;
+  bool anyQueuedRequiring(JobRequirement requirement) => _tables.jobsQueries.queuedRequiring(requirement.bit) != null;
 
   /// Whether the job [from] waits for [target], directly or through other
   /// jobs, or is it.
@@ -169,19 +152,15 @@ final class JobsDao {
       _tables.jobsQueries.reaches(start: from, target: target) != null;
 
   /// The jobs [id] waits for directly that failed or were cancelled.
-  List<JobId> stoppedDependencies(JobId id) =>
-      _tables.jobsQueries.stoppedDependencies(id);
+  List<JobId> stoppedDependencies(JobId id) => _tables.jobsQueries.stoppedDependencies(id);
 
   /// The periodic jobs queued or running: those with an interval that
   /// still hold their key.
-  List<JobRow> activePeriodic() => _tables.jobs
-      .where((o) => o.activeKey.isNotNull()..interval.isNotNull())
-      .get();
+  List<JobRow> activePeriodic() => _tables.jobs.where((o) => o.activeKey.isNotNull()..interval.isNotNull()).get();
 
   /// The jobs still marked running, which at start are the ones the last
   /// launch left behind when it was killed.
-  List<JobRow> running() =>
-      _tables.jobs.where((o) => o.state.eq(JobState.running)).get();
+  List<JobRow> running() => _tables.jobs.where((o) => o.state.eq(JobState.running)).get();
 
   /// Inserts [draft], waiting for the jobs of [after], and answers its id.
   ///
@@ -189,12 +168,11 @@ final class JobsDao {
   /// [after] listed twice is kept once. Throws a
   /// `DatabaseWriteRejectedError` when another job queued or running holds
   /// the `activeKey` of [draft].
-  JobId insert({required JobRowDraft draft, required List<JobId> after}) =>
-      _tables.transaction(() {
-        final id = _tables.jobs.insert(draft).orThrow().id;
-        _insertDependencies(job: id, after: after);
-        return id;
-      });
+  JobId insert({required JobRowDraft draft, required List<JobId> after}) => _tables.transaction(() {
+    final id = _tables.jobs.insert(draft).orThrow().id;
+    _insertDependencies(job: id, after: after);
+    return id;
+  });
 
   /// Makes [job] wait for the jobs of [after] too. A dependency it already
   /// had is kept once.
@@ -203,9 +181,7 @@ final class JobsDao {
 
   void _insertDependencies({required JobId job, required List<JobId> after}) {
     for (final dependency in after) {
-      _tables.dependencies.upsert(
-        DependencyRow(job: job, dependsOn: dependency),
-      );
+      _tables.dependencies.upsert(DependencyRow(job: job, dependsOn: dependency));
     }
   }
 
@@ -223,14 +199,7 @@ final class JobsDao {
           ..updatedAt(now),
       );
       return _tables.attempts
-          .insert(
-            AttemptRowDraft(
-              job: row.id,
-              number: number,
-              startedAt: now,
-              result: JobAttemptResult.running,
-            ),
-          )
+          .insert(AttemptRowDraft(job: row.id, number: number, startedAt: now, result: JobAttemptResult.running))
           .orThrow()
           .id;
     });
@@ -238,12 +207,7 @@ final class JobsDao {
 
   /// Ends the attempt [id] at [now] with [result], and the type and the
   /// message of [error] when there is one.
-  void endAttempt({
-    required AttemptId id,
-    required JobAttemptResult result,
-    required DateTime now,
-    JobError? error,
-  }) {
+  void endAttempt({required AttemptId id, required JobAttemptResult result, required DateTime now, JobError? error}) {
     _tables.attempts.updateByKey(
       key: id,
       values: (o) => o
@@ -268,12 +232,7 @@ final class JobsDao {
 
   /// Puts the job [id] back in the queue as if its attempt [attempt] never
   /// started: [attempts] attempts, and no row for the attempt.
-  void putBack({
-    required JobId id,
-    required AttemptId attempt,
-    required int attempts,
-    required DateTime now,
-  }) {
+  void putBack({required JobId id, required AttemptId attempt, required int attempts, required DateTime now}) {
     _tables.transaction(() {
       _tables.attempts.deleteEach([attempt]);
       _tables.jobs.updateByKey(
@@ -289,13 +248,7 @@ final class JobsDao {
 
   /// Queues the job [id] again, due [at], with [error] as its last error,
   /// and [attempts] as its count of attempts when given.
-  void requeue({
-    required JobId id,
-    required DateTime at,
-    required DateTime now,
-    JobError? error,
-    int? attempts,
-  }) {
+  void requeue({required JobId id, required DateTime at, required DateTime now, JobError? error, int? attempts}) {
     _tables.jobs.updateByKey(
       key: id,
       values: (o) {
@@ -315,12 +268,7 @@ final class JobsDao {
 
   /// Ends the job [id] in [state] at [now], with [error] as its last error,
   /// and frees its key for the next job.
-  void finish({
-    required JobId id,
-    required JobState state,
-    required DateTime now,
-    JobError? error,
-  }) {
+  void finish({required JobId id, required JobState state, required DateTime now, JobError? error}) {
     _tables.jobs.updateByKey(
       key: id,
       values: (o) => o
@@ -338,11 +286,7 @@ final class JobsDao {
   ///
   /// A job of the chain that is running or already ended stays as it is.
   /// Answers an empty list, and writes nothing, when no queued job waits.
-  List<JobId> cancelWaiting({
-    required JobId id,
-    required DateTime now,
-    required JobError error,
-  }) {
+  List<JobId> cancelWaiting({required JobId id, required DateTime now, required JobError error}) {
     final waiting = _tables.jobsQueries.waitingFor(id);
     if (waiting.isEmpty) return const [];
     final cancelled = _tables.jobs
@@ -419,13 +363,7 @@ final class JobsDao {
   /// deletes its attempts and its dependencies with it.
   int purge(DateTime before) => _tables.transaction(() {
     final jobs = _tables.jobs
-        .where(
-          (o) => o.state.isIn(const [
-            JobState.done,
-            JobState.failed,
-            JobState.cancelled,
-          ])..finishedAt.lt(before),
-        )
+        .where((o) => o.state.isIn(const [JobState.done, JobState.failed, JobState.cancelled])..finishedAt.lt(before))
         .delete()
         .orThrow();
     _tables.attempts.where((o) => o.startedAt.lt(before)).delete();

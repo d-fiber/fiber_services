@@ -44,8 +44,7 @@ final class NativeIdentity {
   Future<DeviceIdentity?>? _identity;
 
   /// The identity on [messenger], the default one when `null`.
-  NativeIdentity([BinaryMessenger? messenger])
-    : _host = IdentityHostApi(binaryMessenger: messenger);
+  NativeIdentity([BinaryMessenger? messenger]) : _host = IdentityHostApi(binaryMessenger: messenger);
 
   /// The app and the hardware, read at the first call and kept. `null`
   /// when the platform cannot report them.
@@ -54,10 +53,7 @@ final class NativeIdentity {
   Future<DeviceIdentity?> _readOnce() async {
     final message = await guardPlatformCall(_host.read);
     if (message == null) return null;
-    return DeviceIdentity(
-      app: message.app.asModel,
-      hardware: message.hardware.asModel,
-    );
+    return DeviceIdentity(app: message.app.asModel, hardware: message.hardware.asModel);
   }
 }
 

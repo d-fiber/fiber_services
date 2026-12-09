@@ -66,13 +66,7 @@ final class RunningJob {
 
   /// The attempt [attempt] of [row], counted [number], which runs [order]
   /// on [host].
-  RunningJob({
-    required this.row,
-    required this.attempt,
-    required this.number,
-    required this.order,
-    required this.host,
-  });
+  RunningJob({required this.row, required this.attempt, required this.number, required this.order, required this.host});
 
   /// Completes once the task returned or threw, and the queue read what
   /// it means.

@@ -32,10 +32,7 @@ import 'package:flutter/foundation.dart';
 /// Where the events of a `DaemonEvent` come from: reports each event to
 /// `onEvent` while `isListening` is true.
 @internal
-typedef EventSource = Future<void> Function(
-  bool isListening,
-  VoidCallback onEvent,
-);
+typedef EventSource = Future<void> Function(bool isListening, VoidCallback onEvent);
 
 /// The events of a platform that does not have them: never any.
 @internal

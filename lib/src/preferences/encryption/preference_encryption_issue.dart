@@ -108,10 +108,7 @@ final class PreferenceValueKeyUnavailable extends PreferenceEncryptionIssue {
 
   /// The issue of the values of [keys], left unread because the key store
   /// threw [cause].
-  const PreferenceValueKeyUnavailable({
-    required this.keys,
-    required this.cause,
-  });
+  const PreferenceValueKeyUnavailable({required this.keys, required this.cause});
 
   @override
   String get name => 'PreferenceValueKeyUnavailable';

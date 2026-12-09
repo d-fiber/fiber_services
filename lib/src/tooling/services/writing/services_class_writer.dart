@@ -48,11 +48,7 @@ final class ServicesClassWriter {
 
   /// The writer of `Services` for the services of a graph, held in their
   /// slots and read through the getters of the root folder.
-  const ServicesClassWriter({
-    required this._graph,
-    required this._slots,
-    required this._facades,
-  });
+  const ServicesClassWriter({required this._graph, required this._slots, required this._facades});
 
   /// The source of the class `Services`.
   String get source =>
@@ -90,8 +86,7 @@ ${_facades.getters(_slots)}}
 
   /// One field per service, holding its slot, in the order they are
   /// created.
-  String get _slotFields =>
-      [for (final service in _graph.creationOrder) _slotField(service)].join();
+  String get _slotFields => [for (final service in _graph.creationOrder) _slotField(service)].join();
 
   /// The field that holds the slot of [service].
   String _slotField(ServiceSpec service) =>

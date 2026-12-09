@@ -53,16 +53,11 @@ final class JobReader {
 
   /// Finds `@Job`, by name so that the builder does not load the package
   /// it reads.
-  static const TypeChecker _job = TypeChecker.typeNamedLiterally(
-    'Job',
-    inPackage: 'fiber_services',
-  );
+  static const TypeChecker _job = TypeChecker.typeNamedLiterally('Job', inPackage: 'fiber_services');
 
   /// `Job(` or `Job.background(`, also behind an import prefix, or a
   /// `part` directive, whose file may hold a job.
-  static final RegExp _mayDeclare = RegExp(
-    r'''\bJob\s*(\.\s*background\s*)?\(|\bpart\s+['"]''',
-  );
+  static final RegExp _mayDeclare = RegExp(r'''\bJob\s*(\.\s*background\s*)?\(|\bpart\s+['"]''');
 
   /// A valid name of a job.
   static final RegExp _validName = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
@@ -85,15 +80,10 @@ final class JobReader {
         await _specOf(element: element, annotation: ConstantReader(annotation)),
   ];
 
-  Future<JobSpec> _specOf({
-    required ClassElement element,
-    required ConstantReader annotation,
-  }) async {
+  Future<JobSpec> _specOf({required ClassElement element, required ConstantReader annotation}) async {
     final className = element.name ?? '';
-    Never refuse(String reason) => throw InvalidGenerationSourceError(
-      '@Job class $className $reason.',
-      element: element,
-    );
+    Never refuse(String reason) =>
+        throw InvalidGenerationSourceError('@Job class $className $reason.', element: element);
     checkTaskClass(element: element, refuse: refuse);
     final name = _nameOf(annotation: annotation, refuse: refuse);
     final constructor = element.unnamedConstructor;
@@ -114,18 +104,10 @@ final class JobReader {
     }
     final types = <TypeReference>{};
     final fields = FieldReader(element: element, types: types, refuse: refuse);
-    final params = [
-      for (final parameter in constructor.formalParameters)
-        fields.read(parameter),
-    ];
-    final runner =
-        JobRunner.values[annotation.read('runner').read('index').intValue];
+    final params = [for (final parameter in constructor.formalParameters) fields.read(parameter)];
+    final runner = JobRunner.values[annotation.read('runner').read('index').intValue];
     if (runner == JobRunner.background) {
-      await checkBackgroundTask(
-        element: element,
-        declarationOf: declarationOf,
-        refuse: refuse,
-      );
+      await checkBackgroundTask(element: element, declarationOf: declarationOf, refuse: refuse);
     }
     return JobSpec(
       className: className,
@@ -140,16 +122,11 @@ final class JobReader {
 
   /// The interval [annotation] gives a periodic job, `null` for a job
   /// that runs once, refused with [refuse] unless it is positive.
-  static Duration? _everyOf({
-    required ConstantReader annotation,
-    required Refusal refuse,
-  }) {
+  static Duration? _everyOf({required ConstantReader annotation, required Refusal refuse}) {
     final every = annotation.read('every');
     if (every.isNull) return null;
     final value = every.objectValue;
-    final micros =
-        (value.getField('inMicroseconds') ?? value.getField('_duration'))
-            ?.toIntValue();
+    final micros = (value.getField('inMicroseconds') ?? value.getField('_duration'))?.toIntValue();
     if (micros == null) {
       refuse(
         'runs every $value, which the builder cannot read: '
@@ -168,10 +145,7 @@ final class JobReader {
 
   /// The name [annotation] gives the job, refused with [refuse] unless it
   /// is lowercase letters, digits and underscores, starting with a letter.
-  static String _nameOf({
-    required ConstantReader annotation,
-    required Refusal refuse,
-  }) {
+  static String _nameOf({required ConstantReader annotation, required Refusal refuse}) {
     final name = annotation.read('name').stringValue;
     if (!_validName.hasMatch(name)) {
       refuse(

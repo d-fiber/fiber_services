@@ -48,10 +48,7 @@ final class FieldReader {
       'by a @Convert of database';
 
   /// Finds `@Convert` of `database`.
-  static const TypeChecker _convert = TypeChecker.typeNamedLiterally(
-    'Convert',
-    inPackage: 'fiber_database',
-  );
+  static const TypeChecker _convert = TypeChecker.typeNamedLiterally('Convert', inPackage: 'fiber_database');
 
   /// The class whose fields are read.
   final ClassElement element;
@@ -64,11 +61,7 @@ final class FieldReader {
 
   /// A reader of the fields of [element], adding the types they name to
   /// [types] and refusing with [refuse].
-  const FieldReader({
-    required this.element,
-    required this.types,
-    required this.refuse,
-  });
+  const FieldReader({required this.element, required this.types, required this.refuse});
 
   /// The spec of [parameter] and of the field it sets.
   ParamSpec read(FormalParameterElement parameter) {
@@ -99,10 +92,7 @@ final class FieldReader {
     final declaration = element.getField(field);
     if (declaration != null) {
       if (_convert.firstAnnotationOf(declaration) case final converter?) {
-        return ConverterReader(
-          types: types,
-          refuse: refuse,
-        ).read(annotation: converter, type: type, field: field);
+        return ConverterReader(types: types, refuse: refuse).read(annotation: converter, type: type, field: field);
       }
     }
     Never refuseType() => refuse(
@@ -111,10 +101,7 @@ final class FieldReader {
       'object as a String you encode, or add @Convert with a ColumnConverter',
     );
     if (type.element case final ExtensionTypeElement extensionType) {
-      return _extensionCodecOf(
-        extensionType: extensionType,
-        refuseType: refuseType,
-      );
+      return _extensionCodecOf(extensionType: extensionType, refuseType: refuseType);
     }
     return _wrappableCodecOf(type: type, refuseType: refuseType);
   }
@@ -132,9 +119,7 @@ final class FieldReader {
       refuseType();
     }
     final inner = _wrappableCodecOf(type: wrapped, refuseType: refuseType);
-    types.add(
-      TypeReference(name: typeName, libraryUri: '${extensionType.library.uri}'),
-    );
+    types.add(TypeReference(name: typeName, libraryUri: '${extensionType.library.uri}'));
     final constructor = extensionType.primaryConstructor;
     return ExtensionCodec(
       typeName: typeName,
@@ -144,18 +129,13 @@ final class FieldReader {
     );
   }
 
-  WrappableCodec _wrappableCodecOf({
-    required DartType type,
-    required Never Function() refuseType,
-  }) {
+  WrappableCodec _wrappableCodecOf({required DartType type, required Never Function() refuseType}) {
     if (type case InterfaceType(element: final EnumElement enumeration)) {
       final enumName = enumeration.name ?? '';
       if (enumName.startsWith('_')) {
         refuseType();
       }
-      types.add(
-        TypeReference(name: enumName, libraryUri: '${enumeration.library.uri}'),
-      );
+      types.add(TypeReference(name: enumName, libraryUri: '${enumeration.library.uri}'));
       return EnumCodec(enumName);
     }
     return ValueCodec(ValueKind.of(type) ?? refuseType());

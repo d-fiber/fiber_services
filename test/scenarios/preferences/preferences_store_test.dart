@@ -50,15 +50,11 @@ void main() {
   group('writes started together', () {
     test('a hundred updates started together count a hundred', () async {
       // Arrange
-      await loadPreferences(
-        DelayedPreferencesStorage(delay: const Duration(milliseconds: 1)),
-      );
+      await loadPreferences(DelayedPreferencesStorage(delay: const Duration(milliseconds: 1)));
       final count = PreferenceInt(key: 'count');
 
       // Act
-      await Future.wait([
-        for (var i = 0; i < 100; i++) count.update((value) => value + 1),
-      ]);
+      await Future.wait([for (var i = 0; i < 100; i++) count.update((value) => value + 1)]);
 
       // Assert
       expect(count.value, 100);
@@ -66,9 +62,7 @@ void main() {
 
     test('the last value asked for is the one kept', () async {
       // Arrange
-      final storage = DelayedPreferencesStorage(
-        delay: const Duration(milliseconds: 5),
-      );
+      final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 5));
       await loadPreferences(storage);
       final flag = PreferenceBoolean(key: 'flag');
 
@@ -80,31 +74,21 @@ void main() {
       expect(storage.values['flag'], 'false');
     });
 
-    test(
-      'two updates that flip a flag together come back to the start',
-      () async {
-        // Arrange
-        await loadPreferences(
-          DelayedPreferencesStorage(delay: const Duration(milliseconds: 2)),
-        );
-        final flag = PreferenceBoolean(key: 'flag');
+    test('two updates that flip a flag together come back to the start', () async {
+      // Arrange
+      await loadPreferences(DelayedPreferencesStorage(delay: const Duration(milliseconds: 2)));
+      final flag = PreferenceBoolean(key: 'flag');
 
-        // Act
-        await Future.wait([
-          flag.update((value) => !value),
-          flag.update((value) => !value),
-        ]);
+      // Act
+      await Future.wait([flag.update((value) => !value), flag.update((value) => !value)]);
 
-        // Assert
-        expect(flag.value, isFalse);
-      },
-    );
+      // Assert
+      expect(flag.value, isFalse);
+    });
 
     test('fifty items added together are all kept', () async {
       // Arrange
-      await loadPreferences(
-        DelayedPreferencesStorage(delay: const Duration(milliseconds: 1)),
-      );
+      await loadPreferences(DelayedPreferencesStorage(delay: const Duration(milliseconds: 1)));
       final pinned = PreferenceStringList(key: 'pinned');
 
       // Act
@@ -116,35 +100,24 @@ void main() {
       expect(pinned.value, [for (var i = 0; i < 50; i++) 'job-$i']);
     });
 
-    test(
-      'two updates that step through an enum together see each other',
-      () async {
-        // Arrange
-        await loadPreferences(
-          DelayedPreferencesStorage(delay: const Duration(milliseconds: 1)),
-        );
-        final theme = PreferenceEnumeration(
-          key: 'theme',
-          defaultValue: _Theme.system,
-          values: _Theme.values,
-        );
+    test('two updates that step through an enum together see each other', () async {
+      // Arrange
+      await loadPreferences(DelayedPreferencesStorage(delay: const Duration(milliseconds: 1)));
+      final theme = PreferenceEnumeration(key: 'theme', defaultValue: _Theme.system, values: _Theme.values);
 
-        // Act
-        await Future.wait([
-          theme.update((value) => _Theme.values[value.index + 1]),
-          theme.update((value) => _Theme.values[value.index + 1]),
-        ]);
+      // Act
+      await Future.wait([
+        theme.update((value) => _Theme.values[value.index + 1]),
+        theme.update((value) => _Theme.values[value.index + 1]),
+      ]);
 
-        // Assert
-        expect(theme.value, _Theme.values[2]);
-      },
-    );
+      // Assert
+      expect(theme.value, _Theme.values[2]);
+    });
 
     test('a reset asked for after a set is kept after it', () async {
       // Arrange
-      final storage = DelayedPreferencesStorage(
-        delay: const Duration(milliseconds: 2),
-      );
+      final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 2));
       await loadPreferences(storage);
       final name = PreferenceString(key: 'name');
 
@@ -158,9 +131,7 @@ void main() {
 
     test('a clear asked for after a set is kept after it', () async {
       // Arrange
-      final storage = DelayedPreferencesStorage(
-        delay: const Duration(milliseconds: 2),
-      );
+      final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 2));
       await loadPreferences(storage);
       final name = PreferenceString(key: 'name');
       await name.set('Grace');
@@ -173,55 +144,41 @@ void main() {
       expect(storage.values, isEmpty);
     });
 
-    test(
-      'each value of writes started together is emitted once, in order',
-      () async {
-        // Arrange
-        final values = <int>[];
-        await loadPreferences(
-          DelayedPreferencesStorage(delay: const Duration(milliseconds: 1)),
-        );
-        final count = PreferenceInt(key: 'count');
-        final subscription = count.stream.listen(values.add);
+    test('each value of writes started together is emitted once, in order', () async {
+      // Arrange
+      final values = <int>[];
+      await loadPreferences(DelayedPreferencesStorage(delay: const Duration(milliseconds: 1)));
+      final count = PreferenceInt(key: 'count');
+      final subscription = count.stream.listen(values.add);
 
-        // Act
-        await Future.wait([
-          count.set(1),
-          count.set(1),
-          count.set(2),
-          count.set(2),
-          count.set(3),
-        ]);
+      // Act
+      await Future.wait([count.set(1), count.set(1), count.set(2), count.set(2), count.set(3)]);
 
-        // Assert
-        await Future<void>.delayed(Duration.zero);
-        await subscription.cancel();
-        expect(values, [0, 1, 2, 3]);
-      },
-    );
+      // Assert
+      await Future<void>.delayed(Duration.zero);
+      await subscription.cancel();
+      expect(values, [0, 1, 2, 3]);
+    });
   });
 
   group('a storage that fails', () {
-    test(
-      'a write it refuses gives false, keeps the value and emits nothing',
-      () async {
-        // Arrange
-        final values = <String>[];
-        final storage = DelayedPreferencesStorage()..failWrites = true;
-        await loadPreferences(storage);
-        final name = PreferenceString(key: 'name');
-        final subscription = name.stream.listen(values.add);
+    test('a write it refuses gives false, keeps the value and emits nothing', () async {
+      // Arrange
+      final values = <String>[];
+      final storage = DelayedPreferencesStorage()..failWrites = true;
+      await loadPreferences(storage);
+      final name = PreferenceString(key: 'name');
+      final subscription = name.stream.listen(values.add);
 
-        // Act
-        final saved = await name.set('Ada');
+      // Act
+      final saved = await name.set('Ada');
 
-        // Assert
-        await subscription.cancel();
-        expect(saved, isFalse);
-        expect(name.value, '');
-        expect(values, ['']);
-      },
-    );
+      // Assert
+      await subscription.cancel();
+      expect(saved, isFalse);
+      expect(name.value, '');
+      expect(values, ['']);
+    });
 
     test('a write after a refused one is still kept', () async {
       // Arrange
@@ -256,63 +213,43 @@ void main() {
       expect(count.value, 1);
     });
 
-    test(
-      'a load whose reads fail throws, and a later load tries again',
-      () async {
-        // Arrange
-        final storage = DelayedPreferencesStorage()..failReads = true;
-        final failed = PreferencesStore.load(
-          open: () async => storage,
-          vault: ValueVault(null),
-        );
-        await expectLater(failed, throwsStateError);
-        storage.failReads = false;
+    test('a load whose reads fail throws, and a later load tries again', () async {
+      // Arrange
+      final storage = DelayedPreferencesStorage()..failReads = true;
+      final failed = PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
+      await expectLater(failed, throwsStateError);
+      storage.failReads = false;
 
-        // Act
-        await loadPreferences(storage);
+      // Act
+      await loadPreferences(storage);
 
-        // Assert
-        expect(Preferences.isInitialized.value, isTrue);
-      },
-    );
+      // Assert
+      expect(Preferences.isInitialized.value, isTrue);
+    });
   });
 
   group('the lifecycle of the store', () {
-    test(
-      'two loads together load once, the storage of the second unread',
-      () async {
-        // Arrange
-        final first = MemoryPreferencesStorage({'name': '"first"'});
-        final second = MemoryPreferencesStorage({'name': '"second"'});
+    test('two loads together load once, the storage of the second unread', () async {
+      // Arrange
+      final first = MemoryPreferencesStorage({'name': '"first"'});
+      final second = MemoryPreferencesStorage({'name': '"second"'});
 
-        // Act
-        await Future.wait([
-          PreferencesStore.load(
-            open: () async => first,
-            vault: ValueVault(null),
-          ),
-          PreferencesStore.load(
-            open: () async => second,
-            vault: ValueVault(null),
-          ),
-        ]);
-        addTearDown(PreferencesStore.unload);
+      // Act
+      await Future.wait([
+        PreferencesStore.load(open: () async => first, vault: ValueVault(null)),
+        PreferencesStore.load(open: () async => second, vault: ValueVault(null)),
+      ]);
+      addTearDown(PreferencesStore.unload);
 
-        // Assert
-        expect(PreferenceString(key: 'name').value, 'first');
-      },
-    );
+      // Assert
+      expect(PreferenceString(key: 'name').value, 'first');
+    });
 
     test('a release keeps the write the storage already started, and '
         'refuses the one waiting behind it', () async {
       // Arrange
-      final storage = DelayedPreferencesStorage(
-        delay: const Duration(milliseconds: 5),
-      );
-      await PreferencesStore.load(
-        open: () async => storage,
-        vault: ValueVault(null),
-      );
+      final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 5));
+      await PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
       final name = PreferenceString(key: 'name');
       final running = name.set('Ada');
       final waiting = name.set('Grace');
@@ -351,10 +288,7 @@ void main() {
 
       // Act
       await expectLater(
-        PreferencesStore.load(
-          open: () async => throw StateError('no storage'),
-          vault: ValueVault(null),
-        ),
+        PreferencesStore.load(open: () async => throw StateError('no storage'), vault: ValueVault(null)),
         throwsStateError,
       );
       await Future<void>.delayed(Duration.zero);
@@ -367,10 +301,7 @@ void main() {
 
     test('a release twice in a row releases once', () async {
       // Arrange
-      await PreferencesStore.load(
-        open: () async => MemoryPreferencesStorage(),
-        vault: ValueVault(null),
-      );
+      await PreferencesStore.load(open: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
 
       // Act
       await Future.wait([Preferences.dispose(), Preferences.dispose()]);
@@ -414,21 +345,14 @@ void main() {
         'time of a widget test, completes there and never keeps the release '
         'waiting', () async {
       // Arrange
-      await PreferencesStore.load(
-        open: () async => MemoryPreferencesStorage(),
-        vault: ValueVault(null),
-      );
+      await PreferencesStore.load(open: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
       final queued = <void Function()>[];
       final fakeTime = Zone.current.fork(
-        specification: ZoneSpecification(
-          scheduleMicrotask: (self, parent, zone, task) => queued.add(task),
-        ),
+        specification: ZoneSpecification(scheduleMicrotask: (self, parent, zone, task) => queued.add(task)),
       );
       final flag = PreferenceBoolean(key: 'flag');
       var saved = false;
-      fakeTime.run(
-        () => unawaited(flag.set(true).then((value) => saved = value)),
-      );
+      fakeTime.run(() => unawaited(flag.set(true).then((value) => saved = value)));
       while (queued.isNotEmpty) {
         queued.removeAt(0)();
       }
@@ -454,10 +378,7 @@ void main() {
       await city.set('Zürich');
 
       // Assert
-      final rows = database.select(
-        'SELECT value FROM preferences_values WHERE key = ?',
-        ['ville_東京'],
-      );
+      final rows = database.select('SELECT value FROM preferences_values WHERE key = ?', ['ville_東京']);
       expect(rows.single['value'], '"Zürich"');
       expect(city.value, 'Zürich');
     });
@@ -490,9 +411,7 @@ void main() {
       final watch = Stopwatch()..start();
 
       // Act
-      await Future.wait([
-        for (var i = 0; i < 10000; i++) count.update((value) => value + 1),
-      ]);
+      await Future.wait([for (var i = 0; i < 10000; i++) count.update((value) => value + 1)]);
 
       // Assert
       watch.stop();
@@ -500,25 +419,22 @@ void main() {
       expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
     });
 
-    test(
-      'a hundred thousand reads complete within a generous budget',
-      () async {
-        // Arrange
-        await loadPreferences(MemoryPreferencesStorage({'name': '"Ada"'}));
-        final name = PreferenceString(key: 'name');
-        final watch = Stopwatch()..start();
+    test('a hundred thousand reads complete within a generous budget', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'name': '"Ada"'}));
+      final name = PreferenceString(key: 'name');
+      final watch = Stopwatch()..start();
 
-        // Act
-        var length = 0;
-        for (var i = 0; i < 100000; i++) {
-          length += name.value.length;
-        }
+      // Act
+      var length = 0;
+      for (var i = 0; i < 100000; i++) {
+        length += name.value.length;
+      }
 
-        // Assert
-        watch.stop();
-        expect(length, 300000);
-        expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
-      },
-    );
+      // Assert
+      watch.stop();
+      expect(length, 300000);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+    });
   });
 }

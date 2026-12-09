@@ -35,8 +35,7 @@ import 'package:flutter/services.dart';
 /// The wake-ups of a computer from sleep, reported by the native code of
 /// macOS, Windows and Linux.
 @internal
-final class WakeEventSource extends NativeEventSource
-    implements PowerEventsFlutterApi {
+final class WakeEventSource extends NativeEventSource implements PowerEventsFlutterApi {
   final PowerEventsHostApi _host;
 
   /// A source on the default messenger, or on [messenger] in the tests.
@@ -45,10 +44,8 @@ final class WakeEventSource extends NativeEventSource
       super(messenger);
 
   @override
-  void setUpReceiver(bool isListening) => PowerEventsFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) =>
+      PowerEventsFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   Future<void> listenOnHost(bool isListening) => _host.listen(isListening);

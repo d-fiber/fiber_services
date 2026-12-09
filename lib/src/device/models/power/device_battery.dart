@@ -58,26 +58,18 @@ final class DeviceBattery with Parity {
   final bool isPowerSaving;
 
   /// A battery in [state].
-  const DeviceBattery({
-    required this.level,
-    required this.state,
-    required this.isPowerSaving,
-  });
+  const DeviceBattery({required this.level, required this.state, required this.isPowerSaving});
 
   /// Whether the device has a battery.
-  bool get hasBattery =>
-      state != BatteryState.noBattery && state != BatteryState.unknown;
+  bool get hasBattery => state != BatteryState.noBattery && state != BatteryState.unknown;
 
   /// Whether the device is plugged in: charging, full, or held below full
   /// by the system.
   bool get isPluggedIn =>
-      state == BatteryState.charging ||
-      state == BatteryState.full ||
-      state == BatteryState.notCharging;
+      state == BatteryState.charging || state == BatteryState.full || state == BatteryState.notCharging;
 
   /// Whether the device is on battery with at most [lowLevel] percent left.
-  bool get isLow =>
-      state == BatteryState.discharging && (level ?? 100) <= lowLevel;
+  bool get isLow => state == BatteryState.discharging && (level ?? 100) <= lowLevel;
 
   @override
   void props(ParityProps props) => props

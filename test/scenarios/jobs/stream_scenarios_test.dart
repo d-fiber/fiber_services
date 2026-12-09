@@ -67,10 +67,7 @@ void main() {
     await pumpEventQueue();
 
     // Act
-    await Future.wait([
-      for (var index = 0; index < 100; index++)
-        Jobs.enqueue(task: ScriptedTask(label: '$index')),
-    ]);
+    await Future.wait([for (var index = 0; index < 100; index++) Jobs.enqueue(task: ScriptedTask(label: '$index'))]);
     await pumpEventQueue();
 
     // Assert
@@ -101,8 +98,7 @@ void main() {
     Scripts.on(label: 'a', script: (context) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     final states = <JobState?>[];
-    final subscription = Jobs.byId(id).stream
-        .listen((job) => states.add(job?.state));
+    final subscription = Jobs.byId(id).stream.listen((job) => states.add(job?.state));
     addTearDown(subscription.cancel);
     await pumpEventQueue();
 
@@ -136,16 +132,13 @@ void main() {
     Scripts.on(
       label: 'a',
       script: (context) async {
-        return context.attempt == 1
-            ? const JobOutcome.retry(Duration(seconds: 1))
-            : const JobOutcome.done();
+        return context.attempt == 1 ? const JobOutcome.retry(Duration(seconds: 1)) : const JobOutcome.done();
       },
     );
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     final results = <List<JobAttemptResult>>[];
-    final subscription = Jobs.attempts(id).stream.listen(
-      (attempts) => results.add([for (final a in attempts) a.result]),
-    );
+    final subscription = Jobs.attempts(id).stream
+        .listen((attempts) => results.add([for (final a in attempts) a.result]));
     addTearDown(subscription.cancel);
     await Jobs.idle;
     await pumpEventQueue();
@@ -162,10 +155,7 @@ void main() {
   test('the stream of every state stays apart', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(
-      label: 'bad',
-      script: (context) async => const JobOutcome.fail('No.'),
-    );
+    Scripts.on(label: 'bad', script: (context) async => const JobOutcome.fail('No.'));
 
     // Act
     await Jobs.enqueue(task: const ScriptedTask(label: 'good'));

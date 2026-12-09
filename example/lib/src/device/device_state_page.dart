@@ -62,11 +62,7 @@ final class _DeviceStatePageState extends State<DeviceStatePage> {
       appBar: AppBar(
         title: const Text('daemon'),
         actions: [
-          IconButton(
-            tooltip: 'Read again',
-            icon: const Icon(Icons.refresh),
-            onPressed: () => setState(_readIdentity),
-          ),
+          IconButton(tooltip: 'Read again', icon: const Icon(Icons.refresh), onPressed: () => setState(_readIdentity)),
         ],
       ),
       body: ListView(
@@ -87,18 +83,10 @@ final class _DeviceStatePageState extends State<DeviceStatePage> {
                 '${battery.state.name}, ${battery.level ?? '?'} %, '
                 'power saving: ${battery.isPowerSaving}',
           ),
-          WatchedLine<ThermalState>(
-            part: _daemon.thermal,
-            label: 'Thermal',
-            describe: (thermal) => thermal.name,
-          ),
+          WatchedLine<ThermalState>(part: _daemon.thermal, label: 'Thermal', describe: (thermal) => thermal.name),
           const SizedBox(height: 16),
           Text('Read once', style: titleStyle),
-          ReadOnceLine<AppInfo>(
-            future: _app,
-            label: 'App',
-            describe: (app) => '${app.name} ${app.fullVersion}',
-          ),
+          ReadOnceLine<AppInfo>(future: _app, label: 'App', describe: (app) => '${app.name} ${app.fullVersion}'),
           ReadOnceLine<DeviceHardware>(
             future: _hardware,
             label: 'Device',

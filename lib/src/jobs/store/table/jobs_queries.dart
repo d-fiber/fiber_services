@@ -50,11 +50,7 @@ abstract interface class JobsQueries {
     "WHERE d.job = j.id AND p.state != 'done') "
     'ORDER BY j.priority, j.next_run_at, j.id LIMIT :count',
   )
-  List<JobId> ready({
-    required DateTime now,
-    required int unmet,
-    required int count,
-  });
+  List<JobId> ready({required DateTime now, required int unmet, required int count});
 
   /// The first time after [now] a queued job is due, `null` when none is.
   @SqlQuery(

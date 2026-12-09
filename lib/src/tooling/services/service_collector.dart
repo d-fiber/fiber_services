@@ -58,10 +58,7 @@ final class ServiceCollector implements Builder {
         !await buildStep.resolver.isLibrary(input)) {
       return;
     }
-    final services = _reader.servicesOf(
-      library: await buildStep.inputLibrary,
-      path: input.path,
-    );
+    final services = _reader.servicesOf(library: await buildStep.inputLibrary, path: input.path);
     if (services.isEmpty) return;
     await buildStep.writeAsString(
       input.changeExtension('.service.json'),

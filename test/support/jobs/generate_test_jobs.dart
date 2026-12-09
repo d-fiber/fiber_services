@@ -50,18 +50,12 @@ const String testJobsPath = '$tasksFolder/jobs.g.dart';
 Future<String> generateTestJobs() async {
   final root = Directory.current.absolute.path;
   final folder = p.join(root, tasksFolder);
-  final collection = AnalysisContextCollection(
-    includedPaths: [folder],
-    sdkPath: dartSdkPath(),
-  );
+  final collection = AnalysisContextCollection(includedPaths: [folder], sdkPath: dartSdkPath());
   final context = collection.contextFor(folder);
   final libraries = <LibraryElement>[];
   final paths = [
     for (final entity in Directory(folder).listSync())
-      if (entity is File &&
-          entity.path.endsWith('.dart') &&
-          !entity.path.endsWith('.g.dart'))
-        entity.path,
+      if (entity is File && entity.path.endsWith('.dart') && !entity.path.endsWith('.g.dart')) entity.path,
   ]..sort();
   for (final path in paths) {
     final result = await context.currentSession.getResolvedLibrary(path);
@@ -70,10 +64,7 @@ Future<String> generateTestJobs() async {
     }
   }
   final code = writeJobs(
-    jobs: await readJobs(
-      libraries: libraries,
-      declarationOf: resolvedDeclarationOf,
-    ),
+    jobs: await readJobs(libraries: libraries, declarationOf: resolvedDeclarationOf),
     package: 'test',
   );
   return code.replaceAll('${Uri.file(folder)}/', '');
@@ -82,5 +73,4 @@ Future<String> generateTestJobs() async {
 /// Writes the registry of the tasks of the tests again, after a change of
 /// the builder or of a task:
 /// `dart run test/support/jobs/generate_test_jobs.dart`.
-Future<void> main() async =>
-    File(testJobsPath).writeAsStringSync(await generateTestJobs());
+Future<void> main() async => File(testJobsPath).writeAsStringSync(await generateTestJobs());

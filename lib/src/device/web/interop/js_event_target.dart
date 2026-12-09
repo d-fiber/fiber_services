@@ -36,16 +36,12 @@ import 'package:flutter/foundation.dart';
 @internal
 extension type JsEventTarget._(JSObject _) implements JSObject {
   /// Calls [listener] on each [event].
-  void addEventListener({
-    required BrowserEvent event,
-    required JSFunction listener,
-  }) => _addEventListener(event.name, listener);
+  void addEventListener({required BrowserEvent event, required JSFunction listener}) =>
+      _addEventListener(event.name, listener);
 
   /// Stops calling [listener] on each [event].
-  void removeEventListener({
-    required BrowserEvent event,
-    required JSFunction listener,
-  }) => _removeEventListener(event.name, listener);
+  void removeEventListener({required BrowserEvent event, required JSFunction listener}) =>
+      _removeEventListener(event.name, listener);
 
   @JS('addEventListener')
   external void _addEventListener(String type, JSFunction listener);

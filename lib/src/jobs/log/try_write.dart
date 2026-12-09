@@ -39,10 +39,6 @@ void tryWrite({required VoidCallback write, required String action}) {
   try {
     write();
   } on Object catch (failure, stackTrace) {
-    JobLog.unavailable(
-      action: action,
-      failure: failure,
-      stackTrace: stackTrace,
-    );
+    JobLog.unavailable(action: action, failure: failure, stackTrace: stackTrace);
   }
 }

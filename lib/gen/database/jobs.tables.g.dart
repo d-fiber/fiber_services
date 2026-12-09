@@ -36,67 +36,37 @@ final class JobsTables extends db.ModuleDatabase {
     sql.CommonDatabase? database,
     db.DatabaseKeyStore keys = const db.DatabaseKeyStore.secure(),
     db.DatabaseClock clock = db.systemClock,
-  }) async => JobsTables._(
-    await db.Database.open(
-      module: module,
-      database: database,
-      keys: keys,
-      clock: clock,
-    ),
-  ).._purgeExpired();
+  }) async =>
+      JobsTables._(await db.Database.open(module: module, database: database, keys: keys, clock: clock))
+        .._purgeExpired();
 
   /// Opens the tables on an empty database in memory, for a test.
   ///
   /// [clock] replaces the time the tables read (`@CreatedAt`, `@UpdatedAt`, expiry, trash), in a test.
   static Future<JobsTables> inMemory({db.DatabaseClock? clock}) async =>
-      JobsTables._(await db.ModuleDatabase.leaseInMemory(module, clock: clock))
-        .._purgeExpired();
+      JobsTables._(await db.ModuleDatabase.leaseInMemory(module, clock: clock)).._purgeExpired();
 
   @override
-  List<String> get tableNames => const [
-    'jobs_attempts',
-    'jobs_dependencies',
-    'jobs_jobs',
-  ];
+  List<String> get tableNames => const ['jobs_attempts', 'jobs_dependencies', 'jobs_jobs'];
 
   @override
-  List<db.NodeShape<Object>> get tableShapes => const [
-    _attemptRowShape,
-    _dependencyRowShape,
-    _jobRowShape,
-  ];
+  List<db.NodeShape<Object>> get tableShapes => const [_attemptRowShape, _dependencyRowShape, _jobRowShape];
 
   void _purgeExpired() {}
 
   /// The table of [AttemptRow].
-  late final db.TableClient<
-    AttemptRow,
-    AttemptId,
-    AttemptRowWhere,
-    AttemptRowUpdates,
-    AttemptRowDraft
-  >
-  attempts = db.TableClient(database: this, shape: _attemptRowShape);
+  late final db.TableClient<AttemptRow, AttemptId, AttemptRowWhere, AttemptRowUpdates, AttemptRowDraft> attempts =
+      db.TableClient(database: this, shape: _attemptRowShape);
 
   /// The table of [DependencyRow].
-  late final db.TableClient<
-    DependencyRow,
-    DependencyRowKey,
-    DependencyRowWhere,
-    DependencyRowUpdates,
-    DependencyRow
-  >
+  late final db.TableClient<DependencyRow, DependencyRowKey, DependencyRowWhere, DependencyRowUpdates, DependencyRow>
   dependencies = db.TableClient(database: this, shape: _dependencyRowShape);
 
   /// The table of [JobRow].
-  late final db.TableClient<
-    JobRow,
-    JobId,
-    JobRowWhere,
-    JobRowUpdates,
-    JobRowDraft
-  >
-  jobs = db.TableClient(database: this, shape: _jobRowShape);
+  late final db.TableClient<JobRow, JobId, JobRowWhere, JobRowUpdates, JobRowDraft> jobs = db.TableClient(
+    database: this,
+    shape: _jobRowShape,
+  );
 
   /// The statements of [JobsQueries].
   late final JobsQueries jobsQueries = _JobsQueriesStatements(this);
@@ -127,68 +97,44 @@ final class _JobsModule extends db.DatabaseModule {
 }
 
 /// The shape of the table of [AttemptRow].
-const db.TableShape<
-  AttemptRow,
-  AttemptId,
-  AttemptRowWhere,
-  AttemptRowUpdates,
-  AttemptRowDraft
->
-_attemptRowShape = db.TableShape(
-  name: 'jobs_attempts',
-  columns: [
-    'id',
-    'job',
-    'number',
-    'started_at',
-    'ended_at',
-    'result',
-    'error_type',
-    'error_message',
-  ],
-  key: 'id',
-  keyGeneration: db.KeyGeneration.rowId,
-  draftColumns: [
-    'job',
-    'number',
-    'started_at',
-    'ended_at',
-    'result',
-    'error_type',
-    'error_message',
-  ],
-  fields: {
-    'id': 'id',
-    'job': 'job',
-    'number': 'number',
-    'started_at': 'startedAt',
-    'ended_at': 'endedAt',
-    'result': 'result',
-    'error_type': 'errorType',
-    'error_message': 'errorMessage',
-  },
-  read: _readAttemptRow,
-  write: _writeAttemptRow,
-  writeDraft: _writeAttemptRowDraft,
-  stored: _storedAttemptRow,
-  storedDraft: _storedAttemptRowDraft,
-  keyOf: _keyOfAttemptRow,
-  encodeKey: _encodeAttemptRowKey,
-  where: AttemptRowWhere.new,
-  updates: AttemptRowUpdates.new,
-);
-
-AttemptRow _readAttemptRow(db.RowValues row, int at, db.Loaded loaded) =>
-    AttemptRow(
-      id: AttemptId(row.integer(at)),
-      job: JobId(row.integer(at + 1)),
-      number: row.integer(at + 2),
-      startedAt: row.dateTime(at + 3),
-      endedAt: row.nullableDateTime(at + 4),
-      result: row.enumeration(index: at + 5, choices: JobAttemptResult.values),
-      errorType: row.nullableText(at + 6),
-      errorMessage: row.nullableText(at + 7),
+const db.TableShape<AttemptRow, AttemptId, AttemptRowWhere, AttemptRowUpdates, AttemptRowDraft> _attemptRowShape =
+    db.TableShape(
+      name: 'jobs_attempts',
+      columns: ['id', 'job', 'number', 'started_at', 'ended_at', 'result', 'error_type', 'error_message'],
+      key: 'id',
+      keyGeneration: db.KeyGeneration.rowId,
+      draftColumns: ['job', 'number', 'started_at', 'ended_at', 'result', 'error_type', 'error_message'],
+      fields: {
+        'id': 'id',
+        'job': 'job',
+        'number': 'number',
+        'started_at': 'startedAt',
+        'ended_at': 'endedAt',
+        'result': 'result',
+        'error_type': 'errorType',
+        'error_message': 'errorMessage',
+      },
+      read: _readAttemptRow,
+      write: _writeAttemptRow,
+      writeDraft: _writeAttemptRowDraft,
+      stored: _storedAttemptRow,
+      storedDraft: _storedAttemptRowDraft,
+      keyOf: _keyOfAttemptRow,
+      encodeKey: _encodeAttemptRowKey,
+      where: AttemptRowWhere.new,
+      updates: AttemptRowUpdates.new,
     );
+
+AttemptRow _readAttemptRow(db.RowValues row, int at, db.Loaded loaded) => AttemptRow(
+  id: AttemptId(row.integer(at)),
+  job: JobId(row.integer(at + 1)),
+  number: row.integer(at + 2),
+  startedAt: row.dateTime(at + 3),
+  endedAt: row.nullableDateTime(at + 4),
+  result: row.enumeration(index: at + 5, choices: JobAttemptResult.values),
+  errorType: row.nullableText(at + 6),
+  errorMessage: row.nullableText(at + 7),
+);
 
 AttemptRow _storedAttemptRow(db.RowValues row, AttemptRow source) => AttemptRow(
   id: AttemptId(row.integer(0)),
@@ -212,17 +158,16 @@ List<Object?> _writeAttemptRow(AttemptRow value) => [
   value.errorMessage,
 ];
 
-AttemptRow _storedAttemptRowDraft(db.RowValues row, AttemptRowDraft source) =>
-    AttemptRow(
-      id: AttemptId(row.integer(0)),
-      job: JobId(row.integer(1)),
-      number: row.integer(2),
-      startedAt: row.dateTime(3),
-      endedAt: row.nullableDateTime(4),
-      result: row.enumeration(index: 5, choices: JobAttemptResult.values),
-      errorType: row.nullableText(6),
-      errorMessage: row.nullableText(7),
-    );
+AttemptRow _storedAttemptRowDraft(db.RowValues row, AttemptRowDraft source) => AttemptRow(
+  id: AttemptId(row.integer(0)),
+  job: JobId(row.integer(1)),
+  number: row.integer(2),
+  startedAt: row.dateTime(3),
+  endedAt: row.nullableDateTime(4),
+  result: row.enumeration(index: 5, choices: JobAttemptResult.values),
+  errorType: row.nullableText(6),
+  errorMessage: row.nullableText(7),
+);
 
 List<Object?> _writeAttemptRowDraft(AttemptRowDraft value) => [
   value.job.value,
@@ -272,19 +217,17 @@ base class AttemptRowColumns<R extends Object> extends db.Columns<R> {
   );
 
   /// The column of [AttemptRow.endedAt].
-  late final db.NullableOrderedField<R, DateTime> endedAt =
-      nullableOrderedField(
-        name: 'ended_at',
-        encode: (DateTime? value) => db.SqlValues.nullableDateTime(value),
-        decode: (db.RowValues row) => row.nullableDateTime(0),
-      );
+  late final db.NullableOrderedField<R, DateTime> endedAt = nullableOrderedField(
+    name: 'ended_at',
+    encode: (DateTime? value) => db.SqlValues.nullableDateTime(value),
+    decode: (db.RowValues row) => row.nullableDateTime(0),
+  );
 
   /// The column of [AttemptRow.result].
   late final db.Field<R, JobAttemptResult> result = equalityField(
     name: 'result',
     encode: (JobAttemptResult value) => db.SqlValues.enumeration(value),
-    decode: (db.RowValues row) =>
-        row.enumeration(index: 0, choices: JobAttemptResult.values),
+    decode: (db.RowValues row) => row.enumeration(index: 0, choices: JobAttemptResult.values),
   );
 
   /// The column of [AttemptRow.errorType].
@@ -295,17 +238,15 @@ base class AttemptRowColumns<R extends Object> extends db.Columns<R> {
   );
 
   /// The column of [AttemptRow.errorMessage].
-  late final db.NullableStringField<R, String> errorMessage =
-      nullableStringField(
-        name: 'error_message',
-        encode: (String? value) => value,
-        decode: (db.RowValues row) => row.nullableText(0),
-      );
+  late final db.NullableStringField<R, String> errorMessage = nullableStringField(
+    name: 'error_message',
+    encode: (String? value) => value,
+    decode: (db.RowValues row) => row.nullableText(0),
+  );
 }
 
 /// The typed columns of the table of [AttemptRow], to write the conditions of a query.
-final class AttemptRowWhere extends AttemptRowColumns<AttemptRowWhere>
-    with db.Where<AttemptRowWhere> {
+final class AttemptRowWhere extends AttemptRowColumns<AttemptRowWhere> with db.Where<AttemptRowWhere> {
   /// The columns of the table called [alias] in the query.
   AttemptRowWhere(String alias) : super(db.ColumnScope(alias));
 
@@ -325,28 +266,22 @@ final class AttemptRowUpdates extends db.Updates<AttemptRowUpdates> {
   AttemptRowUpdates number(int value) => assign(name: 'number', value: value);
 
   /// Adds [by] to [AttemptRow.number] in the database.
-  AttemptRowUpdates incrementNumber(int by) =>
-      increase(name: 'number', delta: by);
+  AttemptRowUpdates incrementNumber(int by) => increase(name: 'number', delta: by);
 
   /// Sets [AttemptRow.startedAt] to [value].
-  AttemptRowUpdates startedAt(DateTime value) =>
-      assign(name: 'started_at', value: db.SqlValues.dateTime(value));
+  AttemptRowUpdates startedAt(DateTime value) => assign(name: 'started_at', value: db.SqlValues.dateTime(value));
 
   /// Sets [AttemptRow.endedAt] to [value].
-  AttemptRowUpdates endedAt(DateTime? value) =>
-      assign(name: 'ended_at', value: db.SqlValues.nullableDateTime(value));
+  AttemptRowUpdates endedAt(DateTime? value) => assign(name: 'ended_at', value: db.SqlValues.nullableDateTime(value));
 
   /// Sets [AttemptRow.result] to [value].
-  AttemptRowUpdates result(JobAttemptResult value) =>
-      assign(name: 'result', value: db.SqlValues.enumeration(value));
+  AttemptRowUpdates result(JobAttemptResult value) => assign(name: 'result', value: db.SqlValues.enumeration(value));
 
   /// Sets [AttemptRow.errorType] to [value].
-  AttemptRowUpdates errorType(String? value) =>
-      assign(name: 'error_type', value: value);
+  AttemptRowUpdates errorType(String? value) => assign(name: 'error_type', value: value);
 
   /// Sets [AttemptRow.errorMessage] to [value].
-  AttemptRowUpdates errorMessage(String? value) =>
-      assign(name: 'error_message', value: value);
+  AttemptRowUpdates errorMessage(String? value) => assign(name: 'error_message', value: value);
 }
 
 /// A new [AttemptRow], before the table gives its id: what an insert takes.
@@ -441,13 +376,7 @@ base mixin AttemptRowEquality {
 }
 
 /// The shape of the table of [DependencyRow].
-const db.TableShape<
-  DependencyRow,
-  DependencyRowKey,
-  DependencyRowWhere,
-  DependencyRowUpdates,
-  DependencyRow
->
+const db.TableShape<DependencyRow, DependencyRowKey, DependencyRowWhere, DependencyRowUpdates, DependencyRow>
 _dependencyRowShape = db.TableShape(
   name: 'jobs_dependencies',
   columns: ['job', 'depends_on'],
@@ -472,26 +401,17 @@ _dependencyRowShape = db.TableShape(
 );
 
 DependencyRow _readDependencyRow(db.RowValues row, int at, db.Loaded loaded) =>
-    DependencyRow(
-      job: JobId(row.integer(at)),
-      dependsOn: JobId(row.integer(at + 1)),
-    );
+    DependencyRow(job: JobId(row.integer(at)), dependsOn: JobId(row.integer(at + 1)));
 
 DependencyRow _storedDependencyRow(db.RowValues row, DependencyRow source) =>
     DependencyRow(job: JobId(row.integer(0)), dependsOn: JobId(row.integer(1)));
 
-List<Object?> _writeDependencyRow(DependencyRow value) => [
-  value.job.value,
-  value.dependsOn.value,
-];
+List<Object?> _writeDependencyRow(DependencyRow value) => [value.job.value, value.dependsOn.value];
 
 DependencyRowKey _keyOfDependencyRow(DependencyRow value) =>
     DependencyRowKey(job: value.job, dependsOn: value.dependsOn);
 
-List<Object> _encodeDependencyRowKey(DependencyRowKey value) => [
-  value.job.value,
-  value.dependsOn.value,
-];
+List<Object> _encodeDependencyRowKey(DependencyRowKey value) => [value.job.value, value.dependsOn.value];
 
 /// The typed columns of [DependencyRow], to write the conditions of a query.
 base class DependencyRowColumns<R extends Object> extends db.Columns<R> {
@@ -514,8 +434,7 @@ base class DependencyRowColumns<R extends Object> extends db.Columns<R> {
 }
 
 /// The typed columns of the table of [DependencyRow], to write the conditions of a query.
-final class DependencyRowWhere extends DependencyRowColumns<DependencyRowWhere>
-    with db.Where<DependencyRowWhere> {
+final class DependencyRowWhere extends DependencyRowColumns<DependencyRowWhere> with db.Where<DependencyRowWhere> {
   /// The columns of the table called [alias] in the query.
   DependencyRowWhere(String alias) : super(db.ColumnScope(alias));
 
@@ -541,10 +460,7 @@ final class DependencyRowKey {
   final JobId dependsOn;
 
   @override
-  bool operator ==(Object other) =>
-      other is DependencyRowKey &&
-      other.job == job &&
-      other.dependsOn == dependsOn;
+  bool operator ==(Object other) => other is DependencyRowKey && other.job == job && other.dependsOn == dependsOn;
 
   @override
   int get hashCode => Object.hash(job, dependsOn);
@@ -553,10 +469,8 @@ final class DependencyRowKey {
 /// The copies of a [DependencyRow].
 extension DependencyRowCopyExtension on DependencyRow {
   /// A copy of this row with the given values; a nullable field takes a function, `() => null` to clear it.
-  DependencyRow copyWith({JobId? job, JobId? dependsOn}) => DependencyRow(
-    job: job ?? this.job,
-    dependsOn: dependsOn ?? this.dependsOn,
-  );
+  DependencyRow copyWith({JobId? job, JobId? dependsOn}) =>
+      DependencyRow(job: job ?? this.job, dependsOn: dependsOn ?? this.dependsOn);
 }
 
 /// The equality of a [DependencyRow] by the values of its fields, which the model takes with `with DependencyRowEquality`.
@@ -564,9 +478,7 @@ base mixin DependencyRowEquality {
   @override
   bool operator ==(Object other) {
     final self = this as DependencyRow;
-    return other is DependencyRow &&
-        self.job == other.job &&
-        self.dependsOn == other.dependsOn;
+    return other is DependencyRow && self.job == other.job && self.dependsOn == other.dependsOn;
   }
 
   @override
@@ -577,8 +489,7 @@ base mixin DependencyRowEquality {
 }
 
 /// The shape of the table of [JobRow].
-const db.TableShape<JobRow, JobId, JobRowWhere, JobRowUpdates, JobRowDraft>
-_jobRowShape = db.TableShape(
+const db.TableShape<JobRow, JobId, JobRowWhere, JobRowUpdates, JobRowDraft> _jobRowShape = db.TableShape(
   name: 'jobs_jobs',
   columns: [
     'id',
@@ -686,10 +597,7 @@ JobRow _readJobRow(db.RowValues row, int at, db.Loaded loaded) => JobRow(
     null => null,
     final value => JobKey(value),
   },
-  errorKind: row.nullableEnumeration(
-    index: at + 14,
-    choices: JobErrorKind.values,
-  ),
+  errorKind: row.nullableEnumeration(index: at + 14, choices: JobErrorKind.values),
   errorType: row.nullableText(at + 15),
   errorMessage: row.nullableText(at + 16),
   progress: row.nullableReal(at + 17),
@@ -839,16 +747,14 @@ base class JobRowColumns<R extends Object> extends db.Columns<R> {
   late final db.Field<R, JobState> state = equalityField(
     name: 'state',
     encode: (JobState value) => db.SqlValues.enumeration(value),
-    decode: (db.RowValues row) =>
-        row.enumeration(index: 0, choices: JobState.values),
+    decode: (db.RowValues row) => row.enumeration(index: 0, choices: JobState.values),
   );
 
   /// The column of [JobRow.priority].
   late final db.Field<R, JobPriority> priority = equalityField(
     name: 'priority',
     encode: (JobPriority value) => db.SqlValues.enumIndex(value),
-    decode: (db.RowValues row) =>
-        row.enumIndex(index: 0, choices: JobPriority.values),
+    decode: (db.RowValues row) => row.enumIndex(index: 0, choices: JobPriority.values),
   );
 
   /// The column of [JobRow.attempts].
@@ -887,20 +793,17 @@ base class JobRowColumns<R extends Object> extends db.Columns<R> {
   );
 
   /// The column of [JobRow.interval].
-  late final db.NullableOrderedField<R, Duration> interval =
-      nullableOrderedField(
-        name: 'interval',
-        encode: (Duration? value) => db.SqlValues.nullableDuration(value),
-        decode: (db.RowValues row) => row.nullableDuration(0),
-      );
+  late final db.NullableOrderedField<R, Duration> interval = nullableOrderedField(
+    name: 'interval',
+    encode: (Duration? value) => db.SqlValues.nullableDuration(value),
+    decode: (db.RowValues row) => row.nullableDuration(0),
+  );
 
   /// The column of [JobRow.requirements].
   late final db.Field<R, List<JobRequirement>> requirements = equalityField(
     name: 'requirements',
-    encode: (List<JobRequirement> value) =>
-        const RequirementsConverter().toSql(value),
-    decode: (db.RowValues row) =>
-        const RequirementsConverter().fromSql(row.integer(0)),
+    encode: (List<JobRequirement> value) => const RequirementsConverter().toSql(value),
+    decode: (db.RowValues row) => const RequirementsConverter().fromSql(row.integer(0)),
   );
 
   /// The column of [JobRow.key].
@@ -924,14 +827,11 @@ base class JobRowColumns<R extends Object> extends db.Columns<R> {
   );
 
   /// The column of [JobRow.errorKind].
-  late final db.NullableField<R, JobErrorKind> errorKind =
-      nullableEqualityField(
-        name: 'error_kind',
-        encode: (JobErrorKind? value) =>
-            db.SqlValues.nullableEnumeration(value),
-        decode: (db.RowValues row) =>
-            row.nullableEnumeration(index: 0, choices: JobErrorKind.values),
-      );
+  late final db.NullableField<R, JobErrorKind> errorKind = nullableEqualityField(
+    name: 'error_kind',
+    encode: (JobErrorKind? value) => db.SqlValues.nullableEnumeration(value),
+    decode: (db.RowValues row) => row.nullableEnumeration(index: 0, choices: JobErrorKind.values),
+  );
 
   /// The column of [JobRow.errorType].
   late final db.NullableStringField<R, String> errorType = nullableStringField(
@@ -941,12 +841,11 @@ base class JobRowColumns<R extends Object> extends db.Columns<R> {
   );
 
   /// The column of [JobRow.errorMessage].
-  late final db.NullableStringField<R, String> errorMessage =
-      nullableStringField(
-        name: 'error_message',
-        encode: (String? value) => value,
-        decode: (db.RowValues row) => row.nullableText(0),
-      );
+  late final db.NullableStringField<R, String> errorMessage = nullableStringField(
+    name: 'error_message',
+    encode: (String? value) => value,
+    decode: (db.RowValues row) => row.nullableText(0),
+  );
 
   /// The column of [JobRow.progress].
   late final db.NullableOrderedField<R, double> progress = nullableOrderedField(
@@ -970,17 +869,15 @@ base class JobRowColumns<R extends Object> extends db.Columns<R> {
   );
 
   /// The column of [JobRow.finishedAt].
-  late final db.NullableOrderedField<R, DateTime> finishedAt =
-      nullableOrderedField(
-        name: 'finished_at',
-        encode: (DateTime? value) => db.SqlValues.nullableDateTime(value),
-        decode: (db.RowValues row) => row.nullableDateTime(0),
-      );
+  late final db.NullableOrderedField<R, DateTime> finishedAt = nullableOrderedField(
+    name: 'finished_at',
+    encode: (DateTime? value) => db.SqlValues.nullableDateTime(value),
+    decode: (db.RowValues row) => row.nullableDateTime(0),
+  );
 }
 
 /// The typed columns of the table of [JobRow], to write the conditions of a query.
-final class JobRowWhere extends JobRowColumns<JobRowWhere>
-    with db.Where<JobRowWhere> {
+final class JobRowWhere extends JobRowColumns<JobRowWhere> with db.Where<JobRowWhere> {
   /// The columns of the table called [alias] in the query.
   JobRowWhere(String alias) : super(db.ColumnScope(alias));
 
@@ -1000,90 +897,69 @@ final class JobRowUpdates extends db.Updates<JobRowUpdates> {
   JobRowUpdates params(String value) => assign(name: 'params', value: value);
 
   /// Sets [JobRow.state] to [value].
-  JobRowUpdates state(JobState value) =>
-      assign(name: 'state', value: db.SqlValues.enumeration(value));
+  JobRowUpdates state(JobState value) => assign(name: 'state', value: db.SqlValues.enumeration(value));
 
   /// Sets [JobRow.priority] to [value].
-  JobRowUpdates priority(JobPriority value) =>
-      assign(name: 'priority', value: db.SqlValues.enumIndex(value));
+  JobRowUpdates priority(JobPriority value) => assign(name: 'priority', value: db.SqlValues.enumIndex(value));
 
   /// Sets [JobRow.attempts] to [value].
   JobRowUpdates attempts(int value) => assign(name: 'attempts', value: value);
 
   /// Adds [by] to [JobRow.attempts] in the database.
-  JobRowUpdates incrementAttempts(int by) =>
-      increase(name: 'attempts', delta: by);
+  JobRowUpdates incrementAttempts(int by) => increase(name: 'attempts', delta: by);
 
   /// Sets [JobRow.maxAttempts] to [value].
-  JobRowUpdates maxAttempts(int value) =>
-      assign(name: 'max_attempts', value: value);
+  JobRowUpdates maxAttempts(int value) => assign(name: 'max_attempts', value: value);
 
   /// Adds [by] to [JobRow.maxAttempts] in the database.
-  JobRowUpdates incrementMaxAttempts(int by) =>
-      increase(name: 'max_attempts', delta: by);
+  JobRowUpdates incrementMaxAttempts(int by) => increase(name: 'max_attempts', delta: by);
 
   /// Sets [JobRow.retryFirst] to [value].
-  JobRowUpdates retryFirst(Duration value) =>
-      assign(name: 'retry_first', value: db.SqlValues.duration(value));
+  JobRowUpdates retryFirst(Duration value) => assign(name: 'retry_first', value: db.SqlValues.duration(value));
 
   /// Sets [JobRow.retryMax] to [value].
-  JobRowUpdates retryMax(Duration value) =>
-      assign(name: 'retry_max', value: db.SqlValues.duration(value));
+  JobRowUpdates retryMax(Duration value) => assign(name: 'retry_max', value: db.SqlValues.duration(value));
 
   /// Sets [JobRow.nextRunAt] to [value].
-  JobRowUpdates nextRunAt(DateTime value) =>
-      assign(name: 'next_run_at', value: db.SqlValues.dateTime(value));
+  JobRowUpdates nextRunAt(DateTime value) => assign(name: 'next_run_at', value: db.SqlValues.dateTime(value));
 
   /// Sets [JobRow.interval] to [value].
-  JobRowUpdates interval(Duration? value) =>
-      assign(name: 'interval', value: db.SqlValues.nullableDuration(value));
+  JobRowUpdates interval(Duration? value) => assign(name: 'interval', value: db.SqlValues.nullableDuration(value));
 
   /// Sets [JobRow.requirements] to [value].
-  JobRowUpdates requirements(List<JobRequirement> value) => assign(
-    name: 'requirements',
-    value: const RequirementsConverter().toSql(value),
-  );
+  JobRowUpdates requirements(List<JobRequirement> value) =>
+      assign(name: 'requirements', value: const RequirementsConverter().toSql(value));
 
   /// Sets [JobRow.key] to [value].
   JobRowUpdates key(JobKey? value) => assign(name: 'key', value: value?.value);
 
   /// Sets [JobRow.activeKey] to [value].
-  JobRowUpdates activeKey(JobKey? value) =>
-      assign(name: 'active_key', value: value?.value);
+  JobRowUpdates activeKey(JobKey? value) => assign(name: 'active_key', value: value?.value);
 
   /// Sets [JobRow.errorKind] to [value].
-  JobRowUpdates errorKind(JobErrorKind? value) => assign(
-    name: 'error_kind',
-    value: db.SqlValues.nullableEnumeration(value),
-  );
+  JobRowUpdates errorKind(JobErrorKind? value) =>
+      assign(name: 'error_kind', value: db.SqlValues.nullableEnumeration(value));
 
   /// Sets [JobRow.errorType] to [value].
-  JobRowUpdates errorType(String? value) =>
-      assign(name: 'error_type', value: value);
+  JobRowUpdates errorType(String? value) => assign(name: 'error_type', value: value);
 
   /// Sets [JobRow.errorMessage] to [value].
-  JobRowUpdates errorMessage(String? value) =>
-      assign(name: 'error_message', value: value);
+  JobRowUpdates errorMessage(String? value) => assign(name: 'error_message', value: value);
 
   /// Sets [JobRow.progress] to [value].
-  JobRowUpdates progress(double? value) =>
-      assign(name: 'progress', value: value);
+  JobRowUpdates progress(double? value) => assign(name: 'progress', value: value);
 
   /// Adds [by] to [JobRow.progress] in the database.
-  JobRowUpdates incrementProgress(double by) =>
-      increase(name: 'progress', delta: by);
+  JobRowUpdates incrementProgress(double by) => increase(name: 'progress', delta: by);
 
   /// Sets [JobRow.createdAt] to [value].
-  JobRowUpdates createdAt(DateTime value) =>
-      assign(name: 'created_at', value: db.SqlValues.dateTime(value));
+  JobRowUpdates createdAt(DateTime value) => assign(name: 'created_at', value: db.SqlValues.dateTime(value));
 
   /// Sets [JobRow.updatedAt] to [value].
-  JobRowUpdates updatedAt(DateTime value) =>
-      assign(name: 'updated_at', value: db.SqlValues.dateTime(value));
+  JobRowUpdates updatedAt(DateTime value) => assign(name: 'updated_at', value: db.SqlValues.dateTime(value));
 
   /// Sets [JobRow.finishedAt] to [value].
-  JobRowUpdates finishedAt(DateTime? value) =>
-      assign(name: 'finished_at', value: db.SqlValues.nullableDateTime(value));
+  JobRowUpdates finishedAt(DateTime? value) => assign(name: 'finished_at', value: db.SqlValues.nullableDateTime(value));
 }
 
 /// A new [JobRow], before the table gives its id: what an insert takes.
@@ -1288,11 +1164,7 @@ final class _JobsQueriesStatements implements JobsQueries {
   final JobsTables _tables;
 
   @override
-  List<JobId> ready({
-    required DateTime now,
-    required int unmet,
-    required int count,
-  }) {
+  List<JobId> ready({required DateTime now, required int unmet, required int count}) {
     final rows = db.RawRows.select(
       owner: _tables,
       sql: 'SELECT j.id FROM jobs_jobs AS j INDEXED BY jobs_jobs_state_priority_next_run_at_index WHERE j.state = \'queued\' AND j.next_run_at <= ? AND (j.requirements & ?) = 0 AND NOT EXISTS (SELECT 1 FROM jobs_dependencies AS d JOIN jobs_jobs AS p ON p.id = d.depends_on WHERE d.job = j.id AND p.state != \'done\') ORDER BY j.priority, j.next_run_at, j.id LIMIT ?',
@@ -1305,7 +1177,8 @@ final class _JobsQueriesStatements implements JobsQueries {
   DateTime? nextDue(DateTime now) {
     final rows = db.RawRows.select(
       owner: _tables,
-      sql: 'SELECT next_run_at FROM jobs_jobs WHERE state = \'queued\' AND next_run_at > ? ORDER BY next_run_at LIMIT 1',
+      sql:
+          'SELECT next_run_at FROM jobs_jobs WHERE state = \'queued\' AND next_run_at > ? ORDER BY next_run_at LIMIT 1',
       arguments: [db.SqlValues.dateTime(now)],
     );
     return [for (final row in rows.rows) row.dateTime(0)].firstOrNull;

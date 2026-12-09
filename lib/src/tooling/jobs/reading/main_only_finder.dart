@@ -41,13 +41,7 @@ import 'package:analyzer/dart/element/element.dart';
 final class MainOnlyFinder extends RecursiveAstVisitor<void> {
   /// The folders of `package:flutter/src/` that draw the screens, and
   /// need the binding of the main isolate.
-  static const List<String> _screenLayers = [
-    'widgets',
-    'material',
-    'cupertino',
-    'rendering',
-    'scheduler',
-  ];
+  static const List<String> _screenLayers = ['widgets', 'material', 'cupertino', 'rendering', 'scheduler'];
 
   /// The singletons the app starts on the main isolate, by the package
   /// that declares them.
@@ -80,15 +74,13 @@ final class MainOnlyFinder extends RecursiveAstVisitor<void> {
   /// it, `null` otherwise.
   static String? _mainOnly({required String name, required Element? element}) {
     final library = '${element?.library?.uri}';
-    if (name == _services &&
-        (element == null || library.endsWith('/gen/services.g.dart'))) {
+    if (name == _services && (element == null || library.endsWith('/gen/services.g.dart'))) {
       return 'Services, the services of the app';
     }
     if (element is! InterfaceElement && element is! TopLevelFunctionElement) {
       return null;
     }
-    if (_singletons[name] case final package?
-        when library.startsWith(package)) {
+    if (_singletons[name] case final package? when library.startsWith(package)) {
       return '$name, a singleton the app starts on the main isolate';
     }
     for (final layer in _screenLayers) {

@@ -51,22 +51,13 @@ void main() {
     ];
 
     // Assert
-    expect(described, [
-      'done',
-      'retry 0:00:03.000000',
-      'retry null',
-      'fail No.',
-    ]);
+    expect(described, ['done', 'retry 0:00:03.000000', 'retry null', 'fail No.']);
   });
 
   test('a context is cancelled once, and its progress is bounded', () async {
     // Arrange
     final progress = <double>[];
-    final context = JobContext(
-      id: const JobId(1),
-      attempt: 2,
-      onProgress: progress.add,
-    );
+    final context = JobContext(id: const JobId(1), attempt: 2, onProgress: progress.add);
 
     // Act
     context
@@ -88,11 +79,7 @@ void main() {
   test('a context that ended ignores its progress', () {
     // Arrange
     final progress = <double>[];
-    final context = JobContext(
-      id: const JobId(1),
-      attempt: 1,
-      onProgress: progress.add,
-    );
+    final context = JobContext(id: const JobId(1), attempt: 1, onProgress: progress.add);
 
     // Act
     context

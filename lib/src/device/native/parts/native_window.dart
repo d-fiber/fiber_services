@@ -37,17 +37,14 @@ import 'package:flutter/services.dart';
 /// The window of a desktop app, read by the native code of macOS,
 /// Windows and Linux.
 @internal
-final class NativeWindow extends NativePart<WindowMessage, DeviceWindow>
-    implements WindowFlutterApi {
+final class NativeWindow extends NativePart<WindowMessage, DeviceWindow> implements WindowFlutterApi {
   final WindowHostApi _host;
 
   /// The part on [messenger], the default one when `null`, telling
   /// [onChanged] about each value the native code sends.
-  NativeWindow({
-    required BinaryMessenger? messenger,
-    required VoidCallback onChanged,
-  }) : _host = WindowHostApi(binaryMessenger: messenger),
-       super(messenger: messenger, onChanged: onChanged);
+  NativeWindow({required BinaryMessenger? messenger, required VoidCallback onChanged})
+    : _host = WindowHostApi(binaryMessenger: messenger),
+      super(messenger: messenger, onChanged: onChanged);
 
   @override
   DaemonTopic get topic => .window;
@@ -56,14 +53,10 @@ final class NativeWindow extends NativePart<WindowMessage, DeviceWindow>
   Future<WindowMessage?> readOnHost() => _host.read();
 
   @override
-  Future<WindowMessage?> listenOnHost(bool isListening) =>
-      _host.listen(isListening);
+  Future<WindowMessage?> listenOnHost(bool isListening) => _host.listen(isListening);
 
   @override
-  void setUpReceiver(bool isListening) => WindowFlutterApi.setUp(
-    isListening ? this : null,
-    binaryMessenger: messenger,
-  );
+  void setUpReceiver(bool isListening) => WindowFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
   DeviceWindow toModel(WindowMessage message) => DeviceWindow(

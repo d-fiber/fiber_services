@@ -40,8 +40,7 @@ import 'package:meta/meta.dart';
 /// const PrimitivePreferenceCodec<int>().decode('3'); // throws
 /// ```
 @internal
-final class PrimitivePreferenceCodec<T extends Object>
-    implements PreferenceCodec<T> {
+final class PrimitivePreferenceCodec<T extends Object> implements PreferenceCodec<T> {
   /// The codec of a [T] kept as it is.
   const PrimitivePreferenceCodec();
 

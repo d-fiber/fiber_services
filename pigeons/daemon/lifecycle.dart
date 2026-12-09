@@ -49,16 +49,10 @@ import 'package:pigeon/pigeon.dart';
     ),
     cppHeaderOut: 'windows/daemon/bridge/lifecycle.g.h',
     cppSourceOut: 'windows/daemon/bridge/lifecycle.g.cpp',
-    cppOptions: CppOptions(
-      namespace: 'daemon_lifecycle',
-      headerIncludePath: 'lifecycle.g.h',
-    ),
+    cppOptions: CppOptions(namespace: 'daemon_lifecycle', headerIncludePath: 'lifecycle.g.h'),
     gobjectHeaderOut: 'linux/daemon/bridge/lifecycle.g.h',
     gobjectSourceOut: 'linux/daemon/bridge/lifecycle.g.cc',
-    gobjectOptions: GObjectOptions(
-      module: 'DaemonLifecycle',
-      headerIncludePath: 'daemon/bridge/lifecycle.g.h',
-    ),
+    gobjectOptions: GObjectOptions(module: 'DaemonLifecycle', headerIncludePath: 'daemon/bridge/lifecycle.g.h'),
   ),
 )
 /// Called by Dart.

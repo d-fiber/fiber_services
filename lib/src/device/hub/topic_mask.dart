@@ -81,17 +81,11 @@ DeviceState restrictToMask({required DeviceState state, required int mask}) {
     dataSaver: mask & DaemonTopic.dataSaver.bit != 0 ? state.dataSaver : null,
     region: mask & DaemonTopic.region.bit != 0 ? state.region : null,
     hdr: mask & DaemonTopic.hdr.bit != 0 ? state.hdr : null,
-    peripherals: mask & DaemonTopic.peripherals.bit != 0
-        ? state.peripherals
-        : null,
-    accessibility: mask & DaemonTopic.accessibility.bit != 0
-        ? state.accessibility
-        : null,
+    peripherals: mask & DaemonTopic.peripherals.bit != 0 ? state.peripherals : null,
+    accessibility: mask & DaemonTopic.accessibility.bit != 0 ? state.accessibility : null,
     access: mask & DaemonTopic.access.bit != 0 ? state.access : null,
     cpu: mask & DaemonTopic.cpu.bit != 0 ? state.cpu : null,
-    thermal: mask & DaemonTopic.thermal.bit != 0
-        ? state.thermal
-        : ThermalState.unknown,
+    thermal: mask & DaemonTopic.thermal.bit != 0 ? state.thermal : ThermalState.unknown,
     app: state.app,
     hardware: state.hardware,
   );
