@@ -171,7 +171,7 @@ final class StatsServices {
 /// ```dart
 /// Future<void> main() async {
 ///   await FiberServices.initialize();
-///   await runApp(app());
+///   await runApp(FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 /// }
 /// ```
 abstract final class FiberServices {
