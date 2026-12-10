@@ -41,12 +41,12 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// name that no value has anymore reads `null`.
 ///
 /// ```dart
-/// static final forcedTheme = PreferenceEnumerationOrNull(
+/// final forcedTheme = PreferenceEnumerationOrNull(
 ///   key: 'forced_theme',
 ///   values: ThemeMode.values,
 /// );
 ///
-/// final theme = AppPreferences.forcedTheme.value ?? ThemeMode.system;
+/// final theme = forcedTheme.value ?? ThemeMode.system;
 /// ```
 final class PreferenceEnumerationOrNull<T extends Enum> extends PreferenceNullable<T> {
   final List<T> _values;

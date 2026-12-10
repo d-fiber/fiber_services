@@ -38,10 +38,10 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// sync:
 ///
 /// ```dart
-/// static final lastSyncAt = PreferenceDateTimeOrNull(key: 'last_sync_at');
+/// final lastSyncAt = PreferenceDateTimeOrNull(key: 'last_sync_at');
 ///
-/// await AppPreferences.lastSyncAt.set(DateTime.now());
-/// AppPreferences.lastSyncAt.value; // in UTC
+/// await lastSyncAt.set(DateTime.now());
+/// lastSyncAt.value; // in UTC
 /// ```
 final class PreferenceDateTimeOrNull extends PreferenceNullable<DateTime> {
   static const PreferenceCodec<DateTime> _codec = DateTimePreferenceCodec();

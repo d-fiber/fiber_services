@@ -40,13 +40,13 @@ import 'package:fiber_services/src/preferences/preference/preference_key.dart';
 /// such as a value removed since, reads [defaultValue].
 ///
 /// ```dart
-/// static final theme = PreferenceEnumeration(
+/// final theme = PreferenceEnumeration(
 ///   key: 'theme',
 ///   defaultValue: ThemeMode.system,
 ///   values: ThemeMode.values,
 /// );
 ///
-/// await AppPreferences.theme.set(ThemeMode.dark);
+/// await theme.set(ThemeMode.dark);
 /// ```
 final class PreferenceEnumeration<T extends Enum> extends Preference<T> {
   final List<T> _values;

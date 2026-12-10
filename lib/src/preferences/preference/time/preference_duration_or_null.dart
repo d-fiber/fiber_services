@@ -36,10 +36,10 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// chosen yet, so that the app keeps following its own.
 ///
 /// ```dart
-/// static final syncInterval = PreferenceDurationOrNull(key: 'sync_interval');
+/// final syncInterval = PreferenceDurationOrNull(key: 'sync_interval');
 ///
 /// final interval =
-///     AppPreferences.syncInterval.value ?? const Duration(minutes: 15);
+///     syncInterval.value ?? const Duration(minutes: 15);
 /// ```
 final class PreferenceDurationOrNull extends PreferenceNullable<Duration> {
   static const PreferenceCodec<Duration> _codec = DurationPreferenceCodec();

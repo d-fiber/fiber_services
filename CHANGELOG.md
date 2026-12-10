@@ -21,3 +21,5 @@
 * Ships `lib/lints.yaml`, which a services package includes to turn on the lint rules of the repository and the `fiber_services_lints` analyzer plugin.
 * Adds `package:fiber_services/testing.dart`, which exports `flutter_test`, `FiberServicesTestBed`, `openInMemoryDatabase`, `MemoryPreferencesStorage`, `MemoryKeyStore`, `LogDeviceSource`, `AnalytikaDeviceSource`, `Log`, `Analytika`, `Daemon` and the values `Daemon.instance.debugOverride` takes, and `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements` for the queue.
 * Adds `FiberServicesTestBed.start`, which runs the generated `FiberServices.initialize` on a database and a key store in memory and no device, and releases everything at the end of the test.
+* Adds `Preference.toObservable()`, a view of a preference that can only be read, which a service returns through its contract so that the app cannot cast it back and change it.
+* Turns on `avoid_positional_boolean_parameters` and `always_use_package_imports` in `package:fiber_services/lints.yaml`, so that a services package writes `setShowDone({required bool isShown})` and imports its own files as `package:` URIs.

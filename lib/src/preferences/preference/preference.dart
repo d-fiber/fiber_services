@@ -48,23 +48,22 @@ import 'package:meta/meta.dart';
 /// on a user's phone. A preference is declared once, typed, and is an
 /// [Observable]: [value] reads it without waiting, [stream] follows it.
 ///
-/// Declare the preferences as `static final` fields with the typed
-/// subclasses, and their `OrNull` twin for a value that may be missing:
+/// Declare each preference as a top-level `final` of the file of the
+/// service that reads it, with the typed subclasses, and their `OrNull`
+/// twin for a value that may be missing:
 ///
 /// ```dart
-/// abstract final class AppPreferences {
-///   static final legalConditionsAccepted =
-///       PreferenceBoolean(key: 'legal_conditions_accepted');
-///   static final originalUrl = PreferenceStringOrNull(key: 'original_url');
-///   static final theme = PreferenceEnumeration(
-///     key: 'theme',
-///     defaultValue: ThemeMode.system,
-///     values: ThemeMode.values,
-///   );
-/// }
+/// final legalConditionsAccepted =
+///     PreferenceBoolean(key: 'legal_conditions_accepted');
+/// final originalUrl = PreferenceStringOrNull(key: 'original_url');
+/// final theme = PreferenceEnumeration(
+///   key: 'theme',
+///   defaultValue: ThemeMode.system,
+///   values: ThemeMode.values,
+/// );
 ///
-/// AppPreferences.legalConditionsAccepted.value; // false
-/// await AppPreferences.legalConditionsAccepted.set(true);
+/// legalConditionsAccepted.value; // false
+/// await legalConditionsAccepted.set(true);
 /// ```
 ///
 /// Every preference has the same members, whatever its type: [value],
@@ -73,7 +72,7 @@ import 'package:meta/meta.dart';
 /// through [update], which runs after the writes before it:
 ///
 /// ```dart
-/// await AppPreferences.launchCount.update((count) => count + 1);
+/// await launchCount.update((count) => count + 1);
 /// ```
 ///
 /// `FiberServices.initialize()` loads every preference before the `init()`
@@ -86,7 +85,7 @@ import 'package:meta/meta.dart';
 /// `encrypted: true`:
 ///
 /// ```dart
-/// static final refreshToken =
+/// final refreshToken =
 ///     PreferenceStringOrNull(key: 'refresh_token', encrypted: true);
 /// ```
 abstract base class Preference<T> implements Observable<T>, KeyedPreference {
@@ -123,7 +122,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// [PreferencesNotInitializedError] and ends.
   ///
   /// ```dart
-  /// AppPreferences.isDarkMode.stream.listen(applyTheme);
+  /// isDarkMode.stream.listen(applyTheme);
   /// ```
   @override
   late final Stream<T> stream = Stream<T>.multi(_follow);
@@ -160,7 +159,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// into something that is not JSON.
   ///
   /// ```dart
-  /// final saved = await AppPreferences.originalUrl.set('/jobs/42');
+  /// final saved = await originalUrl.set('/jobs/42');
   /// ```
   Future<bool> set(T value) async {
     final store = _store();
@@ -174,12 +173,23 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// value the first one saved.
   ///
   /// ```dart
-  /// await AppPreferences.launchCount.update((count) => count + 1);
+  /// await launchCount.update((count) => count + 1);
   /// ```
   Future<bool> update(T Function(T value) change) async {
     final store = _store();
     return store.runInOrder(() => _write(store: store, next: normalize(change(_read(store)))));
   }
+
+  /// A read-only view of this preference, for a service that hands it out
+  /// through its contract: the view reads [value] and follows [stream], and
+  /// has no [set], so a screen cannot change the preference by casting what
+  /// the service returns.
+  ///
+  /// ```dart
+  /// @override
+  /// Observable<bool> get showDone => showDone.toObservable();
+  /// ```
+  Observable<T> toObservable() => _PreferenceView(this);
 
   /// Removes the saved value, so the preference reads [defaultValue] again.
   ///
@@ -353,4 +363,17 @@ final class _CachedValue<T> {
   /// Whether [value] is still the value of the preference.
   bool holds({required PreferencesStore store, required Object? json}) =>
       identical(this.store, store) && identical(this.json, json);
+}
+
+/// A read-only view of [_preference].
+final class _PreferenceView<T> implements Observable<T> {
+  final Preference<T> _preference;
+
+  const _PreferenceView(this._preference);
+
+  @override
+  T get value => _preference.value;
+
+  @override
+  Stream<T> get stream => _preference.stream;
 }

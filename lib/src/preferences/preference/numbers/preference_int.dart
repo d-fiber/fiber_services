@@ -37,9 +37,9 @@ import 'package:fiber_services/src/preferences/preference/numbers/web_safe_int.d
 /// when they are given, such as the number of launches of the app.
 ///
 /// ```dart
-/// static final launchCount = PreferenceInt(key: 'launch_count', min: 0);
+/// final launchCount = PreferenceInt(key: 'launch_count', min: 0);
 ///
-/// await AppPreferences.launchCount.update((count) => count + 1);
+/// await launchCount.update((count) => count + 1);
 /// ```
 final class PreferenceInt extends PreferenceNumber<int> {
   static const PreferenceCodec<int> _codec = PrimitivePreferenceCodec<int>();

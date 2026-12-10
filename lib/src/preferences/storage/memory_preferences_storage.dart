@@ -38,7 +38,7 @@ import 'package:fiber_services/src/preferences/storage/preferences_storage.dart'
 /// ```dart
 /// final storage = MemoryPreferencesStorage();
 /// await Preferences.initialize(storage: storage);
-/// await AppPreferences.launchCount.update((count) => count + 1);
+/// await launchCount.update((count) => count + 1);
 /// await Preferences.dispose();
 /// storage.values; // {launch_count: 1}
 /// ```

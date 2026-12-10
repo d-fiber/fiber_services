@@ -71,7 +71,7 @@ sealed class PreferenceEncryptionIssue {
 ///
 /// ```dart
 /// final lost = Preferences.store.issues.whereType<PreferenceValueKeyLost>();
-/// if (lost.any((issue) => issue.keys.contains(AppPreferences.token.key))) {
+/// if (lost.any((issue) => issue.keys.contains(token.key))) {
 ///   showSignIn();
 /// }
 /// ```

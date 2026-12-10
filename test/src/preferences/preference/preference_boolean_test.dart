@@ -50,6 +50,21 @@ void main() {
       expect(accepted.value, isFalse);
     });
 
+    test('toObservable reads the value and cannot be cast back to the preference', () async {
+      // Arrange
+      await loadPreferences();
+      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final view = accepted.toObservable();
+
+      // Act
+      await accepted.set(true);
+
+      // Assert
+      expect(view.value, isTrue);
+      expect(await view.stream.first, isTrue);
+      expect(view, isNot(isA<PreferenceBoolean>()));
+    });
+
     test('nullable reads null until it is answered', () async {
       // Arrange
       await loadPreferences();

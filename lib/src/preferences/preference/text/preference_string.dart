@@ -35,9 +35,9 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// user.
 ///
 /// ```dart
-/// static final lastSearch = PreferenceString(key: 'last_search');
+/// final lastSearch = PreferenceString(key: 'last_search');
 ///
-/// await AppPreferences.lastSearch.set('boiler');
+/// await lastSearch.set('boiler');
 /// ```
 final class PreferenceString extends Preference<String> {
   static const PreferenceCodec<String> _codec = PrimitivePreferenceCodec<String>();

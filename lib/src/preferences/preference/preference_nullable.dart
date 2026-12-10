@@ -40,11 +40,11 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// that lists what the user has not answered yet:
 ///
 /// ```dart
-/// static final originalUrl = PreferenceStringOrNull(key: 'original_url');
+/// final originalUrl = PreferenceStringOrNull(key: 'original_url');
 ///
-/// await AppPreferences.originalUrl.set('/jobs/42');
-/// final url = AppPreferences.originalUrl.value ?? '/home'; // '/jobs/42'
-/// await AppPreferences.originalUrl.set(null); // null again
+/// await originalUrl.set('/jobs/42');
+/// final url = originalUrl.value ?? '/home'; // '/jobs/42'
+/// await originalUrl.set(null); // null again
 ///
 /// List<PreferenceKey> unanswered(List<PreferenceNullable<Object>> all) =>
 ///     [for (final preference in all) if (preference.isNull) preference.key];

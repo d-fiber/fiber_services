@@ -39,12 +39,12 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// date that has a meaningful default:
 ///
 /// ```dart
-/// static final trialEndsAt = PreferenceDateTime(
+/// final trialEndsAt = PreferenceDateTime(
 ///   key: 'trial_ends_at',
 ///   defaultValue: DateTime.utc(2027),
 /// );
 ///
-/// AppPreferences.trialEndsAt.value; // in UTC
+/// trialEndsAt.value; // in UTC
 /// ```
 final class PreferenceDateTime extends Preference<DateTime> {
   static const PreferenceCodec<DateTime> _codec = DateTimePreferenceCodec();
