@@ -44,9 +44,9 @@ import 'package:meta/meta_meta.dart';
 /// @Service()
 /// final class NetworkServiceImpl extends ServiceImpl
 ///     implements NetworkService {
-///   NetworkServiceImpl(this._client);
-///
 ///   final HttpClient _client;
+///
+///   NetworkServiceImpl(this._client);
 /// }
 ///
 /// Services.device.network; // a NetworkService
