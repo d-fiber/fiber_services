@@ -65,7 +65,7 @@ final class ServiceScope {
   /// Whether [initialize] completed and [dispose] was not called since, now
   /// and as it changes; a failed [initialize] and the services put by hand
   /// in their slots leave it `false`.
-  late final Observable<bool> isInitialized = _isInitialized.asObservable();
+  late final Observable<bool> isInitialized = _isInitialized.toObservable();
 
   /// A new, empty slot for a [T].
   ServiceSlot<T> slot<T extends Object>() {

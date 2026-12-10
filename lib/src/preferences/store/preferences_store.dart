@@ -92,7 +92,7 @@ final class PreferencesStore {
 
   /// Whether [load] completed and [unload] was not called since.
   @internal
-  static final Observable<bool> isLoaded = _isLoaded.asObservable();
+  static final Observable<bool> isLoaded = _isLoaded.toObservable();
 
   PreferencesStore._({required this._storage, required this._vault, required this._values, required this.issues});
 

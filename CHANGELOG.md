@@ -1,7 +1,7 @@
 ## 1.0.0
 
 * Provides `@Service` and `ServiceImpl`: a service is a class with an `init()` and a `dispose()`, and the `log`, `analytika` and `daemon` getters.
-* Declares the builder `fiber_services|log`, which writes the part of each `@LogMessages` group of a services package in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/tasks/task_logs.dart` gets `lib/gen/log/tasks/task_logs.g.dart`), so that a service writes `log.tasks.loaded(count: 3)` with its `log`, which keeps `info`, `error` and the other writings of `LogWriter`.
+* Declares the builder `fiber_services|log`, which writes the part of each `@LogMessages` group of a services package in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/tasks/task_service.dart` gets `lib/gen/log/tasks/task_service.g.dart`), so that a service writes `log.tasks.loaded(count: 3)` with its `log`, which keeps `info`, `error` and the other writings of `LogWriter`.
 * Generates `Services` and `FiberServices` into `lib/gen/services.g.dart` of the services package, with one getter per service grouped by folder, the services created after the ones their constructor needs, and the independent `init()` run at the same time.
 * Supports the `lazy`, `order`, `internal` and `name` options of `@Service`, and stops the build with a message on a missing service, a cycle or a misused option.
 * Adds `FiberServices.initialize`, which opens the encrypted database, starts `Log`, the preferences and the job queue, gives `Analytika` the device, creates the services, then lets the jobs run, with the `log` and `jobs` options. The analytics start when a service calls `Analytika.initialize()` in its `init()`.

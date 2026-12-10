@@ -43,7 +43,7 @@ abstract final class CurrentEngine {
 
   /// Whether an engine is started, now and as it changes, set with
   /// [value] so that it never tells otherwise: `Jobs.isInitialized`.
-  static final Observable<bool> isSet = _isSet.asObservable();
+  static final Observable<bool> isSet = _isSet.toObservable();
 
   /// The engine started, `null` before `Jobs.initialize()` and after
   /// `Jobs.dispose()`.

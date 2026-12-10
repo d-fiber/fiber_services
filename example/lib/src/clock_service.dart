@@ -41,7 +41,7 @@ final class ClockServiceImpl extends ServiceImpl implements ClockService {
   Timer? _timer;
 
   @override
-  Observable<DateTime> get now => _now.asObservable();
+  Observable<DateTime> get now => _now.toObservable();
 
   @override
   Future<void> init() async {

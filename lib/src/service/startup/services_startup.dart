@@ -68,7 +68,7 @@ abstract final class ServicesStartup {
 
   /// Whether [initialize] completed and [dispose] was not called since, now
   /// and as it changes; a failed [initialize] leaves it `false`.
-  static final Observable<bool> isInitialized = _isInitialized.asObservable();
+  static final Observable<bool> isInitialized = _isInitialized.toObservable();
 
   /// Opens the database, starts `Log` and the preferences, gives
   /// `Analytika` its device, starts the jobs of [jobRegistry] paused, runs
