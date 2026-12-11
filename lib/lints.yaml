@@ -15,5 +15,3 @@ plugins:
 linter:
   rules:
     avoid_positional_boolean_parameters: true
-    always_use_package_imports: true
-    prefer_relative_imports: false
