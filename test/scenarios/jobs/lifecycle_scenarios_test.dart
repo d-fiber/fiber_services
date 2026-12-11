@@ -179,7 +179,7 @@ void main() {
     // Arrange
     final database = sqlite3.openInMemory();
     final dao = await _holdTables(database);
-    await JobsBed.start(database: database, paused: true);
+    await JobsBed.start(database: database, isPaused: true);
     final id = await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', retry: RetryPolicy.exponential()),
     );
@@ -209,7 +209,7 @@ void main() {
     // Arrange
     final database = sqlite3.openInMemory();
     final dao = await _holdTables(database);
-    await JobsBed.start(database: database, paused: true);
+    await JobsBed.start(database: database, isPaused: true);
     final id = await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', retry: RetryPolicy.none()),
     );

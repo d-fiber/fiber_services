@@ -46,7 +46,7 @@ void main() {
     final offline = Jobs.byId(id).value!.state;
 
     // Act
-    requirements.set(requirement: JobRequirement.network, met: true);
+    requirements.set(requirement: JobRequirement.network, isMet: true);
     await Jobs.idle;
 
     // Assert
@@ -77,7 +77,7 @@ void main() {
     final waiting = Jobs.byId(id).value!.state;
 
     // Act
-    requirements.set(requirement: JobRequirement.charging, met: true);
+    requirements.set(requirement: JobRequirement.charging, isMet: true);
     await Jobs.idle;
 
     // Assert
@@ -88,14 +88,14 @@ void main() {
   test('a requirement lost again stops the next job from starting', () async {
     // Arrange
     final requirements = FakeJobRequirements();
-    await JobsBed.start(requirements: requirements, paused: true);
+    await JobsBed.start(requirements: requirements, isPaused: true);
     await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', requires: [JobRequirement.unmeteredNetwork]),
     );
     await pumpEventQueue();
 
     // Act
-    requirements.set(requirement: JobRequirement.unmeteredNetwork, met: false);
+    requirements.set(requirement: JobRequirement.unmeteredNetwork, isMet: false);
     await pumpEventQueue();
     Jobs.resume();
     await Jobs.idle;
@@ -127,21 +127,21 @@ void main() {
     // Arrange
     final requirements = FakeJobRequirements(met: []);
     await JobsBed.start(requirements: requirements);
-    final before = requirements.isFollowed(JobRequirement.network);
+    final isFollowedBefore = requirements.isFollowed(JobRequirement.network);
     await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', requires: [JobRequirement.network]),
     );
     await Jobs.idle;
-    final waiting = requirements.isFollowed(JobRequirement.network);
+    final isWaiting = requirements.isFollowed(JobRequirement.network);
 
     // Act
-    requirements.set(requirement: JobRequirement.network, met: true);
+    requirements.set(requirement: JobRequirement.network, isMet: true);
     await Jobs.idle;
     await pumpEventQueue();
 
     // Assert
-    expect(before, isFalse);
-    expect(waiting, isTrue);
+    expect(isFollowedBefore, isFalse);
+    expect(isWaiting, isTrue);
     expect(Jobs.followedRequirements, isEmpty);
     expect(requirements.isFollowed(JobRequirement.network), isFalse);
   });
@@ -177,7 +177,7 @@ void main() {
     await Jobs.idle;
 
     // Act
-    requirements.set(requirement: JobRequirement.network, met: false);
+    requirements.set(requirement: JobRequirement.network, isMet: false);
     await bed.advance(const Duration(seconds: 5));
 
     // Assert

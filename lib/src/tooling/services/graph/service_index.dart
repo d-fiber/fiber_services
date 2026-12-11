@@ -67,14 +67,14 @@ final class ServiceIndex {
   /// no service.
   List<ResolvedDependency> resolve(ServiceSpec service) {
     final resolved = <ResolvedDependency>[];
-    var skipsPositional = false;
+    var isSkippingPositional = false;
     for (final parameter in service.dependencies) {
       final match = _byType[parameter.typeKey];
       if (match == null && parameter.isRequired) {
         throw MissingDependencyError(service: service, parameter: parameter, namesake: _namesakeOf(parameter));
       }
-      if (!parameter.isNamed && (match == null || skipsPositional)) {
-        skipsPositional = true;
+      if (!parameter.isNamed && (match == null || isSkippingPositional)) {
+        isSkippingPositional = true;
         continue;
       }
       if (match != null) {

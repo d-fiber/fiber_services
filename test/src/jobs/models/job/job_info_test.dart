@@ -51,10 +51,10 @@ void main() {
     final b = _info();
 
     // Act
-    final same = a == b && a.hashCode == b.hashCode;
+    final isSame = a == b && a.hashCode == b.hashCode;
 
     // Assert
-    expect(same, isTrue);
+    expect(isSame, isTrue);
     expect(a, isNot(_info(state: JobState.running)));
     expect(a, isNot(_info(progress: 0.5)));
     expect('$a', 'JobInfo(1, sync, queued, attempts: 0/10)');

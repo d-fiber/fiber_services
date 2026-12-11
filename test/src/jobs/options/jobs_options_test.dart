@@ -36,10 +36,10 @@ void main() {
     const options = JobsOptions();
 
     // Act
-    final valid = options.isValid;
+    final isValid = options.isValid;
 
     // Assert
-    expect(valid, isTrue);
+    expect(isValid, isTrue);
     expect(options.concurrency, 2);
     expect(options.timeout, const Duration(minutes: 10));
     expect(options.keepFinishedFor, const Duration(days: 7));
@@ -52,10 +52,10 @@ void main() {
     const options = JobsOptions(timeout: null);
 
     // Act
-    final valid = options.isValid;
+    final isValid = options.isValid;
 
     // Assert
-    expect(valid, isTrue);
+    expect(isValid, isTrue);
   });
 
   test('a negative count of workers is out of bounds', () {
@@ -63,9 +63,9 @@ void main() {
     const options = JobsOptions(workers: JobWorkers(-1));
 
     // Act
-    final valid = options.isValid;
+    final isValid = options.isValid;
 
     // Assert
-    expect(valid, isFalse);
+    expect(isValid, isFalse);
   });
 }

@@ -131,10 +131,10 @@ void main() {
     const b = RetryPolicy.exponential(attempts: 3);
 
     // Act
-    final same = a == b && a.hashCode == b.hashCode;
+    final isSame = a == b && a.hashCode == b.hashCode;
 
     // Assert
-    expect(same, isTrue);
+    expect(isSame, isTrue);
     expect(a, isNot(const RetryPolicy.none()));
     expect('$a', 'RetryPolicy(3 attempts, 0:00:05.000000 to 1:00:00.000000)');
   });

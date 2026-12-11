@@ -87,7 +87,7 @@ List<String> registryImportsOf({required List<JobSpec> jobs, required String reg
     ...reexported,
   }.toList()..sort();
   return [
-    if (jobs.any((job) => job.usesBase64)) "import 'dart:convert';",
+    if (jobs.any((job) => job.isBase64Used)) "import 'dart:convert';",
     "import '$_jobsLibrary' show ${shown.join(', ')};",
     for (final library in libraries.toList()..sort()) "import '$library';",
   ];

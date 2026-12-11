@@ -37,7 +37,7 @@ import 'package:fiber_services/src/jobs/store/table/job_row.dart';
 @Table(
   name: 'dependencies',
   primaryKey: ['job', 'dependsOn'],
-  withoutRowId: true,
+  isWithoutRowId: true,
   indexes: [
     Index(['dependsOn', 'job']),
   ],

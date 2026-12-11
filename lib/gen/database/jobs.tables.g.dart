@@ -388,7 +388,7 @@ _dependencyRowShape = db.TableShape(
     ['job', 'depends_on'],
   ],
   fields: {'job': 'job', 'depends_on': 'dependsOn'},
-  withoutRowId: true,
+  isWithoutRowId: true,
   read: _readDependencyRow,
   write: _writeDependencyRow,
   writeDraft: _writeDependencyRow,

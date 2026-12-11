@@ -195,7 +195,7 @@ abstract final class ServicesStartup {
     return Log.initialize(
       device: const DaemonLogDevice(),
       keepFor: plan.log.keepFor,
-      printToConsole: plan.log.printToConsole,
+      isPrintingToConsole: plan.log.isPrintingToConsole,
     );
   }
 

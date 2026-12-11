@@ -69,5 +69,5 @@ final class JobSpec {
   });
 
   /// Whether a field is kept in base64.
-  bool get usesBase64 => params.any((param) => param.codec.usesBase64);
+  bool get isBase64Used => params.any((param) => param.codec.isBase64Used);
 }

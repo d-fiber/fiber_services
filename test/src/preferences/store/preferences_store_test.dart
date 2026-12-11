@@ -75,11 +75,11 @@ void main() {
       await pumpEventQueue();
 
       // Act
-      final cleared = await PreferencesStore.current.clear();
+      final isCleared = await PreferencesStore.current.clear();
       await pumpEventQueue();
 
       // Assert
-      expect(cleared, isTrue);
+      expect(isCleared, isTrue);
       expect(name.value, '');
       expect(count.value, 0);
       expect(storage.values, isEmpty);
@@ -92,10 +92,10 @@ void main() {
       final name = PreferenceString(key: 'user_name');
 
       // Act
-      final cleared = await PreferencesStore.current.clear();
+      final isCleared = await PreferencesStore.current.clear();
 
       // Assert
-      expect(cleared, isFalse);
+      expect(isCleared, isFalse);
       expect(name.value, 'Ada');
     });
 

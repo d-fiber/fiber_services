@@ -312,7 +312,7 @@ final class AppService extends ServiceImpl {}
       final files = {
         'cache_service.dart': simpleService(
           className: 'CacheService',
-          annotation: 'lazy: true',
+          annotation: 'isLazy: true',
           members: '@override\n  Future<void> init() async {}',
         ),
       };
@@ -327,7 +327,7 @@ final class AppService extends ServiceImpl {}
     test('an internal service with a name is refused', () async {
       // Arrange
       final files = {
-        'client_service.dart': simpleService(className: 'ClientService', annotation: "internal: true, name: 'http'"),
+        'client_service.dart': simpleService(className: 'ClientService', annotation: "isInternal: true, name: 'http'"),
       };
 
       // Act
@@ -339,7 +339,7 @@ final class AppService extends ServiceImpl {}
 
     test('an internal service has no getter', () async {
       // Arrange
-      final files = {'client_service.dart': simpleService(className: 'ClientService', annotation: 'internal: true')};
+      final files = {'client_service.dart': simpleService(className: 'ClientService', annotation: 'isInternal: true')};
 
       // Act
       final outcome = await fixture.build(

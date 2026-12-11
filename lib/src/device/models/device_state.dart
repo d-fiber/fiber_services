@@ -92,7 +92,7 @@ final class DeviceState with Parity {
 
   /// Whether the user asked apps to use less data, `null` when
   /// [DaemonTopic.dataSaver] is not watched.
-  final bool? dataSaver;
+  final bool? isDataSaverOn;
 
   /// The time zone and the units of the system, `null` when
   /// [DaemonTopic.region] is not watched.
@@ -100,7 +100,7 @@ final class DeviceState with Parity {
 
   /// Whether the screen can show HDR content, `null` when [DaemonTopic.hdr]
   /// is not watched.
-  final bool? hdr;
+  final bool? isHdrOn;
 
   /// The input devices connected, `null` when [DaemonTopic.peripherals] is
   /// not watched.
@@ -138,9 +138,9 @@ final class DeviceState with Parity {
     this.storage,
     this.audio,
     this.memory,
-    this.dataSaver,
+    this.isDataSaverOn,
     this.region,
-    this.hdr,
+    this.isHdrOn,
     this.peripherals,
     this.accessibility,
     this.access,
@@ -158,9 +158,9 @@ final class DeviceState with Parity {
     storage: topics.contains(DaemonTopic.storage) ? storage : null,
     audio: topics.contains(DaemonTopic.audio) ? audio : null,
     memory: topics.contains(DaemonTopic.memory) ? memory : null,
-    dataSaver: topics.contains(DaemonTopic.dataSaver) ? dataSaver : null,
+    isDataSaverOn: topics.contains(DaemonTopic.dataSaver) ? isDataSaverOn : null,
     region: topics.contains(DaemonTopic.region) ? region : null,
-    hdr: topics.contains(DaemonTopic.hdr) ? hdr : null,
+    isHdrOn: topics.contains(DaemonTopic.hdr) ? isHdrOn : null,
     peripherals: topics.contains(DaemonTopic.peripherals) ? peripherals : null,
     accessibility: topics.contains(DaemonTopic.accessibility) ? accessibility : null,
     access: topics.contains(DaemonTopic.access) ? access : null,
@@ -179,9 +179,9 @@ final class DeviceState with Parity {
     storage: storage ?? other.storage,
     audio: audio ?? other.audio,
     memory: memory ?? other.memory,
-    dataSaver: dataSaver ?? other.dataSaver,
+    isDataSaverOn: isDataSaverOn ?? other.isDataSaverOn,
     region: region ?? other.region,
-    hdr: hdr ?? other.hdr,
+    isHdrOn: isHdrOn ?? other.isHdrOn,
     peripherals: peripherals ?? other.peripherals,
     accessibility: accessibility ?? other.accessibility,
     access: access ?? other.access,
@@ -200,9 +200,9 @@ final class DeviceState with Parity {
     if (other?.storage != storage) DaemonTopic.storage,
     if (other?.audio != audio) DaemonTopic.audio,
     if (other?.memory != memory) DaemonTopic.memory,
-    if (other?.dataSaver != dataSaver) DaemonTopic.dataSaver,
+    if (other?.isDataSaverOn != isDataSaverOn) DaemonTopic.dataSaver,
     if (other?.region != region) DaemonTopic.region,
-    if (other?.hdr != hdr) DaemonTopic.hdr,
+    if (other?.isHdrOn != isHdrOn) DaemonTopic.hdr,
     if (other?.peripherals != peripherals) DaemonTopic.peripherals,
     if (other?.accessibility != accessibility) DaemonTopic.accessibility,
     if (other?.access != access) DaemonTopic.access,
@@ -219,9 +219,9 @@ final class DeviceState with Parity {
     ..value('storage', storage)
     ..value('audio', audio)
     ..value('memory', memory)
-    ..value('dataSaver', dataSaver)
+    ..value('dataSaver', isDataSaverOn)
     ..value('region', region)
-    ..value('hdr', hdr)
+    ..value('hdr', isHdrOn)
     ..value('peripherals', peripherals)
     ..value('accessibility', accessibility)
     ..value('access', access)

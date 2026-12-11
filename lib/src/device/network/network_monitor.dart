@@ -138,9 +138,9 @@ final class NetworkMonitor implements DeviceSource {
     if (_isDisposed || _isOnDevice(outcome.host)) return;
     final now = _clock();
     _estimator.add(outcome: outcome, now: now);
-    final wasStalled = _stalls.isStalled;
+    final isStalledBefore = _stalls.isStalled;
     _stalls.add(outcome);
-    if (_stalls.isStalled && !wasStalled) unawaited(_revalidate());
+    if (_stalls.isStalled && !isStalledBefore) unawaited(_revalidate());
     if (outcome.isSuccess || outcome.failure == RequestFailure.httpStatus) {
       _confirm(now);
     }

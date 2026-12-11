@@ -52,8 +52,8 @@ final class ServiceOptions {
   /// The options written in [annotation].
   ServiceOptions(ConstantReader annotation)
     : name = annotation.peek('name')?.stringValue,
-      isLazy = annotation.read('lazy').boolValue,
-      isInternal = annotation.read('internal').boolValue,
+      isLazy = annotation.read('isLazy').boolValue,
+      isInternal = annotation.read('isInternal').boolValue,
       order = annotation.peek('order')?.intValue;
 
   /// The name of the getter of the service of [element], read as
@@ -78,7 +78,7 @@ final class ServiceOptions {
     if (name case final name? when isInternal) {
       throw NamedInternalServiceError(element: element, name: name);
     }
-    if (isLazy && service.hasInit) {
+    if (isLazy && service.isInitDeclared) {
       throw LazyServiceInitError(element);
     }
     if (order case final order? when isLazy) {

@@ -32,5 +32,5 @@ import 'package:fiber_services/fiber_services.dart';
 abstract final class PagePreferences {
   static final PreferenceInt taps = PreferenceInt(key: 'taps', min: 0);
 
-  static final PreferenceStringOrNull nickname = PreferenceStringOrNull(key: 'nickname', encrypted: true);
+  static final PreferenceStringOrNull nickname = PreferenceStringOrNull(key: 'nickname', isEncrypted: true);
 }

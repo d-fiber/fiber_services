@@ -91,26 +91,26 @@ void main() {
     test('reads its default value while nothing is kept', () async {
       // Arrange
       await loadPreferences();
-      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
 
       // Act
-      final value = accepted.value;
+      final isRead = isAccepted.value;
 
       // Assert
-      expect(value, isFalse);
-      expect(accepted.isStored, isFalse);
+      expect(isRead, isFalse);
+      expect(isAccepted.isStored, isFalse);
     });
 
     test('reads what the storage kept at load', () async {
       // Arrange
       await loadPreferences(MemoryPreferencesStorage({'legal_conditions_accepted': 'true'}));
-      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
 
       // Act
-      final value = accepted.value;
+      final isRead = isAccepted.value;
 
       // Assert
-      expect(value, isTrue);
+      expect(isRead, isTrue);
     });
 
     test('reads its default value when the text kept is not JSON', () async {
@@ -144,10 +144,10 @@ void main() {
       final name = PreferenceString(key: 'user_name');
 
       // Act
-      final saved = await name.set('Ada');
+      final isSaved = await name.set('Ada');
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(name.value, 'Ada');
       expect(storage.values, {'user_name': '"Ada"'});
     });
@@ -161,11 +161,11 @@ void main() {
       await pumpEventQueue();
 
       // Act
-      final saved = await name.set('Ada');
+      final isSaved = await name.set('Ada');
       await pumpEventQueue();
 
       // Assert
-      expect(saved, isFalse);
+      expect(isSaved, isFalse);
       expect(name.value, '');
       expect(emitted, ['']);
     });
@@ -174,17 +174,17 @@ void main() {
       // Arrange
       final storage = MemoryPreferencesStorage();
       await loadPreferences(storage);
-      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
       final emitted = <bool>[];
-      accepted.stream.listen(emitted.add);
+      isAccepted.stream.listen(emitted.add);
       await pumpEventQueue();
 
       // Act
-      final saved = await accepted.set(false);
+      final isSaved = await isAccepted.set(false);
       await pumpEventQueue();
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(storage.values, isEmpty);
       expect(emitted, [false]);
     });
@@ -192,14 +192,14 @@ void main() {
     test('stream gives the value now, then each value kept', () async {
       // Arrange
       await loadPreferences();
-      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
       final emitted = <bool>[];
-      accepted.stream.listen(emitted.add);
+      isAccepted.stream.listen(emitted.add);
       await pumpEventQueue();
 
       // Act
-      await accepted.update((value) => !value);
-      await accepted.update((value) => !value);
+      await isAccepted.update((value) => !value);
+      await isAccepted.update((value) => !value);
       await pumpEventQueue();
 
       // Assert
@@ -216,11 +216,11 @@ void main() {
       await pumpEventQueue();
 
       // Act
-      final reset = await count.reset();
+      final isReset = await count.reset();
       await pumpEventQueue();
 
       // Assert
-      expect(reset, isTrue);
+      expect(isReset, isTrue);
       expect(count.value, 0);
       expect(storage.values, isEmpty);
       expect(emitted, [5, 0]);
@@ -258,27 +258,27 @@ void main() {
     test('derives like any observable', () async {
       // Arrange
       await loadPreferences();
-      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
       final count = PreferenceInt(key: 'launch_count');
-      final canStart = Combined.of2(a: accepted, b: count, combine: (a, b) => a && b > 0);
-      final isRefused = accepted.map((accepted) => !accepted);
+      final isStartable = Combined.of2(a: isAccepted, b: count, combine: (a, b) => a && b > 0);
+      final isRefused = isAccepted.map((accepted) => !accepted);
 
       // Act
-      await accepted.set(true);
+      await isAccepted.set(true);
       await count.update((value) => value + 1);
       await pumpEventQueue();
 
       // Assert
-      expect(canStart.value, isTrue);
+      expect(isStartable.value, isTrue);
       expect(isRefused.value, isFalse);
     });
 
     test('stream ends when the preferences are unloaded', () async {
       // Arrange
       await PreferencesStore.load(open: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
-      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
       var isDone = false;
-      accepted.stream.listen(null, onDone: () => isDone = true);
+      isAccepted.stream.listen(null, onDone: () => isDone = true);
       await pumpEventQueue();
 
       // Act
@@ -287,7 +287,7 @@ void main() {
 
       // Assert
       expect(isDone, isTrue);
-      expect(() => accepted.value, throwsA(isA<PreferencesNotInitializedError>()));
+      expect(() => isAccepted.value, throwsA(isA<PreferencesNotInitializedError>()));
     });
 
     test('a value kept survives a restart of the app', () async {

@@ -82,11 +82,11 @@ import 'package:meta/meta.dart';
 /// [PreferenceKeyConflictError].
 ///
 /// For a secret such as a token, every typed preference takes
-/// `encrypted: true`:
+/// `isEncrypted: true`:
 ///
 /// ```dart
 /// final refreshToken =
-///     PreferenceStringOrNull(key: 'refresh_token', encrypted: true);
+///     PreferenceStringOrNull(key: 'refresh_token', isEncrypted: true);
 /// ```
 abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// The key the value is kept under. It never changes once the app was
@@ -128,14 +128,13 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   late final Stream<T> stream = Stream<T>.multi(_follow);
 
   /// The preference kept under [key], [defaultValue] while nothing is,
-  /// turned into JSON by `codec`, and kept encrypted when `encrypted` is
+  /// turned into JSON by `codec`, and kept encrypted when [isEncrypted] is
   /// `true`.
   ///
   /// Throws a [PreferenceInvalidKeyError] when [key] is empty or only white
   /// space.
-  Preference({required String key, required this.defaultValue, required this._codec, bool encrypted = false})
-    : key = _checked(key),
-      isEncrypted = encrypted;
+  Preference({required String key, required this.defaultValue, required this._codec, this.isEncrypted = false})
+    : key = _checked(key);
 
   /// The value now: the one kept under [key], or [defaultValue].
   ///

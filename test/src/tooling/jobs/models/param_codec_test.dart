@@ -42,8 +42,8 @@ void main() {
 
     // Assert
     expect(written, ['task.at.microsecondsSinceEpoch', 'base64Encode(task.data)']);
-    expect(bytes.usesBase64, isTrue);
-    expect(dateTime.usesBase64, isFalse);
+    expect(bytes.isBase64Used, isTrue);
+    expect(dateTime.isBase64Used, isFalse);
   });
 
   test('an enum is kept as the name of its value', () {

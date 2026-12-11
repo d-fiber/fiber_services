@@ -172,16 +172,16 @@ void main() {
       // Arrange
       final messenger = _native();
       final source = PigeonDeviceSource(messenger);
-      final before = messenger.hasReceiver('BatteryFlutterApi.changed');
+      final isReceiverBefore = messenger.hasReceiver('BatteryFlutterApi.changed');
 
       // Act
       await source.listen(topics: {DaemonTopic.battery}, onChange: (_) {});
-      final during = messenger.hasReceiver('BatteryFlutterApi.changed');
+      final isReceiverDuring = messenger.hasReceiver('BatteryFlutterApi.changed');
       await source.listen(topics: {}, onChange: (_) {});
 
       // Assert
-      expect(before, isFalse);
-      expect(during, isTrue);
+      expect(isReceiverBefore, isFalse);
+      expect(isReceiverDuring, isTrue);
       expect(messenger.hasReceiver('BatteryFlutterApi.changed'), isFalse);
       expect(messenger.hasReceiver('NetworkFlutterApi.changed'), isFalse);
     });

@@ -40,7 +40,7 @@ import 'support/startup/startup_services.g.dart';
 import 'support/startup/startup_specs.dart';
 
 Future<void> _startFiber() => FiberServices.initialize(
-  log: const LogOptions(printToConsole: false),
+  log: const LogOptions(isPrintingToConsole: false),
   database: sqlite3.openInMemory(),
   logDevice: const LogDeviceSource.none(),
   analytikaDevice: const AnalytikaDeviceSource.none(),
@@ -208,7 +208,7 @@ void main() {
     test('an init that throws releases the services already started, but '
         'not the one that threw, and empties every getter', () async {
       // Arrange
-      StartupJournal.failFlakyInit = true;
+      StartupJournal.isFlakyInitFailing = true;
 
       // Act
       final start = Services.initialize();
@@ -234,9 +234,9 @@ void main() {
 
     test('a later call starts again once the cause is fixed', () async {
       // Arrange
-      StartupJournal.failFlakyInit = true;
+      StartupJournal.isFlakyInitFailing = true;
       await _ignoreErrors(Services.initialize);
-      StartupJournal.failFlakyInit = false;
+      StartupJournal.isFlakyInitFailing = false;
 
       // Act
       await Services.initialize();
@@ -247,7 +247,7 @@ void main() {
 
     test('a constructor that throws releases the services already started', () async {
       // Arrange
-      StartupJournal.failPlainConstructor = true;
+      StartupJournal.isPlainConstructorFailing = true;
 
       // Act
       final start = Services.initialize();
@@ -260,8 +260,8 @@ void main() {
     test('a release that throws during the cleanup keeps the error of the '
         'start', () async {
       // Arrange
-      StartupJournal.failFlakyInit = true;
-      StartupJournal.failDispose = true;
+      StartupJournal.isFlakyInitFailing = true;
+      StartupJournal.isDisposeFailing = true;
 
       // Act
       final start = Services.initialize();
@@ -316,7 +316,7 @@ void main() {
       // Arrange
       await Services.initialize();
       StartupJournal.events.clear();
-      StartupJournal.failDispose = true;
+      StartupJournal.isDisposeFailing = true;
 
       // Act
       final dispose = Services.dispose();
@@ -333,13 +333,13 @@ void main() {
     test('FiberServices.isInitialized follows a start and a dispose', () async {
       // Arrange
       await _startFiber();
-      final started = FiberServices.isInitialized.value;
+      final isStarted = FiberServices.isInitialized.value;
 
       // Act
       await FiberServices.dispose();
 
       // Assert
-      expect(started, isTrue);
+      expect(isStarted, isTrue);
       expect(FiberServices.isInitialized.value, isFalse);
       expect(Log.isInitialized.value, isFalse);
       expect(Analytika.isInitialized.value, isFalse);
@@ -366,7 +366,7 @@ void main() {
 
     test('FiberServices.isInitialized stays false when the start fails', () async {
       // Arrange
-      StartupJournal.failFlakyInit = true;
+      StartupJournal.isFlakyInitFailing = true;
       final values = <bool>[];
       final subscription = FiberServices.isInitialized.stream.listen(values.add);
       addTearDown(subscription.cancel);
@@ -385,13 +385,13 @@ void main() {
         'creates', () async {
       // Arrange
       await _startFiber();
-      final started = Services.isInitialized.value;
+      final isStarted = Services.isInitialized.value;
 
       // Act
       await FiberServices.dispose();
 
       // Assert
-      expect(started, isTrue);
+      expect(isStarted, isTrue);
       expect(Services.isInitialized.value, isFalse);
     });
 
@@ -399,15 +399,15 @@ void main() {
         'created, and stop before them', () async {
       // Arrange
       await _startFiber();
-      final paused = Jobs.isPaused;
+      final isPaused = Jobs.isPaused;
 
       // Act
       await FiberServices.dispose();
 
       // Assert
-      expect(StartupJournal.jobsPausedAtInit, isTrue);
-      expect(paused, isFalse);
-      expect(StartupJournal.jobsStartedAtDispose, isFalse);
+      expect(StartupJournal.isJobsPausedAtInit, isTrue);
+      expect(isPaused, isFalse);
+      expect(StartupJournal.isJobsStartedAtDispose, isFalse);
       expect(Jobs.isInitialized.value, isFalse);
     });
 
@@ -415,7 +415,7 @@ void main() {
         'release what it started', () async {
       // Arrange
       Future<void> start() => FiberServices.initialize(
-        log: const LogOptions(printToConsole: false),
+        log: const LogOptions(isPrintingToConsole: false),
         jobs: const JobsOptions(concurrency: 0),
         database: sqlite3.openInMemory(),
         logDevice: const LogDeviceSource.none(),
@@ -439,7 +439,7 @@ void main() {
     test('a service that throws in its init leaves nothing started, and a '
         'later call starts', () async {
       // Arrange
-      StartupJournal.failFlakyInit = true;
+      StartupJournal.isFlakyInitFailing = true;
 
       // Act
       final failed = _startFiber();
@@ -451,7 +451,7 @@ void main() {
       expect(Log.isInitialized.value, isFalse);
       expect(Analytika.isInitialized.value, isFalse);
       expect(Preferences.isInitialized.value, isFalse);
-      StartupJournal.failFlakyInit = false;
+      StartupJournal.isFlakyInitFailing = false;
       await _startFiber();
       expect(FiberServices.isInitialized.value, isTrue);
     });
@@ -521,7 +521,7 @@ void main() {
         'analytics and the preferences be released', () async {
       // Arrange
       await _startFiber();
-      StartupJournal.failDispose = true;
+      StartupJournal.isDisposeFailing = true;
 
       // Act
       final dispose = FiberServices.dispose();

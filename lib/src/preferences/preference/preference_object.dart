@@ -52,17 +52,17 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 final class PreferenceObject<T extends Object> extends Preference<T> {
   /// The value kept under [key], [defaultValue] while nothing is, turned
   /// into JSON by [toJson] and read back by [fromJson], which throws when
-  /// the JSON holds no [T], and kept encrypted when [encrypted] is `true`.
+  /// the JSON holds no [T], and kept encrypted when [isEncrypted] is `true`.
   PreferenceObject({
     required String key,
     required T defaultValue,
     required PreferenceToJson<T> toJson,
     required PreferenceFromJson<T> fromJson,
-    bool encrypted = false,
+    bool isEncrypted = false,
   }) : super(
          key: key,
          defaultValue: defaultValue,
          codec: ObjectPreferenceCodec(toJson: toJson, fromJson: fromJson),
-         encrypted: encrypted,
+         isEncrypted: isEncrypted,
        );
 }

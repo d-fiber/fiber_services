@@ -39,7 +39,7 @@ import '../../support/jobs/tasks/scripts.dart';
 void main() {
   test('a key held by a queued job gives back that job', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     const key = JobKey('upload:1');
     final first = await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', unique: key),
@@ -105,7 +105,7 @@ void main() {
 
   test('byKey gives the job holding the key, else the last one', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     const key = JobKey('sync');
     final first = await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', unique: key),
@@ -152,7 +152,7 @@ void main() {
 
   test('the jobs given with a key held by a queued job are waited for', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     const key = JobKey('upload');
     final upload = await Jobs.enqueue(
       task: const ScriptedTask(label: 'upload', unique: key),

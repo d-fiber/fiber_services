@@ -47,13 +47,13 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// A secret, such as the name of the user, is kept encrypted:
 ///
 /// ```dart
-/// final name = PreferenceStringOrNull(key: 'name', encrypted: true);
+/// final name = PreferenceStringOrNull(key: 'name', isEncrypted: true);
 /// ```
 final class PreferenceStringOrNull extends PreferenceNullable<String> {
   static const PreferenceCodec<String> _codec = PrimitivePreferenceCodec<String>();
 
   /// The `String` kept under [key], `null` while nothing is, and kept
-  /// encrypted when [encrypted] is `true`.
-  PreferenceStringOrNull({required String key, bool encrypted = false})
-    : super(key: key, codec: _codec, encrypted: encrypted);
+  /// encrypted when [isEncrypted] is `true`.
+  PreferenceStringOrNull({required String key, bool isEncrypted = false})
+    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
 }

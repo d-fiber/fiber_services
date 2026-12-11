@@ -285,13 +285,13 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
   static NetworkQuality _qualityOf(JsNetworkInformation? connection) {
     final rtt = connection?.rtt;
     final downlink = connection?.downlink;
-    final hasRtt = rtt != null && rtt > 0;
-    final hasDownlink = downlink != null && downlink > 0;
-    if (!hasRtt && !hasDownlink) return NetworkQuality.unknown;
+    final isRttKnown = rtt != null && rtt > 0;
+    final isDownlinkKnown = downlink != null && downlink > 0;
+    if (!isRttKnown && !isDownlinkKnown) return NetworkQuality.unknown;
     return NetworkQuality(
       effectiveType: .unknown,
-      httpRtt: hasRtt ? Duration(milliseconds: rtt.round()) : null,
-      downlinkKbps: hasDownlink ? (downlink * 1000).round() : null,
+      httpRtt: isRttKnown ? Duration(milliseconds: rtt.round()) : null,
+      downlinkKbps: isDownlinkKnown ? (downlink * 1000).round() : null,
     );
   }
 }

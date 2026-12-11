@@ -75,8 +75,8 @@ final class CreationWriter {
     for (final service in stage) {
       final slot = _slots.nameOf(service);
       final local = _slots.localOf(service);
-      final dispose = service.hasDispose ? ', dispose: $local.dispose' : '';
-      if (service.hasInit) {
+      final dispose = service.isDisposeDeclared ? ', dispose: $local.dispose' : '';
+      if (service.isInitDeclared) {
         starts.add('$slot.start(service: $local, init: $local.init$dispose)');
       } else {
         buffer.writeln('    $slot.set(service: $local$dispose);');
@@ -96,7 +96,7 @@ final class CreationWriter {
   /// What fills the slot of the lazy [service] with what creates it on its
   /// first read.
   String _lazy(ServiceSpec service) {
-    final dispose = service.hasDispose ? ', dispose: service.dispose' : '';
+    final dispose = service.isDisposeDeclared ? ', dispose: service.dispose' : '';
     return '''
     ${_slots.nameOf(service)}.setLazy(() {
       final service = ${_creation(service)};

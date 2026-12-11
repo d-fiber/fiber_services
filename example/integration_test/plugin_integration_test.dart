@@ -60,10 +60,10 @@ void main() {
     }
     if (Platform.isMacOS) {
       expect(hardware?.osName, 'macOS');
-      expect(hardware?.hasHaptics, isNull);
+      expect(hardware?.isHapticsSupported, isNull);
     } else if (Platform.isIOS) {
       expect(hardware?.osName, anyOf('iOS', 'iPadOS'));
-      expect(hardware?.hasHaptics, isNotNull);
+      expect(hardware?.isHapticsSupported, isNotNull);
     } else {
       expect(hardware?.osName, isNotEmpty);
     }
@@ -126,21 +126,21 @@ void main() {
 
   testWidgets('the phone parts answer on phones only', (tester) async {
     final audio = await daemon.audio.read();
-    final dataSaver = await daemon.dataSaver.read();
-    final hdr = await daemon.hdr.read();
+    final isDataSaverOn = await daemon.isDataSaverOn.read();
+    final isHdrOn = await daemon.isHdrOn.read();
     final peripherals = await daemon.peripherals.read();
     final access = await daemon.access.read();
 
     if (_isPhone) {
       expect(audio?.volume, inInclusiveRange(0, 1));
-      expect(dataSaver, isNotNull);
-      expect(hdr, isNotNull);
-      expect(peripherals?.hasGamepad, isFalse);
-      expect(access?.notificationsEnabled, isFalse);
+      expect(isDataSaverOn, isNotNull);
+      expect(isHdrOn, isNotNull);
+      expect(peripherals?.isGamepadConnected, isFalse);
+      expect(access?.isNotificationEnabled, isFalse);
     } else {
       expect(audio, isNull);
-      expect(dataSaver, isNull);
-      expect(hdr, isNull);
+      expect(isDataSaverOn, isNull);
+      expect(isHdrOn, isNull);
       expect(peripherals, isNull);
       expect(access, isNull);
     }
@@ -174,9 +174,9 @@ void main() {
       daemon.thermal,
       daemon.audio,
       daemon.memory,
-      daemon.dataSaver,
+      daemon.isDataSaverOn,
       daemon.region,
-      daemon.hdr,
+      daemon.isHdrOn,
       daemon.peripherals,
       daemon.accessibility,
       daemon.access,

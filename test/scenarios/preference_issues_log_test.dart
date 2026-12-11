@@ -45,7 +45,7 @@ void main() {
 
     // Act
     await FiberServices.initialize(
-      log: const LogOptions(printToConsole: false),
+      log: const LogOptions(isPrintingToConsole: false),
       database: sqlite3.openInMemory(),
       keys: MemoryKeyStore(),
       logDevice: const LogDeviceSource.none(),
@@ -67,7 +67,7 @@ void main() {
 
     // Act
     await FiberServices.initialize(
-      log: const LogOptions(printToConsole: false),
+      log: const LogOptions(isPrintingToConsole: false),
       database: sqlite3.openInMemory(),
       keys: MemoryKeyStore(),
       logDevice: const LogDeviceSource.none(),

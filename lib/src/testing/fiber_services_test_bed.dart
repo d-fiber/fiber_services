@@ -88,7 +88,7 @@ final class FiberServicesTestBed {
     required FiberServicesInitialize initialize,
     required FiberServicesDispose dispose,
     MemoryPreferencesStorage? preferences,
-    LogOptions log = const LogOptions(printToConsole: false),
+    LogOptions log = const LogOptions(isPrintingToConsole: false),
     JobsOptions jobs = const JobsOptions(),
   }) async {
     final bed = FiberServicesTestBed._(preferences);

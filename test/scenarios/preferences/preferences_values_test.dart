@@ -158,14 +158,14 @@ void main() {
       // Arrange
       final storage = MemoryPreferencesStorage();
       await loadPreferences(storage);
-      final dark = PreferenceBoolean(key: 'dark');
+      final isDark = PreferenceBoolean(key: 'dark');
 
       // Act
-      final saved = await dark.set(false);
+      final isSaved = await isDark.set(false);
 
       // Assert
-      expect(saved, isTrue);
-      expect(dark.isStored, isFalse);
+      expect(isSaved, isTrue);
+      expect(isDark.isStored, isFalse);
       expect(storage.values, isEmpty);
     });
   });
@@ -310,10 +310,10 @@ void main() {
       final note = PreferenceString(key: 'note');
 
       // Act
-      final saved = await note.set(text);
+      final isSaved = await note.set(text);
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(note.value, hasLength(1000000));
       expect(storage.values['note'], hasLength(1000002));
     });
@@ -703,10 +703,10 @@ void main() {
   group('before the storage is ready', () {
     test('a read throws a typed error', () {
       // Arrange
-      final flag = PreferenceBoolean(key: 'flag');
+      final isOn = PreferenceBoolean(key: 'flag');
 
       // Act
-      bool read() => flag.value;
+      bool read() => isOn.value;
 
       // Assert
       expect(read, throwsA(isA<PreferencesNotInitializedError>()));
@@ -714,10 +714,10 @@ void main() {
 
     test('a write fails with a typed error', () async {
       // Arrange
-      final flag = PreferenceBoolean(key: 'flag');
+      final isOn = PreferenceBoolean(key: 'flag');
 
       // Act
-      final write = flag.set(true);
+      final write = isOn.set(true);
 
       // Assert
       await expectLater(write, throwsA(isA<PreferencesNotInitializedError>()));
@@ -736,13 +736,13 @@ void main() {
 
     test('a stream sends a typed error and ends', () async {
       // Arrange
-      final flag = PreferenceBoolean(key: 'flag');
+      final isOn = PreferenceBoolean(key: 'flag');
 
       final errors = <Object>[];
       final done = Completer<void>();
 
       // Act
-      flag.stream.listen((_) {}, onError: errors.add, onDone: done.complete);
+      isOn.stream.listen((_) {}, onError: errors.add, onDone: done.complete);
       await done.future;
 
       // Assert

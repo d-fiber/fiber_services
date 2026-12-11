@@ -202,15 +202,15 @@ void main() {
     final messenger = FakeMessenger()..fail(channel: 'ShakeHostApi.listen', code: 'no-sensor');
     final daemon = _daemonOn(messenger);
     final errors = <Object>[];
-    var done = false;
+    var isDone = false;
 
     // Act
-    daemon.shakes.stream.listen((_) {}, onError: errors.add, onDone: () => done = true);
+    daemon.shakes.stream.listen((_) {}, onError: errors.add, onDone: () => isDone = true);
     await pumpEventQueue();
 
     // Assert
     expect(errors, isEmpty);
-    expect(done, isFalse);
+    expect(isDone, isFalse);
   });
 
   test('a platform without the plugin does not throw', () async {

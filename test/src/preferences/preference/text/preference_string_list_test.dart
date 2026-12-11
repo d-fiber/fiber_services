@@ -87,10 +87,10 @@ void main() {
       final pinned = PreferenceStringList(key: 'pinned_jobs');
 
       // Act
-      final kept = await pinned.update((ids) => [...ids]);
+      final isKept = await pinned.update((ids) => [...ids]);
 
       // Assert
-      expect(kept, isTrue);
+      expect(isKept, isTrue);
       expect(storage.values, isEmpty);
     });
 

@@ -43,7 +43,7 @@ final class PreferenceString extends Preference<String> {
   static const PreferenceCodec<String> _codec = PrimitivePreferenceCodec<String>();
 
   /// The `String` kept under [key], [defaultValue] while nothing is, and
-  /// kept encrypted when [encrypted] is `true`, such as a token.
-  PreferenceString({required String key, String defaultValue = '', bool encrypted = false})
-    : super(key: key, defaultValue: defaultValue, codec: _codec, encrypted: encrypted);
+  /// kept encrypted when [isEncrypted] is `true`, such as a token.
+  PreferenceString({required String key, String defaultValue = '', bool isEncrypted = false})
+    : super(key: key, defaultValue: defaultValue, codec: _codec, isEncrypted: isEncrypted);
 }

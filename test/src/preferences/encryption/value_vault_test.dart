@@ -96,7 +96,7 @@ void main() {
     // Arrange
     final vault = ValueVault(valueKeys);
     final first = await vault.cipher();
-    valueKeys.refuses = true;
+    valueKeys.isRefusing = true;
 
     // Act
     final second = await vault.cipher();
@@ -107,7 +107,7 @@ void main() {
 
   test('a key store that refuses the key makes the cipher throw', () async {
     // Arrange
-    valueKeys.refuses = true;
+    valueKeys.isRefusing = true;
     final vault = ValueVault(valueKeys);
 
     // Act
@@ -119,7 +119,7 @@ void main() {
 
   test('rows without encrypted values never read the key store', () async {
     // Arrange
-    valueKeys.refuses = true;
+    valueKeys.isRefusing = true;
     final vault = ValueVault(valueKeys);
     const rows = {'theme': '"dark"'};
 
@@ -225,7 +225,7 @@ void main() {
 
   test('a key store that refuses the key keeps the encrypted rows', () async {
     // Arrange
-    valueKeys.refuses = true;
+    valueKeys.isRefusing = true;
     final stored = ValueCipher(DatabaseKey.generate()).encrypt(key: const PreferenceKey('pin'), json: '"1234"');
 
     // Act
@@ -264,7 +264,7 @@ void main() {
     final opened = await vault.open({'pin': stored});
 
     // Assert
-    expect(vault.encrypts, isFalse);
+    expect(vault.isEncrypting, isFalse);
     expect(cipher, isNull);
     expect(opened.json, {'pin': stored});
     expect(opened.issues, isEmpty);

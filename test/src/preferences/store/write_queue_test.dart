@@ -75,18 +75,18 @@ void main() {
     test('starts a write at once while none is pending', () {
       // Arrange
       final writes = WriteQueue();
-      var hasStarted = false;
+      var isStarted = false;
 
       // Act
       unawaited(
         writes.run(() async {
-          hasStarted = true;
+          isStarted = true;
           return true;
         }),
       );
 
       // Assert
-      expect(hasStarted, isTrue);
+      expect(isStarted, isTrue);
     });
 
     test('runs a write asked for inside a running write after it', () async {

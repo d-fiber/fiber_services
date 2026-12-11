@@ -47,9 +47,9 @@ final class PreferenceStringListOrNull extends PreferenceNullable<List<String>> 
   static const PreferenceCodec<List<String>> _codec = StringListPreferenceCodec();
 
   /// The list kept under [key], `null` while nothing is, and kept
-  /// encrypted when [encrypted] is `true`.
-  PreferenceStringListOrNull({required String key, bool encrypted = false})
-    : super(key: key, codec: _codec, encrypted: encrypted);
+  /// encrypted when [isEncrypted] is `true`.
+  PreferenceStringListOrNull({required String key, bool isEncrypted = false})
+    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
 
   @override
   List<String>? normalize(List<String>? value) => value == null ? null : List<String>.unmodifiable(value);

@@ -177,9 +177,9 @@ final class Daemon {
 
   /// Whether the user asked apps to use less data: Data Saver on Android,
   /// Low Data Mode on iOS. Phones only.
-  late final DaemonPart<bool> dataSaver = DaemonPart(
+  late final DaemonPart<bool> isDataSaverOn = DaemonPart(
     topic: .dataSaver,
-    select: (state) => state.dataSaver,
+    select: (state) => state.isDataSaverOn,
     hub: _hub,
     families: const {DeviceFamily.phone},
   );
@@ -195,9 +195,9 @@ final class Daemon {
 
   /// Whether the screen can show HDR content (Android, iOS 16 and later).
   /// Phones only.
-  late final DaemonPart<bool> hdr = DaemonPart(
+  late final DaemonPart<bool> isHdrOn = DaemonPart(
     topic: .hdr,
-    select: (state) => state.hdr,
+    select: (state) => state.isHdrOn,
     hub: _hub,
     families: const {DeviceFamily.phone},
   );
@@ -375,9 +375,9 @@ final class Daemon {
       hardware,
       audio,
       memory,
-      dataSaver,
+      isDataSaverOn,
       region,
-      hdr,
+      isHdrOn,
       peripherals,
       accessibility,
       access,

@@ -43,11 +43,11 @@ void main() {
     stalls
       ..add(_outcome(RequestFailure.timeout))
       ..add(_outcome(RequestFailure.dns));
-    final afterTwo = stalls.isStalled;
+    final isStalledAfterTwo = stalls.isStalled;
     stalls.add(_outcome(RequestFailure.reset));
 
     // Assert
-    expect(afterTwo, isFalse);
+    expect(isStalledAfterTwo, isFalse);
     expect(stalls.isStalled, isTrue);
   });
 

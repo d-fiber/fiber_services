@@ -94,7 +94,7 @@ void main() {
     expect(initialization.logDevice, isNotNull);
     expect(initialization.analytikaDevice, isNotNull);
     expect(initialization.preferences, isNull);
-    expect(initialization.log.printToConsole, isFalse);
+    expect(initialization.log.isPrintingToConsole, isFalse);
     expect(bed.keys.key, isNull);
   });
 
@@ -102,7 +102,7 @@ void main() {
     // Arrange
     final fake = _FakeFiberServices();
     final preferences = MemoryPreferencesStorage({'theme': '"dark"'});
-    const log = LogOptions(keepFor: Duration(days: 2), printToConsole: false);
+    const log = LogOptions(keepFor: Duration(days: 2), isPrintingToConsole: false);
     const jobs = JobsOptions(concurrency: 1);
 
     // Act

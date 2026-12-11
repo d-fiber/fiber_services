@@ -69,13 +69,13 @@ final class FakeJobRequirements implements JobRequirements {
   /// needs it.
   bool isFollowed(JobRequirement requirement) => _listeners[requirement]?.isNotEmpty ?? false;
 
-  /// Meets [requirement] when [met], breaks it otherwise, and tells the
+  /// Meets [requirement] when [isMet], breaks it otherwise, and tells the
   /// queue when that changes.
-  void set({required JobRequirement requirement, required bool met}) {
-    final changed = met ? _met.add(requirement) : _met.remove(requirement);
-    if (!changed) return;
+  void set({required JobRequirement requirement, required bool isMet}) {
+    final isChanged = isMet ? _met.add(requirement) : _met.remove(requirement);
+    if (!isChanged) return;
     for (final listener in [...?_listeners[requirement]]) {
-      listener.add(met);
+      listener.add(isMet);
     }
   }
 

@@ -58,7 +58,7 @@ void main() {
   group('several listeners of one stream', () {
     test('each get the result on listen and each change', () async {
       // Arrange
-      await JobsBed.start(paused: true);
+      await JobsBed.start(isPaused: true);
       final stream = Jobs.pending.count.stream;
       final first = <int>[];
       final second = <int>[];
@@ -79,7 +79,7 @@ void main() {
 
     test('a listener that cancels leaves the other one going', () async {
       // Arrange
-      await JobsBed.start(paused: true);
+      await JobsBed.start(isPaused: true);
       final stream = Jobs.pending.count.stream;
       final kept = <int>[];
       final cancelled = <int>[];
@@ -102,7 +102,7 @@ void main() {
 
     test('all end with dispose', () async {
       // Arrange
-      await JobsBed.start(paused: true);
+      await JobsBed.start(isPaused: true);
       final stream = Jobs.pending.count.stream;
       final first = Completer<void>();
       final second = Completer<void>();
@@ -122,7 +122,7 @@ void main() {
   group('a burst of writes', () {
     test('is read once, after the last write', () async {
       // Arrange
-      await JobsBed.start(paused: true);
+      await JobsBed.start(isPaused: true);
       final counting = _CountingRead();
       final counts = <int>[];
       final subscription = counting.observable.stream.listen(counts.add);
@@ -140,7 +140,7 @@ void main() {
 
     test('is read once per listener', () async {
       // Arrange
-      await JobsBed.start(paused: true);
+      await JobsBed.start(isPaused: true);
       final counting = _CountingRead();
       final first = counting.observable.stream.listen(null);
       final second = counting.observable.stream.listen(null);
@@ -185,7 +185,7 @@ void main() {
     test('a stream listened to after dispose adds notInitialized and '
         'ends', () async {
       // Arrange
-      await JobsBed.start(paused: true);
+      await JobsBed.start(isPaused: true);
       final stream = Jobs.failed.stream;
 
       // Act
@@ -198,7 +198,7 @@ void main() {
 
   test('value and stream fail with the same JobsException', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     final broken = JobsObservable<int>.internal(read: (store) => throw StateError('The disk is gone.'));
     Object? thrown;
 

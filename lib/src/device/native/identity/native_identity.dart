@@ -77,6 +77,6 @@ extension on HardwareMessage {
     model: nonBlank(model),
     osName: osName,
     osVersion: osVersion,
-    hasHaptics: hasHaptics,
+    isHapticsSupported: hasHaptics,
   );
 }

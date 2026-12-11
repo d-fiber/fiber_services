@@ -54,10 +54,10 @@ void _defineOnNavigator({required String name, required JSAny? value}) {
   addTearDown(() => _navigator.delete(name.toJS));
 }
 
-JSObject _fakeBattery({required double level, required bool charging}) {
+JSObject _fakeBattery({required double level, required bool isCharging}) {
   final battery = globalContext.getProperty<JSFunction>('EventTarget'.toJS).callAsConstructor<JSObject>();
   battery['level'] = level.toJS;
-  battery['charging'] = charging.toJS;
+  battery['charging'] = isCharging.toJS;
   return battery;
 }
 
@@ -84,7 +84,7 @@ void main() {
   test('the web reports no battery, even in a browser with the Battery '
       'Status API', () async {
     // Arrange
-    _useBattery(_fakeBattery(level: 0.5, charging: false));
+    _useBattery(_fakeBattery(level: 0.5, isCharging: false));
     final source = BrowserDeviceSource();
 
     // Act

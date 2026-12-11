@@ -58,7 +58,7 @@ final class PickScheduler {
   final Stopwatch _elapsed = Stopwatch()..start();
   int _sliceStart = 0;
   int _lastPickEnd = 0;
-  bool _hasTurned = true;
+  bool _isTurned = true;
   bool _isTurnWatched = false;
   bool _isScheduled = false;
   bool _isDisposed = false;
@@ -104,7 +104,7 @@ final class PickScheduler {
   /// turn of the event loop once it is used up.
   void _plan(int now) {
     _isScheduled = true;
-    if (_hasTurned) {
+    if (_isTurned) {
       _startSlice(now);
     }
     if (now - _sliceStart < sliceBudget.inMicroseconds) {
@@ -125,12 +125,12 @@ final class PickScheduler {
   /// keep it pending, while only a real turn of the event loop matters.
   void _startSlice(int now) {
     _sliceStart = now;
-    _hasTurned = false;
+    _isTurned = false;
     if (_isTurnWatched) return;
     _isTurnWatched = true;
     Zone.root.createTimer(Duration.zero, () {
       _isTurnWatched = false;
-      _hasTurned = true;
+      _isTurned = true;
     });
   }
 

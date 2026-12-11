@@ -99,10 +99,10 @@ void main() {
       const bounds = Bounds(min: 1, max: 9);
 
       // Act
-      final contains = bounds.contains(10);
+      final isContained = bounds.contains(10);
 
       // Assert
-      expect(contains, isFalse);
+      expect(isContained, isFalse);
       expect(const Bounds<int>().contains(10), isTrue);
     });
   });

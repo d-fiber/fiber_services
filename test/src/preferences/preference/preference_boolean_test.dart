@@ -38,45 +38,45 @@ void main() {
     test('update keeps the opposite of the value', () async {
       // Arrange
       await loadPreferences();
-      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
 
       // Act
-      await accepted.update((value) => !value);
-      final afterFirst = accepted.value;
-      await accepted.update((value) => !value);
+      await isAccepted.update((value) => !value);
+      final isAcceptedAfterFirst = isAccepted.value;
+      await isAccepted.update((value) => !value);
 
       // Assert
-      expect(afterFirst, isTrue);
-      expect(accepted.value, isFalse);
+      expect(isAcceptedAfterFirst, isTrue);
+      expect(isAccepted.value, isFalse);
     });
 
     test('toObservable reads the value and cannot be cast back to the preference', () async {
       // Arrange
       await loadPreferences();
-      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
-      final view = accepted.toObservable();
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final isAcceptedReadOnly = isAccepted.toObservable();
 
       // Act
-      await accepted.set(true);
+      await isAccepted.set(true);
 
       // Assert
-      expect(view.value, isTrue);
-      expect(await view.stream.first, isTrue);
-      expect(view, isNot(isA<PreferenceBoolean>()));
+      expect(isAcceptedReadOnly.value, isTrue);
+      expect(await isAcceptedReadOnly.stream.first, isTrue);
+      expect(isAcceptedReadOnly, isNot(isA<PreferenceBoolean>()));
     });
 
     test('nullable reads null until it is answered', () async {
       // Arrange
       await loadPreferences();
-      final notifications = PreferenceBooleanOrNull(key: 'notifications');
+      final isNotifying = PreferenceBooleanOrNull(key: 'notifications');
 
       // Act
-      final before = notifications.value;
-      await notifications.set(true);
+      final isNotifyingBefore = isNotifying.value;
+      await isNotifying.set(true);
 
       // Assert
-      expect(before, isNull);
-      expect(notifications.value, isTrue);
+      expect(isNotifyingBefore, isNull);
+      expect(isNotifying.value, isTrue);
     });
   });
 }

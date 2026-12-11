@@ -33,7 +33,7 @@ import 'package:flutter/material.dart';
 abstract final class AppPreferences {
   static final PreferenceStringOrNull name = PreferenceStringOrNull(key: 'name');
 
-  static final PreferenceBoolean excited = PreferenceBoolean(key: 'excited');
+  static final PreferenceBoolean isExcited = PreferenceBoolean(key: 'excited');
 
   static final PreferenceEnumeration<ThemeMode> theme = PreferenceEnumeration(
     key: 'theme',

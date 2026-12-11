@@ -99,7 +99,7 @@ final class JobsDao {
 
   /// The job inserted last with [key], ended or not, `null` when none was.
   JobRow? latestWithKey(JobKey key) =>
-      _tables.jobs.where((o) => o.key.eq(key)).order(column: (o) => o.id, descending: true).first();
+      _tables.jobs.where((o) => o.key.eq(key)).order(column: (o) => o.id, isDescending: true).first();
 
   /// The jobs in [state]: the queued ones in the order [ready] picks them,
   /// the running ones in the order they were inserted, the ended ones the
@@ -111,7 +111,10 @@ final class JobsDao {
         jobs.order(column: (o) => o.priority).order(column: (o) => o.nextRunAt).order(column: (o) => o.id).get(),
       JobState.running => jobs.order(column: (o) => o.id).get(),
       JobState.done || JobState.failed || JobState.cancelled =>
-        jobs.order(column: (o) => o.finishedAt, descending: true).order(column: (o) => o.id, descending: true).get(),
+        jobs
+            .order(column: (o) => o.finishedAt, isDescending: true)
+            .order(column: (o) => o.id, isDescending: true)
+            .get(),
     };
   }
 

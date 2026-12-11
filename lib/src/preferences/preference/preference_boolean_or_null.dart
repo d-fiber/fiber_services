@@ -45,7 +45,7 @@ final class PreferenceBooleanOrNull extends PreferenceNullable<bool> {
   static const PreferenceCodec<bool> _codec = PrimitivePreferenceCodec<bool>();
 
   /// The `bool` kept under [key], `null` while nothing is, and kept
-  /// encrypted when [encrypted] is `true`.
-  PreferenceBooleanOrNull({required String key, bool encrypted = false})
-    : super(key: key, codec: _codec, encrypted: encrypted);
+  /// encrypted when [isEncrypted] is `true`.
+  PreferenceBooleanOrNull({required String key, bool isEncrypted = false})
+    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
 }

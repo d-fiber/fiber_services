@@ -41,13 +41,13 @@ abstract final class StartupJournal {
   static final List<String> events = [];
 
   /// Whether the `init()` of [FlakyService] throws.
-  static bool failFlakyInit = false;
+  static bool isFlakyInitFailing = false;
 
   /// Whether the constructor of [PlainService] throws.
-  static bool failPlainConstructor = false;
+  static bool isPlainConstructorFailing = false;
 
   /// Whether the `dispose()` of [BrokenDisposeService] throws.
-  static bool failDispose = false;
+  static bool isDisposeFailing = false;
 
   /// How long the `init()` of [SlowService] takes.
   static Duration slowDelay = Duration.zero;
@@ -57,20 +57,20 @@ abstract final class StartupJournal {
 
   /// Whether the jobs were started and paused when [FirstService] ran its
   /// `init()`, `null` before it ran it or without the jobs.
-  static bool? jobsPausedAtInit;
+  static bool? isJobsPausedAtInit;
 
   /// Whether the jobs were still started when [FirstService] was released.
-  static bool? jobsStartedAtDispose;
+  static bool? isJobsStartedAtDispose;
 
   /// Forgets every event and gives every switch its default back.
   static void reset() {
     events.clear();
     created.clear();
-    jobsPausedAtInit = null;
-    jobsStartedAtDispose = null;
-    failFlakyInit = false;
-    failPlainConstructor = false;
-    failDispose = false;
+    isJobsPausedAtInit = null;
+    isJobsStartedAtDispose = null;
+    isFlakyInitFailing = false;
+    isPlainConstructorFailing = false;
+    isDisposeFailing = false;
     slowDelay = Duration.zero;
   }
 
@@ -100,14 +100,14 @@ final class FirstService extends ServiceImpl {
   Future<void> init() async {
     StartupJournal.events.add('init:first');
     if (Jobs.isInitialized.value) {
-      StartupJournal.jobsPausedAtInit = Jobs.isPaused;
+      StartupJournal.isJobsPausedAtInit = Jobs.isPaused;
     }
   }
 
   @override
   void dispose() {
     StartupJournal.events.add('dispose:first');
-    StartupJournal.jobsStartedAtDispose = Jobs.isInitialized.value;
+    StartupJournal.isJobsStartedAtDispose = Jobs.isInitialized.value;
   }
 }
 
@@ -128,7 +128,7 @@ final class SlowService extends ServiceImpl {
   Future<void> dispose() async => StartupJournal.events.add('dispose:slow');
 }
 
-/// A service whose `init()` throws when [StartupJournal.failFlakyInit].
+/// A service whose `init()` throws when [StartupJournal.isFlakyInitFailing].
 final class FlakyService extends ServiceImpl {
   /// Records its creation.
   FlakyService() {
@@ -137,7 +137,7 @@ final class FlakyService extends ServiceImpl {
 
   @override
   Future<void> init() async {
-    if (StartupJournal.failFlakyInit) {
+    if (StartupJournal.isFlakyInitFailing) {
       throw const StartupFailure('flaky');
     }
     StartupJournal.events.add('init:flaky');
@@ -148,11 +148,11 @@ final class FlakyService extends ServiceImpl {
 }
 
 /// A service with nothing to await, whose constructor throws when
-/// [StartupJournal.failPlainConstructor].
+/// [StartupJournal.isPlainConstructorFailing].
 final class PlainService extends ServiceImpl {
   /// Records its creation.
   PlainService() {
-    if (StartupJournal.failPlainConstructor) {
+    if (StartupJournal.isPlainConstructorFailing) {
       throw const StartupFailure('plain');
     }
     StartupJournal._created('plain');
@@ -210,7 +210,7 @@ final class LazyService extends ServiceImpl {
   void dispose() => StartupJournal.events.add('dispose:lazy');
 }
 
-/// A service whose `dispose()` throws when [StartupJournal.failDispose].
+/// A service whose `dispose()` throws when [StartupJournal.isDisposeFailing].
 final class BrokenDisposeService extends ServiceImpl {
   /// Records its creation.
   BrokenDisposeService() {
@@ -220,7 +220,7 @@ final class BrokenDisposeService extends ServiceImpl {
   @override
   void dispose() {
     StartupJournal.events.add('dispose:brokenDispose');
-    if (StartupJournal.failDispose) {
+    if (StartupJournal.isDisposeFailing) {
       throw const StartupFailure('brokenDispose');
     }
   }

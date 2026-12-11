@@ -53,8 +53,8 @@ ServiceSpec _service({required int index, required List<int> needs}) => ServiceS
         isNullable: false,
       ),
   ],
-  hasInit: index.isEven,
-  hasDispose: index % 3 == 0,
+  isInitDeclared: index.isEven,
+  isDisposeDeclared: index % 3 == 0,
 );
 
 void main() {

@@ -248,7 +248,7 @@ abstract final class FiberServices {
   ///
   /// ```dart
   /// await FiberServices.initialize(
-  ///   log: const LogOptions(printToConsole: false),
+  ///   log: const LogOptions(isPrintingToConsole: false),
   ///   database: sqlite3.openInMemory(),
   ///   logDevice: const LogDeviceSource.none(),
   ///   analytikaDevice: const AnalytikaDeviceSource.none(),

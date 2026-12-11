@@ -46,7 +46,7 @@ abstract base class PreferenceNumber<T extends num> extends Preference<T> {
 
   /// The number kept under [key], [defaultValue] while nothing is, kept
   /// between [min] and [max], turned into JSON by [codec], and kept
-  /// encrypted when [encrypted] is `true`.
+  /// encrypted when [isEncrypted] is `true`.
   ///
   /// Throws a [PreferenceInvalidBoundsError] when a bound is not a number,
   /// [min] is greater than [max], or [defaultValue] is out of them.
@@ -56,13 +56,13 @@ abstract base class PreferenceNumber<T extends num> extends Preference<T> {
     required T? min,
     required T? max,
     required PreferenceCodec<T> codec,
-    required bool encrypted,
+    required bool isEncrypted,
   }) : this._(
          key: key,
          defaultValue: defaultValue,
          bounds: Bounds(min: min, max: max),
          codec: codec,
-         encrypted: encrypted,
+         isEncrypted: isEncrypted,
        );
 
   PreferenceNumber._({
@@ -70,13 +70,13 @@ abstract base class PreferenceNumber<T extends num> extends Preference<T> {
     required T defaultValue,
     required Bounds<T> bounds,
     required PreferenceCodec<T> codec,
-    required bool encrypted,
+    required bool isEncrypted,
   }) : _bounds = bounds,
        super(
          key: key,
          defaultValue: _checkedDefault(key: key, defaultValue: defaultValue, bounds: bounds),
          codec: codec,
-         encrypted: encrypted,
+         isEncrypted: isEncrypted,
        );
 
   /// Whether at least one of the bounds is given.

@@ -61,7 +61,7 @@ final class DeviceBattery with Parity {
   const DeviceBattery({required this.level, required this.state, required this.isPowerSaving});
 
   /// Whether the device has a battery.
-  bool get hasBattery => state != BatteryState.noBattery && state != BatteryState.unknown;
+  bool get isBatteryPresent => state != BatteryState.noBattery && state != BatteryState.unknown;
 
   /// Whether the device is plugged in: charging, full, or held below full
   /// by the system.

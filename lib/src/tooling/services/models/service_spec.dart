@@ -67,11 +67,11 @@ final class ServiceSpec {
 
   /// Whether it overrides `ServiceImpl.init()`, which
   /// `Services.initialize()` then awaits once it is created.
-  final bool hasInit;
+  final bool isInitDeclared;
 
   /// Whether it overrides `ServiceImpl.dispose()`, which
   /// `Services.dispose()` then calls.
-  final bool hasDispose;
+  final bool isDisposeDeclared;
 
   /// The `order` of its annotation, `null` when the annotation sets none.
   final int? order;
@@ -91,8 +91,8 @@ final class ServiceSpec {
     required this.folders,
     required this.isLazy,
     required this.dependencies,
-    required this.hasInit,
-    required this.hasDispose,
+    required this.isInitDeclared,
+    required this.isDisposeDeclared,
     this.order,
     this.isInternal = false,
   });
@@ -114,8 +114,8 @@ final class ServiceSpec {
       for (final dependency in json['dependencies'] as List<Object?>? ?? const [])
         if (dependency case final Map<String, Object?> saved) DependencySpec.fromJson(saved),
     ],
-    hasInit: json['hasInit'] as bool? ?? false,
-    hasDispose: json['hasDispose'] as bool? ?? false,
+    isInitDeclared: json['hasInit'] as bool? ?? false,
+    isDisposeDeclared: json['hasDispose'] as bool? ?? false,
     order: json['order'] as int?,
     isInternal: json['isInternal'] as bool? ?? false,
   );
@@ -147,8 +147,8 @@ final class ServiceSpec {
     'folders': folders,
     'isLazy': isLazy,
     'dependencies': [for (final dependency in dependencies) dependency.toJson()],
-    'hasInit': hasInit,
-    'hasDispose': hasDispose,
+    'hasInit': isInitDeclared,
+    'hasDispose': isDisposeDeclared,
     'order': order,
     'isInternal': isInternal,
   };

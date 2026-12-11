@@ -174,7 +174,7 @@ void main() {
       final files = {
         'a_service.dart': simpleService(
           className: 'AService',
-          annotation: 'lazy: true',
+          annotation: 'isLazy: true',
           parameters: 'BService b',
           imports: ['b_service.dart'],
         ),
@@ -560,8 +560,8 @@ final class ClockService implements ServiceImpl {
 
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(outcome.services.single.hasInit, isTrue);
-      expect(outcome.services.single.hasDispose, isTrue);
+      expect(outcome.services.single.isInitDeclared, isTrue);
+      expect(outcome.services.single.isDisposeDeclared, isTrue);
     });
 
     test('a file outside lib of the scenario root is never read', () async {

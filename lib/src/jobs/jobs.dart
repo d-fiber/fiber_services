@@ -313,7 +313,7 @@ abstract final class Jobs {
 
   /// Whether the queue waits for a job due later.
   @visibleForTesting
-  static bool get hasWakeTimer => CurrentEngine.value?.hasWakeTimer ?? false;
+  static bool get isWakeTimerOn => CurrentEngine.value?.isWakeTimerOn ?? false;
 
   /// Stops the queue: no job starts anymore and the streams of its reads
   /// close. Does nothing before [initialize], and never throws.

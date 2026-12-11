@@ -233,14 +233,14 @@ void main() {
       );
 
       // Act
-      final before = dao.anyQueuedRequiring(JobRequirement.network);
+      final isQueuedBefore = dao.anyQueuedRequiring(JobRequirement.network);
       dao.finish(id: id, state: JobState.done, now: _later);
-      final after = dao.anyQueuedRequiring(JobRequirement.network);
+      final isQueuedAfter = dao.anyQueuedRequiring(JobRequirement.network);
 
       // Assert
-      expect(before, isTrue);
+      expect(isQueuedBefore, isTrue);
       expect(dao.anyQueuedRequiring(JobRequirement.charging), isFalse);
-      expect(after, isFalse);
+      expect(isQueuedAfter, isFalse);
     });
   });
 
@@ -253,12 +253,12 @@ void main() {
       final third = dao.insert(draft: jobDraft(), after: [second]);
 
       // Act
-      final down = dao.reaches(target: first, from: third);
-      final up = dao.reaches(target: third, from: first);
+      final isReachedDown = dao.reaches(target: first, from: third);
+      final isReachedUp = dao.reaches(target: third, from: first);
 
       // Assert
-      expect(down, isTrue);
-      expect(up, isFalse);
+      expect(isReachedDown, isTrue);
+      expect(isReachedUp, isFalse);
       expect(dao.reaches(target: first, from: first), isTrue);
     });
 

@@ -43,7 +43,7 @@ sealed class ParamCodec {
   String decode(String json);
 
   /// Whether the code uses `base64Encode` or `base64Decode`.
-  bool get usesBase64;
+  bool get isBase64Used;
 }
 
 /// How a value is kept that an extension type may wrap: a plain value or
@@ -61,7 +61,7 @@ final class ValueCodec extends WrappableCodec {
   const ValueCodec(this.kind);
 
   @override
-  bool get usesBase64 => kind == ValueKind.bytes;
+  bool get isBase64Used => kind == ValueKind.bytes;
 
   @override
   String encode(String value) => switch (kind) {
@@ -92,7 +92,7 @@ final class EnumCodec extends WrappableCodec {
   const EnumCodec(this.typeName);
 
   @override
-  bool get usesBase64 => false;
+  bool get isBase64Used => false;
 
   @override
   String encode(String value) => '$value.name';
@@ -126,7 +126,7 @@ final class ExtensionCodec extends ParamCodec {
   });
 
   @override
-  bool get usesBase64 => wrapped.usesBase64;
+  bool get isBase64Used => wrapped.isBase64Used;
 
   @override
   String encode(String value) => wrapped.encode('$value.$representation');
@@ -152,7 +152,7 @@ final class ConverterCodec extends ParamCodec {
   const ConverterCodec({required this.converter, required this.stored});
 
   @override
-  bool get usesBase64 => stored.usesBase64;
+  bool get isBase64Used => stored.isBase64Used;
 
   @override
   String encode(String value) => stored.encode('const $converter.toSql($value)');

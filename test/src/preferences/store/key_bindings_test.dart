@@ -72,7 +72,7 @@ void main() {
       final bindings = KeyBindings()..add(PreferenceString(key: 'token'));
 
       // Act
-      void bind() => bindings.add(PreferenceString(key: 'token', encrypted: true));
+      void bind() => bindings.add(PreferenceString(key: 'token', isEncrypted: true));
 
       // Assert
       expect(bind, throwsA(isA<PreferenceEncryptionConflictError>()));
@@ -80,15 +80,15 @@ void main() {
 
     test('tell whether a key is encrypted, false before its first read', () {
       // Arrange
-      final bindings = KeyBindings()..add(PreferenceString(key: 'token', encrypted: true));
+      final bindings = KeyBindings()..add(PreferenceString(key: 'token', isEncrypted: true));
 
       // Act
       final isTokenEncrypted = bindings.isEncrypted(const PreferenceKey('token'));
-      final isUnknownEncrypted = bindings.isEncrypted(const PreferenceKey('unknown'));
+      final isEncryptedForUnknownKey = bindings.isEncrypted(const PreferenceKey('unknown'));
 
       // Assert
       expect(isTokenEncrypted, isTrue);
-      expect(isUnknownEncrypted, isFalse);
+      expect(isEncryptedForUnknownKey, isFalse);
     });
   });
 }

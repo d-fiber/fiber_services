@@ -33,7 +33,7 @@ import 'package:fiber_services/src/preferences/storage/memory_preferences_storag
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
 
 /// A [MemoryPreferencesStorage] whose writes take [delay] and fail while
-/// [failWrites] is `true`, and whose reads fail while [failReads] is
+/// [isWriteFailing] is `true`, and whose reads fail while [isReadFailing] is
 /// `true`, for the scenarios that race or break the storage.
 final class DelayedPreferencesStorage implements PreferencesStorage {
   final MemoryPreferencesStorage _memory;
@@ -42,10 +42,10 @@ final class DelayedPreferencesStorage implements PreferencesStorage {
   Duration delay;
 
   /// Whether each write, delete and clear throws.
-  bool failWrites = false;
+  bool isWriteFailing = false;
 
   /// Whether reading every row throws.
-  bool failReads = false;
+  bool isReadFailing = false;
 
   /// How many writes, deletes and clears reached the storage.
   int writeCount = 0;
@@ -59,7 +59,7 @@ final class DelayedPreferencesStorage implements PreferencesStorage {
 
   @override
   Future<Map<String, String>> readAll() async {
-    if (failReads) {
+    if (isReadFailing) {
       throw StateError('The disk is unreadable.');
     }
     return _memory.readAll();
@@ -79,7 +79,7 @@ final class DelayedPreferencesStorage implements PreferencesStorage {
 
   Future<void> _change(Future<void> Function() change) async {
     await Future<void>.delayed(delay);
-    if (failWrites) {
+    if (isWriteFailing) {
       throw StateError('The disk is full.');
     }
     writeCount++;

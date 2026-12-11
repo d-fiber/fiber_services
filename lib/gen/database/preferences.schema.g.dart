@@ -18,8 +18,8 @@ const ModuleHistory databaseHistory = ModuleHistory(
         TableSchema(
           name: 'preferences_values',
           columns: [
-            ColumnSchema(name: 'key', kind: ValueKind.text, notNull: true, primary: true),
-            ColumnSchema(name: 'value', kind: ValueKind.text, notNull: true),
+            ColumnSchema(name: 'key', kind: ValueKind.text, isRequired: true, isPrimary: true),
+            ColumnSchema(name: 'value', kind: ValueKind.text, isRequired: true),
           ],
         ),
       ],

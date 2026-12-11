@@ -287,7 +287,9 @@ final class PreferencesStore {
   /// It emits nothing. When the storage refuses it, the next launch tries
   /// again.
   void _rewriteAsDeclared(PreferenceKey key) {
-    if (!_vault.encrypts || !_values.contains(key) || _values.isStoredEncrypted(key) == _bindings.isEncrypted(key)) {
+    if (!_vault.isEncrypting ||
+        !_values.contains(key) ||
+        _values.isStoredEncrypted(key) == _bindings.isEncrypted(key)) {
       return;
     }
     unawaited(

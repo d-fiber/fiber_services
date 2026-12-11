@@ -46,7 +46,7 @@ void main() {
       // Assert
       expect(value, isNull);
       expect(originalUrl.isNull, isTrue);
-      expect(originalUrl.hasValue, isFalse);
+      expect(originalUrl.isSet, isFalse);
     });
 
     test('set of null removes the key and reads null again', () async {
@@ -57,10 +57,10 @@ void main() {
       await originalUrl.set('/jobs/42');
 
       // Act
-      final removed = await originalUrl.set(null);
+      final isRemoved = await originalUrl.set(null);
 
       // Assert
-      expect(removed, isTrue);
+      expect(isRemoved, isTrue);
       expect(originalUrl.value, isNull);
       expect(storage.values, isEmpty);
     });
@@ -71,10 +71,10 @@ void main() {
       final originalUrl = PreferenceStringOrNull(key: 'original_url');
 
       // Act
-      final hasValue = originalUrl.hasValue;
+      final isSet = originalUrl.isSet;
 
       // Assert
-      expect(hasValue, isTrue);
+      expect(isSet, isTrue);
       expect(originalUrl.isNull, isFalse);
     });
   });

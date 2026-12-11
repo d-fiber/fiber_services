@@ -38,7 +38,7 @@ const bool _isWeb = identical(0, 0.0);
 /// test run on the VM checks the web; `null` to follow the platform.
 @visibleForTesting
 @internal
-bool? debugIntsAreWeb;
+bool? isDebugWebInt;
 
 /// [value], set on the preference of [key], once checked that the browser
 /// keeps it exactly.
@@ -51,7 +51,7 @@ bool? debugIntsAreWeb;
 /// beyond what a browser keeps exactly.
 @internal
 int webSafeInt({required PreferenceKey key, required int value, required bool isEncrypted}) {
-  if (!(debugIntsAreWeb ?? _isWeb) ||
+  if (!(isDebugWebInt ?? _isWeb) ||
       (value >= PreferenceIntPrecisionError.minSafe && value <= PreferenceIntPrecisionError.maxSafe)) {
     return value;
   }

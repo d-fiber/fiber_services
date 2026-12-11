@@ -94,12 +94,12 @@ void main() {
     AppPreferences.theme.stream.listen(themes.add);
 
     await AppPreferences.name.set('Ada');
-    await AppPreferences.excited.update((excited) => !excited);
+    await AppPreferences.isExcited.update((excited) => !excited);
     await AppPreferences.theme.set(ThemeMode.light);
     await pumpEventQueue();
 
     expect(AppPreferences.name.value, 'Ada');
-    expect(AppPreferences.excited.value, isTrue);
+    expect(AppPreferences.isExcited.value, isTrue);
     expect(themes, [ThemeMode.system, ThemeMode.light]);
     expect(Services.greeting.message, endsWith('Ada!'));
   });

@@ -45,7 +45,7 @@ final class PreferenceDurationOrNull extends PreferenceNullable<Duration> {
   static const PreferenceCodec<Duration> _codec = DurationPreferenceCodec();
 
   /// The duration kept under [key], `null` while nothing is, and kept
-  /// encrypted when [encrypted] is `true`.
-  PreferenceDurationOrNull({required String key, bool encrypted = false})
-    : super(key: key, codec: _codec, encrypted: encrypted);
+  /// encrypted when [isEncrypted] is `true`.
+  PreferenceDurationOrNull({required String key, bool isEncrypted = false})
+    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
 }

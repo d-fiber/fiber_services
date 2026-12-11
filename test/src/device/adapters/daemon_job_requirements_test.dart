@@ -34,11 +34,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 const AppInfo _app = AppInfo(name: 'Jobs', packageName: 'dev.fiber.jobs', version: '1.0.0', buildNumber: '1');
 
-DeviceState _device({bool online = true, bool? metered = false, BatteryState battery = BatteryState.discharging}) =>
+DeviceState _device({bool isOnline = true, bool? isMetered = false, BatteryState battery = BatteryState.discharging}) =>
     DeviceState(
       app: _app,
       hardware: DeviceHardware.unknown,
-      network: DeviceNetwork(kind: null, isOnline: online, isMetered: metered),
+      network: DeviceNetwork(kind: null, isOnline: isOnline, isMetered: isMetered),
       battery: DeviceBattery(level: 50, state: battery, isPowerSaving: false),
     );
 
@@ -63,31 +63,31 @@ void main() {
   test('each requirement reads its part of the device', () async {
     // Arrange
     final requirements = DaemonJobRequirements(isWeb: false, daemon: Daemon.instance);
-    Daemon.instance.debugOverride(_device(metered: true, battery: BatteryState.noBattery));
+    Daemon.instance.debugOverride(_device(isMetered: true, battery: BatteryState.noBattery));
 
     // Act
-    final network = await requirements.watch(JobRequirement.network).first;
-    final unmetered = await requirements.watch(JobRequirement.unmeteredNetwork).first;
-    final charging = await requirements.watch(JobRequirement.charging).first;
+    final isNetworkMet = await requirements.watch(JobRequirement.network).first;
+    final isUnmeteredMet = await requirements.watch(JobRequirement.unmeteredNetwork).first;
+    final isCharging = await requirements.watch(JobRequirement.charging).first;
 
     // Assert
-    expect(network, isTrue);
-    expect(unmetered, isFalse);
-    expect(charging, isTrue);
+    expect(isNetworkMet, isTrue);
+    expect(isUnmeteredMet, isFalse);
+    expect(isCharging, isTrue);
   });
 
   test('an offline device meets no network requirement', () async {
     // Arrange
     const requirements = DaemonJobRequirements(isWeb: false);
-    Daemon.instance.debugOverride(_device(online: false));
+    Daemon.instance.debugOverride(_device(isOnline: false));
 
     // Act
-    final network = await requirements.watch(JobRequirement.network).first;
-    final unmetered = await requirements.watch(JobRequirement.unmeteredNetwork).first;
+    final isNetworkMet = await requirements.watch(JobRequirement.network).first;
+    final isUnmeteredMet = await requirements.watch(JobRequirement.unmeteredNetwork).first;
 
     // Assert
-    expect(network, isFalse);
-    expect(unmetered, isFalse);
+    expect(isNetworkMet, isFalse);
+    expect(isUnmeteredMet, isFalse);
   });
 
   for (final state in BatteryState.values) {
@@ -102,10 +102,10 @@ void main() {
       Daemon.instance.debugOverride(_device(battery: state));
 
       // Act
-      final charging = await requirements.watch(JobRequirement.charging).first;
+      final isCharging = await requirements.watch(JobRequirement.charging).first;
 
       // Assert
-      expect(charging, isMet);
+      expect(isCharging, isMet);
     });
   }
 }

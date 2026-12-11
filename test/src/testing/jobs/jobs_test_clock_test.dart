@@ -51,15 +51,15 @@ void main() {
   test('a cancelled timer never fires', () {
     // Arrange
     final clock = JobsTestClock();
-    var fired = false;
-    final timer = clock.schedule(after: Duration.zero, callback: () => fired = true);
+    var isFired = false;
+    final timer = clock.schedule(after: Duration.zero, callback: () => isFired = true);
 
     // Act
     timer.cancel();
     clock.advance(const Duration(days: 1));
 
     // Assert
-    expect(fired, isFalse);
+    expect(isFired, isFalse);
     expect(timer.isActive, isFalse);
     expect(timer.tick, 1);
   });

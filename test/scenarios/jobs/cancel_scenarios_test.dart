@@ -53,11 +53,11 @@ void main() {
     );
 
     // Act
-    final cancelled = await Jobs.cancel(first);
+    final isCancelled = await Jobs.cancel(first);
     await bed.advance(const Duration(hours: 2));
 
     // Assert
-    expect(cancelled, isTrue);
+    expect(isCancelled, isTrue);
     expect(Jobs.byId(first).value?.state, JobState.cancelled);
     expect(Jobs.byId(first).value?.error, isNull);
     expect(Jobs.byId(second).value?.state, JobState.cancelled);
@@ -70,12 +70,12 @@ void main() {
     // Arrange
     await JobsBed.start();
     final gate = Completer<void>();
-    var sawCancel = false;
+    var isCancelSeen = false;
     Scripts.on(
       label: 'a',
       script: (context) async {
         await context.cancelled;
-        sawCancel = context.isCancelled;
+        isCancelSeen = context.isCancelled;
         await gate.future;
         return const JobOutcome.done();
       },
@@ -84,15 +84,15 @@ void main() {
     await pumpEventQueue();
 
     // Act
-    final cancelled = await Jobs.cancel(id);
+    final isCancelled = await Jobs.cancel(id);
     await pumpEventQueue();
     final stillRunning = Jobs.byId(id).value!.state;
     gate.complete();
     await Jobs.idle;
 
     // Assert
-    expect(cancelled, isTrue);
-    expect(sawCancel, isTrue);
+    expect(isCancelled, isTrue);
+    expect(isCancelSeen, isTrue);
     expect(stillRunning, JobState.running);
     expect(Jobs.byId(id).value?.state, JobState.cancelled);
     expect(Jobs.attempts(id).value.single.result, JobAttemptResult.cancelled);
@@ -126,10 +126,10 @@ void main() {
     await Jobs.idle;
 
     // Act
-    final cancelled = await Jobs.cancel(id);
+    final isCancelled = await Jobs.cancel(id);
 
     // Assert
-    expect(cancelled, isFalse);
+    expect(isCancelled, isFalse);
     expect(Jobs.byId(id).value?.state, JobState.done);
   });
 

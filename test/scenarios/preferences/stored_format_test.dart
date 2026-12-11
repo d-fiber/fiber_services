@@ -81,13 +81,13 @@ final class _Kept<T> {
   final String name;
   final String json;
   final T value;
-  final Preference<T> Function({required bool encrypted}) declare;
+  final Preference<T> Function({required bool isEncrypted}) declare;
 
   const _Kept({required this.name, required this.json, required this.value, required this.declare});
 
-  Preference<T> plain() => declare(encrypted: false);
+  Preference<T> plain() => declare(isEncrypted: false);
 
-  Preference<T> encrypted() => declare(encrypted: true);
+  Preference<T> encrypted() => declare(isEncrypted: true);
 
   T read(Preference<T> preference) => preference.value;
 
@@ -99,122 +99,122 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceBoolean',
     json: 'true',
     value: true,
-    declare: ({required encrypted}) => PreferenceBoolean(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceBoolean(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<bool?>(
     name: 'PreferenceBooleanOrNull',
     json: 'false',
     value: false,
-    declare: ({required encrypted}) => PreferenceBooleanOrNull(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceBooleanOrNull(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<int>(
     name: 'PreferenceInt',
     json: '-42',
     value: -42,
-    declare: ({required encrypted}) => PreferenceInt(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceInt(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<int?>(
     name: 'PreferenceIntOrNull',
     json: '1234',
     value: 1234,
-    declare: ({required encrypted}) => PreferenceIntOrNull(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceIntOrNull(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<double>(
     name: 'PreferenceDouble',
     json: '0.1',
     value: 0.1,
-    declare: ({required encrypted}) => PreferenceDouble(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceDouble(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<double?>(
     name: 'PreferenceDoubleOrNull',
     json: '"Infinity"',
     value: double.infinity,
-    declare: ({required encrypted}) => PreferenceDoubleOrNull(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceDoubleOrNull(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<String>(
     name: 'PreferenceString',
     json: '"refresh-token"',
     value: 'refresh-token',
-    declare: ({required encrypted}) => PreferenceString(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceString(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<String?>(
     name: 'PreferenceStringOrNull',
     json: '"/jobs/42"',
     value: '/jobs/42',
-    declare: ({required encrypted}) => PreferenceStringOrNull(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceStringOrNull(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<List<String>>(
     name: 'PreferenceStringList',
     json: '["a","b"]',
     value: const ['a', 'b'],
-    declare: ({required encrypted}) => PreferenceStringList(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceStringList(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<List<String>?>(
     name: 'PreferenceStringListOrNull',
     json: '[]',
     value: const [],
-    declare: ({required encrypted}) => PreferenceStringListOrNull(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceStringListOrNull(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<_Theme>(
     name: 'PreferenceEnumeration',
     json: '"dark"',
     value: _Theme.dark,
-    declare: ({required encrypted}) =>
-        PreferenceEnumeration(key: 'k', defaultValue: _Theme.system, values: _Theme.values, encrypted: encrypted),
+    declare: ({required isEncrypted}) =>
+        PreferenceEnumeration(key: 'k', defaultValue: _Theme.system, values: _Theme.values, isEncrypted: isEncrypted),
   ),
   _Kept<_Theme?>(
     name: 'PreferenceEnumerationOrNull',
     json: '"dark"',
     value: _Theme.dark,
-    declare: ({required encrypted}) =>
-        PreferenceEnumerationOrNull(key: 'k', values: _Theme.values, encrypted: encrypted),
+    declare: ({required isEncrypted}) =>
+        PreferenceEnumerationOrNull(key: 'k', values: _Theme.values, isEncrypted: isEncrypted),
   ),
   _Kept<DateTime>(
     name: 'PreferenceDateTime',
     json: '"2024-02-29T08:30:00.000001Z"',
     value: DateTime.utc(2024, 2, 29, 8, 30, 0, 0, 1),
-    declare: ({required encrypted}) =>
-        PreferenceDateTime(key: 'k', defaultValue: DateTime.utc(2000), encrypted: encrypted),
+    declare: ({required isEncrypted}) =>
+        PreferenceDateTime(key: 'k', defaultValue: DateTime.utc(2000), isEncrypted: isEncrypted),
   ),
   _Kept<DateTime?>(
     name: 'PreferenceDateTimeOrNull',
     json: '"2024-02-29T08:30:00.000Z"',
     value: DateTime.utc(2024, 2, 29, 8, 30),
-    declare: ({required encrypted}) => PreferenceDateTimeOrNull(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceDateTimeOrNull(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<Duration>(
     name: 'PreferenceDuration',
     json: '433000000',
     value: const Duration(minutes: 7, seconds: 13),
-    declare: ({required encrypted}) => PreferenceDuration(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceDuration(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<Duration?>(
     name: 'PreferenceDurationOrNull',
     json: '-5',
     value: const Duration(microseconds: -5),
-    declare: ({required encrypted}) => PreferenceDurationOrNull(key: 'k', encrypted: encrypted),
+    declare: ({required isEncrypted}) => PreferenceDurationOrNull(key: 'k', isEncrypted: isEncrypted),
   ),
   _Kept<_Profile>(
     name: 'PreferenceObject',
     json: '{"name":"Ada"}',
     value: const _Profile('Ada'),
-    declare: ({required encrypted}) => PreferenceObject(
+    declare: ({required isEncrypted}) => PreferenceObject(
       key: 'k',
       defaultValue: const _Profile(''),
       toJson: (profile) => profile.toJson(),
       fromJson: _Profile.fromJson,
-      encrypted: encrypted,
+      isEncrypted: isEncrypted,
     ),
   ),
   _Kept<_Profile?>(
     name: 'PreferenceObjectOrNull',
     json: '{"name":"Grace"}',
     value: const _Profile('Grace'),
-    declare: ({required encrypted}) => PreferenceObjectOrNull(
+    declare: ({required isEncrypted}) => PreferenceObjectOrNull(
       key: 'k',
       toJson: (profile) => profile.toJson(),
       fromJson: _Profile.fromJson,
-      encrypted: encrypted,
+      isEncrypted: isEncrypted,
     ),
   ),
 ];

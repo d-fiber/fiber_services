@@ -48,12 +48,12 @@ final class PreferenceDouble extends PreferenceNumber<double> {
   /// between [min] and [max]: a value set or read out of them becomes the
   /// nearest bound, and a value that is not a number becomes
   /// [defaultValue] when a bound is given. It is kept encrypted when
-  /// [encrypted] is `true`.
+  /// [isEncrypted] is `true`.
   ///
   /// Throws a [PreferenceInvalidBoundsError] when a bound is not a number,
   /// [min] is greater than [max], or [defaultValue] is out of them.
-  PreferenceDouble({required String key, double defaultValue = 0, double? min, double? max, bool encrypted = false})
-    : super(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec, encrypted: encrypted);
+  PreferenceDouble({required String key, double defaultValue = 0, double? min, double? max, bool isEncrypted = false})
+    : super(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec, isEncrypted: isEncrypted);
 
   /// [value] kept in the bounds, and [defaultValue] for a value that is not
   /// a number when a bound is given, since no bound is nearer to it.

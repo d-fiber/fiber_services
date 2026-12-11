@@ -47,9 +47,9 @@ final class PreferenceDateTimeOrNull extends PreferenceNullable<DateTime> {
   static const PreferenceCodec<DateTime> _codec = DateTimePreferenceCodec();
 
   /// The date kept under [key], `null` while nothing is, and kept
-  /// encrypted when [encrypted] is `true`.
-  PreferenceDateTimeOrNull({required String key, bool encrypted = false})
-    : super(key: key, codec: _codec, encrypted: encrypted);
+  /// encrypted when [isEncrypted] is `true`.
+  PreferenceDateTimeOrNull({required String key, bool isEncrypted = false})
+    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
 
   @override
   DateTime? normalize(DateTime? value) => value?.toUtc();

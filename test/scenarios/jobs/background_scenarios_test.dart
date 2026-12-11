@@ -98,11 +98,11 @@ void main() {
     await _until(() => Jobs.byId(id).value?.progress == 0.5);
 
     // Act
-    final wasRunning = await Jobs.cancel(id);
+    final isRunningBefore = await Jobs.cancel(id);
     await Jobs.idle;
 
     // Assert
-    expect(wasRunning, isTrue);
+    expect(isRunningBefore, isTrue);
     expect(Jobs.byId(id).value?.state, JobState.cancelled);
     expect(Jobs.byId(id).value?.progress, isNull);
     expect(Jobs.attempts(id).value.single.result, JobAttemptResult.cancelled);
@@ -199,13 +199,13 @@ void main() {
     final id = await Jobs.enqueue(task: const ProbeTask(probe: Probe.progressUntilCancelled));
     await _until(() => Jobs.byId(id).value?.progress == 0.5);
     final isolates = _pool.isolates;
-    final answeredBefore = await _answers(isolates.single);
+    final isAnsweredBefore = await _answers(isolates.single);
 
     // Act
     await Jobs.dispose();
 
     // Assert
-    expect(answeredBefore, isTrue);
+    expect(isAnsweredBefore, isTrue);
     expect(await _answers(isolates.single), isFalse);
   });
 

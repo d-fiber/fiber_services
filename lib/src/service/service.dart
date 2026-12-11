@@ -82,7 +82,7 @@ final class Service {
   /// to the start of the app, nor to the users who never open those screens.
   /// Since a getter cannot wait, a lazy service cannot override
   /// [ServiceImpl.init]: the build stops if it does.
-  final bool lazy;
+  final bool isLazy;
 
   /// When the service starts, among the services that do not need one
   /// another: `0` when `null`, the smaller first.
@@ -110,7 +110,7 @@ final class Service {
   /// it. A test still replaces it with `Services.register()`.
   ///
   /// ```dart
-  /// @Service(internal: true)
+  /// @Service(isInternal: true)
   /// final class HttpClientImpl extends ServiceImpl implements HttpClient {}
   ///
   /// @Service()
@@ -123,12 +123,12 @@ final class Service {
   /// ```
   ///
   /// The build stops when an internal service has a [name], since it has no
-  /// getter, and when it is [lazy] and no service needs it, since nothing
+  /// getter, and when it is [isLazy] and no service needs it, since nothing
   /// would ever create it.
-  final bool internal;
+  final bool isInternal;
 
-  /// Marks a service, created at the start of the app unless [lazy] is
-  /// `true`, and read through a getter of `Services` unless [internal] is
+  /// Marks a service, created at the start of the app unless [isLazy] is
+  /// `true`, and read through a getter of `Services` unless [isInternal] is
   /// `true`.
-  const Service({this.name, this.lazy = false, this.order, this.internal = false});
+  const Service({this.name, this.isLazy = false, this.order, this.isInternal = false});
 }

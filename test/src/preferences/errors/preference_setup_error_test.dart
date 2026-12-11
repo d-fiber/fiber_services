@@ -36,10 +36,10 @@ void main() {
   group('before the preferences are loaded', () {
     test('reading a preference throws a typed error', () {
       // Arrange
-      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
 
       // Act
-      bool read() => accepted.value;
+      bool read() => isAccepted.value;
 
       // Assert
       expect(read, throwsA(isA<PreferencesNotInitializedError>()));

@@ -80,7 +80,7 @@ final class TopicHub {
 
   /// Whether the next sync reads every watched topic again, after an
   /// override or a reset forgot their values.
-  bool _needsFullRead = false;
+  bool _isFullReadNeeded = false;
   bool _isDisposed = false;
 
   /// The last change of the watched set. Changes run one after the other,
@@ -202,7 +202,7 @@ final class TopicHub {
     _knownMask = 0;
     _publish(null);
     _resetListeners();
-    _needsFullRead = true;
+    _isFullReadNeeded = true;
     _scheduleSync();
   }
 
@@ -259,9 +259,9 @@ final class TopicHub {
   Future<void> _sync() async {
     if (_override != null || _isDisposed) return;
     final wanted = _wantedMask;
-    final needsFullRead = _needsFullRead;
-    if (wanted == _watchedMask && !needsFullRead) return;
-    _needsFullRead = false;
+    final isFullReadNeeded = _isFullReadNeeded;
+    if (wanted == _watchedMask && !isFullReadNeeded) return;
+    _isFullReadNeeded = false;
     final previous = _watchedMask;
     _setWatched(wanted);
     _knownMask &= wanted;
@@ -269,7 +269,7 @@ final class TopicHub {
       await _source.listen(topics: _watched, onChange: _onSourceChange).timeout(callTimeout);
     } on Object catch (error, stack) {
       _setWatched(previous);
-      _needsFullRead = needsFullRead;
+      _isFullReadNeeded = isFullReadNeeded;
       reportDaemonError(error: error, stack: stack, context: 'while changing the topics the device watches');
       return;
     }
@@ -280,7 +280,7 @@ final class TopicHub {
     } else {
       _publish(restrictToMask(state: state, mask: wanted));
     }
-    final added = needsFullRead ? wanted : wanted & ~previous;
+    final added = isFullReadNeeded ? wanted : wanted & ~previous;
     if (added != 0) unawaited(_publishAdded(added));
   }
 

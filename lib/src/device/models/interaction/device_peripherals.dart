@@ -35,21 +35,25 @@ import 'package:flutter/foundation.dart';
 @immutable
 final class DevicePeripherals with Parity {
   /// Whether a hardware keyboard is connected: offer keyboard shortcuts.
-  final bool hasKeyboard;
+  final bool isKeyboardConnected;
 
   /// Whether a mouse or a trackpad is connected: show hover effects and
   /// context menus.
-  final bool hasMouse;
+  final bool isMouseConnected;
 
   /// Whether a game controller is connected.
-  final bool hasGamepad;
+  final bool isGamepadConnected;
 
   /// The peripherals as the system lists them.
-  const DevicePeripherals({required this.hasKeyboard, required this.hasMouse, required this.hasGamepad});
+  const DevicePeripherals({
+    required this.isKeyboardConnected,
+    required this.isMouseConnected,
+    required this.isGamepadConnected,
+  });
 
   @override
   void props(ParityProps props) => props
-    ..value('hasKeyboard', hasKeyboard)
-    ..value('hasMouse', hasMouse)
-    ..value('hasGamepad', hasGamepad);
+    ..value('hasKeyboard', isKeyboardConnected)
+    ..value('hasMouse', isMouseConnected)
+    ..value('hasGamepad', isGamepadConnected);
 }

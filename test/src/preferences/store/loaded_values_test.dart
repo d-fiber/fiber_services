@@ -69,11 +69,11 @@ void main() {
       );
 
       // Act
-      final wasEncrypted = values.isStoredEncrypted(_count);
+      final isEncryptedBefore = values.isStoredEncrypted(_count);
       values.markPlain(_count);
 
       // Assert
-      expect(wasEncrypted, isTrue);
+      expect(isEncryptedBefore, isTrue);
       expect(values.isStoredEncrypted(_count), isFalse);
     });
 

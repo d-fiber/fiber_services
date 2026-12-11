@@ -61,16 +61,16 @@ abstract final class Preferences {
   /// The parameters are for tests: [storage] replaces the database, most
   /// often with a `MemoryPreferencesStorage`; [database] and [keys] replace
   /// the database file and the key store of the system, a test of an
-  /// encrypted preference giving a `MemoryKeyStore`; [encryptsValues] set
+  /// encrypted preference giving a `MemoryKeyStore`; [isEncryptingValues] set
   /// to `false` keeps encrypted values in plain text, as on the web.
   static Future<void> initialize({
     @visibleForTesting PreferencesStorage? storage,
     @visibleForTesting CommonDatabase? database,
     @visibleForTesting DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-    @visibleForTesting bool encryptsValues = !kIsWeb,
+    @visibleForTesting bool isEncryptingValues = !kIsWeb,
   }) => PreferencesStore.load(
     open: () async => storage ?? await DatabasePreferencesStorage.open(database: database, keys: keys),
-    vault: ValueVault(encryptsValues ? keys.named(ValueVault.keyName) : null),
+    vault: ValueVault(isEncryptingValues ? keys.named(ValueVault.keyName) : null),
   );
 
   /// Every preference of the app at once, loaded by [initialize]: the keys

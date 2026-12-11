@@ -108,10 +108,10 @@ void main() {
       final count = PreferenceInt(key: 'count');
 
       // Act
-      final saved = await count.reset();
+      final isSaved = await count.reset();
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(storage.values, {'other': '1'});
     });
 
@@ -144,15 +144,15 @@ void main() {
       // Arrange
       storage = MemoryPreferencesStorage({'flag': '1'});
       await start();
-      final flag = PreferenceBoolean(key: 'flag');
+      final isOn = PreferenceBoolean(key: 'flag');
 
       // Act
-      await flag.set(false);
+      await isOn.set(false);
       await restart();
 
       // Assert
       expect(storage.values, {'flag': 'false'});
-      expect(flag.value, isFalse);
+      expect(isOn.value, isFalse);
     });
 
     test('a set of the bound read replaces a value kept out of the bounds', () async {
@@ -197,8 +197,8 @@ void main() {
     test('a truncated text is rejected alone and kept, never thrown', () async {
       // Arrange
       await start();
-      final token = PreferenceString(key: 'token', encrypted: true);
-      final pin = PreferenceString(key: 'pin', encrypted: true);
+      final token = PreferenceString(key: 'token', isEncrypted: true);
+      final pin = PreferenceString(key: 'pin', isEncrypted: true);
       await token.set('secret token');
       await pin.set('1234');
       final stored = storage.values['token']!;
@@ -233,7 +233,7 @@ void main() {
         await start();
 
         // Assert
-        expect(PreferenceString(key: 'token', encrypted: true).value, '');
+        expect(PreferenceString(key: 'token', isEncrypted: true).value, '');
         expect(PreferenceInt(key: 'other').value, 1);
         for (final issue in Preferences.store.issues) {
           expect(issue.toString(), isNot(contains(damaged.value)));
@@ -244,7 +244,7 @@ void main() {
     test('one bit flipped anywhere in the payload is rejected', () async {
       // Arrange
       await start();
-      final token = PreferenceString(key: 'token', encrypted: true);
+      final token = PreferenceString(key: 'token', isEncrypted: true);
       await token.set('secret');
       final stored = storage.values['token']!;
       final length = base64Url.decode(stored.substring(ValueCipher.prefix.length)).length;
@@ -267,18 +267,18 @@ void main() {
         'write uses the new key', () async {
       // Arrange
       await start();
-      final token = PreferenceString(key: 'token', encrypted: true);
+      final token = PreferenceString(key: 'token', isEncrypted: true);
       await token.set('old');
       await Preferences.dispose();
       valueKeys.key = DatabaseKey.generate();
 
       // Act
       await start();
-      final saved = await token.set('new');
+      final isSaved = await token.set('new');
       await restart();
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(token.value, 'new');
       expect(Preferences.store.issues, isEmpty);
     });
@@ -287,7 +287,7 @@ void main() {
         'again', () async {
       // Arrange
       await start();
-      await PreferenceString(key: 'name', encrypted: true).set('Ada');
+      await PreferenceString(key: 'name', isEncrypted: true).set('Ada');
       await Preferences.dispose();
 
       // Act
@@ -305,19 +305,19 @@ void main() {
     test('a value kept while the key store refuses is deleted by a reset', () async {
       // Arrange
       await start();
-      final token = PreferenceString(key: 'token', encrypted: true);
+      final token = PreferenceString(key: 'token', isEncrypted: true);
       await token.set('secret');
       await Preferences.dispose();
-      valueKeys.refuses = true;
+      valueKeys.isRefusing = true;
       await start();
 
       // Act
-      final saved = await token.reset();
-      valueKeys.refuses = false;
+      final isSaved = await token.reset();
+      valueKeys.isRefusing = false;
       await restart();
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(token.value, '');
       expect(storage.values, isEmpty);
     });
@@ -325,16 +325,16 @@ void main() {
     test('values kept while the key store refuses are deleted by a clear', () async {
       // Arrange
       await start();
-      await PreferenceString(key: 'token', encrypted: true).set('secret');
+      await PreferenceString(key: 'token', isEncrypted: true).set('secret');
       await Preferences.dispose();
-      valueKeys.refuses = true;
+      valueKeys.isRefusing = true;
       await start();
 
       // Act
-      final cleared = await Preferences.store.clear();
+      final isCleared = await Preferences.store.clear();
 
       // Assert
-      expect(cleared, isTrue);
+      expect(isCleared, isTrue);
       expect(storage.values, isEmpty);
     });
 
@@ -342,19 +342,19 @@ void main() {
         'the key store gives the key', () async {
       // Arrange
       await start();
-      final token = PreferenceString(key: 'token', encrypted: true);
+      final token = PreferenceString(key: 'token', isEncrypted: true);
       await token.set('old');
       await Preferences.dispose();
-      valueKeys.refuses = true;
+      valueKeys.isRefusing = true;
       await start();
-      valueKeys.refuses = false;
+      valueKeys.isRefusing = false;
 
       // Act
-      final saved = await token.set('new');
+      final isSaved = await token.set('new');
       await restart();
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(token.value, 'new');
     });
 
@@ -504,10 +504,10 @@ void main() {
       database.close();
 
       // Act
-      final saved = await count.set(2);
+      final isSaved = await count.set(2);
 
       // Assert
-      expect(saved, isFalse);
+      expect(isSaved, isFalse);
       expect(count.value, 1);
     });
   });
@@ -518,10 +518,10 @@ void main() {
       await start();
 
       // Act
-      final saved = await PreferenceInt(key: 'never').reset();
+      final isSaved = await PreferenceInt(key: 'never').reset();
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(storage.values, isEmpty);
     });
 
@@ -544,10 +544,10 @@ void main() {
       await start();
 
       // Act
-      final cleared = await Preferences.store.clear();
+      final isCleared = await Preferences.store.clear();
 
       // Assert
-      expect(cleared, isTrue);
+      expect(isCleared, isTrue);
     });
   });
 }

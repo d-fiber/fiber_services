@@ -56,7 +56,7 @@ final class DeviceHardware with Parity {
 
   /// Whether the phone can give haptic feedback. `null` on a desktop and
   /// the web.
-  final bool? hasHaptics;
+  final bool? isHapticsSupported;
 
   /// A device of [model], running [osName] [osVersion].
   const DeviceHardware({
@@ -64,7 +64,7 @@ final class DeviceHardware with Parity {
     required this.model,
     required this.osName,
     required this.osVersion,
-    this.hasHaptics,
+    this.isHapticsSupported,
   });
 
   @override
@@ -73,5 +73,5 @@ final class DeviceHardware with Parity {
     ..value('model', model)
     ..value('osName', osName)
     ..value('osVersion', osVersion)
-    ..value('hasHaptics', hasHaptics);
+    ..value('hasHaptics', isHapticsSupported);
 }

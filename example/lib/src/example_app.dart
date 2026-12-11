@@ -65,12 +65,12 @@ final class ExampleApp extends StatelessWidget {
                 onSubmitted: AppPreferences.name.set,
               ),
               StreamBuilder(
-                initialData: AppPreferences.excited.value,
-                stream: AppPreferences.excited.stream,
+                initialData: AppPreferences.isExcited.value,
+                stream: AppPreferences.isExcited.stream,
                 builder: (context, excited) => SwitchListTile(
                   title: const Text('Excited'),
                   value: excited.requireData,
-                  onChanged: AppPreferences.excited.set,
+                  onChanged: AppPreferences.isExcited.set,
                 ),
               ),
               TextButton(

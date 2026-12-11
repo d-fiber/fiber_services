@@ -48,7 +48,7 @@ Future<void> _enqueueMany() async {
 void main() {
   test('ten thousand jobs are enqueued and counted quickly', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     final stopwatch = Stopwatch()..start();
 
     // Act
@@ -67,7 +67,7 @@ void main() {
   test('the next jobs are picked from ten thousand without sorting them', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    await JobsBed.start(paused: true, database: database);
+    await JobsBed.start(isPaused: true, database: database);
     await _enqueueMany();
     final dao = await JobsDao.open(database: database);
     addTearDown(dao.close);
@@ -86,7 +86,7 @@ void main() {
 
   test('ten thousand queued jobs all run, by priority', () async {
     // Arrange
-    await JobsBed.start(paused: true, options: const JobsOptions(concurrency: 4, timeout: null));
+    await JobsBed.start(isPaused: true, options: const JobsOptions(concurrency: 4, timeout: null));
     await _enqueueMany();
     final stopwatch = Stopwatch()..start();
 

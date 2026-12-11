@@ -44,21 +44,21 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 ///   key: 'session',
 ///   toJson: (session) => session.toJson(),
 ///   fromJson: (json) => Session.fromJson(json as Map<String, Object?>),
-///   encrypted: true,
+///   isEncrypted: true,
 /// );
 /// ```
 final class PreferenceObjectOrNull<T extends Object> extends PreferenceNullable<T> {
   /// The value kept under [key], `null` while nothing is, turned into JSON
   /// by [toJson] and read back by [fromJson], which throws when the JSON
-  /// holds no [T], and kept encrypted when [encrypted] is `true`.
+  /// holds no [T], and kept encrypted when [isEncrypted] is `true`.
   PreferenceObjectOrNull({
     required String key,
     required PreferenceToJson<T> toJson,
     required PreferenceFromJson<T> fromJson,
-    bool encrypted = false,
+    bool isEncrypted = false,
   }) : super(
          key: key,
          codec: ObjectPreferenceCodec(toJson: toJson, fromJson: fromJson),
-         encrypted: encrypted,
+         isEncrypted: isEncrypted,
        );
 }

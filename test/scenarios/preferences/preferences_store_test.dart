@@ -64,26 +64,26 @@ void main() {
       // Arrange
       final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 5));
       await loadPreferences(storage);
-      final flag = PreferenceBoolean(key: 'flag');
+      final isOn = PreferenceBoolean(key: 'flag');
 
       // Act
-      await Future.wait([flag.set(true), flag.set(false)]);
+      await Future.wait([isOn.set(true), isOn.set(false)]);
 
       // Assert
-      expect(flag.value, isFalse);
+      expect(isOn.value, isFalse);
       expect(storage.values['flag'], 'false');
     });
 
     test('two updates that flip a flag together come back to the start', () async {
       // Arrange
       await loadPreferences(DelayedPreferencesStorage(delay: const Duration(milliseconds: 2)));
-      final flag = PreferenceBoolean(key: 'flag');
+      final isOn = PreferenceBoolean(key: 'flag');
 
       // Act
-      await Future.wait([flag.update((value) => !value), flag.update((value) => !value)]);
+      await Future.wait([isOn.update((value) => !value), isOn.update((value) => !value)]);
 
       // Assert
-      expect(flag.value, isFalse);
+      expect(isOn.value, isFalse);
     });
 
     test('fifty items added together are all kept', () async {
@@ -165,35 +165,35 @@ void main() {
     test('a write it refuses gives false, keeps the value and emits nothing', () async {
       // Arrange
       final values = <String>[];
-      final storage = DelayedPreferencesStorage()..failWrites = true;
+      final storage = DelayedPreferencesStorage()..isWriteFailing = true;
       await loadPreferences(storage);
       final name = PreferenceString(key: 'name');
       final subscription = name.stream.listen(values.add);
 
       // Act
-      final saved = await name.set('Ada');
+      final isSaved = await name.set('Ada');
 
       // Assert
       await subscription.cancel();
-      expect(saved, isFalse);
+      expect(isSaved, isFalse);
       expect(name.value, '');
       expect(values, ['']);
     });
 
     test('a write after a refused one is still kept', () async {
       // Arrange
-      final storage = DelayedPreferencesStorage()..failWrites = true;
+      final storage = DelayedPreferencesStorage()..isWriteFailing = true;
       await loadPreferences(storage);
       final name = PreferenceString(key: 'name');
-      final refused = await name.set('Ada');
-      storage.failWrites = false;
+      final isRefused = await name.set('Ada');
+      storage.isWriteFailing = false;
 
       // Act
-      final saved = await name.set('Grace');
+      final isSaved = await name.set('Grace');
 
       // Assert
-      expect(refused, isFalse);
-      expect(saved, isTrue);
+      expect(isRefused, isFalse);
+      expect(isSaved, isTrue);
       expect(name.value, 'Grace');
     });
 
@@ -215,10 +215,10 @@ void main() {
 
     test('a load whose reads fail throws, and a later load tries again', () async {
       // Arrange
-      final storage = DelayedPreferencesStorage()..failReads = true;
+      final storage = DelayedPreferencesStorage()..isReadFailing = true;
       final failed = PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
       await expectLater(failed, throwsStateError);
-      storage.failReads = false;
+      storage.isReadFailing = false;
 
       // Act
       await loadPreferences(storage);
@@ -268,7 +268,7 @@ void main() {
       final seen = <bool>[];
       final subscription = Preferences.isInitialized.stream.listen(seen.add);
       await Preferences.initialize(storage: MemoryPreferencesStorage());
-      final whileLoaded = Preferences.isInitialized.value;
+      final isInitializedWhileLoaded = Preferences.isInitialized.value;
 
       // Act
       await Preferences.dispose();
@@ -276,7 +276,7 @@ void main() {
       await subscription.cancel();
 
       // Assert
-      expect(whileLoaded, isTrue);
+      expect(isInitializedWhileLoaded, isTrue);
       expect(Preferences.isInitialized.value, isFalse);
       expect(seen, [false, true, false]);
     });
@@ -350,9 +350,9 @@ void main() {
       final fakeTime = Zone.current.fork(
         specification: ZoneSpecification(scheduleMicrotask: (self, parent, zone, task) => queued.add(task)),
       );
-      final flag = PreferenceBoolean(key: 'flag');
-      var saved = false;
-      fakeTime.run(() => unawaited(flag.set(true).then((value) => saved = value)));
+      final isOn = PreferenceBoolean(key: 'flag');
+      var isSaved = false;
+      fakeTime.run(() => unawaited(isOn.set(true).then((value) => isSaved = value)));
       while (queued.isNotEmpty) {
         queued.removeAt(0)();
       }
@@ -362,7 +362,7 @@ void main() {
 
       // Assert
       await expectLater(release, completes);
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
     });
   });
 

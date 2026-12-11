@@ -233,11 +233,11 @@ void main() {
       addTearDown(subscription.cancel);
 
       // Act
-      final saved = await ratio.set(double.nan);
+      final isSaved = await ratio.set(double.nan);
       await pumpEventQueue();
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(emitted, hasLength(1));
       expect(emitted.single.isNaN, isTrue);
       expect((storage as MemoryPreferencesStorage).values['ratio'], '"NaN"');
@@ -482,11 +482,11 @@ void main() {
       final stored = storage.values['points'];
 
       // Act
-      final saved = await points.set(const [_Point(1)]);
+      final isSaved = await points.set(const [_Point(1)]);
       await pumpEventQueue();
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(stored, '{"points":[{"x":1}]}');
       expect(emitted, [0, 1]);
     });

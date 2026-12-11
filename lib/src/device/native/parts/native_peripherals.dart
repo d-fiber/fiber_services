@@ -61,8 +61,11 @@ final class NativePeripherals extends NativePart<PeripheralsMessage, DevicePerip
       PeripheralsFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
-  DevicePeripherals toModel(PeripheralsMessage message) =>
-      DevicePeripherals(hasKeyboard: message.hasKeyboard, hasMouse: message.hasMouse, hasGamepad: message.hasGamepad);
+  DevicePeripherals toModel(PeripheralsMessage message) => DevicePeripherals(
+    isKeyboardConnected: message.hasKeyboard,
+    isMouseConnected: message.hasMouse,
+    isGamepadConnected: message.hasGamepad,
+  );
 
   @override
   void changed(PeripheralsMessage value) => receive(value);

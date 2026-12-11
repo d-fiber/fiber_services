@@ -167,7 +167,7 @@ final class JobEngine {
       environment: environment,
     );
     try {
-      engine.start(paused: isPaused);
+      engine.start(isPaused: isPaused);
     } on Object catch (failure, stackTrace) {
       await engine.dispose();
       dao.close();
@@ -187,7 +187,7 @@ final class JobEngine {
   ];
 
   /// Whether a timer waits for the next job due.
-  bool get hasWakeTimer => _wake.isActive;
+  bool get isWakeTimerOn => _wake.isActive;
 
   /// Where the `@Job.background` tasks run, for the tests of the pool.
   AttemptHost get workers => _hosts.background;
@@ -197,11 +197,11 @@ final class JobEngine {
   /// `JobsOptions.keepFinishedFor`, schedules the periodic kinds and
   /// cancels the periodic jobs no kind schedules anymore, follows the
   /// requirements of the queued jobs, then starts picking jobs unless
-  /// [paused].
+  /// [isPaused].
   ///
   /// Throws a `JobsException` when [PeriodicSchedule] refuses a periodic
   /// task.
-  void start({required bool paused}) {
+  void start({required bool isPaused}) {
     final now = clock.now();
     _recorder.recover(now);
     store.purge(now.subtract(options.keepFinishedFor));
@@ -210,7 +210,7 @@ final class JobEngine {
       for (final requirement in JobRequirement.values)
         if (store.dao.anyQueuedRequiring(requirement)) requirement,
     ]);
-    _isPaused = paused;
+    _isPaused = isPaused;
     _picks.schedule();
   }
 

@@ -44,8 +44,8 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 final class PreferenceBoolean extends Preference<bool> {
   static const PreferenceCodec<bool> _codec = PrimitivePreferenceCodec<bool>();
 
-  /// The `bool` kept under [key], [defaultValue] while nothing is, and
-  /// kept encrypted when [encrypted] is `true`.
-  PreferenceBoolean({required String key, bool defaultValue = false, bool encrypted = false})
-    : super(key: key, defaultValue: defaultValue, codec: _codec, encrypted: encrypted);
+  /// The `bool` kept under [key], [isOnByDefault] while nothing is, and
+  /// kept encrypted when [isEncrypted] is `true`.
+  PreferenceBoolean({required String key, bool isOnByDefault = false, bool isEncrypted = false})
+    : super(key: key, defaultValue: isOnByDefault, codec: _codec, isEncrypted: isEncrypted);
 }

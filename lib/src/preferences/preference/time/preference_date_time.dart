@@ -50,9 +50,9 @@ final class PreferenceDateTime extends Preference<DateTime> {
   static const PreferenceCodec<DateTime> _codec = DateTimePreferenceCodec();
 
   /// The date kept under [key], [defaultValue] while nothing is, and kept
-  /// encrypted when [encrypted] is `true`.
-  PreferenceDateTime({required String key, required DateTime defaultValue, bool encrypted = false})
-    : super(key: key, defaultValue: defaultValue.toUtc(), codec: _codec, encrypted: encrypted);
+  /// encrypted when [isEncrypted] is `true`.
+  PreferenceDateTime({required String key, required DateTime defaultValue, bool isEncrypted = false})
+    : super(key: key, defaultValue: defaultValue.toUtc(), codec: _codec, isEncrypted: isEncrypted);
 
   @override
   DateTime normalize(DateTime value) => value.toUtc();

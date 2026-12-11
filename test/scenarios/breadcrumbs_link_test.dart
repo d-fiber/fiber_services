@@ -35,7 +35,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'support/startup/startup_services.g.dart';
 
 Future<void> _startFiber() => FiberServices.initialize(
-  log: const LogOptions(printToConsole: false),
+  log: const LogOptions(isPrintingToConsole: false),
   database: sqlite3.openInMemory(),
   logDevice: const LogDeviceSource.none(),
   analytikaDevice: const AnalytikaDeviceSource.none(),
@@ -83,7 +83,7 @@ final class _Screens implements AnalytikaScreenPort {
   void foreground(bool isForeground) {}
 
   @override
-  void flush({required bool notify}) {}
+  void flush({required bool isNotifying}) {}
 
   @override
   void interaction({required InteractionDraft draft, required DateTime at}) {}

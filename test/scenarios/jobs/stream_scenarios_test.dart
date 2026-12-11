@@ -39,7 +39,7 @@ import '../../support/jobs/tasks/scripts.dart';
 void main() {
   test('a stream gives the result at once, then each change', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     final counts = <int>[];
     final subscription = Jobs.pending.count.stream.listen(counts.add);
     addTearDown(subscription.cancel);
@@ -60,7 +60,7 @@ void main() {
 
   test('a burst of writes gives one result', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     final counts = <int>[];
     final subscription = Jobs.pending.count.stream.listen(counts.add);
     addTearDown(subscription.cancel);
@@ -76,7 +76,7 @@ void main() {
 
   test('a write that leaves the result as it was adds nothing', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     final failed = <List<JobInfo>>[];
     final subscription = Jobs.failed.stream.listen(failed.add);
     addTearDown(subscription.cancel);
@@ -93,7 +93,7 @@ void main() {
 
   test('the stream of a job follows it through its states', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     final gate = Completer<JobOutcome>();
     Scripts.on(label: 'a', script: (context) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
@@ -115,7 +115,7 @@ void main() {
 
   test('a stream listened to later reads the jobs as they are then', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     final stream = Jobs.pending.count.stream;
     await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
 

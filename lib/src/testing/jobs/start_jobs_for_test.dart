@@ -48,7 +48,7 @@ import 'package:sqlite3/common.dart';
 /// given. [clock] lets the test move time by hand, [requirements] lets it
 /// turn requirements on and off (a `FakeJobRequirements` with all of them
 /// met by default), and [random] makes
-/// the retry waits predictable. When [paused], no job starts before
+/// the retry waits predictable. When [isPaused], no job starts before
 /// `Jobs.resume()`.
 ///
 /// ```dart
@@ -65,7 +65,7 @@ Future<void> startJobsForTest({
   JobsTestClock? clock,
   JobRequirements? requirements,
   Random? random,
-  bool paused = false,
+  bool isPaused = false,
 }) => Jobs.initializeWith(
   registry: registry,
   options: options,
@@ -77,5 +77,5 @@ Future<void> startJobsForTest({
     requirements: requirements ?? FakeJobRequirements(),
     random: random ?? Random(),
   ),
-  isPaused: paused,
+  isPaused: isPaused,
 );

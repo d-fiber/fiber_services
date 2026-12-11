@@ -52,7 +52,7 @@ final class PreferenceDoubleOrNull extends PreferenceNullable<double> {
   static const PreferenceCodec<double> _codec = DoublePreferenceCodec();
 
   /// The `double` kept under [key], `null` while nothing is, and kept
-  /// encrypted when [encrypted] is `true`.
-  PreferenceDoubleOrNull({required String key, bool encrypted = false})
-    : super(key: key, codec: _codec, encrypted: encrypted);
+  /// encrypted when [isEncrypted] is `true`.
+  PreferenceDoubleOrNull({required String key, bool isEncrypted = false})
+    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
 }

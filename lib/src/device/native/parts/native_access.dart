@@ -60,7 +60,7 @@ final class NativeAccess extends NativePart<AccessMessage, DeviceAccess> impleme
 
   @override
   DeviceAccess toModel(AccessMessage message) =>
-      DeviceAccess(notificationsEnabled: message.notificationsEnabled, hasPasscode: message.hasPasscode);
+      DeviceAccess(isNotificationEnabled: message.notificationsEnabled, isPasscodeSet: message.hasPasscode);
 
   @override
   void changed(AccessMessage value) => receive(value);

@@ -78,9 +78,9 @@ DeviceState restrictToMask({required DeviceState state, required int mask}) {
     storage: mask & DaemonTopic.storage.bit != 0 ? state.storage : null,
     audio: mask & DaemonTopic.audio.bit != 0 ? state.audio : null,
     memory: mask & DaemonTopic.memory.bit != 0 ? state.memory : null,
-    dataSaver: mask & DaemonTopic.dataSaver.bit != 0 ? state.dataSaver : null,
+    isDataSaverOn: mask & DaemonTopic.dataSaver.bit != 0 ? state.isDataSaverOn : null,
     region: mask & DaemonTopic.region.bit != 0 ? state.region : null,
-    hdr: mask & DaemonTopic.hdr.bit != 0 ? state.hdr : null,
+    isHdrOn: mask & DaemonTopic.hdr.bit != 0 ? state.isHdrOn : null,
     peripherals: mask & DaemonTopic.peripherals.bit != 0 ? state.peripherals : null,
     accessibility: mask & DaemonTopic.accessibility.bit != 0 ? state.accessibility : null,
     access: mask & DaemonTopic.access.bit != 0 ? state.access : null,
@@ -103,11 +103,11 @@ int changedMask({required DeviceState? previous, required DeviceState? next}) {
   if (previous?.storage != next?.storage) mask |= DaemonTopic.storage.bit;
   if (previous?.audio != next?.audio) mask |= DaemonTopic.audio.bit;
   if (previous?.memory != next?.memory) mask |= DaemonTopic.memory.bit;
-  if (previous?.dataSaver != next?.dataSaver) {
+  if (previous?.isDataSaverOn != next?.isDataSaverOn) {
     mask |= DaemonTopic.dataSaver.bit;
   }
   if (previous?.region != next?.region) mask |= DaemonTopic.region.bit;
-  if (previous?.hdr != next?.hdr) mask |= DaemonTopic.hdr.bit;
+  if (previous?.isHdrOn != next?.isHdrOn) mask |= DaemonTopic.hdr.bit;
   if (previous?.peripherals != next?.peripherals) {
     mask |= DaemonTopic.peripherals.bit;
   }
@@ -134,9 +134,9 @@ int presentMask(DeviceState state) {
   if (state.storage != null) mask |= DaemonTopic.storage.bit;
   if (state.audio != null) mask |= DaemonTopic.audio.bit;
   if (state.memory != null) mask |= DaemonTopic.memory.bit;
-  if (state.dataSaver != null) mask |= DaemonTopic.dataSaver.bit;
+  if (state.isDataSaverOn != null) mask |= DaemonTopic.dataSaver.bit;
   if (state.region != null) mask |= DaemonTopic.region.bit;
-  if (state.hdr != null) mask |= DaemonTopic.hdr.bit;
+  if (state.isHdrOn != null) mask |= DaemonTopic.hdr.bit;
   if (state.peripherals != null) mask |= DaemonTopic.peripherals.bit;
   if (state.accessibility != null) mask |= DaemonTopic.accessibility.bit;
   if (state.access != null) mask |= DaemonTopic.access.bit;

@@ -108,10 +108,10 @@ void main() {
       final fixed = PreferenceDouble(key: 'fixed', defaultValue: 2.5, min: 2.5, max: 2.5);
 
       // Act
-      final saved = await fixed.set(100);
+      final isSaved = await fixed.set(100);
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(fixed.value, 2.5);
       expect(fixed.isStored, isFalse);
     });
@@ -307,11 +307,11 @@ void main() {
       final text = 'é' * (10 * 1024 * 1024);
 
       // Act
-      final saved = await blob.set(text);
+      final isSaved = await blob.set(text);
       await _restart(storage);
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(blob.value?.length, text.length);
       expect(blob.value, text);
     });
@@ -353,7 +353,7 @@ void main() {
 
       // Assert
       expect(ids.value, ['', '', 'a', '']);
-      expect(ids.hasValue, isTrue);
+      expect(ids.isSet, isTrue);
     });
 
     test('an empty list of a nullable preference is a value, not null', () async {
@@ -653,10 +653,10 @@ void main() {
         await _restart(MemoryPreferencesStorage({'flag': kept}));
 
         // Act
-        final flag = PreferenceBoolean(key: 'flag', defaultValue: true).value;
+        final isOn = PreferenceBoolean(key: 'flag', isOnByDefault: true).value;
 
         // Assert
-        expect(flag, isTrue);
+        expect(isOn, isTrue);
       });
     }
   });

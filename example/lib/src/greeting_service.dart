@@ -35,7 +35,7 @@ abstract interface class GreetingService {
   String get message;
 }
 
-@Service(lazy: true)
+@Service(isLazy: true)
 final class GreetingServiceImpl extends ServiceImpl implements GreetingService {
   final ClockService _clock;
 
@@ -50,7 +50,7 @@ final class GreetingServiceImpl extends ServiceImpl implements GreetingService {
         ? 'Good afternoon'
         : 'Good evening';
     final name = AppPreferences.name.value ?? 'stranger';
-    final end = AppPreferences.excited.value ? '!' : '.';
+    final end = AppPreferences.isExcited.value ? '!' : '.';
     return '$moment, $name$end';
   }
 }

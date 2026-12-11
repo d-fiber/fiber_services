@@ -35,10 +35,10 @@ void main() {
   group('a preference key', () {
     test('is the text the preference was declared with', () {
       // Arrange
-      final accepted = PreferenceBoolean(key: 'legal_conditions_accepted');
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
 
       // Act
-      final key = accepted.key;
+      final key = isAccepted.key;
 
       // Assert
       expect(key, const PreferenceKey('legal_conditions_accepted'));

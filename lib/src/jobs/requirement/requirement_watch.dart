@@ -89,8 +89,8 @@ final class RequirementWatch {
   }
 
   void _changed({required JobRequirement requirement, required bool isMet}) {
-    final changed = isMet ? _met.add(requirement) : _met.remove(requirement);
-    if (changed) {
+    final isChanged = isMet ? _met.add(requirement) : _met.remove(requirement);
+    if (isChanged) {
       onChange();
     }
   }

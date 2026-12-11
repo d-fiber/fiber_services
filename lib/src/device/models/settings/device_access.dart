@@ -39,17 +39,17 @@ import 'package:flutter/foundation.dart';
 @immutable
 final class DeviceAccess with Parity {
   /// Whether the app may show notifications.
-  final bool notificationsEnabled;
+  final bool isNotificationEnabled;
 
   /// Whether the phone is protected by a PIN, a pattern, a password or a
   /// passcode: a condition to store a secret behind the biometrics.
-  final bool hasPasscode;
+  final bool isPasscodeSet;
 
   /// The access of the app.
-  const DeviceAccess({required this.notificationsEnabled, required this.hasPasscode});
+  const DeviceAccess({required this.isNotificationEnabled, required this.isPasscodeSet});
 
   @override
   void props(ParityProps props) => props
-    ..value('notificationsEnabled', notificationsEnabled)
-    ..value('hasPasscode', hasPasscode);
+    ..value('notificationsEnabled', isNotificationEnabled)
+    ..value('hasPasscode', isPasscodeSet);
 }

@@ -39,14 +39,14 @@ const String _library = 'startup_services.dart';
 /// builder would read them, from which `startup_services.g.dart` is
 /// generated.
 List<ServiceSpec> startupSpecs() => [
-  _spec(className: 'FirstService', hasInit: true, order: -1),
-  _spec(className: 'SlowService', hasInit: true),
-  _spec(className: 'FlakyService', hasInit: true),
+  _spec(className: 'FirstService', isInitDeclared: true, order: -1),
+  _spec(className: 'SlowService', isInitDeclared: true),
+  _spec(className: 'FlakyService', isInitDeclared: true),
   _spec(className: 'PlainService'),
   _spec(className: 'HiddenService', isInternal: true),
   _spec(
     className: 'DependentService',
-    hasInit: true,
+    isInitDeclared: true,
     dependencies: [
       _dependency(name: 'slow', typeName: 'SlowService', isNamed: true),
       _dependency(name: 'flaky', typeName: 'FlakyService', isNamed: true),
@@ -63,7 +63,7 @@ List<ServiceSpec> startupSpecs() => [
 
 ServiceSpec _spec({
   required String className,
-  bool hasInit = false,
+  bool isInitDeclared = false,
   bool isLazy = false,
   bool isInternal = false,
   int? order,
@@ -78,8 +78,8 @@ ServiceSpec _spec({
   folders: const [],
   isLazy: isLazy,
   dependencies: dependencies,
-  hasInit: hasInit,
-  hasDispose: true,
+  isInitDeclared: isInitDeclared,
+  isDisposeDeclared: true,
   order: order,
   isInternal: isInternal,
 );

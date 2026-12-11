@@ -202,41 +202,41 @@ final class RecordLeftException implements Exception {
 /// the language instead of testing which one it is.
 enum NativeLanguage {
   /// C and C++: `//`, `/* */` (not nested), raw strings `R"(...)"`.
-  c(hasNestedBlockComments: false, hasRawStrings: true, hasCharLiterals: true),
+  c(isBlockCommentNestable: false, isRawStringKnown: true, isCharLiteralKnown: true),
 
   /// Kotlin: `//`, nested `/* */`, `"""` strings, `${...}` templates.
   kotlin(
-    hasNestedBlockComments: true,
-    hasRawStrings: false,
-    hasCharLiterals: true,
+    isBlockCommentNestable: true,
+    isRawStringKnown: false,
+    isCharLiteralKnown: true,
     interpolation: Interpolation(opener: r'${', closer: '}'),
   ),
 
   /// Swift: `//`, nested `/* */`, `"""` strings, `\(...)` interpolation.
   swift(
-    hasNestedBlockComments: true,
-    hasRawStrings: false,
-    hasCharLiterals: false,
+    isBlockCommentNestable: true,
+    isRawStringKnown: false,
+    isCharLiteralKnown: false,
     interpolation: Interpolation(opener: r'\(', closer: ')'),
   );
 
   /// Whether a `/*` inside a block comment opens a nested one. A language
   /// with nested block comments also has `"""` strings.
-  final bool hasNestedBlockComments;
+  final bool isBlockCommentNestable;
 
   /// Whether `R"delimiter(...)delimiter"` is a raw string.
-  final bool hasRawStrings;
+  final bool isRawStringKnown;
 
   /// Whether `'` opens a character literal.
-  final bool hasCharLiterals;
+  final bool isCharLiteralKnown;
 
   /// The interpolation of code inside a string, `null` without one.
   final Interpolation? interpolation;
 
   const NativeLanguage({
-    required this.hasNestedBlockComments,
-    required this.hasRawStrings,
-    required this.hasCharLiterals,
+    required this.isBlockCommentNestable,
+    required this.isRawStringKnown,
+    required this.isCharLiteralKnown,
     this.interpolation,
   });
 
@@ -249,7 +249,7 @@ enum NativeLanguage {
   };
 
   /// Whether `"""` opens a multiline string.
-  bool get hasTripleQuotedStrings => hasNestedBlockComments;
+  bool get isTripleQuotedStringKnown => isBlockCommentNestable;
 }
 
 /// The delimiters of code interpolated inside a string of a native
@@ -309,13 +309,13 @@ final class _CommentRemover {
         _skipLineComment();
       } else if (_source.startsWith('/*', _at)) {
         _skipBlockComment();
-      } else if (_language.hasRawStrings && _rawStringAt()) {
+      } else if (_language.isRawStringKnown && _rawStringAt()) {
         _copyRawString();
-      } else if (_language.hasTripleQuotedStrings && _source.startsWith('"""', _at)) {
+      } else if (_language.isTripleQuotedStringKnown && _source.startsWith('"""', _at)) {
         _copyString('"""');
       } else if (char == '"') {
         _copyString('"');
-      } else if (char == "'" && _language.hasCharLiterals) {
+      } else if (char == "'" && _language.isCharLiteralKnown) {
         _copyCharLiteral();
       } else {
         _out.write(char);
@@ -340,7 +340,7 @@ final class _CommentRemover {
     var depth = 1;
     _at += 2;
     while (_at < _source.length && depth > 0) {
-      if (_language.hasNestedBlockComments && _source.startsWith('/*', _at)) {
+      if (_language.isBlockCommentNestable && _source.startsWith('/*', _at)) {
         depth++;
         _at += 2;
       } else if (_source.startsWith('*/', _at)) {
@@ -424,8 +424,8 @@ String _tidy({required String original, required String stripped}) {
   final kept = <String>[];
   for (var index = 0; index < strippedLines.length; index++) {
     final line = strippedLines[index].trimRight();
-    final wasContent = index < originalLines.length && originalLines[index].trim().isNotEmpty;
-    if (line.trim().isEmpty && wasContent) continue;
+    final isContentBefore = index < originalLines.length && originalLines[index].trim().isNotEmpty;
+    if (line.trim().isEmpty && isContentBefore) continue;
     kept.add(line);
   }
   final text = kept

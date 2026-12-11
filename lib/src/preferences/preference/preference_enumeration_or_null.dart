@@ -52,19 +52,19 @@ final class PreferenceEnumerationOrNull<T extends Enum> extends PreferenceNullab
   final List<T> _values;
 
   /// The value kept under `key`, among `values`, `null` while nothing is,
-  /// and kept encrypted when `encrypted` is `true`.
+  /// and kept encrypted when `isEncrypted` is `true`.
   ///
   /// Throws a [PreferenceInvalidValuesError] when `values` is empty.
-  PreferenceEnumerationOrNull({required String key, required List<T> values, bool encrypted = false})
+  PreferenceEnumerationOrNull({required String key, required List<T> values, bool isEncrypted = false})
     : this._(
         key: key,
         values: _checked(key: key, values: values),
-        encrypted: encrypted,
+        isEncrypted: isEncrypted,
       );
 
-  PreferenceEnumerationOrNull._({required String key, required List<T> values, required bool encrypted})
+  PreferenceEnumerationOrNull._({required String key, required List<T> values, required bool isEncrypted})
     : _values = values,
-      super(key: key, codec: EnumerationPreferenceCodec(values), encrypted: encrypted);
+      super(key: key, codec: EnumerationPreferenceCodec(values), isEncrypted: isEncrypted);
 
   /// A value left out of the values declared is `null`, as it would read
   /// once kept.

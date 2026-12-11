@@ -78,10 +78,10 @@ void main() {
       final filters = _filters();
 
       // Act
-      final saved = await filters.set(const _Filters(status: 'all', radius: 10));
+      final isSaved = await filters.set(const _Filters(status: 'all', radius: 10));
 
       // Assert
-      expect(saved, isTrue);
+      expect(isSaved, isTrue);
       expect(storage.values, isEmpty);
     });
 

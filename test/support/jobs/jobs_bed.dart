@@ -50,7 +50,7 @@ final class JobsBed {
   JobsBed._({required this.clock, required this.requirements});
 
   /// Starts `Log` quietly and the queue of [registry] with [options], on
-  /// [database] or a new database in memory, paused when [paused], with
+  /// [database] or a new database in memory, paused when [isPaused], with
   /// [requirements], every one met by default, and the jitter of [seed].
   static Future<JobsBed> start({
     JobRegistry registry = TestJobs.registry,
@@ -58,7 +58,7 @@ final class JobsBed {
     FakeJobRequirements? requirements,
     CommonDatabase? database,
     JobsTestClock? clock,
-    bool paused = false,
+    bool isPaused = false,
     int seed = 7,
   }) async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -77,7 +77,7 @@ final class JobsBed {
       clock: bed.clock,
       requirements: bed.requirements,
       random: Random(seed),
-      paused: paused,
+      isPaused: isPaused,
     );
     return bed;
   }

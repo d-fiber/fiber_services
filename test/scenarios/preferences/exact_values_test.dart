@@ -71,7 +71,7 @@ void main() {
     keys = MemoryKeyStore();
   });
   tearDown(() async {
-    debugIntsAreWeb = null;
+    isDebugWebInt = null;
     await Preferences.dispose();
   });
 
@@ -80,7 +80,7 @@ void main() {
       // Arrange
       await start();
       final plain = PreferenceDouble(key: 'plain');
-      final secret = PreferenceDoubleOrNull(key: 'secret', encrypted: true);
+      final secret = PreferenceDoubleOrNull(key: 'secret', isEncrypted: true);
 
       // Act
       await plain.set(-0.0); // ignore: prefer_int_literals
@@ -129,7 +129,7 @@ void main() {
       await start();
       const values = [9223372036854775807, -9223372036854775808, _maxSafe + 2, -_maxSafe - 2];
       final preferences = [
-        for (var index = 0; index < values.length; index++) PreferenceInt(key: 'int $index', encrypted: index.isOdd),
+        for (var index = 0; index < values.length; index++) PreferenceInt(key: 'int $index', isEncrypted: index.isOdd),
       ];
 
       // Act
@@ -163,7 +163,7 @@ void main() {
   group('ints on the web', () {
     test('an int beyond 2^53 - 1 makes set throw, and writes nothing', () async {
       // Arrange
-      debugIntsAreWeb = true;
+      isDebugWebInt = true;
       await start();
       final count = PreferenceInt(key: 'count');
 
@@ -185,25 +185,25 @@ void main() {
 
     test('the largest and the smallest safe ints are kept', () async {
       // Arrange
-      debugIntsAreWeb = true;
+      isDebugWebInt = true;
       await start();
       final largest = PreferenceInt(key: 'largest');
       final smallest = PreferenceIntOrNull(key: 'smallest');
 
       // Act
-      final savedLargest = await largest.set(_maxSafe);
-      final savedSmallest = await smallest.set(-_maxSafe);
+      final isLargestSaved = await largest.set(_maxSafe);
+      final isSmallestSaved = await smallest.set(-_maxSafe);
 
       // Assert
-      expect(savedLargest, isTrue);
-      expect(savedSmallest, isTrue);
+      expect(isLargestSaved, isTrue);
+      expect(isSmallestSaved, isTrue);
       expect(largest.value, _maxSafe);
       expect(smallest.value, -_maxSafe);
     });
 
     test('an update past 2^53 - 1 throws and keeps the value', () async {
       // Arrange
-      debugIntsAreWeb = true;
+      isDebugWebInt = true;
       await start();
       final count = PreferenceIntOrNull(key: 'count');
       await count.set(_maxSafe);
@@ -236,7 +236,7 @@ void main() {
 
     test('a bound beyond 2^53 - 1 does not hide the error', () async {
       // Arrange
-      debugIntsAreWeb = true;
+      isDebugWebInt = true;
       await start();
       final count = PreferenceInt(key: 'count', max: _maxSafe + 10);
 

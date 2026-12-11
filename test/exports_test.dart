@@ -68,10 +68,10 @@ final class _CartLine with Parity {
 void main() {
   test('one import gives the types of every package', () {
     // Arrange
-    final onboardingDone = PreferenceBoolean(key: 'onboarding_done');
+    final isOnboardingDone = PreferenceBoolean(key: 'onboarding_done');
 
     // Act
-    final key = onboardingDone.key;
+    final key = isOnboardingDone.key;
 
     // Assert
     expect(key, 'onboarding_done');

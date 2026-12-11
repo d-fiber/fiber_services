@@ -282,24 +282,24 @@ void main() {
     // Arrange
     final source = FakeDeviceSource();
     final daemon = Daemon.withSource(source: source);
-    final canUpload = Combined.of2(
+    final isUploadAllowed = Combined.of2(
       a: daemon.network,
       b: daemon.battery,
       combine: (a, b) => (a?.isOnline ?? false) && (b?.level ?? 0) > 30,
     );
     await pumpEventQueue();
-    final before = canUpload.value;
+    final isUploadAllowedBefore = isUploadAllowed.value;
 
     // Act
     source.emit(fakeDevice(20));
     await pumpEventQueue();
-    final afterDrain = canUpload.value;
-    await canUpload.close();
+    final isUploadAllowedAfterDrain = isUploadAllowed.value;
+    await isUploadAllowed.close();
     await pumpEventQueue();
 
     // Assert
-    expect(before, isTrue);
-    expect(afterDrain, isFalse);
+    expect(isUploadAllowedBefore, isTrue);
+    expect(isUploadAllowedAfterDrain, isFalse);
     expect(daemon.watchedTopics, isEmpty);
   });
 
@@ -308,7 +308,7 @@ void main() {
     final source = FakeDeviceSource();
     final daemon = Daemon.withSource(source: source);
     final isLoggedIn = ObservableBoolean();
-    final canSync = daemon.network.combineWith(
+    final isSyncAllowed = daemon.network.combineWith(
       other: isLoggedIn,
       combine: (value, other) => (value?.isOnline ?? false) && other,
     );
@@ -317,11 +317,11 @@ void main() {
     // Act
     isLoggedIn.setTrue();
     await pumpEventQueue();
-    final afterLogin = canSync.value;
-    await canSync.close();
+    final isAllowedAfterLogin = isSyncAllowed.value;
+    await isSyncAllowed.close();
     await isLoggedIn.close();
 
     // Assert
-    expect(afterLogin, isTrue);
+    expect(isAllowedAfterLogin, isTrue);
   });
 }

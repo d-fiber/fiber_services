@@ -51,9 +51,9 @@ final class PreferenceIntOrNull extends PreferenceNullable<int> {
   static const PreferenceCodec<int> _codec = PrimitivePreferenceCodec<int>();
 
   /// The `int` kept under [key], `null` while nothing is, and kept
-  /// encrypted when [encrypted] is `true`.
-  PreferenceIntOrNull({required String key, bool encrypted = false})
-    : super(key: key, codec: _codec, encrypted: encrypted);
+  /// encrypted when [isEncrypted] is `true`.
+  PreferenceIntOrNull({required String key, bool isEncrypted = false})
+    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
 
   /// [value] as it is kept.
   ///

@@ -41,7 +41,7 @@ import '../../support/jobs/tasks/scripts.dart';
 const int _count = 10000;
 
 Future<void> _start({required WidgetTester tester, required JobsOptions options}) async {
-  await tester.runAsync(() => startJobsForTest(registry: TestJobs.registry, options: options, paused: true));
+  await tester.runAsync(() => startJobsForTest(registry: TestJobs.registry, options: options, isPaused: true));
   addTearDown(() async {
     await tester.runAsync(Jobs.dispose);
     Scripts.reset();

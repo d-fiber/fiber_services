@@ -89,7 +89,7 @@ void main() {
 
   test('a job of a higher priority still waits for its dependency', () async {
     // Arrange
-    await JobsBed.start(paused: true, options: const JobsOptions(concurrency: 1, timeout: null));
+    await JobsBed.start(isPaused: true, options: const JobsOptions(concurrency: 1, timeout: null));
     final first = await Jobs.enqueue(
       task: const ScriptedTask(label: 'first', priority: JobPriority.low),
     );
@@ -226,7 +226,7 @@ void main() {
 
   test('after a periodic job is refused', () async {
     // Arrange
-    await JobsBed.start(registry: tickingEvery(const Duration(hours: 1)), paused: true);
+    await JobsBed.start(registry: tickingEvery(const Duration(hours: 1)), isPaused: true);
     final periodic = Jobs.byKey(tickKey).value!.id;
 
     // Act
@@ -241,7 +241,7 @@ void main() {
 
   test('a dependency loop through a unique key is refused', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     const key = JobKey('upload');
     final upload = await Jobs.enqueue(
       task: const ScriptedTask(label: 'upload', unique: key),
@@ -266,7 +266,7 @@ void main() {
 
   test('a job made to wait for itself through its key is refused', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
     const key = JobKey('self');
     final id = await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', unique: key),

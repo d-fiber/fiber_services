@@ -381,12 +381,12 @@ void main() {
     const charging = DeviceBattery(level: 5, state: BatteryState.charging, isPowerSaving: false);
 
     // Act
-    final atLimit = fakeBattery(DeviceBattery.lowLevel).isLow;
-    final above = fakeBattery(DeviceBattery.lowLevel + 1).isLow;
+    final isLowAtLimit = fakeBattery(DeviceBattery.lowLevel).isLow;
+    final isAboveLimitLow = fakeBattery(DeviceBattery.lowLevel + 1).isLow;
 
     // Assert
-    expect(atLimit, isTrue);
-    expect(above, isFalse);
+    expect(isLowAtLimit, isTrue);
+    expect(isAboveLimitLow, isFalse);
     expect(charging.isLow, isFalse);
   });
 

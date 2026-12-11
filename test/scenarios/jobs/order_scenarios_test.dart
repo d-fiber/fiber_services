@@ -39,7 +39,7 @@ import '../../support/jobs/tasks/scripts.dart';
 void main() {
   test('the jobs ready together run by priority, then by time, then in order', () async {
     // Arrange
-    final bed = await JobsBed.start(paused: true, options: const JobsOptions(concurrency: 1, timeout: null));
+    final bed = await JobsBed.start(isPaused: true, options: const JobsOptions(concurrency: 1, timeout: null));
     final now = bed.clock.now();
     await Jobs.enqueue(
       task: const ScriptedTask(label: 'low', priority: JobPriority.low),
@@ -64,7 +64,7 @@ void main() {
 
   test('pending lists the jobs in the order they would run', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
 
     // Act
     await Jobs.enqueue(
@@ -171,7 +171,7 @@ void main() {
 
     // Assert
     expect(bed.clock.pendingTimers, 1);
-    expect(Jobs.hasWakeTimer, isTrue);
+    expect(Jobs.isWakeTimerOn, isTrue);
     await bed.advance(const Duration(minutes: 1));
     expect(Scripts.started, ['b']);
     expect(bed.clock.pendingTimers, 1);
@@ -190,7 +190,7 @@ void main() {
 
     // Assert
     expect(bed.clock.pendingTimers, 0);
-    expect(Jobs.hasWakeTimer, isFalse);
+    expect(Jobs.isWakeTimerOn, isFalse);
   });
 
   test('a paused queue keeps no timer and starts no job', () async {
@@ -217,7 +217,7 @@ void main() {
 
   test('a paused queue still takes new jobs', () async {
     // Arrange
-    await JobsBed.start(paused: true);
+    await JobsBed.start(isPaused: true);
 
     // Act
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));

@@ -44,7 +44,7 @@ final class PreferenceDuration extends Preference<Duration> {
   static const PreferenceCodec<Duration> _codec = DurationPreferenceCodec();
 
   /// The duration kept under [key], [defaultValue] while nothing is, and
-  /// kept encrypted when [encrypted] is `true`.
-  PreferenceDuration({required String key, Duration defaultValue = Duration.zero, bool encrypted = false})
-    : super(key: key, defaultValue: defaultValue, codec: _codec, encrypted: encrypted);
+  /// kept encrypted when [isEncrypted] is `true`.
+  PreferenceDuration({required String key, Duration defaultValue = Duration.zero, bool isEncrypted = false})
+    : super(key: key, defaultValue: defaultValue, codec: _codec, isEncrypted: isEncrypted);
 }

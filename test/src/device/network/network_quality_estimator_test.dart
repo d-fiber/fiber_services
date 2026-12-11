@@ -204,21 +204,21 @@ void main() {
       ..clear()
       ..add(outcome: _request(firstByteMs: 108), now: Duration.zero);
     final small = estimator.estimate(prior: NetworkQuality.unknown, transports: const {}, now: Duration.zero);
-    final afterSmall = NetworkQualityEstimator.isNoticeable(from: first, to: small);
-    final afterLarge = NetworkQualityEstimator.isNoticeable(
+    final isNoticeableAfterSmall = NetworkQualityEstimator.isNoticeable(from: first, to: small);
+    final isNoticeableAfterLarge = NetworkQualityEstimator.isNoticeable(
       from: first,
       to: NetworkQuality.measured(httpRtt: const Duration(milliseconds: 120), downlinkKbps: null),
     );
-    final acrossClasses = NetworkQualityEstimator.isNoticeable(
+    final isNoticeableAcrossClasses = NetworkQualityEstimator.isNoticeable(
       from: NetworkQuality.measured(httpRtt: const Duration(milliseconds: 265), downlinkKbps: null),
       to: NetworkQuality.measured(httpRtt: const Duration(milliseconds: 275), downlinkKbps: null),
     );
 
     // Assert
     expect(first.httpRtt, const Duration(milliseconds: 100));
-    expect(afterSmall, isFalse);
-    expect(afterLarge, isTrue);
-    expect(acrossClasses, isTrue);
+    expect(isNoticeableAfterSmall, isFalse);
+    expect(isNoticeableAfterLarge, isTrue);
+    expect(isNoticeableAcrossClasses, isTrue);
   });
 
   test('publish keeps the last estimate while it moves by 10 % or less', () {

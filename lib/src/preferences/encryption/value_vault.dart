@@ -60,7 +60,7 @@ final class ValueVault {
 
   /// Whether the encrypted preferences are kept encrypted. On the web they
   /// are not: the key would sit in the same browser as the values.
-  bool get encrypts => _keys != null;
+  bool get isEncrypting => _keys != null;
 
   /// The cipher of the key kept, made from a new key when there is none;
   /// `null` for a vault that encrypts nothing.

@@ -52,25 +52,29 @@ final class PreferenceEnumeration<T extends Enum> extends Preference<T> {
   final List<T> _values;
 
   /// The value kept under `key`, among `values`, `defaultValue` while
-  /// nothing is, and kept encrypted when `encrypted` is `true`.
+  /// nothing is, and kept encrypted when `isEncrypted` is `true`.
   ///
   /// Throws a [PreferenceInvalidValuesError] when `values` does not hold
   /// `defaultValue`.
-  PreferenceEnumeration({required String key, required T defaultValue, required List<T> values, bool encrypted = false})
-    : this._(
-        key: key,
-        defaultValue: defaultValue,
-        values: _checked(key: key, values: values, defaultValue: defaultValue),
-        encrypted: encrypted,
-      );
+  PreferenceEnumeration({
+    required String key,
+    required T defaultValue,
+    required List<T> values,
+    bool isEncrypted = false,
+  }) : this._(
+         key: key,
+         defaultValue: defaultValue,
+         values: _checked(key: key, values: values, defaultValue: defaultValue),
+         isEncrypted: isEncrypted,
+       );
 
   PreferenceEnumeration._({
     required String key,
     required T defaultValue,
     required List<T> values,
-    required bool encrypted,
+    required bool isEncrypted,
   }) : _values = values,
-       super(key: key, defaultValue: defaultValue, codec: EnumerationPreferenceCodec(values), encrypted: encrypted);
+       super(key: key, defaultValue: defaultValue, codec: EnumerationPreferenceCodec(values), isEncrypted: isEncrypted);
 
   /// A value left out of the values declared is the default value, as it
   /// would read once kept.

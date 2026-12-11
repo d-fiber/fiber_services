@@ -101,10 +101,10 @@ void main() {
         final b = pair.value[1];
 
         // Act
-        final same = isSameJson(a, b);
+        final isSame = isSameJson(a, b);
 
         // Assert
-        expect(same, jsonEncode(a) == jsonEncode(b));
+        expect(isSame, jsonEncode(a) == jsonEncode(b));
       });
     }
 
@@ -113,21 +113,21 @@ void main() {
       const tag = _Tag('a');
 
       // Act
-      final inside = isSameJson(
+      final isSameInside = isSameJson(
         {'tag': tag},
         {
           'tag': {'name': 'a'},
         },
       );
-      final alone = isSameJson(tag, tag);
-      final infinite = isSameJson(double.infinity, double.infinity);
-      final intKeys = isSameJson({1: 'a'}, {1: 'a'});
+      final isSameAlone = isSameJson(tag, tag);
+      final isSameWhenInfinite = isSameJson(double.infinity, double.infinity);
+      final isSameWithIntKeys = isSameJson({1: 'a'}, {1: 'a'});
 
       // Assert
-      expect(inside, isNull);
-      expect(alone, isNull);
-      expect(infinite, isNull);
-      expect(intKeys, isNull);
+      expect(isSameInside, isNull);
+      expect(isSameAlone, isNull);
+      expect(isSameWhenInfinite, isNull);
+      expect(isSameWithIntKeys, isNull);
     });
 
     test('compares a list of a hundred thousand texts', () {
@@ -136,13 +136,13 @@ void main() {
       final b = [...a];
 
       // Act
-      final same = isSameJson(a, b);
+      final isSame = isSameJson(a, b);
       b[99999] = 'changed';
-      final changed = isSameJson(a, b);
+      final isChanged = isSameJson(a, b);
 
       // Assert
-      expect(same, isTrue);
-      expect(changed, isFalse);
+      expect(isSame, isTrue);
+      expect(isChanged, isFalse);
     });
   });
 
@@ -153,14 +153,14 @@ void main() {
       const positive = 0.0; // ignore: prefer_int_literals
 
       // Act
-      final alone = isSameJson(negative, positive);
-      final inside = isSameJson([negative], [positive]);
-      final same = isSameJson({'a': negative}, {'a': negative});
+      final isSameAlone = isSameJson(negative, positive);
+      final isSameInside = isSameJson([negative], [positive]);
+      final isSame = isSameJson({'a': negative}, {'a': negative});
 
       // Assert
-      expect(alone, isFalse);
-      expect(inside, isFalse);
-      expect(same, isTrue);
+      expect(isSameAlone, isFalse);
+      expect(isSameInside, isFalse);
+      expect(isSame, isTrue);
     });
 
     test('isSameValue tells -0.0 from 0.0 and keeps the rest of ==', () {
@@ -168,18 +168,18 @@ void main() {
       const negative = -0.0; // ignore: prefer_int_literals
 
       // Act
-      final zeros = isSameValue(negative, 0.0);
-      final negatives = isSameValue(negative, negative);
-      final mixed = isSameValue(1, 1.0);
-      final texts = isSameValue('a', 'a');
-      final nan = isSameValue(double.nan, double.nan);
+      final isZero = isSameValue(negative, 0.0);
+      final isSameWhenNegative = isSameValue(negative, negative);
+      final isSameWhenMixed = isSameValue(1, 1.0);
+      final isSameWhenText = isSameValue('a', 'a');
+      final isSameWhenNan = isSameValue(double.nan, double.nan);
 
       // Assert
-      expect(zeros, isFalse);
-      expect(negatives, isTrue);
-      expect(mixed, isTrue);
-      expect(texts, isTrue);
-      expect(nan, isFalse);
+      expect(isZero, isFalse);
+      expect(isSameWhenNegative, isTrue);
+      expect(isSameWhenMixed, isTrue);
+      expect(isSameWhenText, isTrue);
+      expect(isSameWhenNan, isFalse);
     });
   });
 }

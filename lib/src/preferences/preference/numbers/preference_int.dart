@@ -46,12 +46,12 @@ final class PreferenceInt extends PreferenceNumber<int> {
 
   /// The `int` kept under [key], [defaultValue] while nothing is, kept
   /// between [min] and [max]: a value set or read out of them becomes the
-  /// nearest bound. It is kept encrypted when [encrypted] is `true`.
+  /// nearest bound. It is kept encrypted when [isEncrypted] is `true`.
   ///
   /// Throws a [PreferenceInvalidBoundsError] when [min] is greater than
   /// [max], or [defaultValue] is out of them.
-  PreferenceInt({required String key, int defaultValue = 0, int? min, int? max, bool encrypted = false})
-    : super(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec, encrypted: encrypted);
+  PreferenceInt({required String key, int defaultValue = 0, int? min, int? max, bool isEncrypted = false})
+    : super(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec, isEncrypted: isEncrypted);
 
   /// [value] kept between `min` and `max`.
   ///

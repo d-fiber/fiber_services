@@ -47,14 +47,14 @@ void main() {
       runAt: clock.now().add(const Duration(hours: 1)),
     );
     await tester.pump();
-    final hadTimer = Jobs.hasWakeTimer;
+    final isWakeTimerOnBefore = Jobs.isWakeTimerOn;
 
     // Act
     await tester.runAsync(Jobs.dispose);
 
     // Assert
-    expect(hadTimer, isTrue);
-    expect(Jobs.hasWakeTimer, isFalse);
+    expect(isWakeTimerOnBefore, isTrue);
+    expect(Jobs.isWakeTimerOn, isFalse);
   });
 
   testWidgets('a job due later runs once the fake time of the test passes', (tester) async {
@@ -73,7 +73,7 @@ void main() {
     // Assert
     expect(Scripts.started, ['later']);
     expect(Jobs.byId(id).value?.state, JobState.done);
-    expect(Jobs.hasWakeTimer, isFalse);
+    expect(Jobs.isWakeTimerOn, isFalse);
     await tester.runAsync(Jobs.dispose);
   });
 

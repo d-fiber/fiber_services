@@ -85,7 +85,7 @@ final class ValueCipher {
   /// [json], the value of the preference of [key], encrypted.
   String encrypt({required PreferenceKey key, required String json}) {
     final nonce = _newNonce();
-    final sealed = _run(forEncryption: true, key: key, nonce: nonce, input: _padded(utf8.encode(json)));
+    final sealed = _run(isForEncryption: true, key: key, nonce: nonce, input: _padded(utf8.encode(json)));
     return '$prefix${base64Url.encode([...nonce, ...sealed])}';
   }
 
@@ -97,7 +97,7 @@ final class ValueCipher {
     try {
       final bytes = base64Url.decode(stored.substring(prefix.length));
       final opened = _run(
-        forEncryption: false,
+        isForEncryption: false,
         key: key,
         nonce: Uint8List.sublistView(bytes, 0, _nonceLength),
         input: Uint8List.sublistView(bytes, _nonceLength),
@@ -108,16 +108,16 @@ final class ValueCipher {
     }
   }
 
-  /// [input] encrypted, or decrypted when [forEncryption] is `false`,
+  /// [input] encrypted, or decrypted when [isForEncryption] is `false`,
   /// bound to the preference of [key].
   Uint8List _run({
-    required bool forEncryption,
+    required bool isForEncryption,
     required PreferenceKey key,
     required Uint8List nonce,
     required Uint8List input,
   }) {
     final cipher = ChaCha20Poly1305(ChaCha7539Engine(), Poly1305())
-      ..init(forEncryption, AEADParameters(_secret, _tagBits, nonce, utf8.encode(key)));
+      ..init(isForEncryption, AEADParameters(_secret, _tagBits, nonce, utf8.encode(key)));
     final output = Uint8List(cipher.getOutputSize(input.length));
     final written = cipher.processBytes(input, 0, input.length, output, 0);
     final total = written + cipher.doFinal(output, written);
