@@ -3,7 +3,7 @@
 
 // ignore_for_file: type=lint, invalid_use_of_internal_member, invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
 
-import 'package:fiber_database/database.dart' as db;
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:sqlite3/common.dart' as sql;
 import 'package:fiber_services/src/preferences/database/stored_preference.dart';
 

@@ -28,8 +28,8 @@
 // in legal action.
 
 import 'package:fiber_analytika_services/analytika_services.dart';
-import 'package:fiber_database/database.dart';
-import 'package:fiber_log/log.dart';
+import 'package:fiber_database/fiber_database.dart';
+import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';

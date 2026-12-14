@@ -30,7 +30,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:fiber_observable/observable.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/preferences/codecs/json_equality.dart';
 import 'package:fiber_services/src/preferences/codecs/preference_codec.dart';
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';

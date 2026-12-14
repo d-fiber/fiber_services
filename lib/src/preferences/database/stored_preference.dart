@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_database/database.dart';
+import 'package:fiber_database/fiber_database.dart';
 
 /// One preference as the database keeps it: the JSON text of its value
 /// under its key.

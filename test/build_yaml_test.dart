@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +36,14 @@ import 'package:yaml/yaml.dart';
 YamlMap _yaml(String path) => loadYaml(File(path).readAsStringSync()) as YamlMap;
 
 YamlMap _builders(String path) => _yaml(path)['builders'] as YamlMap;
+
+YamlMap _buildersOf(String package) {
+  final config = jsonDecode(File('.dart_tool/package_config.json').readAsStringSync()) as Map<String, Object?>;
+  final packages = (config['packages']! as List<Object?>).cast<Map<String, Object?>>();
+  final entry = packages.firstWhere((candidate) => candidate['name'] == package);
+  final root = Directory('.dart_tool').absolute.uri.resolve('${entry['rootUri']}/');
+  return _builders(File.fromUri(root.resolve('build.yaml')).path);
+}
 
 void _expectSameBuilders({required YamlMap own, required YamlMap source}) {
   for (final name in source.keys) {
@@ -51,10 +60,10 @@ void _expectSameBuilders({required YamlMap own, required YamlMap source}) {
 void main() {
   test('the tables, the models, the log messages and the env classes reuse their builders', () {
     // Arrange
-    final tables = _builders('../../packages/database/build.yaml');
-    final json = _builders('../../packages/core/json/build.yaml');
-    final log = _builders('../../packages/core/log/build.yaml');
-    final env = _builders('../../packages/core/env/build.yaml');
+    final tables = _buildersOf('fiber_database');
+    final json = _buildersOf('fiber_json');
+    final log = _buildersOf('fiber_log');
+    final env = _buildersOf('fiber_env');
 
     // Act
     final own = _builders('build.yaml');

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_database/database.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/src/preferences/database/preferences_dao.dart';
 import 'package:fiber_services/src/preferences/database/stored_preference.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';

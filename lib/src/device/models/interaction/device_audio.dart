@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_parity/parity.dart';
+import 'package:fiber_parity/fiber_parity.dart';
 import 'package:flutter/foundation.dart';
 
 /// The sound of a phone, to lower the music of a game or warn that a video

@@ -69,8 +69,8 @@
 library;
 
 export 'package:fiber_analytika_services/analytika_services.dart';
-export 'package:fiber_database/database.dart' show MemoryKeyStore;
-export 'package:fiber_log/log.dart' show Log, LogDeviceSource;
+export 'package:fiber_database/fiber_database.dart' show MemoryKeyStore;
+export 'package:fiber_log/fiber_log.dart' show Log, LogDeviceSource;
 export 'package:fiber_services/src/device/daemon.dart' show Daemon;
 export 'package:fiber_services/src/device/models/device_state.dart' show DeviceState;
 export 'package:fiber_services/src/device/models/identity/app_info.dart' show AppInfo;

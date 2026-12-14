@@ -289,7 +289,7 @@ final class Converted extends JobTask {
   Future<JobOutcome> run(JobContext context) async => const JobOutcome.done();
 }
 ''',
-      imports: ['package:fiber_database/database.dart'],
+      imports: ['package:fiber_database/fiber_database.dart'],
     );
 
     // Act
@@ -324,7 +324,7 @@ final class Flagged extends JobTask {
   Future<JobOutcome> run(JobContext context) async => const JobOutcome.done();
 }
 ''',
-      imports: ['package:fiber_database/database.dart'],
+      imports: ['package:fiber_database/fiber_database.dart'],
     );
 
     // Act
@@ -361,7 +361,7 @@ final class ScaledTask extends JobTask {
   Future<JobOutcome> run(JobContext context) async => const JobOutcome.done();
 }
 ''',
-      imports: ['package:fiber_database/database.dart'],
+      imports: ['package:fiber_database/fiber_database.dart'],
     );
 
     // Act
@@ -565,7 +565,7 @@ final class Stalled extends JobTask {
 
   test('a background task that logs with Log is refused', () async {
     // Arrange
-    final task = backgroundTask(body: "Log.info(message: 'resized');", imports: ['package:fiber_log/log.dart']);
+    final task = backgroundTask(body: "Log.info(message: 'resized');", imports: ['package:fiber_log/fiber_log.dart']);
 
     // Act
     final error = await refusalOf(scenario: 'background_log', task: task);
@@ -612,7 +612,7 @@ final class Log extends JobTask {
   }
 }
 ''',
-      imports: ['package:fiber_log/log.dart'],
+      imports: ['package:fiber_log/fiber_log.dart'],
     );
 
     // Act

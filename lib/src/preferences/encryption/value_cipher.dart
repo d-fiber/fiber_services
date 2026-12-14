@@ -31,7 +31,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:fiber_database/database.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/src/preferences/preference/preference_key.dart';
 import 'package:meta/meta.dart';
 import 'package:pointycastle/api.dart';

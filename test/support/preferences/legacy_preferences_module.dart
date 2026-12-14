@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_database/database.dart';
+import 'package:fiber_database/fiber_database.dart';
 
 final class LegacyPreferencesModule extends DatabaseModule {
   static const String createValues =

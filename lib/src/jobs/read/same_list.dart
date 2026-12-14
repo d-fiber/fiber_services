@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_observable/observable.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:flutter/foundation.dart';
 
 /// Whether two lists hold equal items in the same order, so that a read

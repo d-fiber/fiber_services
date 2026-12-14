@@ -24,22 +24,15 @@ dependencies:
   dart_style: ^3.1.13
   fiber_analytika_services:
     path: ../../packages/shared/analytika/services
-  fiber_database:
-    path: ../../packages/database
-  fiber_env:
-    path: ../../packages/core/env
-  fiber_json:
-    path: ../../packages/core/json
-  fiber_lint:
-    path: ../../packages/lint
-  fiber_log:
-    path: ../../packages/core/log
+  fiber_database: ^1.0.0
+  fiber_env: ^1.0.0
+  fiber_json: ^1.0.0
+  fiber_lint: ^1.0.0
+  fiber_log: ^1.0.0
   fiber_network_media_services:
     path: ../../packages/shared/network_media/services
-  fiber_observable:
-    path: ../../packages/core/observable
-  fiber_parity:
-    path: ../../packages/core/parity
+  fiber_observable: ^1.0.0
+  fiber_parity: ^1.0.0
   fiber_services_lints:
     path: lints
   flutter:

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_database/database.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
 
 /// Saves the requirements of a job as a mask of bits, one bit per

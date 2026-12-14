@@ -29,7 +29,7 @@
 
 import 'dart:math';
 
-import 'package:fiber_database/database.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/src/jobs/clock/jobs_clock.dart';
 import 'package:fiber_services/src/jobs/clock/system_jobs_clock.dart';
 import 'package:fiber_services/src/jobs/requirement/job_requirements.dart';

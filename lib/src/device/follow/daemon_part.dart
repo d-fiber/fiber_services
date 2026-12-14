@@ -29,7 +29,7 @@
 
 import 'dart:async';
 
-import 'package:fiber_observable/observable.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/device/hub/topic_hub.dart';
 import 'package:fiber_services/src/device/hub/topic_listener.dart';
 import 'package:fiber_services/src/device/hub/topic_mask.dart';

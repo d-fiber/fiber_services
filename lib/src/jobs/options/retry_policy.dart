@@ -29,7 +29,7 @@
 
 import 'dart:math';
 
-import 'package:fiber_parity/parity.dart';
+import 'package:fiber_parity/fiber_parity.dart';
 import 'package:flutter/foundation.dart';
 
 /// How many attempts a job gets, and how long it waits after each one that

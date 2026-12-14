@@ -64,13 +64,13 @@
 library;
 
 export 'package:fiber_analytika_services/analytika_services.dart';
-export 'package:fiber_database/database.dart';
-export 'package:fiber_env/env.dart';
-export 'package:fiber_json/json.dart';
-export 'package:fiber_log/log.dart';
+export 'package:fiber_database/fiber_database.dart';
+export 'package:fiber_env/fiber_env.dart';
+export 'package:fiber_json/fiber_json.dart';
+export 'package:fiber_log/fiber_log.dart';
 export 'package:fiber_network_media_services/network_media_services.dart';
-export 'package:fiber_observable/observable.dart';
-export 'package:fiber_parity/parity.dart';
+export 'package:fiber_observable/fiber_observable.dart';
+export 'package:fiber_parity/fiber_parity.dart';
 export 'package:fiber_services/src/device/daemon.dart';
 export 'package:fiber_services/src/device/follow/daemon_event.dart';
 export 'package:fiber_services/src/device/follow/daemon_part.dart';

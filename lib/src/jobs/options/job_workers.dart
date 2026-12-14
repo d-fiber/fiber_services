@@ -30,7 +30,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:fiber_parity/parity.dart';
+import 'package:fiber_parity/fiber_parity.dart';
 import 'package:flutter/foundation.dart';
 
 /// A function run once in the background before the first

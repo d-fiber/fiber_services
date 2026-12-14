@@ -29,7 +29,7 @@
 
 import 'dart:convert';
 
-import 'package:fiber_database/database.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/src/preferences/encryption/preference_encryption_issue.dart';
 import 'package:fiber_services/src/preferences/encryption/value_cipher.dart';
 import 'package:fiber_services/src/preferences/encryption/value_vault.dart';

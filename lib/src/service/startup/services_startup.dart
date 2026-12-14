@@ -28,10 +28,10 @@
 // in legal action.
 
 import 'package:fiber_analytika_services/analytika_services.dart';
-import 'package:fiber_database/database.dart';
-import 'package:fiber_log/log.dart';
+import 'package:fiber_database/fiber_database.dart';
+import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_log/testing.dart';
-import 'package:fiber_observable/observable.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/device/adapters/daemon_analytika_device.dart';
 import 'package:fiber_services/src/device/adapters/daemon_job_requirements.dart';
 import 'package:fiber_services/src/device/adapters/daemon_log_device.dart';
