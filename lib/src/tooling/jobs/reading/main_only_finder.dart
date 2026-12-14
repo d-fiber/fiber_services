@@ -48,7 +48,7 @@ final class MainOnlyFinder extends RecursiveAstVisitor<void> {
   /// that declares them.
   static const Map<String, String> _singletons = {
     'Log': 'package:fiber_log/',
-    'Analytika': 'package:fiber_analytika_services/',
+    'Analytika': 'package:fiber_services_analytika/',
     'Jobs': 'package:fiber_services/src/jobs/',
   };
 

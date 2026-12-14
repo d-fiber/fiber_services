@@ -29,9 +29,9 @@
 
 import 'dart:async';
 
-import 'package:fiber_analytika_services/analytika_services.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/device/daemon.dart';
+import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
 /// The base of every class annotated with `@Service()`.
 ///

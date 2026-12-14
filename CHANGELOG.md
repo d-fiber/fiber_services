@@ -15,7 +15,7 @@
 * Generates the typed tables of the `@Table` models into `lib/gen/database/tables.g.dart`, with their history in `lib/gen/database/schema.g.dart`.
 * Generates the `fromJson` and `toJson` of the `@Json` models into a part under `lib/gen/json/`, in the same tree as `lib/`.
 * Exports `@Env` and `@EnvKey` of `fiber_env`, and declares the builder `fiber_services|env`, which writes the values of the `.env` file of each `@Env` class of a services package as typed constants in `lib/gen/env/`.
-* Re-exports `fiber_log`, `fiber_database` with the `sqlite3` types it hands out (without `Row`), `fiber_json`, `fiber_analytika_services`, `fiber_network_media_services`, `fiber_observable` and `fiber_parity`, so a service imports `package:fiber_services/fiber_services.dart` alone.
+* Re-exports `fiber_log`, `fiber_database` with the `sqlite3` types it hands out (without `Row`), `fiber_json`, `fiber_services_analytika`, `fiber_services_network_media`, `fiber_observable` and `fiber_parity`, so a service imports `package:fiber_services/fiber_services.dart` alone.
 * Adds the `dart run fiber_services:build` and `dart run fiber_services:watch` commands, which run the builders without `build_runner` in the services package.
 * Adds the `dart run fiber_services:fix` command, which applies the quick fixes of the lint rules to the services package or to the files and folders given.
 * Ships `lib/lints.yaml`, which a services package includes to turn on the lint rules of the repository and the `fiber_services_lints` analyzer plugin.

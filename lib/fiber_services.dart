@@ -63,12 +63,10 @@
 /// same.
 library;
 
-export 'package:fiber_analytika_services/analytika_services.dart';
 export 'package:fiber_database/fiber_database.dart';
 export 'package:fiber_env/fiber_env.dart';
 export 'package:fiber_json/fiber_json.dart';
 export 'package:fiber_log/fiber_log.dart';
-export 'package:fiber_network_media_services/network_media_services.dart';
 export 'package:fiber_observable/fiber_observable.dart';
 export 'package:fiber_parity/fiber_parity.dart';
 export 'package:fiber_services/src/device/daemon.dart';
@@ -165,5 +163,7 @@ export 'package:fiber_services/src/preferences/store/preferences_store.dart';
 export 'package:fiber_services/src/service/errors/service_setup_error.dart';
 export 'package:fiber_services/src/service/service.dart';
 export 'package:fiber_services/src/service/service_impl.dart';
+export 'package:fiber_services_analytika/fiber_services_analytika.dart';
+export 'package:fiber_services_network_media/fiber_services_network_media.dart';
 export 'package:sqlite3/common.dart'
     show CommonDatabase, CommonPreparedStatement, ResultSet, SqliteException, SqliteUpdate, SqliteUpdateKind;

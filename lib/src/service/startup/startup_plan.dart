@@ -27,13 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_analytika_services/analytika_services.dart';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
 import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
+import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 

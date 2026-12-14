@@ -68,7 +68,6 @@
 /// ```
 library;
 
-export 'package:fiber_analytika_services/analytika_services.dart';
 export 'package:fiber_database/fiber_database.dart' show MemoryKeyStore;
 export 'package:fiber_log/fiber_log.dart' show Log, LogDeviceSource;
 export 'package:fiber_services/src/device/daemon.dart' show Daemon;
@@ -86,4 +85,5 @@ export 'package:fiber_services/src/testing/in_memory_database.dart';
 export 'package:fiber_services/src/testing/jobs/fake_job_requirements.dart';
 export 'package:fiber_services/src/testing/jobs/jobs_test_clock.dart';
 export 'package:fiber_services/src/testing/jobs/start_jobs_for_test.dart';
+export 'package:fiber_services_analytika/fiber_services_analytika.dart';
 export 'package:flutter_test/flutter_test.dart';

@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_analytika_services/analytika_services.dart';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_log/testing.dart';
@@ -45,6 +44,7 @@ import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
 import 'package:fiber_services/src/service/scope/release_all.dart';
 import 'package:fiber_services/src/service/startup/analytika_breadcrumbs_provider.dart';
 import 'package:fiber_services/src/service/startup/startup_plan.dart';
+import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
