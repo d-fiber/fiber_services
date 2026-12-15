@@ -9,9 +9,9 @@ data saver, the HDR support, the peripherals and the access on iOS; the
 window and the processor on macOS; reports their changes, the shakes, the
 clock changes and the power events to provider, through a Pigeon bridge.
                        DESC
-  s.homepage         = 'https://example.com/caleb'
+  s.homepage         = 'https://github.com/d-fiber/fiber_services'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'caleb authors' => 'caleb@example.com' }
+  s.author           = { 'Fiber' => 'https://github.com/d-fiber' }
   s.source           = { :path => '.' }
   s.source_files     = 'fiber_services/Sources/fiber_services/**/*.swift'
   s.resource_bundles = { 'fiber_services_privacy' => ['fiber_services/Sources/fiber_services/PrivacyInfo.xcprivacy'] }

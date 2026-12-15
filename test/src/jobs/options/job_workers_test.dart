@@ -56,4 +56,17 @@ void main() {
     expect(sizes, [3, 0, 0]);
     expect(counts.map((workers) => workers.isNone), [false, true, true]);
   });
+
+  test('a count reads back as it is written, and only a negative one is refused', () {
+    // Arrange
+    const counts = [JobWorkers.auto(), JobWorkers.none(), JobWorkers(3), JobWorkers(-1)];
+
+    // Act
+    final texts = counts.map((workers) => workers.toString()).toList();
+
+    // Assert
+    expect(texts, ['JobWorkers.auto()', 'JobWorkers.none()', 'JobWorkers(3)', 'JobWorkers(-1)']);
+    expect(counts.map((workers) => workers.isValid), [true, true, true, false]);
+    expect(const JobWorkers(0), const JobWorkers.none());
+  });
 }

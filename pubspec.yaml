@@ -1,16 +1,9 @@
 name: fiber_services
 description: >-
-  The services of a Fiber app in one dependency: services built from their
-  classes with their own locator, a persistent, typed job queue, typed
-  preferences in the encrypted database and the device read by the native
-  code of the plugin, with fiber_log, json, env, database, analytika,
-  observable and parity re-exported,
-  the builders that write FiberServices, Services, the tables, the registry
-  of the jobs, the fromJson and toJson of the models and the constants of
-  the .env files,
-  the commands that run them, and the doubles a test starts them with.
+  The services side of a Fiber app in one dependency: services built from
+  their classes, typed preferences, a persistent job queue and the device.
 version: 1.0.0
-publish_to: none
+repository: https://github.com/d-fiber/fiber_services
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -30,8 +23,7 @@ dependencies:
   fiber_observable: ^1.0.0
   fiber_parity: ^1.0.0
   fiber_services_analytika: ^1.0.0
-  fiber_services_lints:
-    path: lints
+  fiber_services_lints: ^1.0.0
   fiber_services_network_media: ^1.0.0
   flutter:
     sdk: flutter

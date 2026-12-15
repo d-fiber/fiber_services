@@ -90,4 +90,48 @@ void main() {
     expect(<DeviceAccessibility>{normal, large}.contains(normal), isTrue);
     expect(normal.hashCode, isNot(large.hashCode));
   });
+
+  test('the outcome of a request compares every field, its failure included', () {
+    // Arrange
+    const success = RequestOutcome(host: 'api.example.com', duration: Duration(milliseconds: 120), bytesReceived: 512);
+    const failure = RequestOutcome(
+      host: 'api.example.com',
+      duration: Duration(milliseconds: 120),
+      bytesReceived: 512,
+      failure: RequestFailure.httpStatus,
+    );
+
+    // Act
+    final isSame = success == failure;
+
+    // Assert
+    expect(isSame, isFalse);
+    expect(success.isSuccess, isTrue);
+    expect(failure.isSuccess, isFalse);
+    expect(
+      success,
+      const RequestOutcome(host: 'api.example.com', duration: Duration(milliseconds: 120), bytesReceived: 512),
+    );
+  });
+
+  test('the peripherals and the access settings compare every field', () {
+    // Arrange
+    const keyboard = DevicePeripherals(isKeyboardConnected: true, isMouseConnected: false, isGamepadConnected: false);
+    const mouse = DevicePeripherals(isKeyboardConnected: false, isMouseConnected: true, isGamepadConnected: false);
+    const locked = DeviceAccess(isNotificationEnabled: true, isPasscodeSet: true);
+    const open = DeviceAccess(isNotificationEnabled: true, isPasscodeSet: false);
+
+    // Act
+    final arePeripheralsSame = keyboard == mouse;
+    final areAccessesSame = locked == open;
+
+    // Assert
+    expect(arePeripheralsSame, isFalse);
+    expect(areAccessesSame, isFalse);
+    expect(
+      keyboard,
+      const DevicePeripherals(isKeyboardConnected: true, isMouseConnected: false, isGamepadConnected: false),
+    );
+    expect(locked, const DeviceAccess(isNotificationEnabled: true, isPasscodeSet: true));
+  });
 }
