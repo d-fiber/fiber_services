@@ -31,8 +31,8 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services_example/src/app_preferences.dart';
 import 'package:fiber_services_example/src/preferences/page_preferences.dart';
 import 'package:fiber_services_example/src/preferences/preferences_page.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   late MemoryPreferencesStorage storage;

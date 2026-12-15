@@ -30,7 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services_example/src/device/read_once_line.dart';
 import 'package:fiber_services_example/src/device/watched_line.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final class DeviceStatePage extends StatefulWidget {
   const DeviceStatePage({super.key});

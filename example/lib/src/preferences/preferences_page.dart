@@ -30,7 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services_example/src/app_preferences.dart';
 import 'package:fiber_services_example/src/preferences/page_preferences.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final class PreferencesPage extends StatelessWidget {
   const PreferencesPage({super.key});

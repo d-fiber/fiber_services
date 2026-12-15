@@ -32,8 +32,8 @@ import 'package:fiber_services_example/gen/services.g.dart';
 import 'package:fiber_services_example/src/app_preferences.dart';
 import 'package:fiber_services_example/src/clock_service.dart';
 import 'package:fiber_services_example/src/greeting_service.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/services_bed.dart';
 

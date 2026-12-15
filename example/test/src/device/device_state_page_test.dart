@@ -29,8 +29,8 @@
 
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services_example/src/device/device_state_page.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const DeviceState _state = DeviceState(
   network: DeviceNetwork(kind: NetworkKind.wifi, isOnline: true, isMetered: false),
