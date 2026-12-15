@@ -36,7 +36,7 @@ import 'package:fiber_services/src/device/models/network/request_outcome.dart';
 /// Start it when the request leaves, call [markFirstByte] when the answer
 /// starts (the headers arrived), then [succeeded] or [failed]. It is what
 /// the interceptors of
-/// [Reporting the requests of the app](https://docs.page/d-fiber/fiber_flutter/services/service-core#reporting-the-requests-of-the-app)
+/// "Reporting the requests of the app" of the service_core guide
 /// use.
 ///
 /// ```dart

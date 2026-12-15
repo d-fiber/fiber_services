@@ -30,6 +30,7 @@
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
 import 'package:fiber_services/src/preferences/preference/preference_boolean.dart';
 import 'package:fiber_services/src/preferences/preference/preference_key.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -119,6 +120,34 @@ void main() {
         'PreferenceEncryptionConflictError',
         'PreferenceInvalidBoundsError',
       ]);
+    });
+  });
+
+  group('a declaration to fix', () {
+    test('each error names itself and the key to change', () {
+      // Arrange
+      const key = PreferenceKey('theme');
+      final errors = <PreferenceSetupError>[
+        PreferenceInvalidKeyError(' '),
+        PreferenceKeyConflictError(key: key, first: bool, second: int),
+        PreferenceEncryptionConflictError(key),
+        PreferenceInvalidValuesError(key: key, values: const <Enum>[], defaultValue: null),
+        PreferenceInvalidValuesError(key: key, values: TextDirection.values, defaultValue: Axis.vertical),
+      ];
+
+      // Act
+      final messages = [for (final error in errors) error.toString()];
+
+      // Assert
+      expect(messages[0], startsWith('PreferenceInvalidKeyError: The key " " is empty'));
+      expect(
+        messages[1],
+        'PreferenceKeyConflictError: The key "theme" is used by a bool and by a int: give each '
+        'preference a key of its own.',
+      );
+      expect(messages[2], startsWith('PreferenceEncryptionConflictError: The key "theme"'));
+      expect(messages[3], contains('is declared with no value'));
+      expect(messages[4], contains('the default value Axis.vertical, which is not among its values'));
     });
   });
 }
