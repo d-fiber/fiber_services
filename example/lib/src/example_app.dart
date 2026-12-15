@@ -32,7 +32,7 @@ import 'package:fiber_services_example/src/app_preferences.dart';
 import 'package:fiber_services_example/src/device/device_state_page.dart';
 import 'package:fiber_services_example/src/jobs/jobs_page.dart';
 import 'package:fiber_services_example/src/preferences/preferences_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final class ExampleApp extends StatelessWidget {
   const ExampleApp({super.key});

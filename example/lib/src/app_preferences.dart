@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class AppPreferences {
   static final PreferenceStringOrNull name = PreferenceStringOrNull(key: 'name');

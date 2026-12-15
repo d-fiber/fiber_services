@@ -30,7 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services_example/src/jobs/count_job.dart';
 import 'package:fiber_services_example/src/jobs/hash_job.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final class JobsPage extends StatelessWidget {
   const JobsPage({super.key});

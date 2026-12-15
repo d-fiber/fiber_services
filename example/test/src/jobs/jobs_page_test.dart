@@ -31,7 +31,7 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:fiber_services_example/gen/jobs.g.dart';
 import 'package:fiber_services_example/src/jobs/jobs_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> _start(WidgetTester tester) async {
   await tester.runAsync(() => startJobsForTest(registry: FiberServicesExampleJobs.registry));
