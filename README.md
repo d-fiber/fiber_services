@@ -1,16 +1,43 @@
-# fiber_services
+<h1 align="center">fiber_services</h1>
 
-[![CI](https://github.com/d-fiber/fiber_services/actions/workflows/ci.yml/badge.svg)](https://github.com/d-fiber/fiber_services/actions/workflows/ci.yml)
+<p align="center">
+  <strong>The services side of a Fiber app in one dependency.</strong>
+</p>
 
-The services side of a Fiber app in one dependency: services created from your `@Service` classes, typed preferences, a persistent job queue, the device, and the commands and test doubles that go with them.
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber_services/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_services/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber_services/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+</p>
 
-`fiber_services` is the only dependency of the services package of a Fiber project. The Flutter app never imports it: it depends on [fiber_app](https://github.com/d-fiber/fiber_app) and reads your services through your services package. The jobs run only while the app is open, and on the web the database and the encrypted preferences are kept unencrypted.
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber_services/tree/main/example">Example</a> |
+  <a href="https://github.com/d-fiber/fiber_services/blob/main/CHANGELOG.md">Changelog</a> |
+  <a href="https://github.com/d-fiber/fiber_app">fiber_app</a>
+</p>
+
+Services created from your `@Service` classes, typed preferences, a persistent job queue, the device, and the commands and test doubles that go with them. `fiber_services` is the only dependency of the services package of a Fiber project. The Flutter app never imports it: it depends on [fiber_app](https://github.com/d-fiber/fiber_app) and reads your services through your services package.
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|
 | **Support** | SDK 24+ | 13.0+ | Any   | 10.15+ | Any | Any     |
 
-## Usage
+## Features
+
+- **Services in order.** Each `@Service` class is created after the services its constructor needs, and reached through one typed getter.
+- **Typed preferences.** Booleans, numbers, texts, dates, enums and objects, each with a nullable variant, encrypted when you ask.
+- **A persistent job queue.** `@Job` tasks with retries, requirements, dependencies, unique keys, periodic runs and background isolates.
+- **The device.** Network, battery, memory, window, storage, thermal state and accessibility settings, read by native code on each platform.
+- **Tests in memory.** `FiberServicesTestBed` starts everything on an in-memory database and key store, and `Services.register` puts a fake behind a service.
+
+## Installation
+
+`fiber_services` is not on pub.dev yet: a project takes it from this repository by git, next to `fiber_app`. The `analysis_options.yaml` of the services package turns on the rules of [fiber_services_lints](https://pub.dev/packages/fiber_services_lints):
+
+```yaml
+include: package:fiber_services/lints.yaml
+```
+
+## Quick start
 
 ```dart
 import 'package:fiber_services/fiber_services.dart';
@@ -26,12 +53,13 @@ final class GreetingServiceImpl extends ServiceImpl implements GreetingService {
 }
 ```
 
-`dart run fiber_services:build` writes `FiberServices` and `Services`, through which the app reads the service.
+`dart run fiber_services:build` writes `FiberServices` and `Services`, through which the app reads the service. The jobs run only while the app is open, and on the web the database and the encrypted preferences are kept unencrypted.
 
-The `analysis_options.yaml` of your services package turns on the rules of [fiber_services_lints](https://pub.dev/packages/fiber_services_lints):
+## Documentation
 
-```yaml
-include: package:fiber_services/lints.yaml
-```
+- [Example](https://github.com/d-fiber/fiber_services/tree/main/example) for three small services, a few preferences, the device, a few jobs and a page of preferences.
+- [Changelog](https://github.com/d-fiber/fiber_services/blob/main/CHANGELOG.md) for everything the package offers and the changes of each version.
 
-The [example](https://github.com/d-fiber/fiber_services/tree/main/example) shows three small services, a few preferences, the device, a few jobs and a page of preferences. The changes are in [CHANGELOG.md](https://github.com/d-fiber/fiber_services/blob/main/CHANGELOG.md).
+## License
+
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_services/blob/main/LICENSE).
