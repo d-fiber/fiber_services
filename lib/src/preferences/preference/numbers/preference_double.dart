@@ -36,10 +36,10 @@ import 'package:fiber_services/src/preferences/preference/numbers/preference_num
 /// when they are given, such as the scale of the text chosen by the user.
 ///
 /// ```dart
-/// final textScale =
+/// final PreferenceDouble _textScale =
 ///     PreferenceDouble(key: 'text_scale', defaultValue: 1, min: 0.8, max: 2);
 ///
-/// await textScale.update((scale) => scale + 0.1); // at most 2
+/// await _textScale.update((scale) => scale + 0.1); // at most 2
 /// ```
 final class PreferenceDouble extends PreferenceNumber<double> {
   static const PreferenceCodec<double> _codec = DoublePreferenceCodec();

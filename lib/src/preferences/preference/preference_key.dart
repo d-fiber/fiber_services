@@ -34,9 +34,11 @@
 /// `String`, so it is compared and printed as one:
 ///
 /// ```dart
-/// final theme = PreferenceEnumeration(key: 'theme', defaultValue: ThemeMode.system, values: ThemeMode.values);
-/// theme.key; // theme
-/// Preferences.store.contains(theme.key); // false until it is set
+/// final PreferenceEnumeration<ThemeMode> _theme =
+///     PreferenceEnumeration(key: 'theme', defaultValue: ThemeMode.system, values: ThemeMode.values);
+///
+/// _theme.key; // theme
+/// Preferences.store.contains(_theme.key); // false until it is set
 /// ```
 ///
 /// A key never changes once the app is published: a new key reads the

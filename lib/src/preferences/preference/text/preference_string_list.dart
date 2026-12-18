@@ -40,9 +40,9 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// value now keeps and emits nothing.
 ///
 /// ```dart
-/// final pinnedJobs = PreferenceStringList(key: 'pinned_jobs');
+/// final PreferenceStringList _pinnedJobs = PreferenceStringList(key: 'pinned_jobs');
 ///
-/// await pinnedJobs.update((ids) => [...ids, 'job-42']);
+/// await _pinnedJobs.update((ids) => [...ids, 'job-42']);
 /// ```
 final class PreferenceStringList extends Preference<List<String>> {
   static const PreferenceCodec<List<String>> _codec = StringListPreferenceCodec();

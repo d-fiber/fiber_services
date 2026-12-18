@@ -38,10 +38,10 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// Its value is unmodifiable: [set] a new list to change it.
 ///
 /// ```dart
-/// final interests = PreferenceStringListOrNull(key: 'interests');
+/// final PreferenceStringListOrNull _interests = PreferenceStringListOrNull(key: 'interests');
 ///
-/// if (interests.isNull) await askForInterests();
-/// await interests.set(['plumbing', 'heating']);
+/// if (_interests.isNull) await askForInterests();
+/// await _interests.set(['plumbing', 'heating']);
 /// ```
 final class PreferenceStringListOrNull extends PreferenceNullable<List<String>> {
   static const PreferenceCodec<List<String>> _codec = StringListPreferenceCodec();

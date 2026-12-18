@@ -58,7 +58,7 @@ import 'package:sqlite3/common.dart';
 ///   keys: MemoryKeyStore(),
 /// );
 /// final id = dao.insert(draft: draft, after: const []);
-/// dao.ready(now: DateTime.now().toUtc(), unmetMask: 0, limit: 4); // [id]
+/// dao.ready(now: DateTime.utc(2026, 5, 4), unmetMask: 0, limit: 4); // [id]
 /// dao.close();
 /// ```
 ///
