@@ -1,3 +1,13 @@
+## 2.1.0
+
+* `FiberServices.startForTest()` is generated next to `FiberServices.initialize()`: the one line that starts the services of a package in memory for a test and resets them at its end. Give it `tester:` in a widget test, and the start and the reset run on the real clock. The generated file imports `flutter_test` for it; tree shaking leaves it out of the built app, whose size does not change.
+* `FiberServicesTestBed.start()` takes an optional `tester`.
+* `DeviceNetwork.testWifi`, `DeviceNetwork.testCellular` and `DeviceNetwork.testCaptive` are networks for tests, and `Daemon.instance.debugNetwork(network)` makes the device report one alone, until `FiberServices.reset()`.
+* `Logan.logs.messagesOfCurrentRun` gives the messages logged in the test, oldest first, and `Analytika.events.namesOfCurrentSession` the names of the events it tracked, in order. Both come with `package:fiber_services/testing.dart`.
+* `openInMemoryDatabase()` no longer imports the native SQLite, so a web app that imports the generated file still builds.
+* The example starts its services with `FiberServices.startForTest()`.
+* Requires `fiber_services_lints` 1.5.0.
+
 ## 2.0.0
 
 ### Breaking changes

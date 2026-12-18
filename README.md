@@ -28,7 +28,7 @@ Services created from your `@Service` classes, typed preferences, a persistent j
 - **Typed preferences.** Booleans, numbers, texts, dates, enums and objects, each with a nullable variant, encrypted when you ask.
 - **A persistent job queue.** `@Job` tasks with retries, requirements, dependencies, unique keys, periodic runs and background isolates.
 - **The device.** Network, battery, memory, window, storage, thermal state and accessibility settings, read by native code on each platform.
-- **Tests in memory.** `FiberServicesTestBed` starts everything on an in-memory database and key store, and `Services.register` puts a fake behind a service.
+- **Tests in memory.** `FiberServices.startForTest()` starts everything on an in-memory database and key store in one line, and `Services.register` puts a fake behind a service.
 
 ## Installation
 

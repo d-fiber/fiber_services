@@ -27,15 +27,17 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/testing.dart' show inMemoryDatabase;
 import 'package:sqlite3/common.dart';
-import 'package:sqlite3/sqlite3.dart';
 
 /// A new empty database in memory, for a test that starts the services
 /// itself.
 ///
 /// Nothing is written to disk, and each call gives a database of its own.
+/// It needs the native SQLite, so it throws an `UnsupportedError` on the
+/// web.
 ///
 /// ```dart
 /// await FiberServices.initialize(database: openInMemoryDatabase());
 /// ```
-CommonDatabase openInMemoryDatabase() => sqlite3.openInMemory();
+CommonDatabase openInMemoryDatabase() => inMemoryDatabase();

@@ -32,19 +32,23 @@
 ///
 /// A test imports it next to `package:fiber_services/fiber_services.dart`:
 ///
-/// - `FiberServicesTestBed.start` starts the real services in memory in one
+/// - `FiberServices.startForTest`, generated in each services package, starts
+///   the real services in memory in one line through `FiberServicesTestBed`
 ///   call, and releases them at the end of the test.
 /// - `openInMemoryDatabase`, `MemoryPreferencesStorage`, `MemoryKeyStore`,
 ///   `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()`, for a
 ///   test that calls `FiberServices.initialize` itself.
-/// - `Logan`, for a test of the app that checks what its views logged.
+/// - `Logan`, for a test of the app that checks what its views logged, and
+///   `Logan.logs.messagesOfCurrentRun`, the messages of the test in order.
 /// - `Analytika` and the values it records, for a test of the app that
 ///   checks what `AnalytikaApp` recorded: the app gets only `AnalytikaApp`
-///   from `fiber_app`.
+///   from `fiber_app`, and `Analytika.events.namesOfCurrentSession`, the
+///   events of the test in order.
 /// - `Daemon` and the values `Daemon.instance.debugOverride` takes
 ///   (`DeviceState`, `DeviceNetwork`, `DeviceBattery`...), for a test of the
 ///   app that plays an offline phone: the app has no access to the device
-///   otherwise.
+///   otherwise. `Daemon.instance.debugNetwork` with `DeviceNetwork.testWifi`,
+///   `testCellular` or `testCaptive` sets the network alone.
 /// - `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements`, for a
 ///   test of the job queue: a queue that keeps nothing between tests, a
 ///   clock moved by hand, and requirements turned on and off.
@@ -56,10 +60,7 @@
 ///
 /// void main() {
 ///   test('the cart counts the launches', () async {
-///     final bed = await FiberServicesTestBed.start(
-///       initialize: FiberServices.initialize,
-///       reset: FiberServices.reset,
-///     );
+///     final bed = await FiberServices.startForTest();
 ///
 ///     expect(Services.cart.cart.launches, 1);
 ///     expect(bed.database.select('SELECT 1'), hasLength(1));
@@ -79,11 +80,13 @@ export 'package:fiber_services/src/device/models/network/network_kind.dart' show
 export 'package:fiber_services/src/device/models/power/battery_state.dart' show BatteryState;
 export 'package:fiber_services/src/device/models/power/device_battery.dart' show DeviceBattery;
 export 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart' show MemoryPreferencesStorage;
+export 'package:fiber_services/src/testing/event_book_testing.dart';
 export 'package:fiber_services/src/testing/fiber_services_initialize.dart';
 export 'package:fiber_services/src/testing/fiber_services_test_bed.dart';
 export 'package:fiber_services/src/testing/in_memory_database.dart';
 export 'package:fiber_services/src/testing/jobs/fake_job_requirements.dart';
 export 'package:fiber_services/src/testing/jobs/jobs_test_clock.dart';
 export 'package:fiber_services/src/testing/jobs/start_jobs_for_test.dart';
+export 'package:fiber_services/src/testing/log_book_testing.dart';
 export 'package:fiber_services_analytika/fiber_services_analytika.dart';
 export 'package:flutter_test/flutter_test.dart';

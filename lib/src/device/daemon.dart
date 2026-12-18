@@ -349,6 +349,20 @@ final class Daemon {
     _hub.debugOverride(state);
   }
 
+  /// Makes the device report [network] and nothing else, for tests of
+  /// what depends on the network only.
+  ///
+  /// It is [debugOverride] with an unknown app and hardware.
+  /// `FiberServices.reset()` removes it; a test that starts no services
+  /// removes it in its tear-down with `debugOverride(null)`.
+  ///
+  /// ```dart
+  /// Daemon.instance.debugNetwork(DeviceNetwork.testCellular);
+  /// ```
+  @visibleForTesting
+  void debugNetwork(DeviceNetwork network) =>
+      debugOverride(DeviceState(app: AppInfo.unknown, hardware: DeviceHardware.unknown, network: network));
+
   /// Removes any override and forgets every value and what the network
   /// learnt from the requests, as if the app had just started, for tests
   /// sharing [instance]. What is followed stays followed and is read again.
