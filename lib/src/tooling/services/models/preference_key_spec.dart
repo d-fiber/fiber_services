@@ -34,17 +34,27 @@ final class PreferenceKeySpec {
   /// The key the preference is kept under.
   final String key;
 
-  /// Where the preference is declared, such as
-  /// `lib/src/settings/theme_service.dart:12 (_themeMode)`.
-  final String location;
+  /// The name of the variable of the preference, such as `_themeMode`.
+  final String name;
 
-  /// The preference kept under [key], declared at [location].
-  const PreferenceKeySpec({required this.key, required this.location});
+  /// The file and the line the preference is declared at, such as
+  /// `lib/src/settings/theme_service.dart:12`.
+  final String place;
+
+  /// The preference [name] kept under [key], declared at [place].
+  const PreferenceKeySpec({required this.key, required this.name, required this.place});
 
   /// A preference saved by [toJson].
-  factory PreferenceKeySpec.fromJson(Map<String, Object?> json) =>
-      PreferenceKeySpec(key: json['key'] as String? ?? '', location: json['location'] as String? ?? '');
+  factory PreferenceKeySpec.fromJson(Map<String, Object?> json) => PreferenceKeySpec(
+    key: json['key'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    place: json['place'] as String? ?? '',
+  );
+
+  /// Where the preference is declared, such as
+  /// `lib/src/settings/theme_service.dart:12 (_themeMode)`.
+  String get location => '$place ($name)';
 
   /// This preference, saved between the two passes of the builder.
-  Map<String, Object?> toJson() => {'key': key, 'location': location};
+  Map<String, Object?> toJson() => {'key': key, 'name': name, 'place': place};
 }

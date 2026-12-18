@@ -43,13 +43,25 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 /// never as a `ServiceImpl`: the class below is read as a `NetworkService`.
 ///
 /// ```dart
+/// abstract interface class NetworkService {
+///   Observable<bool> get isOnline;
+/// }
+///
 /// @Service()
-/// final class NetworkServiceImpl extends ServiceImpl
-///     implements NetworkService {
+/// final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
+///   final ObservableBoolean _isOnline = ObservableBoolean();
+///   StreamSubscription<DeviceNetwork>? _networkSub;
+///
 ///   @override
-///   Future<void> init() async {
-///     daemon.network.stream.listen(_onChange);
-///   }
+///   Observable<bool> get isOnline => _isOnline.observable();
+///
+///   @override
+///   void init() => listenToNetwork();
+/// }
+///
+/// extension on NetworkServiceImpl {
+///   void listenToNetwork() =>
+///       _networkSub = daemon.network.stream.listen((network) => _isOnline.value = network.isOnline);
 /// }
 /// ```
 ///
@@ -65,17 +77,26 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 /// `await`:
 ///
 /// ```dart
+/// abstract interface class PackageInfoService {
+///   String get version;
+/// }
+///
 /// @Service()
-/// final class PackageInfoService extends ServiceImpl {
+/// final class PackageInfoServiceImpl extends ServiceImpl implements PackageInfoService {
 ///   late final PackageInfo _info;
 ///
 ///   @override
-///   Future<void> init() async => _info = await PackageInfo.fromPlatform();
-///
 ///   String get version => _info.version;
+///
+///   @override
+///   Future<void> init() => readInfo();
+/// }
+///
+/// extension on PackageInfoServiceImpl {
+///   Future<void> readInfo() async => _info = await PackageInfo.fromPlatform();
 /// }
 /// ```
-abstract class ServiceImpl {
+abstract base class ServiceImpl {
   /// A service with nothing to prepare, until a subclass overrides
   /// [init].
   const ServiceImpl();

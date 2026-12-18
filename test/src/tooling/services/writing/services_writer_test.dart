@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/tooling/services/graph/service_graph_error.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
@@ -151,20 +152,20 @@ void main() {
     expect(source, contains('final class DeviceNetServices {'));
   });
 
-  test('an optional parameter no service fills is left out', () {
+  test('a parameter no service fills stops the build', () {
     // Arrange
     final services = [
       serviceSpec(
         className: 'Clock',
-        dependencies: [needs(name: 'zone', type: 'Zone', isRequired: false)],
+        dependencies: [needs(name: 'zone', type: 'Zone')],
       ),
     ];
 
     // Act
-    final source = writeServices(services: services);
+    String write() => writeServices(services: services);
 
     // Assert
-    expect(source, contains(r'final $clock = Clock();'));
+    expect(write, throwsA(isA<MissingDependencyError>()));
   });
 
   test('order places the services that do not need each other', () {

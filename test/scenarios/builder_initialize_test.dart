@@ -71,7 +71,7 @@ void registerHandlers() {}
       expect(locale, greaterThan(code.indexOf('static Future<void> _create() async {')));
       expect(cache, greaterThan(locale));
       expect(handlers, greaterThan(cache));
-      expect(code.indexOf(r'final $clock = ClockService()'), greaterThan(handlers));
+      expect(code.indexOf(r'final $clock = ClockServiceImpl()'), greaterThan(handlers));
       expect(code, contains(r"import 'package:app/init_order/init.dart' as $init;"));
     });
 
@@ -248,9 +248,11 @@ Future<void> forceLight() => _darkMode.set(false);
       final outcome = await fixture.build(scenario: 'shared_key', files: files);
 
       // Assert
-      expect(outcome.error, contains('Two preferences are kept under the key "is_dark"'));
-      expect(outcome.error, contains('lib/shared_key/init.dart:3 (_darkMode)'));
-      expect(outcome.error, contains('lib/shared_key/theme_service.dart:7 (_isDark)'));
+      expect(
+        outcome.error,
+        "lib/shared_key/theme_service.dart:10 (_isDark): 'is_dark' is already the key of '_darkMode' in "
+        'lib/shared_key/init.dart:3: give each preference its own key.',
+      );
     });
 
     test('preferences under different keys, and a key of something else, go through', () async {
@@ -279,6 +281,93 @@ Future<void> countLaunch() => _launches.set(1);
       // Assert
       expect(outcome.error, isNull);
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+    });
+
+    test('a key that is not a string literal stops the build', () async {
+      // Arrange
+      final files = {
+        'theme_service.dart': simpleService(
+          className: 'ThemeService',
+          members: '''
+static const String _key = 'is_dark';
+final PreferenceBoolean _isDark = PreferenceBoolean(key: _key);
+''',
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'constant_key', files: files);
+
+      // Assert
+      expect(
+        outcome.error,
+        contains("The key of a preference is a string literal, so the build reads it: write key: '<snake_case>'."),
+      );
+    });
+
+    test('a key that is not in snake_case stops the build with the key to '
+        'write', () async {
+      // Arrange
+      final files = {
+        'sync_service.dart': simpleService(
+          className: 'SyncService',
+          members: "final PreferenceBoolean _isAutoSync = PreferenceBoolean(key: 'autoSync');",
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'camel_key', files: files);
+
+      // Assert
+      expect(
+        outcome.error,
+        contains(
+          "'autoSync' is not a preference key: write 'auto_sync' (snake_case, with an optional 'init.' prefix).",
+        ),
+      );
+    });
+
+    test('a key with the init. prefix goes through', () async {
+      // Arrange
+      final files = {
+        'init.dart': _initFile(
+          body: '''
+final PreferenceBoolean _isFirstLaunch = PreferenceBoolean(key: 'init.is_first_launch');
+
+@Initialize()
+Future<void> markLaunch() => _isFirstLaunch.set(false);
+''',
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'init_key', files: files);
+
+      // Assert
+      expect(outcome.error, isNull);
+    });
+
+    test('a preference declared in a part shares the keys of the package', () async {
+      // Arrange
+      final files = {
+        'theme_service.dart': simpleService(
+          className: 'ThemeService',
+          members: "final PreferenceBoolean _isDark = PreferenceBoolean(key: 'is_dark');",
+        ),
+        'settings.dart': "import 'package:fiber_services/fiber_services.dart';\n\npart 'settings_values.dart';\n",
+        'settings_values.dart': '''
+part of 'settings.dart';
+
+final PreferenceBoolean _isNight = PreferenceBoolean(key: 'is_dark');
+''',
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'part_key', files: files);
+
+      // Assert
+      expect(outcome.error, contains("'is_dark' is already the key of"));
+      expect(outcome.error, contains('settings_values.dart'));
     });
   });
 }

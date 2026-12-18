@@ -191,7 +191,8 @@ final class ServiceFixture {
     for (final path in paths) {
       final source = File(path).readAsStringSync();
       final mayDeclareInitializer = InitializerReader.mayDeclareInitializer(source);
-      final mayDeclarePreference = PreferenceKeyReader.mayDeclarePreference(source);
+      final mayDeclarePreference =
+          PreferenceKeyReader.mayDeclarePreference(source) || ServiceReader.mayDeclareService(source);
       if (!ServiceReader.mayDeclareService(source) && !mayDeclareInitializer && !mayDeclarePreference) {
         continue;
       }
@@ -199,11 +200,14 @@ final class ServiceFixture {
       if (result is! ResolvedLibraryResult) continue;
       final relative = p.relative(path, from: _root);
       if (mayDeclarePreference) {
-        final found = PreferenceKeyReader.keysOf(
-          library: result.element,
-          unit: result.units.first.unit,
-          path: relative,
-        );
+        final found = [
+          for (final unit in result.units)
+            ...PreferenceKeyReader.keysOf(
+              library: result.element,
+              unit: unit.unit,
+              path: p.relative(unit.path, from: _root),
+            ),
+        ];
         final saved = jsonDecode(jsonEncode([for (final preference in found) preference.toJson()]));
         for (final json in saved as List<Object?>) {
           preferences.add(PreferenceKeySpec.fromJson(json! as Map<String, Object?>));
@@ -255,27 +259,57 @@ String serviceFile({required String body, List<String> imports = const []}) => [
   body,
 ].join('\n');
 
-/// A service [className] read as itself, annotated with [annotation]
-/// (`lazy: true`), whose constructor takes [parameters] (`this._clock`)
-/// and whose body declares [members].
+/// A service read as the contract [className], implemented by
+/// `<className>Impl`, annotated with [annotation] (`isLazy: true`), which
+/// receives the services of the types [needs] and whose body declares
+/// [members].
+///
+/// Each type of [needs] becomes a field named after it, `_clock` for
+/// `ClockService`, received positionally when it is alone and by name
+/// otherwise. [parameters], when given, is written as the parameters of
+/// the constructor instead, as a test of what the builder refuses.
 String simpleService({
   required String className,
   String annotation = '',
-  String parameters = '',
+  List<String> needs = const [],
+  String? parameters,
   String members = '',
   List<String> imports = const [],
-}) => serviceFile(
-  body:
-      '''
+}) {
+  final fields = [for (final type in needs) _fieldOf(type)];
+  final written =
+      parameters ??
+      switch (fields) {
+        [] => '',
+        [final field] => 'this.$field',
+        _ => '{${[for (final field in fields) 'required this.$field'].join(', ')}}',
+      };
+  return serviceFile(
+    body:
+        '''
+abstract interface class $className {}
+
 @Service($annotation)
-final class $className extends ServiceImpl {
-  $className($parameters);
+final class ${className}Impl extends ServiceImpl implements $className {
+${[for (var index = 0; index < needs.length; index++) '  final ${needs[index]} ${fields[index]};\n'].join()}
+  ${className}Impl($written);
 
   $members
 }
 ''',
-  imports: imports,
-);
+    imports: imports,
+  );
+}
+
+/// The private field that holds a service of [type]: `_clock` for
+/// `ClockService`, `_users` for `Repository<User>`.
+String _fieldOf(String type) {
+  final name = type.split('<').first.replaceAll('?', '');
+  final short = name.endsWith('Service') && name != 'Service'
+      ? name.substring(0, name.length - 'Service'.length)
+      : name;
+  return '_${short[0].toLowerCase()}${short.substring(1)}';
+}
 
 /// A library of scenario [scenario] that runs [body] against its generated
 /// code, with [imports] of its own.

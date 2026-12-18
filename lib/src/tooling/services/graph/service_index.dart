@@ -59,30 +59,16 @@ final class ServiceIndex {
   /// The parameters of [service] matched to the services they receive, by
   /// their type and the library that declares it.
   ///
-  /// An optional parameter that no service fills is left out. A
-  /// positional one also ends the positional arguments, since the next
-  /// ones would land in its place.
-  ///
-  /// Throws a [MissingDependencyError] when a required parameter matches
-  /// no service.
-  List<ResolvedDependency> resolve(ServiceSpec service) {
-    final resolved = <ResolvedDependency>[];
-    var isSkippingPositional = false;
-    for (final parameter in service.dependencies) {
-      final match = _byType[parameter.typeKey];
-      if (match == null && parameter.isRequired) {
-        throw MissingDependencyError(service: service, parameter: parameter, namesake: _namesakeOf(parameter));
-      }
-      if (!parameter.isNamed && (match == null || isSkippingPositional)) {
-        isSkippingPositional = true;
-        continue;
-      }
-      if (match != null) {
-        resolved.add(ResolvedDependency(parameter: parameter, service: match));
-      }
-    }
-    return resolved;
-  }
+  /// Throws a [MissingDependencyError] when a parameter matches no service.
+  List<ResolvedDependency> resolve(ServiceSpec service) => [
+    for (final parameter in service.dependencies)
+      ResolvedDependency(
+        parameter: parameter,
+        service:
+            _byType[parameter.typeKey] ??
+            (throw MissingDependencyError(service: service, parameter: parameter, namesake: _namesakeOf(parameter))),
+      ),
+  ];
 
   /// The service read as a type of the same name as the type of
   /// [parameter], declared in another library, `null` when there is none.

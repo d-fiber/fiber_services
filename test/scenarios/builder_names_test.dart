@@ -124,7 +124,9 @@ final class KeyImpl extends ServiceImpl implements Key {}
     test('a service read as a type exported by service_core, such as '
         'Daemon, is not refused when it is the same type', () async {
       // Arrange
-      final files = {'clock_service.dart': simpleService(className: 'ClockService', parameters: '[Daemon? daemon]')};
+      final files = {
+        'clock_service.dart': simpleService(className: 'ClockService', members: 'Daemon get device => daemon;'),
+      };
 
       // Act
       final outcome = await fixture.build(scenario: 'exported_names', files: files);
@@ -292,8 +294,10 @@ final class SyncRequestImpl extends ServiceImpl implements SyncRequest {}
       final files = {
         'service.dart': serviceFile(
           body: '''
+abstract interface class AppService {}
+
 @Service()
-final class AppService extends ServiceImpl {}
+final class AppServiceImpl extends ServiceImpl implements AppService {}
 ''',
         ),
       };
@@ -358,8 +362,10 @@ final class AppService extends ServiceImpl {}
         'clock_service.dart': '''
 import 'package:fiber_services/fiber_services.dart' as sp;
 
+abstract interface class ClockService {}
+
 @sp.Service()
-final class ClockService extends sp.ServiceImpl {}
+final class ClockServiceImpl extends sp.ServiceImpl implements ClockService {}
 ''',
       };
 
@@ -368,7 +374,7 @@ final class ClockService extends sp.ServiceImpl {}
 
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(outcome.services.single.className, 'ClockService');
+      expect(outcome.services.single.className, 'ClockServiceImpl');
     });
 
     test('an annotation written through a constant of another library is not '

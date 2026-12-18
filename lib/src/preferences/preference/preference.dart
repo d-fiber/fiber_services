@@ -186,7 +186,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   ///
   /// ```dart
   /// @override
-  /// Observable<bool> get showDone => showDone.observable();
+  /// Observable<bool> get isDoneShown => _isDoneShown.observable();
   /// ```
   // Named like `MutableObservable.observable()` of fiber_observable.
   // ignore: use_to_and_as_if_applicable
