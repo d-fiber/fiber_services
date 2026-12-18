@@ -40,10 +40,10 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// `PreferenceDouble` keeps a number with a default value and bounds instead.
 ///
 /// ```dart
-/// final targetWeight = PreferenceDoubleOrNull(key: 'target_weight');
+/// final PreferenceDoubleOrNull _targetWeight = PreferenceDoubleOrNull(key: 'target_weight');
 ///
-/// await targetWeight.set(72.5);
-/// await targetWeight.update((value) => (value ?? 0) + 1);
+/// await _targetWeight.set(72.5);
+/// await _targetWeight.update((value) => (value ?? 0) + 1);
 /// ```
 ///
 /// `double.nan` and the infinities are kept as `PreferenceDouble` keeps

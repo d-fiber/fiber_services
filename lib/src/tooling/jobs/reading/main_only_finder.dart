@@ -37,7 +37,7 @@ import 'package:analyzer/dart/element/element.dart';
 ///
 /// It reads the code of the class only, not the functions it calls, so a
 /// worker can still meet such a name deeper down:
-/// "Where tasks run" of the service_core guide says what a background task may
+/// "Where tasks run" of the guide of fiber_services says what a background task may
 /// use.
 final class MainOnlyFinder extends RecursiveAstVisitor<void> {
   /// The folders of `package:flutter/src/` that draw the screens, and

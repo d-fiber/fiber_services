@@ -42,10 +42,10 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// `PreferenceInt` keeps a number with a default value and bounds instead.
 ///
 /// ```dart
-/// final floor = PreferenceIntOrNull(key: 'floor');
+/// final PreferenceIntOrNull _floor = PreferenceIntOrNull(key: 'floor');
 ///
-/// await floor.set(3);
-/// await floor.update((value) => (value ?? 0) + 1);
+/// await _floor.set(3);
+/// await _floor.update((value) => (value ?? 0) + 1);
 /// ```
 final class PreferenceIntOrNull extends PreferenceNullable<int> {
   static const PreferenceCodec<int> _codec = PrimitivePreferenceCodec<int>();

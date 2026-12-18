@@ -35,11 +35,11 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// nothing is kept, for a question the user has not answered yet.
 ///
 /// ```dart
-/// final notificationsAllowed =
+/// final PreferenceBooleanOrNull _isNotificationAllowed =
 ///     PreferenceBooleanOrNull(key: 'notifications_allowed');
 ///
-/// if (notificationsAllowed.isNull) await askForNotifications();
-/// await notificationsAllowed.set(true);
+/// if (_isNotificationAllowed.isNull) await askForNotifications();
+/// await _isNotificationAllowed.set(true);
 /// ```
 final class PreferenceBooleanOrNull extends PreferenceNullable<bool> {
   static const PreferenceCodec<bool> _codec = PrimitivePreferenceCodec<bool>();

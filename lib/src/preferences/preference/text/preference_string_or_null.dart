@@ -38,16 +38,16 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// `null`.
 ///
 /// ```dart
-/// final lastUrl = PreferenceStringOrNull(key: 'last_url');
+/// final PreferenceStringOrNull _lastUrl = PreferenceStringOrNull(key: 'last_url');
 ///
-/// await lastUrl.set('/jobs/42');
-/// final url = lastUrl.value ?? '/home'; // '/jobs/42'
+/// await _lastUrl.set('/jobs/42');
+/// final url = _lastUrl.value ?? '/home'; // '/jobs/42'
 /// ```
 ///
 /// A secret, such as the name of the user, is kept encrypted:
 ///
 /// ```dart
-/// final name = PreferenceStringOrNull(key: 'name', isEncrypted: true);
+/// final PreferenceStringOrNull _name = PreferenceStringOrNull(key: 'name', isEncrypted: true);
 /// ```
 final class PreferenceStringOrNull extends PreferenceNullable<String> {
   static const PreferenceCodec<String> _codec = PrimitivePreferenceCodec<String>();
