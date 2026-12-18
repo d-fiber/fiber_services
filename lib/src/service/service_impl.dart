@@ -35,28 +35,41 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
 /// The base of every class annotated with `@Service()`.
 ///
-/// It gives a service two moments to override: [init], to get ready before
-/// anything reads it, and [dispose], to release what it holds. It also hands
-/// it the tools every service uses: [log], [analytika] and [daemon].
+/// It gives a service one moment to override, [init], to get ready before
+/// anything reads it, and hands it the tools every service uses: [log],
+/// [analytika] and [daemon].
 ///
 /// Each service exists once, and is read through the type it implements,
 /// never as a `ServiceImpl`: the class below is read as a `NetworkService`.
 ///
 /// ```dart
+/// abstract interface class NetworkService {
+///   Observable<bool> get isOnline;
+/// }
+///
 /// @Service()
-/// final class NetworkServiceImpl extends ServiceImpl
-///     implements NetworkService {
-///   StreamSubscription<DeviceNetwork>? _subscription;
+/// final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
+///   final ObservableBoolean _isOnline = ObservableBoolean();
+///   StreamSubscription<DeviceNetwork>? _networkSub;
 ///
 ///   @override
-///   Future<void> init() async {
-///     _subscription = daemon.network.stream.listen(_onChange);
-///   }
+///   Observable<bool> get isOnline => _isOnline.observable();
 ///
 ///   @override
-///   Future<void> dispose() async => _subscription?.cancel();
+///   void init() => listenToNetwork();
+/// }
+///
+/// extension on NetworkServiceImpl {
+///   void listenToNetwork() =>
+///       _networkSub = daemon.network.stream.listen((network) => _isOnline.value = network.isOnline);
 /// }
 /// ```
+///
+/// A service lives as long as the app: what it opens in [init], such as a
+/// subscription, a timer or its tables, stays open until the app is
+/// killed, and nothing closes it. A test that must not leave a timer or a
+/// socket behind replaces the service with a fake through
+/// `Services.register()`.
 ///
 /// A value that has to be awaited, such as the version of the app, is read
 /// in [init] into a `late final` field. Nothing reads the service before its
@@ -64,19 +77,28 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 /// `await`:
 ///
 /// ```dart
+/// abstract interface class PackageInfoService {
+///   String get version;
+/// }
+///
 /// @Service()
-/// final class PackageInfoService extends ServiceImpl {
+/// final class PackageInfoServiceImpl extends ServiceImpl implements PackageInfoService {
 ///   late final PackageInfo _info;
 ///
 ///   @override
-///   Future<void> init() async => _info = await PackageInfo.fromPlatform();
-///
 ///   String get version => _info.version;
+///
+///   @override
+///   Future<void> init() => readInfo();
+/// }
+///
+/// extension on PackageInfoServiceImpl {
+///   Future<void> readInfo() async => _info = await PackageInfo.fromPlatform();
 /// }
 /// ```
-abstract class ServiceImpl {
-  /// A service with nothing to prepare nor to release, until a subclass
-  /// overrides [init] or [dispose].
+abstract base class ServiceImpl {
+  /// A service with nothing to prepare, until a subclass overrides
+  /// [init].
   const ServiceImpl();
 
   /// Prepares this service, once, before anything reads it: loads its data,
@@ -86,7 +108,7 @@ abstract class ServiceImpl {
   /// Services that do not need one another run their [init] at the same
   /// time, so one must not count on another having run; `@Service(order:)`
   /// sets that order when it matters. A lazy service cannot override it.
-  Future<void> init() async {}
+  FutureOr<void> init() {}
 
   /// Writes to the logs of the app from this service:
   ///
@@ -132,11 +154,4 @@ abstract class ServiceImpl {
   /// A test sets what the device reports with
   /// `Daemon.instance.debugOverride`, which this getter reads.
   Daemon get daemon => Daemon.instance;
-
-  /// Releases what this service holds, once, when the app or the test stops
-  /// the services.
-  ///
-  /// The services this one needs are released after it, so it can still use
-  /// them here. A lazy service that was never read is never released.
-  FutureOr<void> dispose() {}
 }

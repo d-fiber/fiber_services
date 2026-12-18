@@ -38,7 +38,7 @@ import 'package:sqlite3/common.dart';
 /// Loads and releases the preferences of the app.
 ///
 /// An app built with `fiber_services` leaves it to
-/// `FiberServices.initialize()` and `FiberServices.dispose()`, and calls it
+/// `FiberServices.initialize()` and `FiberServices.reset()`, and calls it
 /// only in a test that uses the preferences alone, most often with a
 /// storage in memory:
 ///

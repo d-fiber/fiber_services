@@ -36,7 +36,7 @@ import 'package:fiber_services/src/device/models/resources/device_memory.dart';
 import 'package:meta/meta.dart';
 
 /// The device as `daemon` reports it, in the types of log, which
-/// `FiberServices.initialize()` gives `Log.initialize`.
+/// `FiberServices.initialize()` gives `Logan.initialize`.
 ///
 /// log owns no access to the device: fiber_services, the only package that
 /// reads [Daemon], hands it this. Each value is copied field by field, and
@@ -44,7 +44,7 @@ import 'package:meta/meta.dart';
 /// name, which is the name the logs store.
 ///
 /// ```dart
-/// await Log.initialize(device: DaemonLogDevice());
+/// await Logan.initialize(device: DaemonLogDevice());
 /// ```
 @internal
 final class DaemonLogDevice implements LogDeviceSource {
@@ -54,7 +54,7 @@ final class DaemonLogDevice implements LogDeviceSource {
   const DaemonLogDevice({this._daemon});
 
   /// The device the values are read from, created on the first read
-  /// rather than when Log starts.
+  /// rather than when Logan starts.
   Daemon get daemon => _daemon ?? Daemon.instance;
 
   @override

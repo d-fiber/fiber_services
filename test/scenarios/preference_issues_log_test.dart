@@ -34,7 +34,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'support/startup/startup_services.g.dart';
 
 void main() {
-  tearDown(FiberServices.dispose);
+  tearDown(FiberServices.reset);
 
   test('an encrypted preference whose key was lost is written to the logs', () async {
     // Arrange
@@ -54,7 +54,7 @@ void main() {
     );
 
     // Assert
-    final entry = Log.logs.latest(1).value.single;
+    final entry = Logan.logs.latest(1).value.single;
     expect(entry.severity, LogSeverity.warning);
     expect(entry.message, contains('token'));
     expect(entry.data, {'issue': 'PreferenceValueKeyLost'});
@@ -76,7 +76,7 @@ void main() {
     );
 
     // Assert
-    final warnings = Log.logs.latest(50).value.where((entry) => entry.severity == LogSeverity.warning);
+    final warnings = Logan.logs.latest(50).value.where((entry) => entry.severity == LogSeverity.warning);
     expect(warnings, isEmpty);
   });
 }

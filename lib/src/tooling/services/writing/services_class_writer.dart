@@ -35,7 +35,7 @@ import 'package:fiber_services/src/tooling/services/writing/facade_group.dart';
 import 'package:fiber_services/src/tooling/services/writing/service_slots.dart';
 
 /// Writes the generated `Services`: one slot per service of a
-/// [ServiceGraph], `initialize()`, which creates them, `dispose()`,
+/// [ServiceGraph], `initialize()`, which creates them, `reset()`,
 /// `isInitialized` and `register()`, then the getters of the root folder.
 final class ServicesClassWriter {
   /// The services to create.
@@ -79,14 +79,15 @@ $_initializeDoc
   static Future<void> _create() async {
 ${CreationWriter(graph: _graph, slots: _slots, initializers: _initializers).body}  }
 
-$_disposeDoc
-  static Future<void> dispose() => _scope.dispose();
+$_resetDoc
+  @visibleForTesting
+  static Future<void> reset() => _scope.reset();
 
 $_isInitializedDoc
   static Observable<bool> get isInitialized => _scope.isInitialized;
 
 $_registerDoc
-  static void register<T extends Object>({required T service, ServiceDispose? dispose}) {
+  static void register<T extends Object>({required T service}) {
 $_registerCases    throw ServiceNotRegistrableError(T);
   }
 
@@ -109,7 +110,7 @@ ${_facades.getters(_slots)}}
     for (final service in _graph.creationOrder)
       '''
     if (T == ${service.typeName}) {
-      ${_slots.nameOf(service)}.set(service: service as ${service.typeName}, dispose: dispose);
+      ${_slots.nameOf(service)}.set(service as ${service.typeName});
       return;
     }
 ''',
@@ -126,7 +127,7 @@ const String _initializeDoc = '''
   ///
   /// ```dart
   /// await Services.initialize();
-  /// addTearDown(Services.dispose);
+  /// addTearDown(Services.reset);
   ///
   /// Services.app.localization.language;
   /// ```
@@ -136,24 +137,22 @@ const String _initializeDoc = '''
   /// time its getter is read.
   ///
   /// When a service throws, from its constructor or its `init()`, the
-  /// services already started are released and the error is thrown, so a
+  /// services already started are forgotten and the error is thrown, so a
   /// later call starts again from scratch. Calling it again while it runs
   /// completes with the first call.
   ///
   /// Throws a [ServiceAlreadyRegisteredError] when a service is already
   /// there, created by an earlier call or put by [register].''';
 
-/// The documentation of the generated `Services.dispose()`.
-const String _disposeDoc = '''
-  /// Releases every service, so that none keeps a timer or a subscription
-  /// once the app or the test is done with it.
+/// The documentation of the generated `Services.reset()`.
+const String _resetDoc = '''
+  /// Forgets every service and every fake of [register], so that the next
+  /// test starts again from none.
   ///
-  /// A service is released before the services it needs, so it can still use
-  /// them in its `dispose()`. The fakes of [register] are released too. The
-  /// getters throw after it, until [initialize] runs again.
-  ///
-  /// When a service throws while it releases, the others are still released
-  /// and the first error is thrown at the end.''';
+  /// Nothing is called on the services: a service lives as long as the app,
+  /// and a timer or a socket it opened stays open, so a test replaces such a
+  /// service with a fake. The getters throw after it, until [initialize]
+  /// runs again.''';
 
 /// The documentation of the generated `Services.isInitialized`.
 const String _isInitializedDoc = '''
@@ -161,7 +160,7 @@ const String _isInitializedDoc = '''
   /// changes.
   ///
   /// It is `false` before [initialize] completes, after a failed one, after
-  /// [dispose], and when only fakes of [register] are there.
+  /// [reset], and when only fakes of [register] are there.
   ///
   /// ```dart
   /// Services.isInitialized.value;               // false
@@ -175,11 +174,9 @@ const String _registerDoc = '''
   /// Puts [service] in place of the service read as [T], so that a test
   /// reads a fake through the same getters as the app.
   ///
-  /// [dispose], when given, runs on [Services.dispose].
-  ///
   /// ```dart
   /// Services.register<NetworkService>(service: FakeNetworkService());
-  /// addTearDown(Services.dispose);
+  /// addTearDown(Services.reset);
   /// ```
   ///
   /// Throws a [ServiceNotRegistrableError] when no service is read as [T],

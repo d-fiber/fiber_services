@@ -32,7 +32,7 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:meta/meta.dart';
 
 /// Adds the breadcrumbs of `Analytika` to each error and fatal entry of
-/// `Log`, under [dataKey]: the last screens with their times and the
+/// `Logan`, under [dataKey]: the last screens with their times and the
 /// last taps with their targets, never a text nor a position.
 ///
 /// It lives here because this is the one place that starts both packages,

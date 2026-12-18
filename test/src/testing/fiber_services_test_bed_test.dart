@@ -52,7 +52,7 @@ final class _Initialization {
 
 final class _FakeFiberServices {
   final List<_Initialization> initializations = [];
-  int disposals = 0;
+  int resets = 0;
 
   Future<void> initialize({
     LogOptions log = const LogOptions(),
@@ -76,7 +76,7 @@ final class _FakeFiberServices {
     );
   }
 
-  Future<void> dispose() async => disposals++;
+  Future<void> reset() async => resets++;
 }
 
 void main() {
@@ -85,7 +85,7 @@ void main() {
     final fake = _FakeFiberServices();
 
     // Act
-    final bed = await FiberServicesTestBed.start(initialize: fake.initialize, dispose: fake.dispose);
+    final bed = await FiberServicesTestBed.start(initialize: fake.initialize, reset: fake.reset);
 
     // Assert
     final initialization = fake.initializations.single;
@@ -108,7 +108,7 @@ void main() {
     // Act
     final bed = await FiberServicesTestBed.start(
       initialize: fake.initialize,
-      dispose: fake.dispose,
+      reset: fake.reset,
       preferences: preferences,
       log: log,
       jobs: jobs,
@@ -125,33 +125,33 @@ void main() {
   test('each start gives a new database', () async {
     // Arrange
     final fake = _FakeFiberServices();
-    final first = await FiberServicesTestBed.start(initialize: fake.initialize, dispose: fake.dispose);
+    final first = await FiberServicesTestBed.start(initialize: fake.initialize, reset: fake.reset);
 
     // Act
-    final second = await FiberServicesTestBed.start(initialize: fake.initialize, dispose: fake.dispose);
+    final second = await FiberServicesTestBed.start(initialize: fake.initialize, reset: fake.reset);
 
     // Assert
     expect(second.database, isNot(same(first.database)));
     expect(second.keys, isNot(same(first.keys)));
   });
 
-  group('dispose', () {
+  group('reset', () {
     final fake = _FakeFiberServices();
 
     test('does not run while the test runs', () async {
       // Act
-      await FiberServicesTestBed.start(initialize: fake.initialize, dispose: fake.dispose);
+      await FiberServicesTestBed.start(initialize: fake.initialize, reset: fake.reset);
 
       // Assert
-      expect(fake.disposals, 0);
+      expect(fake.resets, 0);
     });
 
     test('ran at the end of the test that started the services', () {
       // Act
-      final disposals = fake.disposals;
+      final resets = fake.resets;
 
       // Assert
-      expect(disposals, 1);
+      expect(resets, 1);
     });
   });
 }

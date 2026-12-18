@@ -50,7 +50,7 @@ void main() {
   setUp(InitializeJournal.reset);
   tearDown(() async {
     InitializeJournal.reset();
-    await FiberServices.dispose();
+    await FiberServices.reset();
   });
 
   test('the generated file of these scenarios is the one the builder writes now', () {
@@ -84,7 +84,7 @@ void main() {
     final storage = MemoryPreferencesStorage();
     final keys = MemoryKeyStore();
     await _startFiber(storage, keys: keys);
-    await FiberServices.dispose();
+    await FiberServices.reset();
     InitializeJournal.reset();
 
     // Act

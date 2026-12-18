@@ -31,21 +31,20 @@ import 'dart:async';
 
 import 'package:meta/meta.dart';
 
-/// Releases what a service holds, such as its subscriptions, its timers or
-/// its observers; it may be asynchronous.
+/// Creates a lazy service, the first time it is read.
 @internal
-typedef ServiceDispose = FutureOr<void> Function();
+typedef ServiceCreate<T extends Object> = T Function();
 
 /// Prepares a service once it is created, the `init()` of a service.
 @internal
-typedef ServiceInit = Future<void> Function();
+typedef ServiceInit = FutureOr<void> Function();
 
 /// Creates every service that is not lazy, the body the builder generates
 /// for `Services.initialize()`.
 @internal
 typedef CreateServices = Future<void> Function();
 
-/// Releases every service that was created, the generated
-/// `Services.dispose()`.
+/// Forgets every service that was created, the generated
+/// `Services.reset()`.
 @internal
-typedef DisposeServices = Future<void> Function();
+typedef ResetServices = Future<void> Function();

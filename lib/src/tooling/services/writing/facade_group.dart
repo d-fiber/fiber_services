@@ -176,7 +176,7 @@ final class RootFacadeGroup extends FacadeGroup {
   /// neither can take their names.
   static const Map<String, String> _servicesMembers = {
     'initialize': 'Services.initialize()',
-    'dispose': 'Services.dispose()',
+    'reset': 'Services.reset()',
     'register': 'Services.register()',
   };
 

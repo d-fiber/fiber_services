@@ -50,11 +50,11 @@ void main() {
       expect(isAccepted.value, isFalse);
     });
 
-    test('toObservable reads the value and cannot be cast back to the preference', () async {
+    test('observable() reads the value and cannot be cast back to the preference', () async {
       // Arrange
       await loadPreferences();
       final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
-      final isAcceptedReadOnly = isAccepted.toObservable();
+      final isAcceptedReadOnly = isAccepted.observable();
 
       // Act
       await isAccepted.set(true);

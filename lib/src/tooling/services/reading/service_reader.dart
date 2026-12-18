@@ -105,7 +105,6 @@ final class ServiceReader {
       isLazy: options.isLazy,
       dependencies: dependencies,
       isInitDeclared: service.isInitDeclared,
-      isDisposeDeclared: service.isDisposeDeclared,
       order: options.order,
       isInternal: options.isInternal,
     );

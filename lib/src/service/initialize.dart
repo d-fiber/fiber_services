@@ -56,7 +56,7 @@ import 'package:meta/meta_meta.dart';
 /// order of the file and one after the other, awaiting the ones that return
 /// a `Future`. They run once the logs, the preferences and the database are
 /// ready, and again on each later start, such as after a
-/// `FiberServices.dispose()` in a test.
+/// `FiberServices.reset()` in a test.
 ///
 /// When one of them throws, the start stops with its error, as when the
 /// `init()` of a service throws: nothing is created, what was started is

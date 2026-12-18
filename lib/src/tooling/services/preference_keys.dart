@@ -36,10 +36,8 @@ final class SharedPreferenceKeyError extends InvalidGenerationSourceError {
   /// The error of [first] and [second], kept under the same key.
   SharedPreferenceKeyError({required PreferenceKeySpec first, required PreferenceKeySpec second})
     : super(
-        'Two preferences are kept under the key "${first.key}": ${first.location} '
-        'and ${second.location}. Each one would read and overwrite the value of '
-        'the other: give one of them another key, or keep one preference and '
-        'read it where the other was.',
+        "${second.location}: '${first.key}' is already the key of '${first.name}' in ${first.place}: "
+        'give each preference its own key.',
       );
 }
 

@@ -37,8 +37,8 @@ import 'package:source_gen/source_gen.dart';
 /// A class annotated with `@Service`, read for what the generated code
 /// needs: how to create it, what it needs, and the type it is read as.
 final class ServiceClass {
-  /// Finds `ServiceImpl`, which every service extends or implements, by
-  /// name so that the builder does not load the package it reads.
+  /// Finds `ServiceImpl`, which every service extends, by name so that the
+  /// builder does not load the package it reads.
   static const TypeChecker _serviceImpl = TypeChecker.typeNamedLiterally('ServiceImpl', inPackage: 'fiber_services');
 
   /// The class, as the analyzer resolved it.
@@ -48,39 +48,44 @@ final class ServiceClass {
   /// `Services.initialize()` then awaits.
   late final bool isInitDeclared = _overrides('init');
 
-  /// Whether this class overrides `ServiceImpl.dispose()`, which
-  /// `Services.dispose()` then calls.
-  late final bool isDisposeDeclared = _overrides('dispose');
-
   /// The class [element].
   ServiceClass(this.element);
 
   /// The name of the class.
   String get name => element.name ?? '';
 
-  /// The type this service is read as: its abstract superclass, else its
-  /// only interface, else the class itself; never `ServiceImpl`.
+  /// The type this service is read as: its contract, the one interface it
+  /// implements.
+  ///
+  /// Throws a [MissingContractError] when it implements none, a
+  /// [SeveralContractsError] when it implements more than one, and a
+  /// [ContractShapeError] when its contract is not an
+  /// `abstract interface class`.
   InterfaceType get registeredType {
-    if (element.supertype case InterfaceType(element: ClassElement(isAbstract: true)) && final superclass
-        when !_serviceImpl.isExactlyType(superclass)) {
-      return superclass;
+    final contracts = element.interfaces;
+    switch (contracts) {
+      case []:
+        throw MissingContractError(element: element, contract: _contractName);
+      case [final contract]:
+        if (contract.element case ClassElement(isInterface: true, isAbstract: true)) return contract;
+        throw ContractShapeError(element: element, contract: contract.getDisplayString());
+      default:
+        throw SeveralContractsError(
+          element: element,
+          contracts: [for (final contract in contracts) contract.getDisplayString()],
+        );
     }
-    final interfaces = [
-      for (final interface in element.interfaces)
-        if (!_serviceImpl.isExactlyType(interface)) interface,
-    ];
-    if (interfaces case [final interface]) return interface;
-    return element.thisType;
   }
 
   /// The parameters of the public unnamed constructor, which creates the
-  /// service, in order: what the service needs.
+  /// service, in order: the services it needs.
   ///
   /// Throws a [CreateMethodError] when the class declares a `create()`,
-  /// which the builder does not call, and a [MissingConstructorError] when
-  /// it has no public unnamed constructor.
+  /// which the builder does not call, a [MissingConstructorError] when it
+  /// has no public unnamed constructor, and a [ServiceParameterError] when
+  /// a parameter is not a required `this._name`.
   List<DependencySpec> get dependencies => [
-    for (final parameter in _constructor.formalParameters) _dependencyOf(parameter),
+    for (final parameter in _constructor.formalParameters) _dependencyOf(_checked(parameter)),
   ];
 
   /// Throws an [UnbuildableServiceError] when this class is private,
@@ -99,23 +104,46 @@ final class ServiceClass {
     }
   }
 
-  /// Throws a [NotAServiceImplError] when this class neither extends nor
-  /// implements `ServiceImpl`, with the declaration to write.
+  /// Throws a [NotAServiceImplError] when this class does not extend
+  /// `ServiceImpl` itself, with the declaration to write.
   void checkServiceImpl() {
-    if (_serviceImpl.isAssignableFrom(element)) return;
     final superclass = element.supertype;
+    if (superclass != null && _serviceImpl.isExactlyType(superclass)) return;
     final implemented = [
       if (superclass != null && !superclass.isDartCoreObject) superclass,
       ...element.interfaces,
     ].map((type) => type.getDisplayString());
+    final contracts = implemented.isEmpty ? [_contractName] : implemented;
     final mixins = element.mixins.map((type) => type.getDisplayString());
     throw NotAServiceImplError(
       element: element,
       declaration: [
         'final class ${element.name} extends ServiceImpl',
         if (mixins.isNotEmpty) 'with ${mixins.join(', ')}',
-        if (implemented.isNotEmpty) 'implements ${implemented.join(', ')}',
+        'implements ${contracts.join(', ')}',
       ].join(' '),
+    );
+  }
+
+  /// The name of the contract a class without one would implement: its
+  /// name without `Impl`.
+  String get _contractName => name.endsWith('Impl') ? name.substring(0, name.length - 'Impl'.length) : name;
+
+  /// [parameter], once checked to be a required `this._name`.
+  ///
+  /// Throws a [ServiceParameterError] otherwise.
+  FormalParameterElement _checked(FormalParameterElement parameter) {
+    final field = switch (parameter) {
+      FieldFormalParameterElement(:final field?) => field,
+      _ => null,
+    };
+    final fieldName = field?.name ?? '';
+    if (parameter.isRequired && fieldName.startsWith('_') && !parameter.hasDefaultValue) return parameter;
+    final declared = parameter.name ?? '';
+    throw ServiceParameterError(
+      element: element,
+      parameter: '${parameter.type.getDisplayString()} $declared',
+      name: declared.startsWith('_') ? declared.substring(1) : declared,
     );
   }
 

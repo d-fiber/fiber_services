@@ -1,3 +1,28 @@
+## 2.0.0
+
+### Breaking changes
+
+* `ServiceImpl` has no `dispose()` anymore. A service is a singleton that lives as long as the app: what it opens in its `init()`, such as a subscription, a timer or its tables, stays open until the app is killed, and nothing closes it. Migration: delete the `dispose()` of your services, and the `close<Field>()` and `cancelSubscriptions()` methods it called; the resources live as long as the app.
+* `Services.dispose()` and `FiberServices.dispose()` are now `Services.reset()` and `FiberServices.reset()`, both `@visibleForTesting`. They forget the services without calling anything on them, so that the next test starts from scratch. `FiberServices.reset()` still stops the jobs, the preferences, the analytics and the logs, then forgets what the device reported (`Daemon.instance.debugReset()`) and closes the database with the leases the services still hold (`Database.reset()` of `fiber_database` 1.1.0), so that a test never reads the data of the one before.
+* A service that holds a `Timer` or a socket is replaced by a fake in the tests, with `Services.register<T>(service: fake)`: the reset does not stop them.
+* `Services.register<T>()` no longer takes a `dispose`, and `FiberServicesTestBed.start()` takes `reset:` instead of `dispose:` (`FiberServicesReset` replaces `FiberServicesDispose`).
+* `ServiceImpl` is an `abstract base class`: a service extends it, and can no longer implement it.
+* `init()` returns `FutureOr<void>`: a service with nothing to await writes `void init()`.
+* The build stops, with the declaration to write, on a service that implements no contract, one that implements more than one, one whose contract is not an `abstract interface class`, and one that does not extend `ServiceImpl` itself.
+* The build stops on a constructor parameter that is not a required `this._name` of a service: optional parameters, default values and values that are not services go into a private constant of the file of the service.
+* The build stops on the key of a preference that is not a string literal, or not in snake_case (with an optional `init.` prefix). The keys of the preferences declared in a `part` are read too, and two preferences of the package under the same key stop the build with both places named.
+* `package:fiber_services/testing.dart` exports `Logan` (fiber_log 2.0.0) in place of `Log`, and the `@Log` annotation replaces `@LogMessages`.
+* `Preference.toObservable()` is now `observable()`, like fiber_observable 2.0.0; `fiber_services.dart` re-exports fiber_observable 2.0.0, where `toObservable()` is `observable()`.
+
+### Other changes
+
+* `ServiceNotRegistrableError` gives the right form, `Services.register<NetworkService>(service: fake)`.
+* `package:fiber_services/lints.yaml` turns off `public_member_api_docs`: the contract of a service carries its documentation.
+* `package:fiber_services/core_lints.yaml` reports typed closure parameters (`avoid_types_on_closure_parameters`) as a warning.
+* `package:fiber_services/lints.yaml` turns on `fiber_services_lints` 1.4.0.
+* The README installs the package from pub.dev.
+* Requires `fiber_database` 1.1.0, `fiber_log` 2.0.0, `fiber_observable` 2.0.0, `fiber_services_analytika` 1.0.2, `fiber_services_network_media` 1.0.1, `fiber_services_lints` 1.4.0 and `fiber_lint` 1.2.6, their latest versions.
+
 ## 1.1.1
 
 * `package:fiber_services/lints.yaml` turns on `fiber_services_lints` 1.1.0, whose new rules keep `lib/init.dart` to its `@Initialize()` functions and their preferences, the logs to typed messages, the constants and the enums of a service private to its file, and a service to the start order of its dependencies.

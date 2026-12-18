@@ -36,6 +36,6 @@ Future<void> startServices([PreferencesStorage? storage]) async {
 }
 
 Future<void> stopServices() async {
-  await Services.dispose();
+  await Services.reset();
   await Preferences.dispose();
 }

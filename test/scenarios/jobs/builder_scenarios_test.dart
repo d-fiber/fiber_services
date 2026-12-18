@@ -563,16 +563,16 @@ final class Stalled extends JobTask {
     expect(outcome.code, isNot(contains('JobRunner')));
   });
 
-  test('a background task that logs with Log is refused', () async {
+  test('a background task that logs with Logan is refused', () async {
     // Arrange
-    final task = backgroundTask(body: "Log.info(message: 'resized');", imports: ['package:fiber_log/fiber_log.dart']);
+    final task = backgroundTask(body: "Logan.info(message: 'resized');", imports: ['package:fiber_log/fiber_log.dart']);
 
     // Act
     final error = await refusalOf(scenario: 'background_log', task: task);
 
     // Assert
     expect(error, contains('@Job class Resize runs in a worker isolate'));
-    expect(error, contains('Log, a singleton the app starts'));
+    expect(error, contains('Logan, a singleton the app starts'));
   });
 
   test('a background task that names a widget is refused', () async {
@@ -597,17 +597,17 @@ final class Stalled extends JobTask {
     expect(error, contains('Services, the services of the app'));
   });
 
-  test('a task of the main isolate may log with Log', () async {
+  test('a task of the main isolate may log with Logan', () async {
     // Arrange
     final task = taskFile(
       body: '''
 @Job('log')
-final class Log extends JobTask {
-  const Log();
+final class Logan extends JobTask {
+  const Logan();
 
   @override
   Future<JobOutcome> run(JobContext context) async {
-    Log.info('logged');
+    Logan.info('logged');
     return const JobOutcome.done();
   }
 }

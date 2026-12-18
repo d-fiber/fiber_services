@@ -45,7 +45,7 @@ final class StartupPlan {
   /// Creates the services, the generated `Services.initialize()`.
   final CreateServices createServices;
 
-  /// How `Log` keeps and prints its entries.
+  /// How `Logan` keeps and prints its entries.
   final LogOptions log;
 
   /// How the queue of the jobs runs them.
@@ -62,7 +62,7 @@ final class StartupPlan {
   /// Where the keys of the encrypted database and preferences are kept.
   final DatabaseKeyStore keys;
 
-  /// The device a test describes to `Log`, `null` to read it through
+  /// The device a test describes to `Logan`, `null` to read it through
   /// `daemon`, with `DaemonLogDevice`.
   final LogDeviceSource? logDevice;
 

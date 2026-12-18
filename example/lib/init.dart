@@ -32,7 +32,7 @@ import 'package:fiber_services/fiber_services.dart';
 final PreferenceIntOrNull _firstLaunch = PreferenceIntOrNull(key: 'init.first_launch');
 
 @Initialize()
-void logStart() => Log.info(message: 'Starting.');
+void logStart() => Logan.info(message: 'Starting.');
 
 @Initialize()
 Future<void> recordFirstLaunch() async {

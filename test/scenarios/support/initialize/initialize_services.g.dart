@@ -20,8 +20,7 @@ import 'package:fiber_services/fiber_services.dart'
         ServiceAlreadyRegisteredError,
         ServiceNotRegistrableError,
         ServicesNotInitializedError;
-import 'package:fiber_services/src/service/scope/service_scope.dart'
-    show CreatedService, ServiceDispose, ServiceScope, ServiceSlot;
+import 'package:fiber_services/src/service/scope/service_scope.dart' show ServiceScope, ServiceSlot;
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -44,7 +43,7 @@ abstract final class Services {
   ///
   /// ```dart
   /// await Services.initialize();
-  /// addTearDown(Services.dispose);
+  /// addTearDown(Services.reset);
   ///
   /// Services.app.localization.language;
   /// ```
@@ -54,7 +53,7 @@ abstract final class Services {
   /// time its getter is read.
   ///
   /// When a service throws, from its constructor or its `init()`, the
-  /// services already started are released and the error is thrown, so a
+  /// services already started are forgotten and the error is thrown, so a
   /// later call starts again from scratch. Calling it again while it runs
   /// completes with the first call.
   ///
@@ -70,22 +69,21 @@ abstract final class Services {
     await _ready.start(service: $ready, init: $ready.init);
   }
 
-  /// Releases every service, so that none keeps a timer or a subscription
-  /// once the app or the test is done with it.
+  /// Forgets every service and every fake of [register], so that the next
+  /// test starts again from none.
   ///
-  /// A service is released before the services it needs, so it can still use
-  /// them in its `dispose()`. The fakes of [register] are released too. The
-  /// getters throw after it, until [initialize] runs again.
-  ///
-  /// When a service throws while it releases, the others are still released
-  /// and the first error is thrown at the end.
-  static Future<void> dispose() => _scope.dispose();
+  /// Nothing is called on the services: a service lives as long as the app,
+  /// and a timer or a socket it opened stays open, so a test replaces such a
+  /// service with a fake. The getters throw after it, until [initialize]
+  /// runs again.
+  @visibleForTesting
+  static Future<void> reset() => _scope.reset();
 
   /// Whether the services are created and ready to read, now and as it
   /// changes.
   ///
   /// It is `false` before [initialize] completes, after a failed one, after
-  /// [dispose], and when only fakes of [register] are there.
+  /// [reset], and when only fakes of [register] are there.
   ///
   /// ```dart
   /// Services.isInitialized.value;               // false
@@ -98,19 +96,17 @@ abstract final class Services {
   /// Puts [service] in place of the service read as [T], so that a test
   /// reads a fake through the same getters as the app.
   ///
-  /// [dispose], when given, runs on [Services.dispose].
-  ///
   /// ```dart
   /// Services.register<NetworkService>(service: FakeNetworkService());
-  /// addTearDown(Services.dispose);
+  /// addTearDown(Services.reset);
   /// ```
   ///
   /// Throws a [ServiceNotRegistrableError] when no service is read as [T],
   /// and a [ServiceAlreadyRegisteredError] when the service read as [T] is
   /// already there.
-  static void register<T extends Object>({required T service, ServiceDispose? dispose}) {
+  static void register<T extends Object>({required T service}) {
     if (T == ReadyService) {
-      _ready.set(service: service as ReadyService, dispose: dispose);
+      _ready.set(service as ReadyService);
       return;
     }
     throw ServiceNotRegistrableError(T);
@@ -128,7 +124,7 @@ abstract final class Services {
 ///
 /// `main` awaits it first, before `runApp`. It makes sure the binding of
 /// Flutter exists, which the plugins of the services need. Once it
-/// completes, `Log`, `Jobs`, every preference and every getter of
+/// completes, `Logan`, `Jobs`, every preference and every getter of
 /// `Services` can be read from anywhere, and `Analytika` too when a
 /// service called `Analytika.initialize()` in its `init()`.
 ///
@@ -154,7 +150,7 @@ abstract final class FiberServices {
   /// [log] and [jobs] set how the logs and the jobs behave.
   ///
   /// Calling it again gives the same future. When it throws, what it started
-  /// is released and a later call tries again. It throws the
+  /// is stopped and a later call tries again. It throws the
   /// `DatabaseSetupError` of the database, the `LogException`, the
   /// `AnalytikaException` or the `JobsException` of the part that failed.
   ///
@@ -168,7 +164,7 @@ abstract final class FiberServices {
   ///   logDevice: const LogDeviceSource.none(),
   ///   analytikaDevice: const AnalytikaDeviceSource.none(),
   /// );
-  /// addTearDown(FiberServices.dispose);
+  /// addTearDown(FiberServices.reset);
   /// ```
   static Future<void> initialize({
     LogOptions log = const LogOptions(),
@@ -180,7 +176,7 @@ abstract final class FiberServices {
     @visibleForTesting PreferencesStorage? preferences,
   }) => ServicesStartup.initialize(
     createServices: Services.initialize,
-    disposeServices: Services.dispose,
+    resetServices: Services.reset,
     log: log,
     jobs: jobs,
     jobRegistry: JobRegistry.empty,
@@ -192,7 +188,7 @@ abstract final class FiberServices {
   );
 
   /// Whether the app is started, now and as it changes: `false` before
-  /// [initialize] completes, after a failed one and after [dispose].
+  /// [initialize] completes, after a failed one and after [reset].
   ///
   /// ```dart
   /// FiberServices.isInitialized.value;               // false
@@ -202,11 +198,15 @@ abstract final class FiberServices {
   /// ```
   static Observable<bool> get isInitialized => ServicesStartup.isInitialized;
 
-  /// Stops everything [initialize] started, for a test or an app that
-  /// closes.
+  /// Puts everything [initialize] started back as before it, so that the
+  /// next test starts from scratch.
   ///
-  /// The jobs stop first, so that no task runs on a service being released.
-  /// The services are released next, while they can still read their
-  /// preferences, log and record. Does nothing before [initialize].
-  static Future<void> dispose() => ServicesStartup.dispose(Services.dispose);
+  /// The jobs stop first, then the services are forgotten, without anything
+  /// called on them, then the logs, the preferences and the analytics stop.
+  /// What the device reported is forgotten and the database closes, even
+  /// when a service still holds its tables. A timer or a socket a service
+  /// opened stays open: a test replaces such a service with a fake. Does
+  /// nothing before [initialize].
+  @visibleForTesting
+  static Future<void> reset() => ServicesStartup.reset(Services.reset);
 }

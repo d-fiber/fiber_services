@@ -49,7 +49,7 @@ final class JobsBed {
 
   JobsBed._({required this.clock, required this.requirements});
 
-  /// Starts `Log` quietly and the queue of [registry] with [options], on
+  /// Starts `Logan` quietly and the queue of [registry] with [options], on
   /// [database] or a new database in memory, paused when [isPaused], with
   /// [requirements], every one met by default, and the jitter of [seed].
   static Future<JobsBed> start({
@@ -65,7 +65,7 @@ final class JobsBed {
     final bed = JobsBed._(clock: clock ?? JobsTestClock(), requirements: requirements ?? FakeJobRequirements());
     addTearDown(() async {
       await Jobs.dispose();
-      await Log.dispose();
+      await Logan.dispose();
       Scripts.reset();
     });
     final shared = database ?? sqlite3.openInMemory();

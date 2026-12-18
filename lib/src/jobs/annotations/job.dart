@@ -128,7 +128,7 @@ final class Job {
   ///
   /// The task can use its fields, its `JobContext`, files and plugins, but
   /// not the services of the app: the generator refuses a class that names
-  /// a widget, `Services`, `Jobs`, `Log` or `Analytika`. On the web, the
+  /// a widget, `Services`, `Jobs`, `Logan` or `Analytika`. On the web, the
   /// task runs next to the screens. [every] makes it periodic, as for
   /// [Job.new].
   const Job.background(this.name, {this.every}) : runner = JobRunner.background;

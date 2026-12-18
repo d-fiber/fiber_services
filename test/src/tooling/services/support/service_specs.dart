@@ -43,7 +43,6 @@ ServiceSpec serviceSpec({
   bool isLazy = false,
   List<DependencySpec> dependencies = const [],
   bool isInitDeclared = false,
-  bool isDisposeDeclared = false,
   int? order,
   bool isInternal = false,
 }) => ServiceSpec(
@@ -61,7 +60,6 @@ ServiceSpec serviceSpec({
   isLazy: isLazy,
   dependencies: dependencies,
   isInitDeclared: isInitDeclared,
-  isDisposeDeclared: isDisposeDeclared,
   order: order,
   isInternal: isInternal,
 );

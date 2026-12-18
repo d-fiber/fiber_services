@@ -186,9 +186,11 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   ///
   /// ```dart
   /// @override
-  /// Observable<bool> get showDone => showDone.toObservable();
+  /// Observable<bool> get isDoneShown => _isDoneShown.observable();
   /// ```
-  Observable<T> toObservable() => _PreferenceView(this);
+  // Named like `MutableObservable.observable()` of fiber_observable.
+  // ignore: use_to_and_as_if_applicable
+  Observable<T> observable() => _PreferenceView(this);
 
   /// Removes the saved value, so the preference reads [defaultValue] again.
   ///

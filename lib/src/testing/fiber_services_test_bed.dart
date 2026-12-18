@@ -42,7 +42,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// test('the cart counts the launches', () async {
 ///   await FiberServicesTestBed.start(
 ///     initialize: FiberServices.initialize,
-///     dispose: FiberServices.dispose,
+///     reset: FiberServices.reset,
 ///   );
 ///
 ///   expect(Services.cart.cart.launches, 1);
@@ -65,7 +65,7 @@ final class FiberServicesTestBed {
 
   /// Starts the services with [initialize], the generated
   /// `FiberServices.initialize`, on a new database in memory, and stops
-  /// them with [dispose] at the end of the test.
+  /// them with [reset] at the end of the test.
   ///
   /// Give [preferences] to start with stored values. The logs are not
   /// printed unless [log] says so. The jobs run on the real clock: set
@@ -73,26 +73,26 @@ final class FiberServicesTestBed {
   /// service that calls `Analytika.initialize()` starts the analytics on a
   /// device that reports nothing, and they record into the same database.
   ///
-  /// In a widget test, call it inside `tester.runAsync`, with a [dispose]
+  /// In a widget test, call it inside `tester.runAsync`, with a [reset]
   /// that runs in `tester.runAsync` too:
   ///
   /// ```dart
   /// await tester.runAsync(
   ///   () => FiberServicesTestBed.start(
   ///     initialize: FiberServices.initialize,
-  ///     dispose: () async => tester.runAsync(FiberServices.dispose),
+  ///     reset: () async => tester.runAsync(FiberServices.reset),
   ///   ),
   /// );
   /// ```
   static Future<FiberServicesTestBed> start({
     required FiberServicesInitialize initialize,
-    required FiberServicesDispose dispose,
+    required FiberServicesReset reset,
     MemoryPreferencesStorage? preferences,
     LogOptions log = const LogOptions(isPrintingToConsole: false),
     JobsOptions jobs = const JobsOptions(),
   }) async {
     final bed = FiberServicesTestBed._(preferences);
-    addTearDown(dispose);
+    addTearDown(reset);
     await initialize(
       log: log,
       jobs: jobs,
