@@ -1,3 +1,13 @@
+## 1.1.1
+
+* `package:fiber_services/lints.yaml` turns on `fiber_services_lints` 1.1.0, whose new rules keep `lib/init.dart` to its `@Initialize()` functions and their preferences, the logs to typed messages, the constants and the enums of a service private to its file, and a service to the start order of its dependencies.
+* `lints.yaml` no longer turns on:
+  * `avoid_positional_boolean_parameters`;
+  * `avoid_print`, which `use_log` already covers;
+  * `use_setters_to_change_properties`, which reports the `set<Field>` methods the extension of a service is meant to have;
+  * `one_member_abstracts`, which reports a contract or a `@LogMessages` group with a single member.
+* Requires `fiber_lint` 1.2.2.
+
 ## 1.1.0
 
 * Adds `@Initialize()`, for the public top-level functions of `lib/init.dart` that take no parameter and return `void` or `Future<void>`. The generated `Services.initialize()` calls them first, in the order of the file and one after the other, awaiting each `Future`, before it creates any service. They run once the database, the logs and the preferences are ready, so they can read and write preferences, `lib/init.dart` declaring its own, and read the constants of a `.env` file. When one throws, the start stops with its error, as when the `init()` of a service throws.
