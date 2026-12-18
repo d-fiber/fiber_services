@@ -32,18 +32,28 @@ import 'dart:convert';
 import 'package:build/build.dart';
 import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
 import 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart';
+import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
+import 'package:fiber_services/src/tooling/services/models/preference_key_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
+import 'package:fiber_services/src/tooling/services/preference_keys.dart';
+import 'package:fiber_services/src/tooling/services/service_collector.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
 import 'package:glob/glob.dart';
 
 /// The second pass of the builder: gathers the services every library
-/// saved and writes `lib/gen/services.g.dart`, which hands the registry of
-/// `lib/gen/jobs.g.dart` to the queue of the jobs when the builder of
-/// `jobs` wrote one before it.
+/// saved and the `@Initialize` functions of `lib/init.dart`, and writes
+/// `lib/gen/services.g.dart`, which calls those functions first, and hands
+/// the registry of `lib/gen/jobs.g.dart` to the queue of the jobs when the
+/// builder of `jobs` wrote one before it. It stops the build first when two
+/// preferences of the package share a key.
 final class ServicesBuilder implements Builder {
   /// The services the first pass saved, one file per library.
   static final Glob _saved = Glob('lib/**.service.json');
+
+  /// The keys of the preferences the first pass saved, one file per
+  /// library.
+  static final Glob _savedPreferences = Glob('lib/**.preference.json');
 
   /// The file this pass writes, relative to the package.
   static const String _output = 'lib/gen/services.g.dart';
@@ -55,13 +65,44 @@ final class ServicesBuilder implements Builder {
 
   @override
   Future<void> build(BuildStep buildStep) async {
+    checkPreferenceKeys(await _savedPreferenceKeys(buildStep));
     final services = await _savedServices(buildStep);
-    if (services.isEmpty) return;
+    final initializers = await _savedInitializers(buildStep);
+    if (services.isEmpty && initializers.isEmpty) return;
     final package = buildStep.inputId.package;
     await buildStep.writeAsString(
       AssetId(package, _output),
-      writeServices(services: services, jobs: await _jobRegistryOf(buildStep)),
+      writeServices(services: services, jobs: await _jobRegistryOf(buildStep), initializers: initializers),
     );
+  }
+
+  /// The keys of every preference the first pass saved, sorted by where
+  /// they are declared, so that the message does not depend on the order
+  /// the files are found in.
+  static Future<List<PreferenceKeySpec>> _savedPreferenceKeys(BuildStep buildStep) async {
+    final preferences = <PreferenceKeySpec>[];
+    await for (final asset in buildStep.findAssets(_savedPreferences)) {
+      if (jsonDecode(await buildStep.readAsString(asset)) case final List<Object?> saved) {
+        for (final preference in saved) {
+          if (preference case final Map<String, Object?> json) {
+            preferences.add(PreferenceKeySpec.fromJson(json));
+          }
+        }
+      }
+    }
+    return preferences..sort((first, second) => first.location.compareTo(second.location));
+  }
+
+  /// The `@Initialize` functions the first pass saved from `lib/init.dart`,
+  /// in the order of the file, empty when it saved none.
+  static Future<List<InitializerSpec>> _savedInitializers(BuildStep buildStep) async {
+    final saved = AssetId(buildStep.inputId.package, ServiceCollector.initFile).changeExtension('.initialize.json');
+    if (!await buildStep.canRead(saved)) return const [];
+    return [
+      if (jsonDecode(await buildStep.readAsString(saved)) case final List<Object?> functions)
+        for (final function in functions)
+          if (function case final Map<String, Object?> json) InitializerSpec.fromJson(json),
+    ];
   }
 
   /// Every service the first pass saved, sorted by class, so that the

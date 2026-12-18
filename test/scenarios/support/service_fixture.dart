@@ -34,11 +34,25 @@ import 'package:analyzer/dart/analysis/analysis_context.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
+import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
+import 'package:fiber_services/src/tooling/services/models/preference_key_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
+import 'package:fiber_services/src/tooling/services/preference_keys.dart';
+import 'package:fiber_services/src/tooling/services/reading/initializer_reader.dart';
+import 'package:fiber_services/src/tooling/services/reading/preference_key_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_reader.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
+
+/// What the first pass read from the files of one scenario.
+final class _ReadFiles {
+  final List<ServiceSpec> services;
+  final List<InitializerSpec> initializers;
+  final List<PreferenceKeySpec> preferences;
+
+  const _ReadFiles({required this.services, required this.initializers, required this.preferences});
+}
 
 /// What the builder made of the files of one scenario.
 final class BuildOutcome {
@@ -131,11 +145,13 @@ final class ServiceFixture {
     final generated = p.join(_root, folder, 'gen', 'services.g.dart');
     final usagePath = p.join(_root, folder, 'usage.dart');
     try {
-      final services = await _readServices(folder: folder, root: root == null ? folder : '$folder/$root');
-      if (services.isEmpty) {
+      final read = await _readFiles(folder: folder, root: root == null ? folder : '$folder/$root');
+      checkPreferenceKeys(read.preferences);
+      final services = read.services;
+      if (services.isEmpty && read.initializers.isEmpty) {
         return BuildOutcome(services: services, error: null, code: null, compileErrors: const []);
       }
-      final code = writeServices(services: services);
+      final code = writeServices(services: services, initializers: read.initializers);
       _write(relative: '$folder/gen/services.g.dart', content: code);
       if (usage != null) {
         _write(relative: '$folder/usage.dart', content: usage);
@@ -155,10 +171,14 @@ final class ServiceFixture {
   /// The services of every library in [folder], read as the first pass
   /// reads them with [root] as the root of the facades, saved to JSON and
   /// read back as the second pass does, then sorted by class as the second
-  /// pass sorts them.
-  Future<List<ServiceSpec>> _readServices({required String folder, required String root}) async {
+  /// pass sorts them, and the `@Initialize` functions of `init.dart` in
+  /// [folder], which stands for `lib/init.dart`.
+  Future<_ReadFiles> _readFiles({required String folder, required String root}) async {
     final reader = ServiceReader(root);
+    final initializerReader = InitializerReader('$folder/init.dart');
     final services = <ServiceSpec>[];
+    final initializers = <InitializerSpec>[];
+    final preferences = <PreferenceKeySpec>[];
     final directory = Directory(p.join(_root, folder));
     final paths = [
       for (final entity in directory.listSync(recursive: true))
@@ -169,19 +189,42 @@ final class ServiceFixture {
           entity.path,
     ]..sort();
     for (final path in paths) {
-      if (!ServiceReader.mayDeclareService(File(path).readAsStringSync())) {
+      final source = File(path).readAsStringSync();
+      final mayDeclareInitializer = InitializerReader.mayDeclareInitializer(source);
+      final mayDeclarePreference = PreferenceKeyReader.mayDeclarePreference(source);
+      if (!ServiceReader.mayDeclareService(source) && !mayDeclareInitializer && !mayDeclarePreference) {
         continue;
       }
       final result = await _context.currentSession.getResolvedLibrary(path);
       if (result is! ResolvedLibraryResult) continue;
       final relative = p.relative(path, from: _root);
+      if (mayDeclarePreference) {
+        final found = PreferenceKeyReader.keysOf(
+          library: result.element,
+          unit: result.units.first.unit,
+          path: relative,
+        );
+        final saved = jsonDecode(jsonEncode([for (final preference in found) preference.toJson()]));
+        for (final json in saved as List<Object?>) {
+          preferences.add(PreferenceKeySpec.fromJson(json! as Map<String, Object?>));
+        }
+      }
+      if (mayDeclareInitializer) {
+        final found = initializerReader.initializersOf(library: result.element, path: relative);
+        final saved = jsonDecode(jsonEncode([for (final initializer in found) initializer.toJson()]));
+        for (final json in saved as List<Object?>) {
+          initializers.add(InitializerSpec.fromJson(json! as Map<String, Object?>));
+        }
+      }
       final read = reader.servicesOf(library: result.element, path: relative);
       final saved = jsonDecode(jsonEncode([for (final service in read) service.toJson()]));
       for (final json in saved as List<Object?>) {
         services.add(ServiceSpec.fromJson(json! as Map<String, Object?>));
       }
     }
-    return services..sort((a, b) => a.className.compareTo(b.className));
+    services.sort((a, b) => a.className.compareTo(b.className));
+    preferences.sort((a, b) => a.location.compareTo(b.location));
+    return _ReadFiles(services: services, initializers: initializers, preferences: preferences);
   }
 
   String _write({required String relative, required String content}) {

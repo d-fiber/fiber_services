@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/src/tooling/services/graph/service_graph.dart';
+import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/writing/creation_writer.dart';
 import 'package:fiber_services/src/tooling/services/writing/facade_group.dart';
@@ -46,9 +47,18 @@ final class ServicesClassWriter {
   /// The getters of the root folder.
   final RootFacadeGroup _facades;
 
+  /// The `@Initialize` functions, called before any service is created.
+  final List<InitializerSpec> _initializers;
+
   /// The writer of `Services` for the services of a graph, held in their
-  /// slots and read through the getters of the root folder.
-  const ServicesClassWriter({required this._graph, required this._slots, required this._facades});
+  /// slots and read through the getters of the root folder, created once
+  /// the `@Initialize` functions ran.
+  const ServicesClassWriter({
+    required this._graph,
+    required this._slots,
+    required this._facades,
+    required this._initializers,
+  });
 
   /// The source of the class `Services`.
   String get source =>
@@ -67,7 +77,7 @@ $_initializeDoc
   static Future<void> initialize() => _scope.initialize(_create);
 
   static Future<void> _create() async {
-${CreationWriter(graph: _graph, slots: _slots).body}  }
+${CreationWriter(graph: _graph, slots: _slots, initializers: _initializers).body}  }
 
 $_disposeDoc
   static Future<void> dispose() => _scope.dispose();

@@ -1,0 +1,284 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/service_fixture.dart';
+
+/// An `init.dart` that imports `fiber_services` and [imports], then [body].
+String _initFile({required String body, List<String> imports = const []}) => serviceFile(body: body, imports: imports);
+
+void main() {
+  late ServiceFixture fixture;
+
+  setUpAll(() async => fixture = await ServiceFixture.create());
+  tearDownAll(() => fixture.dispose());
+
+  group('calls', () {
+    test('the functions run first, in the order of the file, the async ones awaited', () async {
+      // Arrange
+      final files = {
+        'clock_service.dart': simpleService(className: 'ClockService'),
+        'init.dart': _initFile(
+          body: '''
+@Initialize()
+void setDefaultLocale() {}
+
+@Initialize()
+Future<void> warmUpCache() async {}
+
+@Initialize()
+void registerHandlers() {}
+''',
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'init_order', files: files);
+
+      // Assert
+      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+      final code = outcome.code!;
+      final locale = code.indexOf(r'    $init.setDefaultLocale();');
+      final cache = code.indexOf(r'    await $init.warmUpCache();');
+      final handlers = code.indexOf(r'    $init.registerHandlers();');
+      expect(locale, greaterThan(code.indexOf('static Future<void> _create() async {')));
+      expect(cache, greaterThan(locale));
+      expect(handlers, greaterThan(cache));
+      expect(code.indexOf(r'final $clock = ClockService()'), greaterThan(handlers));
+      expect(code, contains(r"import 'package:app/init_order/init.dart' as $init;"));
+    });
+
+    test('a package with functions and no service still gets its file', () async {
+      // Arrange
+      final files = {'init.dart': _initFile(body: '@Initialize()\nvoid setDefaultLocale() {}\n')};
+
+      // Act
+      final outcome = await fixture.build(
+        scenario: 'init_alone',
+        files: files,
+        usage: usageOf(scenario: 'init_alone', body: 'await Services.initialize(); await Services.dispose();'),
+      );
+
+      // Assert
+      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+      expect(outcome.code, contains(r'$init.setDefaultLocale();'));
+    });
+
+    test('an init.dart without an annotated function changes nothing', () async {
+      // Arrange
+      final service = {'clock_service.dart': simpleService(className: 'ClockService')};
+      final before = await fixture.build(scenario: 'init_none', files: service);
+
+      // Act
+      final after = await fixture.build(
+        scenario: 'init_none',
+        files: {'init.dart': _initFile(body: 'void setDefaultLocale() {}\n')},
+      );
+
+      // Assert
+      expect(after.error, isNull);
+      expect(after.code, before.code);
+      expect(after.code, isNot(contains(r'$init')));
+    });
+
+    test('a function reads a constant of a .env file', () async {
+      // Arrange
+      final files = {
+        'configuration.dart': r'''
+import 'package:fiber_services/fiber_services.dart';
+
+part 'gen/env/configuration.g.dart';
+
+@Env(path: '.env')
+abstract final class Configuration {
+  @EnvKey('API_URL')
+  static const String apiUrl = _$Configuration.apiUrl;
+}
+''',
+        'gen/env/configuration.g.dart': r'''
+part of '../../configuration.dart';
+
+abstract final class _$Configuration {
+  static const String apiUrl = 'https://api.example.com';
+}
+''',
+        'init.dart': _initFile(
+          imports: ['configuration.dart'],
+          body: '''
+Uri? apiBase;
+
+@Initialize()
+void readApiUrl() => apiBase = Uri.parse(Configuration.apiUrl);
+''',
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(
+        scenario: 'init_env',
+        files: files,
+        usage: usageOf(scenario: 'init_env', body: 'await Services.initialize();'),
+      );
+
+      // Assert
+      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+      expect(outcome.code, contains(r'$init.readApiUrl();'));
+    });
+  });
+
+  group('refusals', () {
+    final signatures = <String, String>{
+      'private': '@Initialize()\nvoid _setUp() {}\n',
+      'parameter': '@Initialize()\nvoid setUp(String locale) {}\n',
+      'optional_parameter': '@Initialize()\nvoid setUp([String locale = "fr"]) {}\n',
+      'type_parameter': '@Initialize()\nvoid setUp<T>() {}\n',
+      'future_int': '@Initialize()\nFuture<int> setUp() async => 1;\n',
+      'future_or': "import 'dart:async';\n@Initialize()\nFutureOr<void> setUp() {}\n",
+      'nullable_future': '@Initialize()\nFuture<void>? setUp() => null;\n',
+      'void_async': '@Initialize()\nvoid setUp() async {}\n',
+      'generator': '@Initialize()\nIterable<void> setUp() sync* {}\n',
+    };
+    final reasons = <String, String>{
+      'private': 'is private',
+      'parameter': 'has parameters',
+      'optional_parameter': 'has parameters',
+      'type_parameter': 'has type parameters',
+      'future_int': 'returns Future<int>',
+      'future_or': 'returns FutureOr<void>',
+      'nullable_future': 'returns Future<void>?',
+      'void_async': 'returns void from an async body',
+      'generator': 'is a generator',
+    };
+    for (final MapEntry(key: name, value: body) in signatures.entries) {
+      test('a function that ${name.replaceAll('_', ' ')} stops the build', () async {
+        // Arrange
+        final files = {'init.dart': _initFile(body: body)};
+
+        // Act
+        final outcome = await fixture.build(scenario: 'refused_$name', files: files);
+
+        // Assert
+        expect(outcome.error, contains('@Initialize goes on a public function without parameter'));
+        expect(outcome.error, contains(reasons[name]));
+      });
+    }
+
+    test('the annotation in another file stops the build', () async {
+      // Arrange
+      final files = {
+        'setup.dart': _initFile(body: '@Initialize()\nvoid setDefaultLocale() {}\n'),
+        'init.dart': _initFile(body: '@Initialize()\nvoid registerHandlers() {}\n'),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'misplaced_file', files: files);
+
+      // Assert
+      expect(outcome.error, contains('@Initialize goes on a top-level function of lib/misplaced_file/init.dart'));
+      expect(outcome.error, contains('setDefaultLocale of lib/misplaced_file/setup.dart'));
+    });
+
+    test('the annotation on a method stops the build', () async {
+      // Arrange
+      final files = {
+        'init.dart': _initFile(
+          body: '''
+abstract final class Setup {
+  @Initialize()
+  static void setDefaultLocale() {}
+}
+''',
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'misplaced_method', files: files);
+
+      // Assert
+      expect(outcome.error, contains('move setDefaultLocale'));
+    });
+  });
+
+  group('keys of the preferences', () {
+    test('two preferences under the same key stop the build and name both', () async {
+      // Arrange
+      final files = {
+        'theme_service.dart': simpleService(
+          className: 'ThemeService',
+          members: "final PreferenceBoolean _isDark = PreferenceBoolean(key: 'is_dark');",
+        ),
+        'init.dart': _initFile(
+          body: '''
+final PreferenceBoolean _darkMode = PreferenceBoolean(key: 'is_dark');
+
+@Initialize()
+Future<void> forceLight() => _darkMode.set(false);
+''',
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'shared_key', files: files);
+
+      // Assert
+      expect(outcome.error, contains('Two preferences are kept under the key "is_dark"'));
+      expect(outcome.error, contains('lib/shared_key/init.dart:3 (_darkMode)'));
+      expect(outcome.error, contains('lib/shared_key/theme_service.dart:7 (_isDark)'));
+    });
+
+    test('preferences under different keys, and a key of something else, go through', () async {
+      // Arrange
+      final files = {
+        'theme_service.dart': simpleService(
+          className: 'ThemeService',
+          members: '''
+final PreferenceBoolean _isDark = PreferenceBoolean(key: 'is_dark');
+final Map<String, String> _labels = Map.of({'key': 'is_dark'});
+''',
+        ),
+        'init.dart': _initFile(
+          body: '''
+final PreferenceIntOrNull _launches = PreferenceIntOrNull(key: 'launches');
+
+@Initialize()
+Future<void> countLaunch() => _launches.set(1);
+''',
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'distinct_keys', files: files);
+
+      // Assert
+      expect(outcome.error, isNull);
+      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+    });
+  });
+}

@@ -21,6 +21,7 @@ import 'package:fiber_services/src/service/scope/service_scope.dart'
     show CreatedService, ServiceDispose, ServiceScope, ServiceSlot;
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
 import 'package:fiber_services_example/gen/jobs.g.dart' show FiberServicesExampleJobs;
+import 'package:fiber_services_example/init.dart' as $init;
 import 'package:fiber_services_example/src/clock_service.dart';
 import 'package:fiber_services_example/src/greeting_service.dart';
 import 'package:fiber_services_example/src/stats/launch_counter_service.dart';
@@ -66,6 +67,8 @@ abstract final class Services {
   static Future<void> initialize() => _scope.initialize(_create);
 
   static Future<void> _create() async {
+    $init.logStart();
+    await $init.recordFirstLaunch();
     _greeting.setLazy(() {
       final service = GreetingServiceImpl(_clock.service);
       return CreatedService(service: service);

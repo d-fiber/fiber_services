@@ -1,3 +1,10 @@
+## 1.1.0
+
+* Adds `@Initialize()`, for the public top-level functions of `lib/init.dart` that take no parameter and return `void` or `Future<void>`. The generated `Services.initialize()` calls them first, in the order of the file and one after the other, awaiting each `Future`, before it creates any service. They run once the database, the logs and the preferences are ready, so they can read and write preferences, `lib/init.dart` declaring its own, and read the constants of a `.env` file. When one throws, the start stops with its error, as when the `init()` of a service throws.
+* The build stops, with a message that says what to change, on an `@Initialize` outside of `lib/init.dart` or on something else than a top-level function, and on a function that is private, generic, has a parameter, is a generator, returns `void` from an `async` body, or returns anything else than `void` or `Future<void>`.
+* The build stops when two preferences of the package are kept under the same key, naming the file and the line of both: each one would read and overwrite the value of the other.
+* Without `lib/init.dart`, or without an annotated function in it, `lib/gen/services.g.dart` is the same as before. A package with `@Initialize` functions and no service gets the file too.
+
 ## 1.0.2
 
 * The docs of `fiber_services.dart` and of the generated `FiberServices` start the app with `AppRoot`, the name `fiber_app` 2.0.0 gives the root of an app.

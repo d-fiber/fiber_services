@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/services/writing/generated_name_error.dart';
@@ -59,13 +60,19 @@ const Map<String, List<String>> _ownImports = {
   'package:fiber_services/src/service/startup/services_startup.dart': ['ServicesStartup'],
 };
 
+/// The prefix the generated file imports `lib/init.dart` with, so that the
+/// name of an `@Initialize` function never meets a name the services
+/// import.
+const String initializersPrefix = r'$init';
+
 /// The owner of the names the generated code declares itself.
 const String _generatedCode = 'the generated code';
 
 /// The import directives of the generated file, sorted: the libraries of
 /// `fiber_services` and Flutter with the names it writes, then every library
 /// that declares a type of [services], then the library of [jobs], the
-/// registry of the jobs, when there is one.
+/// registry of the jobs, when there is one, and the library of
+/// [initializers] behind [initializersPrefix], when there are some.
 ///
 /// [classNames] are the classes the generated file declares, which no type
 /// can be named after either.
@@ -78,6 +85,7 @@ List<String> importDirectivesOf({
   required List<ServiceSpec> services,
   required Iterable<String> classNames,
   required TypeReference? jobs,
+  List<InitializerSpec> initializers = const [],
 }) {
   final owners = <String, String>{
     for (final MapEntry(key: library, value: names) in _ownImports.entries)
@@ -106,5 +114,6 @@ List<String> importDirectivesOf({
     for (final library in libraries)
       if (!_ownImports.containsKey(library)) "import '$library';",
     if (jobs != null) "import '${jobs.libraryUri}' show ${jobs.name};",
+    if (initializers.firstOrNull case final initializer?) "import '${initializer.libraryUri}' as $initializersPrefix;",
   ]..sort();
 }
