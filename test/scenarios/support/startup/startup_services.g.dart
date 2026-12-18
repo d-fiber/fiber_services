@@ -220,7 +220,7 @@ abstract final class Services {
 /// ```dart
 /// Future<void> main() async {
 ///   await FiberServices.initialize();
-///   await runApp(FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
+///   await runApp(AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 /// }
 /// ```
 abstract final class FiberServices {
