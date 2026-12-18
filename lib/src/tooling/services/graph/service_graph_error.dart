@@ -65,7 +65,7 @@ final class MissingDependencyError extends ServiceGraphError {
   }) : super(
          '${service.className} needs a ${parameter.typeName} '
          '(${parameter.name}), ${_reason(parameter: parameter, namesake: namesake)}: annotate the '
-         'class that provides it, or make the parameter optional.',
+         'class that provides it, or move the value into a private constant of its file.',
        );
 
   /// Why no service fills [parameter].

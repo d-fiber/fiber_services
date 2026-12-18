@@ -29,6 +29,7 @@
 
 import 'dart:convert';
 
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:build/build.dart';
 
 import 'package:fiber_services/src/tooling/services/reading/initializer_reader.dart';
@@ -68,18 +69,24 @@ final class ServiceCollector implements Builder {
     final source = await buildStep.readAsString(input);
     final mayDeclareService = ServiceReader.mayDeclareService(source);
     final mayDeclareInitializer = InitializerReader.mayDeclareInitializer(source);
-    final mayDeclarePreference = PreferenceKeyReader.mayDeclarePreference(source);
+    final mayDeclarePreference =
+        PreferenceKeyReader.mayDeclarePreference(source) || ServiceReader.mayDeclareService(source);
     if ((!mayDeclareService && !mayDeclareInitializer && !mayDeclarePreference) ||
         !await buildStep.resolver.isLibrary(input)) {
       return;
     }
     final library = await buildStep.inputLibrary;
     if (mayDeclarePreference) {
-      final preferences = PreferenceKeyReader.keysOf(
-        library: library,
-        unit: await buildStep.resolver.compilationUnitFor(input),
-        path: input.path,
-      );
+      final unit = await buildStep.resolver.compilationUnitFor(input);
+      final preferences = [
+        ...PreferenceKeyReader.keysOf(library: library, unit: unit, path: input.path),
+        for (final part in _partsOf(unit: unit, input: input))
+          ...PreferenceKeyReader.keysOf(
+            library: library,
+            unit: await buildStep.resolver.compilationUnitFor(part),
+            path: part.path,
+          ),
+      ];
       if (preferences.isNotEmpty) {
         await buildStep.writeAsString(
           input.changeExtension('.preference.json'),
@@ -104,4 +111,12 @@ final class ServiceCollector implements Builder {
       jsonEncode([for (final service in services) service.toJson()]),
     );
   }
+
+  /// The files of the parts of [unit], the library at [input], so that a
+  /// preference declared in a part is read too.
+  static List<AssetId> _partsOf({required CompilationUnit unit, required AssetId input}) => [
+    for (final directive in unit.directives)
+      if (directive case PartDirective(uri: StringLiteral(:final stringValue?)))
+        AssetId.resolve(Uri.parse(stringValue), from: input),
+  ];
 }

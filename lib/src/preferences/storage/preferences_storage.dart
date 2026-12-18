@@ -53,7 +53,7 @@ abstract interface class PreferencesStorage {
   /// Forgets every key.
   Future<void> clear();
 
-  /// Releases what this storage holds, on `FiberServices.dispose()`. It is
+  /// Releases what this storage holds, on `FiberServices.reset()`. It is
   /// not read after.
   Future<void> close();
 }

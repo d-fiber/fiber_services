@@ -102,7 +102,7 @@ void main() {
       await loadPreferences();
       final filters = PreferenceObjectOrNull(
         key: 'saved_filters',
-        toJson: (_Filters filters) => filters.toJson(),
+        toJson: (filters) => filters.toJson(),
         fromJson: (json) => _Filters.fromJson(json as Map<String, Object?>),
       );
 

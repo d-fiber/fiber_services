@@ -38,7 +38,7 @@ String fiberServicesSource(String registry) =>
 ///
 /// `main` awaits it first, before `runApp`. It makes sure the binding of
 /// Flutter exists, which the plugins of the services need. Once it
-/// completes, `Log`, `Jobs`, every preference and every getter of
+/// completes, `Logan`, `Jobs`, every preference and every getter of
 /// `Services` can be read from anywhere, and `Analytika` too when a
 /// service called `Analytika.initialize()` in its `init()`.
 ///
@@ -64,7 +64,7 @@ abstract final class FiberServices {
   /// [log] and [jobs] set how the logs and the jobs behave.
   ///
   /// Calling it again gives the same future. When it throws, what it started
-  /// is released and a later call tries again. It throws the
+  /// is stopped and a later call tries again. It throws the
   /// `DatabaseSetupError` of the database, the `LogException`, the
   /// `AnalytikaException` or the `JobsException` of the part that failed.
   ///
@@ -78,7 +78,7 @@ abstract final class FiberServices {
   ///   logDevice: const LogDeviceSource.none(),
   ///   analytikaDevice: const AnalytikaDeviceSource.none(),
   /// );
-  /// addTearDown(FiberServices.dispose);
+  /// addTearDown(FiberServices.reset);
   /// ```
   static Future<void> initialize({
     LogOptions log = const LogOptions(),
@@ -90,7 +90,7 @@ abstract final class FiberServices {
     @visibleForTesting PreferencesStorage? preferences,
   }) => ServicesStartup.initialize(
     createServices: Services.initialize,
-    disposeServices: Services.dispose,
+    resetServices: Services.reset,
     log: log,
     jobs: jobs,
     jobRegistry: $registry,
@@ -102,7 +102,7 @@ abstract final class FiberServices {
   );
 
   /// Whether the app is started, now and as it changes: `false` before
-  /// [initialize] completes, after a failed one and after [dispose].
+  /// [initialize] completes, after a failed one and after [reset].
   ///
   /// ```dart
   /// FiberServices.isInitialized.value;               // false
@@ -112,13 +112,17 @@ abstract final class FiberServices {
   /// ```
   static Observable<bool> get isInitialized => ServicesStartup.isInitialized;
 
-  /// Stops everything [initialize] started, for a test or an app that
-  /// closes.
+  /// Puts everything [initialize] started back as before it, so that the
+  /// next test starts from scratch.
   ///
-  /// The jobs stop first, so that no task runs on a service being released.
-  /// The services are released next, while they can still read their
-  /// preferences, log and record. Does nothing before [initialize].
-  static Future<void> dispose() =>
-      ServicesStartup.dispose(Services.dispose);
+  /// The jobs stop first, then the services are forgotten, without anything
+  /// called on them, then the logs, the preferences and the analytics stop.
+  /// What the device reported is forgotten and the database closes, even
+  /// when a service still holds its tables. A timer or a socket a service
+  /// opened stays open: a test replaces such a service with a fake. Does
+  /// nothing before [initialize].
+  @visibleForTesting
+  static Future<void> reset() =>
+      ServicesStartup.reset(Services.reset);
 }
 ''';

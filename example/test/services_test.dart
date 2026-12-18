@@ -66,15 +66,11 @@ void main() {
     expect(text, 'Good morning, Ada.');
   });
 
-  test('dispose releases the services', () async {
+  test('reset forgets the services', () async {
     await startServices();
-    var isClosed = false;
-    Services.clock.now.stream.listen(null, onDone: () => isClosed = true);
 
-    await Services.dispose();
-    await pumpEventQueue();
+    await Services.reset();
 
-    expect(isClosed, isTrue);
     expect(() => Services.clock, throwsA(isA<ServicesNotInitializedError>()));
   });
 

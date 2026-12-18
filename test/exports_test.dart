@@ -48,7 +48,7 @@ final class _CartService extends ServiceImpl {
   void sync() {
     log.info(message: 'Cart synced.', tag: _syncTag);
     analytika.track(const _CartSynced());
-    Log.debug(message: 'Sync done.');
+    Logan.debug(message: 'Sync done.');
     Analytika.events.track(const _CartSynced());
   }
 }

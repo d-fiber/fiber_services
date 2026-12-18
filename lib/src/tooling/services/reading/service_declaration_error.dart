@@ -67,15 +67,66 @@ final class UnbuildableServiceError extends ServiceDeclarationError {
       );
 }
 
-/// The class neither extends nor implements `ServiceImpl`.
+/// The class does not extend `ServiceImpl` directly.
 final class NotAServiceImplError extends ServiceDeclarationError {
   /// The error of the class [element], whose message shows [declaration],
   /// the line to write in its place.
   NotAServiceImplError({required ClassElement element, required String declaration})
+    : super(message: "'${element.name}' is a service: write '$declaration'.", element: element);
+}
+
+/// The class implements no contract, the interface it is read through.
+final class MissingContractError extends ServiceDeclarationError {
+  /// The error of the class [element], whose contract would be named
+  /// [contract].
+  MissingContractError({required ClassElement element, required String contract})
     : super(
         message:
-            '${element.name} is a @Service, so it must extend ServiceImpl (or '
-            'implement it): write `$declaration`.',
+            "'${element.name}' implements no contract: declare 'abstract interface class $contract {}' "
+            "and write 'final class ${element.name} extends ServiceImpl implements $contract'.",
+        element: element,
+      );
+}
+
+/// The class implements more than its contract.
+final class SeveralContractsError extends ServiceDeclarationError {
+  /// The error of the class [element], which implements [contracts], the
+  /// first being the one it keeps.
+  SeveralContractsError({required ClassElement element, required List<String> contracts})
+    : super(
+        message:
+            "'${element.name}' implements ${_list(contracts)}: a service implements its contract only; "
+            'move the members of ${_list(contracts.sublist(1))} into ${contracts.first}.',
+        element: element,
+      );
+
+  /// [names] as `A`, `A and B`, or `A, B and C`.
+  static String _list(List<String> names) =>
+      names.length < 2 ? names.join() : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+}
+
+/// The contract of the class is not an `abstract interface class`.
+final class ContractShapeError extends ServiceDeclarationError {
+  /// The error of the class [element], whose contract is [contract].
+  ContractShapeError({required ClassElement element, required String contract})
+    : super(
+        message:
+            "'$contract' is the contract of '${element.name}': declare it 'abstract interface class $contract', "
+            'with no member body.',
+        element: element,
+      );
+}
+
+/// A parameter of the constructor is not a service received as a required
+/// `this._name`.
+final class ServiceParameterError extends ServiceDeclarationError {
+  /// The error of the class [element], whose constructor declares
+  /// [parameter], written as in its source.
+  ServiceParameterError({required ClassElement element, required String parameter, required String name})
+    : super(
+        message:
+            "'${element.name}($parameter)': a service receives only the services it needs, as 'this._$name', "
+            'required; move other values into a private constant of its file.',
         element: element,
       );
 }

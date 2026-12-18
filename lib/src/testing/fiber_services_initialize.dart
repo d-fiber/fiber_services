@@ -41,6 +41,6 @@ typedef FiberServicesInitialize = Future<void> Function({
   PreferencesStorage? preferences,
 });
 
-/// The generated `FiberServices.dispose`, or a function that wraps it,
-/// such as one that runs it in `tester.runAsync`.
-typedef FiberServicesDispose = Future<void> Function();
+/// The generated `FiberServices.reset`, or a function that wraps it, such
+/// as one that runs it in `tester.runAsync`.
+typedef FiberServicesReset = Future<void> Function();

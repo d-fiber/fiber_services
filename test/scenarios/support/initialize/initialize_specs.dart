@@ -52,7 +52,6 @@ List<ServiceSpec> initializeServiceSpecs() => [
     isLazy: false,
     dependencies: [],
     isInitDeclared: true,
-    isDisposeDeclared: false,
   ),
 ];
 

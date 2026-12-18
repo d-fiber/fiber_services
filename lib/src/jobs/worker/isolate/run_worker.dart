@@ -54,7 +54,7 @@ Future<void> runWorker(WorkerStart start) async {
   final index = JobIndex(start.registry);
   WorkerAttempt? current;
   final orders = RawReceivePort();
-  orders.handler = (Object? message) {
+  void onOrder(Object? message) {
     if (message is! ToWorker) return;
     switch (message) {
       case final WorkerOrder order:
@@ -66,6 +66,8 @@ Future<void> runWorker(WorkerStart start) async {
       case WorkerCancel():
         break;
     }
-  };
+  }
+
+  orders.handler = onOrder;
   start.replies.send(WorkerReady(orders.sendPort));
 }

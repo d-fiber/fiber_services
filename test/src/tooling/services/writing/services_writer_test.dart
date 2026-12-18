@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/tooling/services/graph/service_graph_error.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
@@ -52,13 +53,7 @@ void main() {
         name: 'sync',
         dependencies: [needs(name: 'network', type: 'Network')],
       ),
-      serviceSpec(
-        className: 'NetworkImpl',
-        typeName: 'Network',
-        name: 'network',
-        isInitDeclared: true,
-        isDisposeDeclared: true,
-      ),
+      serviceSpec(className: 'NetworkImpl', typeName: 'Network', name: 'network', isInitDeclared: true),
     ];
 
     // Act
@@ -68,13 +63,7 @@ void main() {
     final network = source.indexOf(r'final $network = NetworkImpl();');
     expect(network, greaterThanOrEqualTo(0));
     expect(source.indexOf(r'final $sync = SyncImpl('), greaterThan(network));
-    expect(
-      _flat(source),
-      contains(
-        r'await _network.start(service: $network, init: $network.init, '
-        r'dispose: $network.dispose);',
-      ),
-    );
+    expect(_flat(source), contains(r'await _network.start(service: $network, init: $network.init);'));
     expect(source, contains('network: _network.service'));
   });
 
@@ -82,7 +71,7 @@ void main() {
       'that need it', () {
     // Arrange
     final services = [
-      serviceSpec(className: 'Client', isInternal: true, isDisposeDeclared: true),
+      serviceSpec(className: 'Client', isInternal: true),
       serviceSpec(
         className: 'Repository',
         dependencies: [needs(name: 'client', type: 'Client')],
@@ -97,7 +86,7 @@ void main() {
     expect(source, contains('Repository get repository'));
     expect(source, contains(r'final $client = Client();'));
     expect(source, contains('client: _client.service'));
-    expect(source, contains(r'_client.set(service: $client, dispose: $client.dispose);'));
+    expect(source, contains(r'_client.set($client);'));
     expect(source, contains('if (T == Client) {'));
   });
 
@@ -138,14 +127,13 @@ void main() {
 
   test('a lazy service is registered with what creates it', () {
     // Arrange
-    final services = [serviceSpec(className: 'Cache', isLazy: true, isDisposeDeclared: true)];
+    final services = [serviceSpec(className: 'Cache', isLazy: true)];
 
     // Act
     final source = writeServices(services: services);
 
     // Assert
-    expect(source, contains('_cache.setLazy(() {'));
-    expect(source, contains('return CreatedService(service: service, dispose: service.dispose);'));
+    expect(source, contains('_cache.setLazy(() => Cache());'));
   });
 
   test('the getters are grouped like the folders', () {
@@ -164,20 +152,20 @@ void main() {
     expect(source, contains('final class DeviceNetServices {'));
   });
 
-  test('an optional parameter no service fills is left out', () {
+  test('a parameter no service fills stops the build', () {
     // Arrange
     final services = [
       serviceSpec(
         className: 'Clock',
-        dependencies: [needs(name: 'zone', type: 'Zone', isRequired: false)],
+        dependencies: [needs(name: 'zone', type: 'Zone')],
       ),
     ];
 
     // Act
-    final source = writeServices(services: services);
+    String write() => writeServices(services: services);
 
     // Assert
-    expect(source, contains(r'final $clock = Clock();'));
+    expect(write, throwsA(isA<MissingDependencyError>()));
   });
 
   test('order places the services that do not need each other', () {
@@ -271,7 +259,7 @@ void main() {
     expect(flat, isNot(contains('AnalytikaSender')));
     expect(
       flat,
-      contains('ServicesStartup.initialize( createServices: Services.initialize, disposeServices: Services.dispose,'),
+      contains('ServicesStartup.initialize( createServices: Services.initialize, resetServices: Services.reset,'),
     );
   });
 
@@ -302,7 +290,7 @@ void main() {
     final code = facade.split('\n').where((line) => !line.trimLeft().startsWith('///')).join('\n');
     expect(_flat(code), contains(r'await _network.start(service: $network, init: $network.init);'));
     expect(code, isNot(contains('Preferences.initialize')));
-    expect(code, isNot(contains('Log.initialize')));
+    expect(code, isNot(contains('Logan.initialize')));
     expect(code, isNot(contains('Analytika.initialize')));
   });
 
@@ -318,8 +306,8 @@ void main() {
     expect(source, contains('static Future<void> _create() async {'));
   });
 
-  test('Services.dispose only releases the services, and FiberServices '
-      'releases the rest after them', () {
+  test('Services.reset only forgets the services, and FiberServices resets '
+      'the rest with them, both for tests only', () {
     // Arrange
     final services = [serviceSpec(className: 'Network')];
 
@@ -328,9 +316,9 @@ void main() {
 
     // Assert
     final flat = source.replaceAll(RegExp(r'\s+'), ' ');
-    expect(flat, contains('static Future<void> dispose() => _scope.dispose();'));
-    expect(flat, contains('ServicesStartup.dispose(Services.dispose)'));
-    expect(source, isNot(contains('Preferences.dispose')));
+    expect(flat, contains('@visibleForTesting static Future<void> reset() => _scope.reset();'));
+    expect(flat, contains('@visibleForTesting static Future<void> reset() => ServicesStartup.reset(Services.reset);'));
+    expect(flat, isNot(contains('dispose')));
   });
 
   test('Services and FiberServices tell whether they are initialized as an '
@@ -451,7 +439,8 @@ void main() {
 
     // Assert
     expect(source, contains('if (T == Network) {'));
-    expect(source, contains('_network.set(service: service as Network, dispose: dispose);'));
+    expect(source, contains('_network.set(service as Network);'));
+    expect(source, contains('static void register<T extends Object>({required T service}) {'));
     expect(source, contains('throw ServiceNotRegistrableError(T);'));
   });
 

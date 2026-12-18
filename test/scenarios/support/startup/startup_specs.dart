@@ -58,7 +58,7 @@ List<ServiceSpec> startupSpecs() => [
     isLazy: true,
     dependencies: [_dependency(name: 'plain', typeName: 'PlainService', isNamed: false)],
   ),
-  _spec(className: 'BrokenDisposeService'),
+  _spec(className: 'NotesService', isInitDeclared: true),
 ];
 
 ServiceSpec _spec({
@@ -79,7 +79,6 @@ ServiceSpec _spec({
   isLazy: isLazy,
   dependencies: dependencies,
   isInitDeclared: isInitDeclared,
-  isDisposeDeclared: true,
   order: order,
   isInternal: isInternal,
 );

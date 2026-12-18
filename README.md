@@ -32,7 +32,13 @@ Services created from your `@Service` classes, typed preferences, a persistent j
 
 ## Installation
 
-`fiber_services` is not on pub.dev yet: a project takes it from this repository by git, next to `fiber_app`. The `analysis_options.yaml` of the services package turns on the rules of [fiber_services_lints](https://pub.dev/packages/fiber_services_lints):
+Add `fiber_services` from pub.dev to the services package of the project, next to the `fiber_app` of its apps:
+
+```sh
+flutter pub add fiber_services
+```
+
+The `analysis_options.yaml` of the services package turns on the rules of [fiber_services_lints](https://pub.dev/packages/fiber_services_lints):
 
 ```yaml
 include: package:fiber_services/lints.yaml

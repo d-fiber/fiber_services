@@ -62,7 +62,7 @@ void main() {
           scenario: 'one',
           body:
               'await Services.initialize(); Services.clock; '
-              'await Services.dispose();',
+              'await Services.reset();',
         ),
       );
 
@@ -77,7 +77,7 @@ void main() {
         for (var index = 0; index < 300; index++)
           'f${index % 30}/s${index}_service.dart': simpleService(
             className: 'S${index}Service',
-            parameters: index.isEven ? '' : 'S${index - 1}Service previous',
+            needs: [if (index.isOdd) 'S${index - 1}Service'],
             imports: [if (index.isOdd) '../f${(index - 1) % 30}/s${index - 1}_service.dart'],
           ),
       };
@@ -100,8 +100,8 @@ void main() {
     test('a chain is created from its end', () async {
       // Arrange
       final files = {
-        'a_service.dart': simpleService(className: 'AService', parameters: 'BService b', imports: ['b_service.dart']),
-        'b_service.dart': simpleService(className: 'BService', parameters: 'CService c', imports: ['c_service.dart']),
+        'a_service.dart': simpleService(className: 'AService', needs: ['BService'], imports: ['b_service.dart']),
+        'b_service.dart': simpleService(className: 'BService', needs: ['CService'], imports: ['c_service.dart']),
         'c_service.dart': simpleService(className: 'CService'),
       };
 
@@ -111,8 +111,8 @@ void main() {
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
       final code = outcome.code!;
-      expect(code.indexOf(r'final $c = CService()'), lessThan(code.indexOf(r'final $b = BService(')));
-      expect(code.indexOf(r'final $b = BService('), lessThan(code.indexOf(r'final $a = AService(')));
+      expect(code.indexOf(r'final $c = CServiceImpl()'), lessThan(code.indexOf(r'final $b = BServiceImpl(')));
+      expect(code.indexOf(r'final $b = BServiceImpl('), lessThan(code.indexOf(r'final $a = AServiceImpl(')));
     });
 
     test('a diamond creates the shared service once', () async {
@@ -120,17 +120,17 @@ void main() {
       final files = {
         'top_service.dart': simpleService(
           className: 'TopService',
-          parameters: 'LeftService left, RightService right',
+          needs: ['LeftService', 'RightService'],
           imports: ['left_service.dart', 'right_service.dart'],
         ),
         'left_service.dart': simpleService(
           className: 'LeftService',
-          parameters: 'BottomService bottom',
+          needs: ['BottomService'],
           imports: ['bottom_service.dart'],
         ),
         'right_service.dart': simpleService(
           className: 'RightService',
-          parameters: 'BottomService bottom',
+          needs: ['BottomService'],
           imports: ['bottom_service.dart'],
         ),
         'bottom_service.dart': simpleService(className: 'BottomService'),
@@ -141,32 +141,34 @@ void main() {
 
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(RegExp(r'BottomService\(\)').allMatches(outcome.code!), hasLength(1));
+      expect(RegExp(r'BottomServiceImpl\(\)').allMatches(outcome.code!), hasLength(1));
     });
 
     test('a cycle stops the build and names it', () async {
       // Arrange
       final files = {
-        'a_service.dart': simpleService(className: 'AService', parameters: 'BService b', imports: ['b_service.dart']),
-        'b_service.dart': simpleService(className: 'BService', parameters: 'AService a', imports: ['a_service.dart']),
+        'a_service.dart': simpleService(className: 'AService', needs: ['BService'], imports: ['b_service.dart']),
+        'b_service.dart': simpleService(className: 'BService', needs: ['AService'], imports: ['a_service.dart']),
       };
 
       // Act
       final outcome = await fixture.build(scenario: 'cycle', files: files);
 
       // Assert
-      expect(outcome.error, contains('AService needs BService needs AService'));
+      expect(outcome.error, contains('AServiceImpl needs BServiceImpl needs AServiceImpl'));
     });
 
     test('a service that needs itself stops the build', () async {
       // Arrange
-      final files = {'self_service.dart': simpleService(className: 'SelfService', parameters: 'SelfService? self')};
+      final files = {
+        'self_service.dart': simpleService(className: 'SelfService', needs: ['SelfService']),
+      };
 
       // Act
       final outcome = await fixture.build(scenario: 'self', files: files);
 
       // Assert
-      expect(outcome.error, contains('SelfService needs SelfService'));
+      expect(outcome.error, contains('SelfServiceImpl needs SelfServiceImpl'));
     });
 
     test('a cycle through a lazy service stops the build', () async {
@@ -175,10 +177,10 @@ void main() {
         'a_service.dart': simpleService(
           className: 'AService',
           annotation: 'isLazy: true',
-          parameters: 'BService b',
+          needs: ['BService'],
           imports: ['b_service.dart'],
         ),
-        'b_service.dart': simpleService(className: 'BService', parameters: 'AService a', imports: ['a_service.dart']),
+        'b_service.dart': simpleService(className: 'BService', needs: ['AService'], imports: ['a_service.dart']),
       };
 
       // Act
@@ -191,24 +193,22 @@ void main() {
     test('a required parameter of a type that is no service stops the '
         'build', () async {
       // Arrange
-      final files = {'api_service.dart': simpleService(className: 'ApiService', parameters: 'Uri base')};
+      final files = {
+        'api_service.dart': simpleService(className: 'ApiService', needs: ['Uri']),
+      };
 
       // Act
       final outcome = await fixture.build(scenario: 'not_a_service', files: files);
 
       // Assert
-      expect(outcome.error, contains('ApiService needs a Uri (base)'));
+      expect(outcome.error, contains('ApiServiceImpl needs a Uri (_uri)'));
     });
 
     test('an interface that no service implements stops the build', () async {
       // Arrange
       final files = {
         'store.dart': 'abstract interface class Store {}',
-        'cart_service.dart': simpleService(
-          className: 'CartService',
-          parameters: 'Store store',
-          imports: ['store.dart'],
-        ),
+        'cart_service.dart': simpleService(className: 'CartService', needs: ['Store'], imports: ['store.dart']),
       };
 
       // Act
@@ -245,8 +245,8 @@ final class MemoryStore extends ServiceImpl implements Store {}
       expect(outcome.error, contains('both registered as Store'));
     });
 
-    test('an optional parameter of a type that is no service keeps its '
-        'default value', () async {
+    test('an optional parameter, with a default value, is refused with the '
+        'form to write', () async {
       // Arrange
       final files = {
         'api_service.dart': simpleService(
@@ -259,24 +259,67 @@ final class MemoryStore extends ServiceImpl implements Store {}
       final outcome = await fixture.build(scenario: 'optional', files: files);
 
       // Assert
-      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(outcome.code, contains(r'final $api = ApiService();'));
+      expect(
+        outcome.error,
+        contains(
+          "'ApiServiceImpl(String host)': a service receives only the services it needs, as 'this._host', "
+          'required; move other values into a private constant of its file.',
+        ),
+      );
     });
 
-    test('positional, named, optional and nullable parameters each receive '
-        'their service', () async {
+    test('a parameter that is not a private field is refused', () async {
+      // Arrange
+      final files = {
+        'clock_service.dart': simpleService(className: 'ClockService'),
+        'alarm_service.dart': simpleService(
+          className: 'AlarmService',
+          parameters: 'ClockService clock',
+          imports: ['clock_service.dart'],
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'plain_parameter', files: files);
+
+      // Assert
+      expect(outcome.error, contains("'AlarmServiceImpl(ClockService clock)'"));
+      expect(outcome.error, contains("as 'this._clock', required"));
+    });
+
+    test('an optional service is refused', () async {
+      // Arrange
+      final files = {
+        'clock_service.dart': simpleService(className: 'ClockService'),
+        'alarm_service.dart': simpleService(
+          className: 'AlarmService',
+          parameters: '[this._clock]',
+          members: 'final ClockService? _clock;',
+          imports: ['clock_service.dart'],
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'optional_service', files: files);
+
+      // Assert
+      expect(outcome.error, contains("'AlarmServiceImpl(ClockService? _clock)'"));
+    });
+
+    test('one service is received by position and two or more by name, each '
+        'from its slot', () async {
       // Arrange
       final files = {
         'clock_service.dart': simpleService(className: 'ClockService'),
         'log_service.dart': simpleService(className: 'LogService'),
-        'mixed_service.dart': simpleService(
-          className: 'MixedService',
-          parameters: 'ClockService clock, [LogService? log, int retries = 3]',
-          imports: ['clock_service.dart', 'log_service.dart'],
+        'single_service.dart': simpleService(
+          className: 'SingleService',
+          needs: ['ClockService'],
+          imports: ['clock_service.dart'],
         ),
         'named_service.dart': simpleService(
           className: 'NamedService',
-          parameters: '{required ClockService clock, LogService? log}',
+          needs: ['ClockService', 'LogService'],
           imports: ['clock_service.dart', 'log_service.dart'],
         ),
       };
@@ -286,28 +329,8 @@ final class MemoryStore extends ServiceImpl implements Store {}
 
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(outcome.code, contains('MixedService(_clock.service, _log.service)'));
-      expect(outcome.code, contains('NamedService(clock: _clock.service, log: _log.service)'));
-    });
-
-    test('a positional parameter no service fills ends the positional '
-        'arguments', () async {
-      // Arrange
-      final files = {
-        'clock_service.dart': simpleService(className: 'ClockService'),
-        'skip_service.dart': simpleService(
-          className: 'SkipService',
-          parameters: '[int retries = 3, ClockService? clock]',
-          imports: ['clock_service.dart'],
-        ),
-      };
-
-      // Act
-      final outcome = await fixture.build(scenario: 'positional_gap', files: files);
-
-      // Assert
-      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(outcome.code, contains(r'final $skip = SkipService();'));
+      expect(outcome.code, contains('SingleServiceImpl(_clock.service)'));
+      expect(outcome.code, contains('NamedServiceImpl(clock: _clock.service, log: _log.service)'));
     });
 
     test('a dependency on a type of the same name from another library is '
@@ -318,7 +341,7 @@ final class MemoryStore extends ServiceImpl implements Store {}
         'other/clock_service.dart': 'final class ClockService {}',
         'alarm_service.dart': simpleService(
           className: 'AlarmService',
-          parameters: 'ClockService clock',
+          needs: ['ClockService'],
           imports: ['other/clock_service.dart'],
         ),
       };
@@ -342,8 +365,10 @@ final class MemoryStore extends ServiceImpl implements Store {}
         'cart_service.dart': '''
 part of 'cart.dart';
 
+abstract interface class CartService {}
+
 @Service()
-final class CartService extends ServiceImpl {}
+final class CartServiceImpl extends ServiceImpl implements CartService {}
 ''',
       };
 
@@ -352,7 +377,7 @@ final class CartService extends ServiceImpl {}
 
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(outcome.services.single.className, 'CartService');
+      expect(outcome.services.single.className, 'CartServiceImpl');
     });
 
     test('a generic service stops the build', () async {
@@ -388,7 +413,7 @@ final class UserRepository extends ServiceImpl implements Repository<User> {}
         ),
         'profile_service.dart': simpleService(
           className: 'ProfileService',
-          parameters: 'Repository<User> users',
+          needs: ['Repository<User>'],
           imports: ['models/user.dart', 'repository.dart'],
         ),
       };
@@ -456,8 +481,10 @@ abstract class BaseService extends ServiceImpl {}
       final files = {
         'clock_service.dart': serviceFile(
           body: '''
+abstract interface class Clock {}
+
 @Service()
-final class ClockService extends ServiceImpl {
+final class ClockService extends ServiceImpl implements Clock {
   ClockService._();
   factory ClockService.system() => ClockService._();
 }
@@ -521,47 +548,117 @@ final class ClockService implements Clock {}
       // Assert
       expect(
         outcome.error,
-        contains(
-          'write `final class ClockService extends ServiceImpl implements '
-          'Clock`',
-        ),
+        contains("'ClockService' is a service: write 'final class ClockService extends ServiceImpl implements Clock'."),
       );
     });
 
-    test('a class that implements ServiceImpl is read with its own init and '
-        'dispose', () async {
+    test('a service without a contract is refused with the declaration to '
+        'write', () async {
       // Arrange
       final files = {
         'clock_service.dart': serviceFile(
           body: '''
 @Service()
-final class ClockService implements ServiceImpl {
-  @override
-  Future<void> init() async {}
+final class ClockServiceImpl extends ServiceImpl {}
+''',
+        ),
+      };
 
-  @override
-  void dispose() {}
+      // Act
+      final outcome = await fixture.build(scenario: 'no_contract', files: files);
 
-  @override
-  LogWriter get log => const LogWriter();
+      // Assert
+      expect(
+        outcome.error,
+        contains(
+          "'ClockServiceImpl' implements no contract: declare 'abstract interface class ClockService {}' and "
+          "write 'final class ClockServiceImpl extends ServiceImpl implements ClockService'.",
+        ),
+      );
+    });
 
-  @override
-  AnalytikaWriter get analytika => const AnalytikaWriter();
+    test('a service with two interfaces is refused', () async {
+      // Arrange
+      final files = {
+        'flag_service.dart': serviceFile(
+          body: '''
+abstract interface class FlagService {}
 
+abstract interface class Resettable {}
+
+@Service()
+final class FlagServiceImpl extends ServiceImpl implements FlagService, Resettable {}
+''',
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'two_contracts', files: files);
+
+      // Assert
+      expect(
+        outcome.error,
+        contains(
+          "'FlagServiceImpl' implements FlagService and Resettable: a service implements its contract only; "
+          'move the members of Resettable into FlagService.',
+        ),
+      );
+    });
+
+    test('a contract that is not an abstract interface class is refused', () async {
+      // Arrange
+      final files = {
+        'config_service.dart': serviceFile(
+          body: '''
+abstract class ConfigService {
+  bool get isSet => true;
+}
+
+@Service()
+final class ConfigServiceImpl extends ServiceImpl implements ConfigService {
   @override
-  Daemon get daemon => Daemon.instance;
+  bool get isSet => false;
 }
 ''',
         ),
       };
 
       // Act
-      final outcome = await fixture.build(scenario: 'implements_impl', files: files);
+      final outcome = await fixture.build(scenario: 'contract_shape', files: files);
 
       // Assert
-      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(outcome.services.single.isInitDeclared, isTrue);
-      expect(outcome.services.single.isDisposeDeclared, isTrue);
+      expect(
+        outcome.error,
+        contains(
+          "'ConfigService' is the contract of 'ConfigServiceImpl': declare it 'abstract interface class "
+          "ConfigService', with no member body.",
+        ),
+      );
+    });
+
+    test('a service that extends another class than ServiceImpl is refused', () async {
+      // Arrange
+      final files = {
+        'config_service.dart': serviceFile(
+          body: '''
+abstract interface class ConfigService {}
+
+abstract base class BaseConfig extends ServiceImpl {}
+
+@Service()
+final class ConfigServiceImpl extends BaseConfig implements ConfigService {}
+''',
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'indirect_impl', files: files);
+
+      // Assert
+      expect(
+        outcome.error,
+        contains("'ConfigServiceImpl' is a service: write 'final class ConfigServiceImpl extends ServiceImpl"),
+      );
     });
 
     test('a file outside lib of the scenario root is never read', () async {
@@ -575,7 +672,7 @@ final class ClockService implements ServiceImpl {
       final outcome = await fixture.build(scenario: 'not_dart', files: files);
 
       // Assert
-      expect(outcome.services.single.className, 'ClockService');
+      expect(outcome.services.single.className, 'ClockServiceImpl');
     });
   });
 
@@ -589,7 +686,7 @@ final class ClockService implements ServiceImpl {
           'clock_service.dart': simpleService(className: 'ClockService'),
           'alarm_service.dart': simpleService(
             className: 'AlarmService',
-            parameters: 'ClockService clock',
+            needs: ['ClockService'],
             imports: ['clock_service.dart'],
           ),
         },
@@ -598,7 +695,7 @@ final class ClockService implements ServiceImpl {
       // Act
       final outcome = await fixture.build(
         scenario: 'deleted',
-        files: {'alarm_service.dart': simpleService(className: 'AlarmService', parameters: 'Object? clock')},
+        files: {'alarm_service.dart': simpleService(className: 'AlarmService')},
         removed: ['clock_service.dart'],
       );
 

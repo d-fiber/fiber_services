@@ -10,6 +10,7 @@ analyzer:
     strict-raw-types: true
   errors:
     included_file_warning: ignore
+    avoid_types_on_closure_parameters: warning
 linter:
   rules:
     curly_braces_in_flow_control_structures: false
@@ -42,7 +43,6 @@ linter:
 
     prefer_asserts_with_message: false
 
-    avoid_types_on_closure_parameters: false
 
     diagnostic_describe_all_properties: false
 

@@ -54,7 +54,7 @@ sealed class ServiceSetupError extends StateError {
 }
 
 /// A service was read before `Services.initialize()` created it, or after
-/// `Services.dispose()` released it.
+/// `Services.reset()` forgot it.
 final class ServicesNotInitializedError extends ServiceSetupError {
   /// The error of the service read as [type] while it is not there.
   ServicesNotInitializedError(Type type)
@@ -83,7 +83,7 @@ final class ServiceCycleError extends ServiceSetupError {
 }
 
 /// A service was set, created or registered where one is already there,
-/// which would hide the first one, never released.
+/// which would silently hide the first one.
 final class ServiceAlreadyRegisteredError extends ServiceSetupError {
   /// The error of a second service read as [type].
   ServiceAlreadyRegisteredError(Type type)
@@ -91,7 +91,7 @@ final class ServiceAlreadyRegisteredError extends ServiceSetupError {
         name: 'ServiceAlreadyRegisteredError',
         type: type,
         message:
-            'A $type is already there: call Services.dispose() before setting '
+            'A $type is already there: call Services.reset() before setting '
             'another one.',
       );
 }
@@ -106,6 +106,6 @@ final class ServiceNotRegistrableError extends ServiceSetupError {
         type: type,
         message:
             'No service is read as $type: name the type its getter returns, as '
-            'in Services.register<NetworkService>(fake).',
+            'in Services.register<NetworkService>(service: fake).',
       );
 }
