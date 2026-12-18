@@ -34,7 +34,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'support/startup/startup_services.g.dart';
 
 void main() {
-  tearDown(FiberServices.dispose);
+  tearDown(FiberServices.reset);
 
   test('an encrypted preference whose key was lost is written to the logs', () async {
     // Arrange

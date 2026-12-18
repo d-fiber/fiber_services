@@ -109,7 +109,7 @@ Future<void> _show(String name) async {
 Map<String, Object?>? _lastData() => Logan.logs.latest(1).value.single.data;
 
 void main() {
-  tearDown(FiberServices.dispose);
+  tearDown(FiberServices.reset);
 
   test('an error log carries the last screens of the analytics', () async {
     // Arrange
@@ -170,7 +170,7 @@ void main() {
     await _startFiber();
 
     // Act
-    await FiberServices.dispose();
+    await FiberServices.reset();
 
     // Assert
     expect(Logan.contextProviders, isEmpty);

@@ -83,7 +83,7 @@ void registerHandlers() {}
       final outcome = await fixture.build(
         scenario: 'init_alone',
         files: files,
-        usage: usageOf(scenario: 'init_alone', body: 'await Services.initialize(); await Services.dispose();'),
+        usage: usageOf(scenario: 'init_alone', body: 'await Services.initialize(); await Services.reset();'),
       );
 
       // Assert

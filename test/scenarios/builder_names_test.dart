@@ -267,13 +267,13 @@ final class SyncRequestImpl extends ServiceImpl implements SyncRequest {}
 
     test('a name that collides with a member of Services is refused', () async {
       // Arrange
-      final files = {'dispose_service.dart': simpleService(className: 'DisposeService')};
+      final files = {'reset_service.dart': simpleService(className: 'ResetService')};
 
       // Act
       final outcome = await fixture.build(scenario: 'member_name', files: files);
 
       // Assert
-      expect(outcome.error, contains('Services.dispose()'));
+      expect(outcome.error, contains('Services.reset()'));
     });
 
     test('a name that collides with a member every object has is refused', () async {

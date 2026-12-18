@@ -15,7 +15,7 @@ builders:
     runs_before: ["fiber_services|services"]
   log:
     import: "package:fiber_log/builder.dart"
-    builder_factories: ["logMessagesBuilder"]
+    builder_factories: ["logBuilder"]
     build_extensions: {"^lib/src/features/{{}}.dart": ["lib/gen/log/{{}}.g.dart"], "^lib/src/{{}}.dart": ["lib/gen/log/{{}}.g.dart"], "^lib/{{}}.dart": ["lib/gen/log/{{}}.g.dart"], "^test/src/features/{{}}.dart": ["test/gen/log/{{}}.g.dart"], "^test/src/{{}}.dart": ["test/gen/log/{{}}.g.dart"], "^test/{{}}.dart": ["test/gen/log/{{}}.g.dart"]}
     auto_apply: dependents
     build_to: source

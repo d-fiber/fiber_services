@@ -51,10 +51,7 @@ const Map<String, List<String>> _ownImports = {
     'ServiceNotRegistrableError',
     'ServicesNotInitializedError',
   ],
-  'package:fiber_services/src/service/scope/service_scope.dart': [
-    'ServiceScope',
-    'ServiceSlot',
-  ],
+  'package:fiber_services/src/service/scope/service_scope.dart': ['ServiceScope', 'ServiceSlot'],
   'package:fiber_services/src/service/startup/services_startup.dart': ['ServicesStartup'],
 };
 

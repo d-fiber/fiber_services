@@ -49,7 +49,7 @@ void main() {
     final clock = _FakeClock();
 
     // Act
-    slot.set(service: clock);
+    slot.set(clock);
 
     // Assert
     expect(slot.service, same(clock));
@@ -69,10 +69,10 @@ void main() {
 
   test('setting a filled slot throws', () {
     // Arrange
-    final slot = scope.slot<_Clock>()..set(service: _FakeClock());
+    final slot = scope.slot<_Clock>()..set(_FakeClock());
 
     // Act
-    void setAgain() => slot.set(service: _FakeClock());
+    void setAgain() => slot.set(_FakeClock());
 
     // Assert
     expect(setAgain, throwsA(isA<ServiceAlreadyRegisteredError>()));
@@ -95,7 +95,7 @@ void main() {
     final slot = scope.slot<_Clock>()
       ..setLazy(() {
         creations++;
-        return CreatedService(service: _FakeClock());
+        return _FakeClock();
       });
 
     // Act
@@ -110,7 +110,7 @@ void main() {
   test('a lazy service that needs itself throws instead of looping', () {
     // Arrange
     late final ServiceSlot<_Clock> slot;
-    slot = scope.slot<_Clock>()..setLazy(() => CreatedService(service: slot.service));
+    slot = scope.slot<_Clock>()..setLazy(() => slot.service);
 
     // Act
     _Clock read() => slot.service;
@@ -119,26 +119,51 @@ void main() {
     expect(read, throwsA(isA<ServiceCycleError>()));
   });
 
-  test('dispose releases the created services, the last created first, '
-      'and empties every slot', () async {
+  test('reset empties every slot, without calling anything on the '
+      'services', () async {
     // Arrange
-    final released = <String>[];
-    final lazy = scope.slot<_Clock>()
-      ..setLazy(() => CreatedService(service: _FakeClock(), dispose: () => released.add('lazy')));
-    final ready = scope.slot<_FakeClock>()..set(service: _FakeClock(), dispose: () => released.add('ready'));
-    final neverRead = scope.slot<Object>()
-      ..setLazy(() => CreatedService(service: Object(), dispose: () => released.add('never')));
+    final lazy = scope.slot<_Clock>()..setLazy(_FakeClock.new);
+    final ready = scope.slot<_FakeClock>()..set(_FakeClock());
+    final neverRead = scope.slot<Object>()..setLazy(Object.new);
     lazy.service;
 
     // Act
-    await scope.dispose();
+    await scope.reset();
 
     // Assert
-    expect(released, ['lazy', 'ready']);
     expect(lazy.isFilled, isFalse);
     expect(ready.isFilled, isFalse);
     expect(neverRead.isFilled, isFalse);
   });
+
+  test('a slot can be filled again after a reset', () async {
+    // Arrange
+    final slot = scope.slot<_Clock>()..set(_FakeClock());
+    await scope.reset();
+    final clock = _FakeClock();
+
+    // Act
+    slot.set(clock);
+
+    // Assert
+    expect(slot.service, same(clock));
+  });
+
+  test('a failed initialize empties the slots it filled', () async {
+    // Arrange
+    final slot = scope.slot<_Clock>();
+
+    // Act
+    final start = scope.initialize(() async {
+      slot.set(_FakeClock());
+      throw const _SetupFailure();
+    });
+
+    // Assert
+    await expectLater(start, throwsA(isA<_SetupFailure>()));
+    expect(slot.isFilled, isFalse);
+  });
+
   group('isInitialized', () {
     test('is false before initialize', () {
       // Act
@@ -148,7 +173,7 @@ void main() {
       expect(isInitialized, isFalse);
     });
 
-    test('emits false, true, then false over one initialize and dispose', () async {
+    test('emits false, true, then false over one initialize and reset', () async {
       // Arrange
       final slot = scope.slot<_Clock>();
       final values = <bool>[];
@@ -157,9 +182,9 @@ void main() {
       await pumpEventQueue();
 
       // Act
-      await scope.initialize(() async => slot.set(service: _FakeClock()));
+      await scope.initialize(() async => slot.set(_FakeClock()));
       await pumpEventQueue();
-      await scope.dispose();
+      await scope.reset();
       await pumpEventQueue();
 
       // Assert
@@ -190,7 +215,7 @@ void main() {
       final slot = scope.slot<_Clock>();
 
       // Act
-      slot.set(service: _FakeClock());
+      slot.set(_FakeClock());
 
       // Assert
       expect(scope.isInitialized.value, isFalse);

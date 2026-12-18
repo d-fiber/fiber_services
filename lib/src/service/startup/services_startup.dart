@@ -216,10 +216,7 @@ abstract final class ServicesStartup {
   /// it started, forgets the services with [resetServices], the device and
   /// the database; when it failed, it stopped what it started itself, and
   /// only the device and the database are left to forget.
-  static Future<void> _resetAfter({
-    required Future<void> initializing,
-    required ResetServices resetServices,
-  }) async {
+  static Future<void> _resetAfter({required Future<void> initializing, required ResetServices resetServices}) async {
     if (!_isInitialized.value) {
       try {
         await initializing;

@@ -62,7 +62,7 @@ void main() {
           scenario: 'one',
           body:
               'await Services.initialize(); Services.clock; '
-              'await Services.dispose();',
+              'await Services.reset();',
         ),
       );
 
@@ -528,8 +528,7 @@ final class ClockService implements Clock {}
       );
     });
 
-    test('a class that implements ServiceImpl is read with its own init and '
-        'dispose', () async {
+    test('a class that implements ServiceImpl is read with its own init', () async {
       // Arrange
       final files = {
         'clock_service.dart': serviceFile(
@@ -538,9 +537,6 @@ final class ClockService implements Clock {}
 final class ClockService implements ServiceImpl {
   @override
   Future<void> init() async {}
-
-  @override
-  void dispose() {}
 
   @override
   LogWriter get log => const LogWriter();
@@ -561,7 +557,6 @@ final class ClockService implements ServiceImpl {
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
       expect(outcome.services.single.isInitDeclared, isTrue);
-      expect(outcome.services.single.isDisposeDeclared, isTrue);
     });
 
     test('a file outside lib of the scenario root is never read', () async {

@@ -38,19 +38,12 @@ abstract interface class ClockService {
 @Service()
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
   final ObservableObject<DateTime> _now = ObservableObject(value: DateTime.now());
-  Timer? _timer;
 
   @override
   Observable<DateTime> get now => _now.observable();
 
   @override
-  Future<void> init() async {
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _now.value = DateTime.now());
-  }
-
-  @override
-  Future<void> dispose() async {
-    _timer?.cancel();
-    await _now.close();
+  void init() {
+    Timer.periodic(const Duration(seconds: 1), (_) => _now.value = DateTime.now());
   }
 }
