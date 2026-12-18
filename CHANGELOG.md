@@ -6,6 +6,7 @@
 * `Logan.logs.messagesOfCurrentRun` gives the messages logged in the test, oldest first, and `Analytika.events.namesOfCurrentSession` the names of the events it tracked, in order. Both come with `package:fiber_services/testing.dart`.
 * `openInMemoryDatabase()` no longer imports the native SQLite, so a web app that imports the generated file still builds.
 * The example starts its services with `FiberServices.startForTest()`.
+* The documentation of `ServiceImpl` keeps a subscription started once in `init()` in no field, and keeps a field only for one that starts again, cancelled and emptied first.
 * Requires `fiber_services_lints` 1.5.0.
 
 ## 2.0.0

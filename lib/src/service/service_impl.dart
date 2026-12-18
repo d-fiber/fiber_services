@@ -50,7 +50,6 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 /// @Service()
 /// final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
 ///   final ObservableBoolean _isOnline = ObservableBoolean();
-///   StreamSubscription<DeviceNetwork>? _networkSub;
 ///
 ///   @override
 ///   Observable<bool> get isOnline => _isOnline.observable();
@@ -60,16 +59,32 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 /// }
 ///
 /// extension on NetworkServiceImpl {
-///   void listenToNetwork() =>
-///       _networkSub = daemon.network.stream.listen((network) => _isOnline.value = network.isOnline);
+///   void listenToNetwork() => daemon.network.stream.listen(onNetwork);
+///
+///   void onNetwork(DeviceNetwork network) => _isOnline.value = network.isOnline;
 /// }
 /// ```
 ///
 /// A service lives as long as the app: what it opens in [init], such as a
 /// subscription, a timer or its tables, stays open until the app is
-/// killed, and nothing closes it. A test that must not leave a timer or a
-/// socket behind replaces the service with a fake through
+/// killed, and nothing closes it. A subscription started once in [init]
+/// is therefore kept in no field, as above. A test that must not leave a
+/// timer or a socket behind replaces the service with a fake through
 /// `Services.register()`.
+///
+/// Only a subscription that starts again, on another source, keeps a
+/// field: the old one is cancelled and the field emptied before the next
+/// one starts.
+///
+/// ```dart
+/// extension on ChatServiceImpl {
+///   Future<void> listenToRoom(RoomId room) async {
+///     await _roomSub?.cancel();
+///     _roomSub = null;
+///     _roomSub = _rooms.messagesOf(room).listen(onMessage);
+///   }
+/// }
+/// ```
 ///
 /// A value that has to be awaited, such as the version of the app, is read
 /// in [init] into a `late final` field. Nothing reads the service before its
