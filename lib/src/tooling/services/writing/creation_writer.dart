@@ -29,15 +29,18 @@
 
 import 'package:fiber_services/src/tooling/services/graph/resolved_dependency.dart';
 import 'package:fiber_services/src/tooling/services/graph/service_graph.dart';
+import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
+import 'package:fiber_services/src/tooling/services/writing/generated_imports.dart';
 import 'package:fiber_services/src/tooling/services/writing/service_slots.dart';
 
 /// Writes the body of `Services._create()`, which creates the services of
 /// a [ServiceGraph] and fills their slots.
 ///
-/// The lazy services come first, as what creates them on their first
-/// read, then each stage of the graph, each service reading the services
-/// it needs from their slots.
+/// The `@Initialize` functions come first, one after the other, so that
+/// the services are created once they all ran. The lazy services follow,
+/// as what creates them on their first read, then each stage of the graph,
+/// each service reading the services it needs from their slots.
 final class CreationWriter {
   /// The services to create.
   final ServiceGraph _graph;
@@ -45,12 +48,20 @@ final class CreationWriter {
   /// The fields that hold the services.
   final ServiceSlots _slots;
 
-  /// The writer of the services of a graph, held in their slots.
-  const CreationWriter({required this._graph, required this._slots});
+  /// The `@Initialize` functions, in the order of their file.
+  final List<InitializerSpec> _initializers;
+
+  /// The writer of the services of a graph, held in their slots, created
+  /// once the `@Initialize` functions ran.
+  const CreationWriter({required this._graph, required this._slots, required this._initializers});
 
   /// The statements of `Services._create()`.
   String get body {
     final buffer = StringBuffer();
+    for (final initializer in _initializers) {
+      final call = '$initializersPrefix.${initializer.name}();';
+      buffer.writeln(initializer.isAsync ? '    await $call' : '    $call');
+    }
     for (final service in _graph.creationOrder) {
       if (service.isLazy) {
         buffer.write(_lazy(service));

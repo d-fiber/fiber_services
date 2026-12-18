@@ -31,6 +31,7 @@ import 'package:dart_style/dart_style.dart';
 
 import 'package:fiber_services/src/tooling/services/graph/service_graph.dart';
 import 'package:fiber_services/src/tooling/services/graph/service_graph_error.dart';
+import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/services/writing/facade_group.dart';
@@ -54,23 +55,36 @@ const String _header = '''
 /// registry `lib/gen/jobs.g.dart` declares, to the jobs when it is not
 /// `null`.
 ///
+/// `Services._create()` calls [initializers], the `@Initialize` functions of
+/// `lib/init.dart`, in their order, before it creates any service. Without
+/// them, the file is the same as before they existed.
+///
 /// Throws a [ServiceGraphError] when the services cannot be created, and a
 /// [GeneratedNameError] when two getters of a class share a name, a first
 /// folder would name its class `FiberServices`, or two types of the same
 /// name would meet in the generated file.
-String writeServices({required List<ServiceSpec> services, TypeReference? jobs}) {
+String writeServices({
+  required List<ServiceSpec> services,
+  TypeReference? jobs,
+  List<InitializerSpec> initializers = const [],
+}) {
   final graph = ServiceGraph(services);
   final facades = RootFacadeGroup([
     for (final service in services)
       if (!service.isInternal) service,
   ])..check();
-  final imports = importDirectivesOf(services: services, classNames: facades.classNames, jobs: jobs);
+  final imports = importDirectivesOf(
+    services: services,
+    classNames: facades.classNames,
+    jobs: jobs,
+    initializers: initializers,
+  );
   final slots = ServiceSlots(graph.creationOrder);
   final source = [
     _header,
     for (final import in imports) '$import\n',
     '\n',
-    ServicesClassWriter(graph: graph, slots: slots, facades: facades).source,
+    ServicesClassWriter(graph: graph, slots: slots, facades: facades, initializers: initializers).source,
     facades.folderClasses(slots),
     fiberServicesSource(jobs == null ? 'JobRegistry.empty' : '${jobs.name}.registry'),
   ].join();

@@ -31,14 +31,26 @@ import 'dart:convert';
 
 import 'package:build/build.dart';
 
+import 'package:fiber_services/src/tooling/services/reading/initializer_reader.dart';
+import 'package:fiber_services/src/tooling/services/reading/preference_key_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_reader.dart';
 
 /// The first pass of the builder: reads the `@Service` classes of one
 /// library with a [ServiceReader] and saves what the second pass needs in a
-/// `.service.json`, kept in the build cache, never in the sources.
+/// `.service.json`, the `@Initialize` functions of `lib/init.dart` with an
+/// [InitializerReader] in `lib/init.initialize.json`, and the keys of its
+/// preferences with a [PreferenceKeyReader] in a `.preference.json`, all
+/// kept in the build cache, never in the sources.
 final class ServiceCollector implements Builder {
+  /// The file of the `@Initialize` functions, relative to the package.
+  static const String initFile = 'lib/init.dart';
+
   /// Reads the services of each library.
   final ServiceReader _reader;
+
+  /// Reads the `@Initialize` functions, and refuses them outside of
+  /// [initFile].
+  static const InitializerReader _initializers = InitializerReader(initFile);
 
   /// A collector whose facades start at [root], the folder the getters of
   /// `Services` are grouped from.
@@ -46,19 +58,46 @@ final class ServiceCollector implements Builder {
 
   @override
   Map<String, List<String>> get buildExtensions => const {
-    '.dart': ['.service.json'],
+    '.dart': ['.service.json', '.initialize.json', '.preference.json'],
   };
 
   @override
   Future<void> build(BuildStep buildStep) async {
     final input = buildStep.inputId;
-    if (!input.path.startsWith('lib/') ||
-        input.path.endsWith('.g.dart') ||
-        !ServiceReader.mayDeclareService(await buildStep.readAsString(input)) ||
+    if (!input.path.startsWith('lib/') || input.path.endsWith('.g.dart')) return;
+    final source = await buildStep.readAsString(input);
+    final mayDeclareService = ServiceReader.mayDeclareService(source);
+    final mayDeclareInitializer = InitializerReader.mayDeclareInitializer(source);
+    final mayDeclarePreference = PreferenceKeyReader.mayDeclarePreference(source);
+    if ((!mayDeclareService && !mayDeclareInitializer && !mayDeclarePreference) ||
         !await buildStep.resolver.isLibrary(input)) {
       return;
     }
-    final services = _reader.servicesOf(library: await buildStep.inputLibrary, path: input.path);
+    final library = await buildStep.inputLibrary;
+    if (mayDeclarePreference) {
+      final preferences = PreferenceKeyReader.keysOf(
+        library: library,
+        unit: await buildStep.resolver.compilationUnitFor(input),
+        path: input.path,
+      );
+      if (preferences.isNotEmpty) {
+        await buildStep.writeAsString(
+          input.changeExtension('.preference.json'),
+          jsonEncode([for (final preference in preferences) preference.toJson()]),
+        );
+      }
+    }
+    if (mayDeclareInitializer) {
+      final initializers = _initializers.initializersOf(library: library, path: input.path);
+      if (initializers.isNotEmpty) {
+        await buildStep.writeAsString(
+          input.changeExtension('.initialize.json'),
+          jsonEncode([for (final initializer in initializers) initializer.toJson()]),
+        );
+      }
+    }
+    if (!mayDeclareService) return;
+    final services = _reader.servicesOf(library: library, path: input.path);
     if (services.isEmpty) return;
     await buildStep.writeAsString(
       input.changeExtension('.service.json'),
