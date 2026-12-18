@@ -19,7 +19,9 @@
 * `ServiceNotRegistrableError` gives the right form, `Services.register<NetworkService>(service: fake)`.
 * `package:fiber_services/lints.yaml` turns off `public_member_api_docs`: the contract of a service carries its documentation.
 * `package:fiber_services/core_lints.yaml` reports typed closure parameters (`avoid_types_on_closure_parameters`) as a warning.
-* Requires `fiber_database` 1.1.0, `fiber_log` 2.0.0 and `fiber_observable` 2.0.0, their latest versions.
+* `package:fiber_services/lints.yaml` turns on `fiber_services_lints` 1.4.0.
+* The README installs the package from pub.dev.
+* Requires `fiber_database` 1.1.0, `fiber_log` 2.0.0, `fiber_observable` 2.0.0, `fiber_services_analytika` 1.0.2, `fiber_services_network_media` 1.0.1, `fiber_services_lints` 1.4.0 and `fiber_lint` 1.2.6, their latest versions.
 
 ## 1.1.1
 
