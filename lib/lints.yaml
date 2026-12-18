@@ -16,3 +16,4 @@ linter:
     avoid_positional_boolean_parameters: false
     avoid_print: false
     use_setters_to_change_properties: false
+    one_member_abstracts: false
