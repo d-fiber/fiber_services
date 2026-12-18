@@ -1,3 +1,7 @@
+## 1.0.2
+
+* The docs of `fiber_services.dart` and of the generated `FiberServices` start the app with `AppRoot`, the name `fiber_app` 2.0.0 gives the root of an app.
+
 ## 1.0.1
 
 * Raises the constraints of the dependencies to their latest versions: `fiber_database` 1.0.1, `fiber_env` 1.0.1, `fiber_json` 1.1.1, `fiber_lint` 1.0.2, `fiber_log` 1.1.1, `fiber_observable` 1.0.1, `fiber_parity` 1.0.1, `fiber_services_lints` 1.0.1 (also in the plugin of `lints.yaml`), `analyzer` 14.8, `build_runner` 2.17.2, `clock`, `dart_style`, `glob`, `meta`, `material_ui` and `sqlite3`.
