@@ -94,8 +94,10 @@ final class Service {
   ///
   /// ```dart
   /// @Service(order: -1)
-  /// final class CrashReportingServiceImpl extends ServiceImpl
-  ///     implements CrashReportingService {}
+  /// final class CrashReportingServiceImpl extends ServiceImpl implements CrashReportingService {
+  ///   @override
+  ///   void init() => listenToErrors();
+  /// }
   /// ```
   ///
   /// The build stops when a service has a smaller order than a service it
@@ -106,19 +108,22 @@ final class Service {
   /// without a getter in `Services`.
   ///
   /// Use it for a service that only exists to be passed to other services,
-  /// such as the HTTP client of the repositories: the screens cannot reach
-  /// it. A test still replaces it with `Services.register()`.
+  /// such as the HTTP client of the other services: the screens cannot
+  /// reach it. A test still replaces it with `Services.register()`.
   ///
   /// ```dart
   /// @Service(isInternal: true)
-  /// final class HttpClientImpl extends ServiceImpl implements HttpClient {}
+  /// final class HttpServiceImpl extends ServiceImpl implements HttpService {
+  ///   ...
+  /// }
   ///
   /// @Service()
-  /// final class ProductRepositoryImpl extends ServiceImpl
-  ///     implements ProductRepository {
-  ///   final HttpClient _client;
+  /// final class ProductServiceImpl extends ServiceImpl implements ProductService {
+  ///   final HttpService _http;
   ///
-  ///   ProductRepositoryImpl(this._client);
+  ///   ProductServiceImpl(this._http);
+  ///
+  ///   ...
   /// }
   /// ```
   ///

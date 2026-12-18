@@ -35,11 +35,10 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// the terms of use.
 ///
 /// ```dart
-/// final legalConditionsAccepted =
-///     PreferenceBoolean(key: 'legal_conditions_accepted');
+/// final PreferenceBoolean _isLegalAccepted = PreferenceBoolean(key: 'legal_accepted');
 ///
-/// await legalConditionsAccepted.set(true);
-/// await legalConditionsAccepted.update((value) => !value);
+/// await _isLegalAccepted.set(true);
+/// await _isLegalAccepted.update((isAccepted) => !isAccepted);
 /// ```
 final class PreferenceBoolean extends Preference<bool> {
   static const PreferenceCodec<bool> _codec = PrimitivePreferenceCodec<bool>();

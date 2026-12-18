@@ -66,7 +66,7 @@ import 'package:meta/meta_meta.dart';
 ///   final String path;
 ///   final int width;
 ///
-///   const ResizePhoto(this.path, this.width);
+///   const ResizePhoto({required this.path, required this.width});
 ///
 ///   @override
 ///   Future<JobOutcome> run(JobContext context) async {

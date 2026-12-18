@@ -257,8 +257,8 @@ final class PreferenceInvalidValuesError extends PreferenceSetupError {
 /// Keep such a number as a `String`, such as an id from a server:
 ///
 /// ```dart
-/// final orderId = PreferenceStringOrNull(key: 'order_id');
-/// await orderId.set('$id');
+/// final PreferenceStringOrNull _orderId = PreferenceStringOrNull(key: 'order_id');
+/// await _orderId.set('$id');
 /// ```
 final class PreferenceIntPrecisionError extends PreferenceSetupError {
   /// The largest `int` a browser keeps exactly, 2^53 - 1.

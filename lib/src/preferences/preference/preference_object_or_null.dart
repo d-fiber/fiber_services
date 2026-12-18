@@ -40,9 +40,9 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// throwing.
 ///
 /// ```dart
-/// static final session = PreferenceObjectOrNull(
+/// final PreferenceObjectOrNull<Session> _session = PreferenceObjectOrNull(
 ///   key: 'session',
-///   toJson: (session) => session.toJson(),
+///   toJson: (value) => value.toJson(),
 ///   fromJson: (json) => Session.fromJson(json as Map<String, Object?>),
 ///   isEncrypted: true,
 /// );

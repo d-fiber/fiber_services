@@ -42,10 +42,10 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// their type has no `==`.
 ///
 /// ```dart
-/// static final filters = PreferenceObject(
+/// final PreferenceObject<JobFilters> _filters = PreferenceObject(
 ///   key: 'job_filters',
 ///   defaultValue: JobFilters.none,
-///   toJson: (filters) => filters.toJson(),
+///   toJson: (value) => value.toJson(),
 ///   fromJson: (json) => JobFilters.fromJson(json as Map<String, Object?>),
 /// );
 /// ```

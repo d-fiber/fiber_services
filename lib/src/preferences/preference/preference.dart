@@ -48,22 +48,22 @@ import 'package:meta/meta.dart';
 /// on a user's phone. A preference is declared once, typed, and is an
 /// [Observable]: [value] reads it without waiting, [stream] follows it.
 ///
-/// Declare each preference as a top-level `final` of the file of the
-/// service that reads it, with the typed subclasses, and their `OrNull`
-/// twin for a value that may be missing:
+/// Declare each preference as a private top-level `final` of the file of
+/// the service that reads it, with the typed subclasses, and their `OrNull`
+/// twin for a value that may be missing. Only that file reads and writes
+/// it; the app reads it through the contract of the service:
 ///
 /// ```dart
-/// final legalConditionsAccepted =
-///     PreferenceBoolean(key: 'legal_conditions_accepted');
-/// final originalUrl = PreferenceStringOrNull(key: 'original_url');
-/// final theme = PreferenceEnumeration(
+/// final PreferenceBoolean _isLegalAccepted = PreferenceBoolean(key: 'legal_accepted');
+/// final PreferenceStringOrNull _originalUrl = PreferenceStringOrNull(key: 'original_url');
+/// final PreferenceEnumeration<ThemeMode> _theme = PreferenceEnumeration(
 ///   key: 'theme',
 ///   defaultValue: ThemeMode.system,
 ///   values: ThemeMode.values,
 /// );
 ///
-/// legalConditionsAccepted.value; // false
-/// await legalConditionsAccepted.set(true);
+/// _isLegalAccepted.value; // false
+/// await _isLegalAccepted.set(true);
 /// ```
 ///
 /// Every preference has the same members, whatever its type: [value],
@@ -72,7 +72,7 @@ import 'package:meta/meta.dart';
 /// through [update], which runs after the writes before it:
 ///
 /// ```dart
-/// await launchCount.update((count) => count + 1);
+/// await _launchCount.update((count) => count + 1);
 /// ```
 ///
 /// `FiberServices.initialize()` loads every preference before the `init()`
@@ -85,8 +85,7 @@ import 'package:meta/meta.dart';
 /// `isEncrypted: true`:
 ///
 /// ```dart
-/// final refreshToken =
-///     PreferenceStringOrNull(key: 'refresh_token', isEncrypted: true);
+/// final PreferenceStringOrNull _refreshToken = PreferenceStringOrNull(key: 'refresh_token', isEncrypted: true);
 /// ```
 abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// The key the value is kept under. It never changes once the app was
@@ -172,7 +171,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// value the first one saved.
   ///
   /// ```dart
-  /// await launchCount.update((count) => count + 1);
+  /// await _launchCount.update((count) => count + 1);
   /// ```
   Future<bool> update(T Function(T value) change) async {
     final store = _store();

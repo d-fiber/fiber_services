@@ -35,7 +35,7 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// delay between two syncs chosen by the user.
 ///
 /// ```dart
-/// static final syncInterval = PreferenceDuration(
+/// final PreferenceDuration _syncInterval = PreferenceDuration(
 ///   key: 'sync_interval',
 ///   defaultValue: const Duration(minutes: 15),
 /// );
