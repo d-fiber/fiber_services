@@ -52,8 +52,6 @@ const Map<String, List<String>> _ownImports = {
     'ServicesNotInitializedError',
   ],
   'package:fiber_services/src/service/scope/service_scope.dart': [
-    'CreatedService',
-    'ServiceDispose',
     'ServiceScope',
     'ServiceSlot',
   ],

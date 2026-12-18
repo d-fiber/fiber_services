@@ -58,7 +58,7 @@
 ///   test('the cart counts the launches', () async {
 ///     final bed = await FiberServicesTestBed.start(
 ///       initialize: FiberServices.initialize,
-///       dispose: FiberServices.dispose,
+///       reset: FiberServices.reset,
 ///     );
 ///
 ///     expect(Services.cart.cart.launches, 1);

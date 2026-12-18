@@ -76,7 +76,7 @@ final class CreationWriter {
   /// One stage: creates its services, fills the slots of the ones with
   /// nothing to await, then starts the others together, each slot filled
   /// once its `init()` completed, so that the next stage reads them ready
-  /// and a failed start releases the ones that did start.
+  /// and a failed start forgets the ones that did start.
   String _stage(List<ServiceSpec> stage) {
     final buffer = StringBuffer();
     for (final service in stage) {
@@ -86,11 +86,10 @@ final class CreationWriter {
     for (final service in stage) {
       final slot = _slots.nameOf(service);
       final local = _slots.localOf(service);
-      final dispose = service.isDisposeDeclared ? ', dispose: $local.dispose' : '';
       if (service.isInitDeclared) {
-        starts.add('$slot.start(service: $local, init: $local.init$dispose)');
+        starts.add('$slot.start(service: $local, init: $local.init)');
       } else {
-        buffer.writeln('    $slot.set(service: $local$dispose);');
+        buffer.writeln('    $slot.set($local);');
       }
     }
     switch (starts) {
@@ -106,15 +105,7 @@ final class CreationWriter {
 
   /// What fills the slot of the lazy [service] with what creates it on its
   /// first read.
-  String _lazy(ServiceSpec service) {
-    final dispose = service.isDisposeDeclared ? ', dispose: service.dispose' : '';
-    return '''
-    ${_slots.nameOf(service)}.setLazy(() {
-      final service = ${_creation(service)};
-      return CreatedService(service: service$dispose);
-    });
-''';
-  }
+  String _lazy(ServiceSpec service) => '    ${_slots.nameOf(service)}.setLazy(() => ${_creation(service)});\n';
 
   /// The expression that creates [service], each service it needs read
   /// from its slot.

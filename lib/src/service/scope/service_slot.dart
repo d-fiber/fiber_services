@@ -28,27 +28,15 @@
 // in legal action.
 
 import 'package:fiber_services/src/service/errors/service_setup_error.dart';
-import 'package:fiber_services/src/service/scope/created_service.dart';
 import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
 import 'package:meta/meta.dart';
-
-/// What a [ServiceSlot] calls once its service was created, so that its
-/// scope releases it before the services created earlier.
-@internal
-typedef ServiceCreated = void Function(ServiceSlot<Object> slot);
 
 /// The place of one service in a `ServiceScope`: empty, holding what
 /// creates it on its first read, or holding it.
 @internal
 final class ServiceSlot<T extends Object> {
-  /// Tells the scope that releases this service that it was created.
-  final ServiceCreated _onCreated;
-
   /// The service, `null` until it is set or created.
   T? _service;
-
-  /// What releases [_service], `null` when it holds nothing.
-  ServiceDispose? _dispose;
 
   /// What creates the service on its first read, `null` once it is created
   /// or when the service is not lazy.
@@ -57,10 +45,10 @@ final class ServiceSlot<T extends Object> {
   /// Whether [_create] is running, so that a read during it is a cycle.
   bool _isCreating = false;
 
-  /// An empty slot, which tells [onCreated] once its service was created.
+  /// An empty slot.
   ///
   /// Only `ServiceScope.slot` creates one.
-  ServiceSlot(ServiceCreated onCreated) : _onCreated = onCreated;
+  ServiceSlot();
 
   /// The service, created now when it is lazy and never read.
   ///
@@ -75,28 +63,23 @@ final class ServiceSlot<T extends Object> {
   /// Whether the slot holds a service, or what creates it.
   bool get isFilled => _service != null || _create != null;
 
-  /// What releases the service, `null` when it holds nothing or was not
-  /// created, read by `ServiceScope.dispose`.
-  ServiceDispose? get disposer => _dispose;
-
-  /// Fills the slot with [service], released by [dispose].
+  /// Fills the slot with [service].
   ///
   /// Throws a [ServiceAlreadyRegisteredError] when the slot is already
   /// filled.
-  void set({required T service, ServiceDispose? dispose}) {
+  void set(T service) {
     checkEmpty();
-    _hold(service: service, dispose: dispose);
+    _service = service;
   }
 
-  /// Awaits [init], then fills the slot with [service], released by
-  /// [dispose], so that the slot is only read once the service is ready.
+  /// Awaits [init], then fills the slot with [service], so that the slot is
+  /// only read once the service is ready.
   ///
-  /// When [init] throws, the slot stays empty and [service] is not
-  /// released. Throws a [ServiceAlreadyRegisteredError] when the slot was
-  /// filled meanwhile.
-  Future<void> start({required T service, required ServiceInit init, ServiceDispose? dispose}) async {
+  /// When [init] throws, the slot stays empty. Throws a
+  /// [ServiceAlreadyRegisteredError] when the slot was filled meanwhile.
+  Future<void> start({required T service, required ServiceInit init}) async {
     await init();
-    set(service: service, dispose: dispose);
+    set(service);
   }
 
   /// Fills the slot with [create], which builds the service the first time
@@ -109,17 +92,15 @@ final class ServiceSlot<T extends Object> {
     _create = create;
   }
 
-  /// Forgets the service, what releases it and what creates it, without
-  /// releasing it: `ServiceScope.dispose` does that.
+  /// Forgets the service and what creates it, without calling anything on
+  /// the service.
   void empty() {
     _service = null;
-    _dispose = null;
     _create = null;
   }
 
   /// Throws a [ServiceAlreadyRegisteredError] when the slot is already
-  /// filled: a second service would hide the first, which nobody would
-  /// release.
+  /// filled: a second service would silently hide the first.
   void checkEmpty() {
     if (isFilled) {
       throw ServiceAlreadyRegisteredError(T);
@@ -137,19 +118,11 @@ final class ServiceSlot<T extends Object> {
     }
     _isCreating = true;
     try {
-      final created = create();
+      final service = create();
       _create = null;
-      _hold(service: created.service, dispose: created.dispose);
-      return created.service;
+      return _service = service;
     } finally {
       _isCreating = false;
     }
-  }
-
-  /// Keeps [service] and [dispose], and tells the scope it was created.
-  void _hold({required T service, required ServiceDispose? dispose}) {
-    _service = service;
-    _dispose = dispose;
-    _onCreated(this);
   }
 }

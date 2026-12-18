@@ -17,8 +17,7 @@ import 'package:fiber_services/fiber_services.dart'
         ServiceAlreadyRegisteredError,
         ServiceNotRegistrableError,
         ServicesNotInitializedError;
-import 'package:fiber_services/src/service/scope/service_scope.dart'
-    show CreatedService, ServiceDispose, ServiceScope, ServiceSlot;
+import 'package:fiber_services/src/service/scope/service_scope.dart' show ServiceScope, ServiceSlot;
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -40,7 +39,7 @@ abstract final class Services {
   static final ServiceSlot<HiddenService> _hidden = _scope.slot();
   static final ServiceSlot<DependentService> _dependent = _scope.slot();
   static final ServiceSlot<LazyService> _lazy = _scope.slot();
-  static final ServiceSlot<BrokenDisposeService> _brokenDispose = _scope.slot();
+  static final ServiceSlot<NotesService> _notes = _scope.slot();
 
   /// Creates every service of the app, so that each getter is ready to read.
   ///
@@ -50,7 +49,7 @@ abstract final class Services {
   ///
   /// ```dart
   /// await Services.initialize();
-  /// addTearDown(Services.dispose);
+  /// addTearDown(Services.reset);
   ///
   /// Services.app.localization.language;
   /// ```
@@ -60,7 +59,7 @@ abstract final class Services {
   /// time its getter is read.
   ///
   /// When a service throws, from its constructor or its `init()`, the
-  /// services already started are released and the error is thrown, so a
+  /// services already started are forgotten and the error is thrown, so a
   /// later call starts again from scratch. Calling it again while it runs
   /// completes with the first call.
   ///
@@ -69,44 +68,40 @@ abstract final class Services {
   static Future<void> initialize() => _scope.initialize(_create);
 
   static Future<void> _create() async {
-    _lazy.setLazy(() {
-      final service = LazyService(_plain.service);
-      return CreatedService(service: service, dispose: service.dispose);
-    });
+    _lazy.setLazy(() => LazyService(_plain.service));
     final $first = FirstService();
-    await _first.start(service: $first, init: $first.init, dispose: $first.dispose);
+    await _first.start(service: $first, init: $first.init);
     final $slow = SlowService();
     final $flaky = FlakyService();
     final $plain = PlainService();
     final $hidden = HiddenService();
-    final $brokenDispose = BrokenDisposeService();
-    _plain.set(service: $plain, dispose: $plain.dispose);
-    _hidden.set(service: $hidden, dispose: $hidden.dispose);
-    _brokenDispose.set(service: $brokenDispose, dispose: $brokenDispose.dispose);
+    final $notes = NotesService();
+    _plain.set($plain);
+    _hidden.set($hidden);
     await Future.wait([
-      _slow.start(service: $slow, init: $slow.init, dispose: $slow.dispose),
-      _flaky.start(service: $flaky, init: $flaky.init, dispose: $flaky.dispose),
+      _slow.start(service: $slow, init: $slow.init),
+      _flaky.start(service: $flaky, init: $flaky.init),
+      _notes.start(service: $notes, init: $notes.init),
     ]);
     final $dependent = DependentService(slow: _slow.service, flaky: _flaky.service, hidden: _hidden.service);
-    await _dependent.start(service: $dependent, init: $dependent.init, dispose: $dependent.dispose);
+    await _dependent.start(service: $dependent, init: $dependent.init);
   }
 
-  /// Releases every service, so that none keeps a timer or a subscription
-  /// once the app or the test is done with it.
+  /// Forgets every service and every fake of [register], so that the next
+  /// test starts again from none.
   ///
-  /// A service is released before the services it needs, so it can still use
-  /// them in its `dispose()`. The fakes of [register] are released too. The
-  /// getters throw after it, until [initialize] runs again.
-  ///
-  /// When a service throws while it releases, the others are still released
-  /// and the first error is thrown at the end.
-  static Future<void> dispose() => _scope.dispose();
+  /// Nothing is called on the services: a service lives as long as the app,
+  /// and a timer or a socket it opened stays open, so a test replaces such a
+  /// service with a fake. The getters throw after it, until [initialize]
+  /// runs again.
+  @visibleForTesting
+  static Future<void> reset() => _scope.reset();
 
   /// Whether the services are created and ready to read, now and as it
   /// changes.
   ///
   /// It is `false` before [initialize] completes, after a failed one, after
-  /// [dispose], and when only fakes of [register] are there.
+  /// [reset], and when only fakes of [register] are there.
   ///
   /// ```dart
   /// Services.isInitialized.value;               // false
@@ -119,47 +114,45 @@ abstract final class Services {
   /// Puts [service] in place of the service read as [T], so that a test
   /// reads a fake through the same getters as the app.
   ///
-  /// [dispose], when given, runs on [Services.dispose].
-  ///
   /// ```dart
   /// Services.register<NetworkService>(service: FakeNetworkService());
-  /// addTearDown(Services.dispose);
+  /// addTearDown(Services.reset);
   /// ```
   ///
   /// Throws a [ServiceNotRegistrableError] when no service is read as [T],
   /// and a [ServiceAlreadyRegisteredError] when the service read as [T] is
   /// already there.
-  static void register<T extends Object>({required T service, ServiceDispose? dispose}) {
+  static void register<T extends Object>({required T service}) {
     if (T == FirstService) {
-      _first.set(service: service as FirstService, dispose: dispose);
+      _first.set(service as FirstService);
       return;
     }
     if (T == SlowService) {
-      _slow.set(service: service as SlowService, dispose: dispose);
+      _slow.set(service as SlowService);
       return;
     }
     if (T == FlakyService) {
-      _flaky.set(service: service as FlakyService, dispose: dispose);
+      _flaky.set(service as FlakyService);
       return;
     }
     if (T == PlainService) {
-      _plain.set(service: service as PlainService, dispose: dispose);
+      _plain.set(service as PlainService);
       return;
     }
     if (T == HiddenService) {
-      _hidden.set(service: service as HiddenService, dispose: dispose);
+      _hidden.set(service as HiddenService);
       return;
     }
     if (T == DependentService) {
-      _dependent.set(service: service as DependentService, dispose: dispose);
+      _dependent.set(service as DependentService);
       return;
     }
     if (T == LazyService) {
-      _lazy.set(service: service as LazyService, dispose: dispose);
+      _lazy.set(service as LazyService);
       return;
     }
-    if (T == BrokenDisposeService) {
-      _brokenDispose.set(service: service as BrokenDisposeService, dispose: dispose);
+    if (T == NotesService) {
+      _notes.set(service as NotesService);
       return;
     }
     throw ServiceNotRegistrableError(T);
@@ -201,11 +194,11 @@ abstract final class Services {
   /// `Services.initialize()`.
   static LazyService get lazy => _lazy.service;
 
-  /// The [BrokenDisposeService] of the app, created by `Services.initialize()`.
+  /// The [NotesService] of the app, created by `Services.initialize()`.
   ///
   /// Throws a [ServicesNotInitializedError] when read before
   /// `Services.initialize()`.
-  static BrokenDisposeService get brokenDispose => _brokenDispose.service;
+  static NotesService get notes => _notes.service;
 }
 
 /// Starts everything the app needs before its first frame: the logs, the
@@ -239,7 +232,7 @@ abstract final class FiberServices {
   /// [log] and [jobs] set how the logs and the jobs behave.
   ///
   /// Calling it again gives the same future. When it throws, what it started
-  /// is released and a later call tries again. It throws the
+  /// is stopped and a later call tries again. It throws the
   /// `DatabaseSetupError` of the database, the `LogException`, the
   /// `AnalytikaException` or the `JobsException` of the part that failed.
   ///
@@ -253,7 +246,7 @@ abstract final class FiberServices {
   ///   logDevice: const LogDeviceSource.none(),
   ///   analytikaDevice: const AnalytikaDeviceSource.none(),
   /// );
-  /// addTearDown(FiberServices.dispose);
+  /// addTearDown(FiberServices.reset);
   /// ```
   static Future<void> initialize({
     LogOptions log = const LogOptions(),
@@ -265,7 +258,7 @@ abstract final class FiberServices {
     @visibleForTesting PreferencesStorage? preferences,
   }) => ServicesStartup.initialize(
     createServices: Services.initialize,
-    disposeServices: Services.dispose,
+    resetServices: Services.reset,
     log: log,
     jobs: jobs,
     jobRegistry: JobRegistry.empty,
@@ -277,7 +270,7 @@ abstract final class FiberServices {
   );
 
   /// Whether the app is started, now and as it changes: `false` before
-  /// [initialize] completes, after a failed one and after [dispose].
+  /// [initialize] completes, after a failed one and after [reset].
   ///
   /// ```dart
   /// FiberServices.isInitialized.value;               // false
@@ -287,11 +280,15 @@ abstract final class FiberServices {
   /// ```
   static Observable<bool> get isInitialized => ServicesStartup.isInitialized;
 
-  /// Stops everything [initialize] started, for a test or an app that
-  /// closes.
+  /// Puts everything [initialize] started back as before it, so that the
+  /// next test starts from scratch.
   ///
-  /// The jobs stop first, so that no task runs on a service being released.
-  /// The services are released next, while they can still read their
-  /// preferences, log and record. Does nothing before [initialize].
-  static Future<void> dispose() => ServicesStartup.dispose(Services.dispose);
+  /// The jobs stop first, then the services are forgotten, without anything
+  /// called on them, then the logs, the preferences and the analytics stop.
+  /// What the device reported is forgotten and the database closes, even
+  /// when a service still holds its tables. A timer or a socket a service
+  /// opened stays open: a test replaces such a service with a fake. Does
+  /// nothing before [initialize].
+  @visibleForTesting
+  static Future<void> reset() => ServicesStartup.reset(Services.reset);
 }

@@ -48,10 +48,6 @@ final class ServiceClass {
   /// `Services.initialize()` then awaits.
   late final bool isInitDeclared = _overrides('init');
 
-  /// Whether this class overrides `ServiceImpl.dispose()`, which
-  /// `Services.dispose()` then calls.
-  late final bool isDisposeDeclared = _overrides('dispose');
-
   /// The class [element].
   ServiceClass(this.element);
 

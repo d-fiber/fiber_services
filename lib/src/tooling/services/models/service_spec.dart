@@ -69,10 +69,6 @@ final class ServiceSpec {
   /// `Services.initialize()` then awaits once it is created.
   final bool isInitDeclared;
 
-  /// Whether it overrides `ServiceImpl.dispose()`, which
-  /// `Services.dispose()` then calls.
-  final bool isDisposeDeclared;
-
   /// The `order` of its annotation, `null` when the annotation sets none.
   final int? order;
 
@@ -92,7 +88,6 @@ final class ServiceSpec {
     required this.isLazy,
     required this.dependencies,
     required this.isInitDeclared,
-    required this.isDisposeDeclared,
     this.order,
     this.isInternal = false,
   });
@@ -115,7 +110,6 @@ final class ServiceSpec {
         if (dependency case final Map<String, Object?> saved) DependencySpec.fromJson(saved),
     ],
     isInitDeclared: json['hasInit'] as bool? ?? false,
-    isDisposeDeclared: json['hasDispose'] as bool? ?? false,
     order: json['order'] as int?,
     isInternal: json['isInternal'] as bool? ?? false,
   );
@@ -148,7 +142,6 @@ final class ServiceSpec {
     'isLazy': isLazy,
     'dependencies': [for (final dependency in dependencies) dependency.toJson()],
     'hasInit': isInitDeclared,
-    'hasDispose': isDisposeDeclared,
     'order': order,
     'isInternal': isInternal,
   };

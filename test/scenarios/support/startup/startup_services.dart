@@ -27,8 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:async';
-
 import 'package:fiber_services/fiber_services.dart';
 
 /// What the services of the startup scenarios did, in order, and how the
@@ -37,7 +35,7 @@ import 'package:fiber_services/fiber_services.dart';
 // static.
 // ignore: avoid_classes_with_only_static_members
 abstract final class StartupJournal {
-  /// Each `init:<name>` and `dispose:<name>`, in the order they ran.
+  /// Each `init:<name>`, in the order they ran.
   static final List<String> events = [];
 
   /// Whether the `init()` of [FlakyService] throws.
@@ -45,9 +43,6 @@ abstract final class StartupJournal {
 
   /// Whether the constructor of [PlainService] throws.
   static bool isPlainConstructorFailing = false;
-
-  /// Whether the `dispose()` of [BrokenDisposeService] throws.
-  static bool isDisposeFailing = false;
 
   /// How long the `init()` of [SlowService] takes.
   static Duration slowDelay = Duration.zero;
@@ -59,18 +54,18 @@ abstract final class StartupJournal {
   /// `init()`, `null` before it ran it or without the jobs.
   static bool? isJobsPausedAtInit;
 
-  /// Whether the jobs were still started when [FirstService] was released.
-  static bool? isJobsStartedAtDispose;
+  /// The notes [NotesService] read in its `init()`, from the database the
+  /// start opened.
+  static List<String> notesAtInit = [];
 
   /// Forgets every event and gives every switch its default back.
   static void reset() {
     events.clear();
     created.clear();
+    notesAtInit = [];
     isJobsPausedAtInit = null;
-    isJobsStartedAtDispose = null;
     isFlakyInitFailing = false;
     isPlainConstructorFailing = false;
-    isDisposeFailing = false;
     slowDelay = Duration.zero;
   }
 
@@ -103,12 +98,6 @@ final class FirstService extends ServiceImpl {
       StartupJournal.isJobsPausedAtInit = Jobs.isPaused;
     }
   }
-
-  @override
-  void dispose() {
-    StartupJournal.events.add('dispose:first');
-    StartupJournal.isJobsStartedAtDispose = Jobs.isInitialized.value;
-  }
 }
 
 /// A service whose `init()` takes [StartupJournal.slowDelay].
@@ -123,9 +112,6 @@ final class SlowService extends ServiceImpl {
     await Future<void>.delayed(StartupJournal.slowDelay);
     StartupJournal.events.add('init:slow');
   }
-
-  @override
-  Future<void> dispose() async => StartupJournal.events.add('dispose:slow');
 }
 
 /// A service whose `init()` throws when [StartupJournal.isFlakyInitFailing].
@@ -136,15 +122,12 @@ final class FlakyService extends ServiceImpl {
   }
 
   @override
-  Future<void> init() async {
+  void init() {
     if (StartupJournal.isFlakyInitFailing) {
       throw const StartupFailure('flaky');
     }
     StartupJournal.events.add('init:flaky');
   }
-
-  @override
-  void dispose() => StartupJournal.events.add('dispose:flaky');
 }
 
 /// A service with nothing to await, whose constructor throws when
@@ -157,9 +140,6 @@ final class PlainService extends ServiceImpl {
     }
     StartupJournal._created('plain');
   }
-
-  @override
-  void dispose() => StartupJournal.events.add('dispose:plain');
 }
 
 /// A service only given to [DependentService].
@@ -168,9 +148,6 @@ final class HiddenService extends ServiceImpl {
   HiddenService() {
     StartupJournal._created('hidden');
   }
-
-  @override
-  void dispose() => StartupJournal.events.add('dispose:hidden');
 }
 
 /// A service that needs [SlowService], [FlakyService] and [HiddenService].
@@ -191,9 +168,6 @@ final class DependentService extends ServiceImpl {
 
   @override
   Future<void> init() async => StartupJournal.events.add('init:dependent');
-
-  @override
-  void dispose() => StartupJournal.events.add('dispose:dependent');
 }
 
 /// A service created on its first read.
@@ -205,23 +179,39 @@ final class LazyService extends ServiceImpl {
   LazyService(this.plain) {
     StartupJournal._created('lazy');
   }
-
-  @override
-  void dispose() => StartupJournal.events.add('dispose:lazy');
 }
 
-/// A service whose `dispose()` throws when [StartupJournal.isDisposeFailing].
-final class BrokenDisposeService extends ServiceImpl {
+/// A service that opens its tables in its `init()`, reads them, adds a
+/// note, and holds them for as long as it lives.
+final class NotesService extends ServiceImpl {
+  /// Its hold on the database, never released.
+  late final DatabaseLease _lease;
+
   /// Records its creation.
-  BrokenDisposeService() {
-    StartupJournal._created('brokenDispose');
+  NotesService() {
+    StartupJournal._created('notes');
   }
 
   @override
-  void dispose() {
-    StartupJournal.events.add('dispose:brokenDispose');
-    if (StartupJournal.isDisposeFailing) {
-      throw const StartupFailure('brokenDispose');
-    }
+  Future<void> init() async {
+    _lease = await Database.open(module: const NotesModule());
+    StartupJournal.notesAtInit = [
+      for (final row in _lease.database.select('SELECT text FROM notes_items')) row['text'] as String,
+    ];
+    _lease.database.execute("INSERT INTO notes_items (text) VALUES ('written by the last start')");
   }
+}
+
+/// The table of [NotesService].
+final class NotesModule extends DatabaseModule {
+  @override
+  ModuleName get name => ModuleName('notes');
+
+  @override
+  List<DatabaseMigration> get migrations => const [
+    DatabaseMigration.sql(['CREATE TABLE notes_items (text TEXT NOT NULL) STRICT']),
+  ];
+
+  /// The table of the notes.
+  const NotesModule();
 }

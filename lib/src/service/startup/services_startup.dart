@@ -34,6 +34,7 @@ import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/device/adapters/daemon_analytika_device.dart';
 import 'package:fiber_services/src/device/adapters/daemon_job_requirements.dart';
 import 'package:fiber_services/src/device/adapters/daemon_log_device.dart';
+import 'package:fiber_services/src/device/daemon.dart';
 import 'package:fiber_services/src/jobs/jobs.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
@@ -50,23 +51,24 @@ import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
 /// What the generated `FiberServices` runs: the start of the database,
-/// `Log`, the preferences, the jobs and the services, and their release
-/// in the reverse order, `Analytika` included when a service started it.
+/// `Log`, the preferences, the jobs and the services, and, for a test, their
+/// reset in the reverse order, `Analytika` included when a service started
+/// it.
 @internal
 // The app starts once, from the generated code, so its members are static.
 // ignore: avoid_classes_with_only_static_members
 abstract final class ServicesStartup {
   /// The [initialize] running or completed, `null` before it and once
-  /// [dispose] started.
+  /// [reset] started.
   static Future<void>? _initializing;
 
-  /// The [dispose] running, `null` when none is.
-  static Future<void>? _disposing;
+  /// The [reset] running, `null` when none is.
+  static Future<void>? _resetting;
 
   /// What [isInitialized] shows.
   static final ObservableBoolean _isInitialized = ObservableBoolean();
 
-  /// Whether [initialize] completed and [dispose] was not called since, now
+  /// Whether [initialize] completed and [reset] was not called since, now
   /// and as it changes; a failed [initialize] leaves it `false`.
   static final Observable<bool> isInitialized = _isInitialized.toObservable();
 
@@ -86,12 +88,12 @@ abstract final class ServicesStartup {
   /// without one running before every service is created.
   ///
   /// Calling it again while it runs or once it ran gives the future of the
-  /// first call. Called while a [dispose] runs, it starts once that
-  /// [dispose] completed. When it throws, what it started is released with
-  /// [disposeServices] for the services, and a later call tries again.
+  /// first call. Called while a [reset] runs, it starts once that [reset]
+  /// completed. When it throws, what it started is stopped, the services
+  /// are forgotten with [resetServices], and a later call tries again.
   static Future<void> initialize({
     required CreateServices createServices,
-    required DisposeServices disposeServices,
+    required ResetServices resetServices,
     required LogOptions log,
     required JobsOptions jobs,
     required JobRegistry jobRegistry,
@@ -114,12 +116,12 @@ abstract final class ServicesStartup {
       preferences: preferences,
     );
     late final Future<void> started;
-    started = _startAfterDispose(plan).catchError((Object error, StackTrace stackTrace) async {
+    started = _startAfterReset(plan).catchError((Object error, StackTrace stackTrace) async {
       if (identical(_initializing, started)) {
         _initializing = null;
       }
       try {
-        await _release(disposeServices);
+        await _stop(resetServices);
       } on Object {
         // The error of the start explains more than one of the release.
       }
@@ -128,9 +130,15 @@ abstract final class ServicesStartup {
     return _initializing = started;
   }
 
-  /// Stops the jobs, so that no task runs on a service being released, runs
-  /// [disposeServices], then releases the preferences, `Analytika` and
-  /// `Log`, which the services can still use while they release.
+  /// Puts everything [initialize] started back as before it, for a test:
+  /// stops the jobs, forgets the services with [resetServices], stops the
+  /// preferences, `Analytika` and `Log`, then forgets what the device
+  /// reported and closes the database, with every lease a service still
+  /// holds.
+  ///
+  /// The services are forgotten, never released: a service lives as long
+  /// as the app, so a timer or a socket it opened stays open, and a test
+  /// replaces such a service with a fake.
   ///
   /// Each step runs even when one before it throws, and the first error is
   /// thrown once they all ran. Does nothing before [initialize]. Calling it
@@ -138,23 +146,23 @@ abstract final class ServicesStartup {
   /// an [initialize] still running, and does not wait for one that
   /// completed, so that it also completes in the fake time of another
   /// widget test.
-  static Future<void> dispose(DisposeServices disposeServices) {
+  static Future<void> reset(ResetServices resetServices) {
     final initializing = _initializing;
-    if (initializing == null) return _disposing ?? Future<void>.value();
+    if (initializing == null) return _resetting ?? Future<void>.value();
     _initializing = null;
-    late final Future<void> disposing;
-    disposing = _disposeAfter(initializing: initializing, disposeServices: disposeServices).whenComplete(() {
-      if (identical(_disposing, disposing)) {
-        _disposing = null;
+    late final Future<void> resetting;
+    resetting = _resetAfter(initializing: initializing, resetServices: resetServices).whenComplete(() {
+      if (identical(_resetting, resetting)) {
+        _resetting = null;
       }
     });
-    return _disposing = disposing;
+    return _resetting = resetting;
   }
 
-  /// Waits for a [dispose] still running, then starts what [plan] asks.
-  static Future<void> _startAfterDispose(StartupPlan plan) async {
-    if (_disposing case final disposing?) {
-      await disposing.then<void>((_) {}, onError: (Object _) {});
+  /// Waits for a [reset] still running, then starts what [plan] asks.
+  static Future<void> _startAfterReset(StartupPlan plan) async {
+    if (_resetting case final resetting?) {
+      await resetting.then<void>((_) {}, onError: (Object _) {});
     }
     await _start(plan);
   }
@@ -204,37 +212,52 @@ abstract final class ServicesStartup {
   static void _report(PreferenceEncryptionIssue issue) =>
       Log.warning(message: issue.message, data: {'issue': issue.name});
 
-  /// Waits for [initializing] when it has not completed, then releases
-  /// what it started with [disposeServices] for the services; does nothing
-  /// when it failed, since it released what it started itself.
-  static Future<void> _disposeAfter({
+  /// Waits for [initializing] when it has not completed, then stops what
+  /// it started, forgets the services with [resetServices], the device and
+  /// the database; when it failed, it stopped what it started itself, and
+  /// only the device and the database are left to forget.
+  static Future<void> _resetAfter({
     required Future<void> initializing,
-    required DisposeServices disposeServices,
+    required ResetServices resetServices,
   }) async {
     if (!_isInitialized.value) {
       try {
         await initializing;
       } on Object {
-        return;
+        return releaseAll([_forgetDevice, _forgetDatabase]);
       }
     }
-    await _release(disposeServices);
+    return releaseAll([() => _stop(resetServices), _forgetDevice, _forgetDatabase]);
   }
 
-  /// Releases the jobs, the services with [disposeServices], the
-  /// preferences, `Analytika` when a service started it, and `Log`, each
-  /// one even when one before it throws.
-  static Future<void> _release(DisposeServices disposeServices) {
+  /// Stops the jobs, forgets the services with [resetServices], then stops
+  /// the preferences, `Analytika` when a service started it, and `Log`,
+  /// each one even when one before it throws.
+  static Future<void> _stop(ResetServices resetServices) {
     _isInitialized.setFalse();
     Log.contextProviders.remove(const AnalytikaBreadcrumbsProvider());
     return releaseAll([
       Jobs.dispose,
-      disposeServices,
+      resetServices,
       Preferences.dispose,
       Analytika.dispose,
       _forgetAnalytikaDevice,
       Log.dispose,
     ]);
+  }
+
+  /// Forgets the overrides and the values of the device, so that what a
+  /// service of a test follows reads nothing of the next test.
+  static Future<void> _forgetDevice() async {
+    // ignore: invalid_use_of_visible_for_testing_member
+    Daemon.instance.debugReset();
+  }
+
+  /// Closes the database with the leases the services still hold, so that
+  /// the next test opens its own.
+  static Future<void> _forgetDatabase() async {
+    // ignore: invalid_use_of_visible_for_testing_member
+    Database.reset();
   }
 
   /// Gives `Analytika` back the device that reports nothing, so that a
