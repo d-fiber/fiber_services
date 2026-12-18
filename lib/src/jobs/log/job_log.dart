@@ -59,17 +59,17 @@ final class JobLog {
   /// Writes that the queue could not [action], because of [failure] thrown
   /// at [stackTrace].
   static void unavailable({required String action, required Object failure, required StackTrace stackTrace}) =>
-      Log.error(message: 'The jobs could not $action.', error: failure, stackTrace: stackTrace, tag: tag);
+      Logan.error(message: 'The jobs could not $action.', error: failure, stackTrace: stackTrace, tag: tag);
 
   /// Writes that the job was enqueued.
-  void enqueued() => Log.debug(message: '$_label queued.', tag: tag);
+  void enqueued() => Logan.debug(message: '$_label queued.', tag: tag);
 
   /// Writes that its [attempt]th attempt started.
-  void started(int attempt) => Log.debug(message: '$_label: attempt $attempt started.', tag: tag);
+  void started(int attempt) => Logan.debug(message: '$_label: attempt $attempt started.', tag: tag);
 
   /// Writes that its [attempt]th attempt ended the job, after [elapsed].
   void done({required int attempt, required Duration elapsed}) =>
-      Log.info(message: '$_label: attempt $attempt done in ${elapsed.inMilliseconds} ms.', tag: tag);
+      Logan.info(message: '$_label: attempt $attempt done in ${elapsed.inMilliseconds} ms.', tag: tag);
 
   /// Writes that its [attempt]th attempt failed with [error], what it
   /// [thrown] at [stackTrace] attached, and that the job runs again after
@@ -80,7 +80,7 @@ final class JobLog {
     required Duration delay,
     Object? thrown,
     StackTrace? stackTrace,
-  }) => Log.warning(
+  }) => Logan.warning(
     message:
         '$_label: attempt $attempt ended with ${error.kind.name}, '
         'next attempt in ${delay.inSeconds} s.',
@@ -91,7 +91,7 @@ final class JobLog {
 
   /// Writes that the job failed for good with [error], what its last
   /// attempt [thrown] at [stackTrace] attached.
-  void failed({required JobError error, Object? thrown, StackTrace? stackTrace}) => Log.error(
+  void failed({required JobError error, Object? thrown, StackTrace? stackTrace}) => Logan.error(
     message: '$_label failed for good: ${error.kind.name}.',
     error: thrown,
     stackTrace: stackTrace,
@@ -99,7 +99,7 @@ final class JobLog {
   );
 
   /// Writes that the job was cancelled, and the [waiting] jobs with it.
-  void cancelled(int waiting) => Log.info(
+  void cancelled(int waiting) => Logan.info(
     message:
         '$_label cancelled'
         '${waiting == 0 ? '' : ', with $waiting jobs waiting for it'}.',

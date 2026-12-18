@@ -106,7 +106,7 @@ Future<void> _show(String name) async {
 }
 
 /// The data of the entry written last.
-Map<String, Object?>? _lastData() => Log.logs.latest(1).value.single.data;
+Map<String, Object?>? _lastData() => Logan.logs.latest(1).value.single.data;
 
 void main() {
   tearDown(FiberServices.dispose);
@@ -118,7 +118,7 @@ void main() {
     await _show('/cart');
 
     // Act
-    Log.error(message: 'The payment failed.');
+    Logan.error(message: 'The payment failed.');
 
     // Assert
     final trail = _lastData()!['analytika']! as Map<String, Object?>;
@@ -134,7 +134,7 @@ void main() {
     await _show('/home');
 
     // Act
-    Log.fatal(message: 'The app cannot go on.');
+    Logan.fatal(message: 'The app cannot go on.');
 
     // Assert
     expect(_lastData(), contains('analytika'));
@@ -147,7 +147,7 @@ void main() {
     await _show('/home');
 
     // Act
-    Log.info(message: 'Saved.');
+    Logan.info(message: 'Saved.');
 
     // Assert
     expect(_lastData(), isNull);
@@ -159,7 +159,7 @@ void main() {
     await _show('/home');
 
     // Act
-    Log.error(message: 'The payment failed.');
+    Logan.error(message: 'The payment failed.');
 
     // Assert
     expect(_lastData(), isNull);
@@ -173,6 +173,6 @@ void main() {
     await FiberServices.dispose();
 
     // Assert
-    expect(Log.contextProviders, isEmpty);
+    expect(Logan.contextProviders, isEmpty);
   });
 }

@@ -291,7 +291,7 @@ void main() {
       // Assert
       expect(isStarted, isTrue);
       expect(FiberServices.isInitialized.value, isFalse);
-      expect(Log.isInitialized.value, isFalse);
+      expect(Logan.isInitialized.value, isFalse);
       expect(Analytika.isInitialized.value, isFalse);
       expect(Preferences.isInitialized.value, isFalse);
     });
@@ -408,7 +408,7 @@ void main() {
         throwsA(isA<JobsException>().having((failure) => failure.code, 'code', JobsErrorCode.invalidOptions)),
       );
       expect(FiberServices.isInitialized.value, isFalse);
-      expect(Log.isInitialized.value, isFalse);
+      expect(Logan.isInitialized.value, isFalse);
       expect(StartupJournal.events, isEmpty);
     });
 
@@ -424,7 +424,7 @@ void main() {
       await expectLater(failed, throwsA(isA<StartupFailure>()));
       expect(FiberServices.isInitialized.value, isFalse);
       expect(Jobs.isInitialized.value, isFalse);
-      expect(Log.isInitialized.value, isFalse);
+      expect(Logan.isInitialized.value, isFalse);
       expect(Analytika.isInitialized.value, isFalse);
       expect(Preferences.isInitialized.value, isFalse);
       StartupJournal.isFlakyInitFailing = false;
@@ -457,7 +457,7 @@ void main() {
 
       // Assert
       expect(FiberServices.isInitialized.value, isTrue);
-      expect(Log.isInitialized.value, isTrue);
+      expect(Logan.isInitialized.value, isTrue);
       expect(StartupJournal.created['first'], 2);
       expect(Services.first, isA<FirstService>());
     });
@@ -474,7 +474,7 @@ void main() {
       // Assert
       await start;
       expect(FiberServices.isInitialized.value, isFalse);
-      expect(Log.isInitialized.value, isFalse);
+      expect(Logan.isInitialized.value, isFalse);
       expect(StartupJournal.events, contains('init:first'));
     });
 
@@ -524,7 +524,7 @@ void main() {
 
       // Assert
       expect(FiberServices.isInitialized.value, isTrue);
-      expect(Log.isInitialized.value, isTrue);
+      expect(Logan.isInitialized.value, isTrue);
       expect(Analytika.isInitialized.value, isFalse);
     });
 

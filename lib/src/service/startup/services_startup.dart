@@ -51,7 +51,7 @@ import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
 /// What the generated `FiberServices` runs: the start of the database,
-/// `Log`, the preferences, the jobs and the services, and, for a test, their
+/// `Logan`, the preferences, the jobs and the services, and, for a test, their
 /// reset in the reverse order, `Analytika` included when a service started
 /// it.
 @internal
@@ -70,9 +70,9 @@ abstract final class ServicesStartup {
 
   /// Whether [initialize] completed and [reset] was not called since, now
   /// and as it changes; a failed [initialize] leaves it `false`.
-  static final Observable<bool> isInitialized = _isInitialized.toObservable();
+  static final Observable<bool> isInitialized = _isInitialized.observable();
 
-  /// Opens the database, starts `Log` and the preferences, gives
+  /// Opens the database, starts `Logan` and the preferences, gives
   /// `Analytika` its device, starts the jobs of [jobRegistry] paused, runs
   /// [createServices], then resumes the jobs.
   ///
@@ -80,7 +80,7 @@ abstract final class ServicesStartup {
   /// a service of the app starts it, with the device set here, so that
   /// removing that line turns the analytics off.
   ///
-  /// Log, `Analytika` and the jobs read the device through interfaces of
+  /// Logan, `Analytika` and the jobs read the device through interfaces of
   /// their own; this is where they get `Daemon`, which no other package
   /// reaches.
   ///
@@ -132,7 +132,7 @@ abstract final class ServicesStartup {
 
   /// Puts everything [initialize] started back as before it, for a test:
   /// stops the jobs, forgets the services with [resetServices], stops the
-  /// preferences, `Analytika` and `Log`, then forgets what the device
+  /// preferences, `Analytika` and `Logan`, then forgets what the device
   /// reported and closes the database, with every lease a service still
   /// holds.
   ///
@@ -179,7 +179,7 @@ abstract final class ServicesStartup {
     ]);
     // ignore: invalid_use_of_internal_member
     Analytika.defaultDevice = plan.analytikaDevice ?? const DaemonAnalytikaDevice();
-    Log.contextProviders.add(const AnalytikaBreadcrumbsProvider());
+    Logan.contextProviders.add(const AnalytikaBreadcrumbsProvider());
     Preferences.store.issues.forEach(_report);
     // ignore: invalid_use_of_internal_member
     await Jobs.initializePaused(
@@ -192,7 +192,7 @@ abstract final class ServicesStartup {
     _isInitialized.setTrue();
   }
 
-  /// Starts `Log` with the options of [plan], on the device a test
+  /// Starts `Logan` with the options of [plan], on the device a test
   /// describes when it gives one, and on the device read through `daemon`
   /// otherwise.
   static Future<void> _startLog(StartupPlan plan) {
@@ -200,7 +200,7 @@ abstract final class ServicesStartup {
       // ignore: invalid_use_of_visible_for_testing_member
       return startLogForTest(options: plan.log, device: device);
     }
-    return Log.initialize(
+    return Logan.initialize(
       device: const DaemonLogDevice(),
       keepFor: plan.log.keepFor,
       isPrintingToConsole: plan.log.isPrintingToConsole,
@@ -210,7 +210,7 @@ abstract final class ServicesStartup {
   /// Writes [issue] to the logs; it names keys of preferences, never their
   /// values.
   static void _report(PreferenceEncryptionIssue issue) =>
-      Log.warning(message: issue.message, data: {'issue': issue.name});
+      Logan.warning(message: issue.message, data: {'issue': issue.name});
 
   /// Waits for [initializing] when it has not completed, then stops what
   /// it started, forgets the services with [resetServices], the device and
@@ -231,18 +231,18 @@ abstract final class ServicesStartup {
   }
 
   /// Stops the jobs, forgets the services with [resetServices], then stops
-  /// the preferences, `Analytika` when a service started it, and `Log`,
+  /// the preferences, `Analytika` when a service started it, and `Logan`,
   /// each one even when one before it throws.
   static Future<void> _stop(ResetServices resetServices) {
     _isInitialized.setFalse();
-    Log.contextProviders.remove(const AnalytikaBreadcrumbsProvider());
+    Logan.contextProviders.remove(const AnalytikaBreadcrumbsProvider());
     return releaseAll([
       Jobs.dispose,
       resetServices,
       Preferences.dispose,
       Analytika.dispose,
       _forgetAnalytikaDevice,
-      Log.dispose,
+      Logan.dispose,
     ]);
   }
 

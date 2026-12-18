@@ -302,7 +302,7 @@ void main() {
     final code = facade.split('\n').where((line) => !line.trimLeft().startsWith('///')).join('\n');
     expect(_flat(code), contains(r'await _network.start(service: $network, init: $network.init);'));
     expect(code, isNot(contains('Preferences.initialize')));
-    expect(code, isNot(contains('Log.initialize')));
+    expect(code, isNot(contains('Logan.initialize')));
     expect(code, isNot(contains('Analytika.initialize')));
   });
 

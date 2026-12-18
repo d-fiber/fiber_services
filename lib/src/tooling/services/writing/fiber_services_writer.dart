@@ -38,7 +38,7 @@ String fiberServicesSource(String registry) =>
 ///
 /// `main` awaits it first, before `runApp`. It makes sure the binding of
 /// Flutter exists, which the plugins of the services need. Once it
-/// completes, `Log`, `Jobs`, every preference and every getter of
+/// completes, `Logan`, `Jobs`, every preference and every getter of
 /// `Services` can be read from anywhere, and `Analytika` too when a
 /// service called `Analytika.initialize()` in its `init()`.
 ///

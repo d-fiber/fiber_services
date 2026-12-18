@@ -36,7 +36,7 @@
 /// `@Job.background('resize_photo')`.
 enum JobRunner {
   /// Next to the screens and the services: the task uses `Services`,
-  /// `Log` and every plugin as anywhere else in the app. Right for a task
+  /// `Logan` and every plugin as anywhere else in the app. Right for a task
   /// that mostly waits.
   main,
 

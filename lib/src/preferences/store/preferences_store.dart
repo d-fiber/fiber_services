@@ -78,7 +78,7 @@ final class PreferencesStore {
   ///
   /// ```dart
   /// for (final issue in Preferences.store.issues) {
-  ///   Log.warning(issue.message);
+  ///   Logan.warning(issue.message);
   /// }
   /// ```
   final List<PreferenceEncryptionIssue> issues;
@@ -92,7 +92,7 @@ final class PreferencesStore {
 
   /// Whether [load] completed and [unload] was not called since.
   @internal
-  static final Observable<bool> isLoaded = _isLoaded.toObservable();
+  static final Observable<bool> isLoaded = _isLoaded.observable();
 
   PreferencesStore._({required this._storage, required this._vault, required this._values, required this.issues});
 
