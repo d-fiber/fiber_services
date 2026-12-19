@@ -1,3 +1,9 @@
+## 2.1.1
+
+* `lints.yaml` turns on `fiber_services_lints` 2.0.0, which follows the services without `dispose()` and reports a service that only starts something in its `init()`: an `@Initialize()` function does that.
+* `core_lints.yaml` turns off `cancel_subscriptions` and `close_sinks`: a service lives as long as the app, so nothing cancels its subscriptions or closes its stream controllers.
+* Requires `fiber_services_lints` 2.0.0.
+
 ## 2.1.0
 
 * `FiberServices.startForTest()` is generated next to `FiberServices.initialize()`: the one line that starts the services of a package in memory for a test and resets them at its end. Give it `tester:` in a widget test, and the start and the reset run on the real clock. The generated file imports `flutter_test` for it; tree shaking leaves it out of the built app, whose size does not change.
