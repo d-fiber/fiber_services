@@ -31,14 +31,23 @@ import 'dart:io';
 
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:fiber_lint/fixer.dart';
+import 'package:fiber_services/src/tooling/build/services_build_command.dart';
+import 'package:fiber_services/src/tooling/fix/services_fix_command.dart';
 import 'package:fiber_services_lints/fiber_services_lints.dart';
 
 /// Applies the quick fixes of the Fiber lint rules to the services package, or to
-/// the files and folders given:
+/// the files and folders given, and runs the build each time they create or
+/// change a group of log messages or a `part`, until nothing changes:
 ///
 /// ```sh
 /// dart run fiber_services:fix
 /// dart run fiber_services:fix lib/tasks
 /// ```
-Future<void> main(List<String> arguments) async =>
-    exitCode = await runFixCommand(arguments: arguments, lints: <Lint>[...commonLints, ...servicesLints]);
+Future<void> main(List<String> arguments) async {
+  final command = ServicesFixCommand(
+    directory: Directory.current,
+    fix: (targets) => runFixCommand(arguments: targets, lints: <Lint>[...commonLints, ...servicesLints]),
+    build: () => ServicesBuildCommand.build.run(const <String>[]),
+  );
+  exitCode = await command.run(arguments);
+}
