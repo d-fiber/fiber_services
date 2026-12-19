@@ -44,7 +44,7 @@ builders:
   locator:
     import: "package:fiber_services/builder.dart"
     builder_factories: ["servicesBuilder"]
-    build_extensions: {"$lib$": ["gen/services.g.dart"]}
+    build_extensions: {"$lib$": ["gen/services.g.dart", "gen/fakes.g.dart"]}
     required_inputs: [".service.json", ".initialize.json", ".preference.json"]
     auto_apply: dependents
     build_to: source

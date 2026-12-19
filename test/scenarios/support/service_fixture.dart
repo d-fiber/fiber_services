@@ -41,6 +41,7 @@ import 'package:fiber_services/src/tooling/services/preference_keys.dart';
 import 'package:fiber_services/src/tooling/services/reading/initializer_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/preference_key_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_reader.dart';
+import 'package:fiber_services/src/tooling/services/writing/fakes_writer.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
@@ -66,15 +67,25 @@ final class BuildOutcome {
   /// found no service.
   final String? code;
 
+  /// The source of `lib/gen/fakes.g.dart`, `null` when no service has a
+  /// fake.
+  final String? fakes;
+
   /// The compile errors of the generated file and of the usage file.
   final List<String> compileErrors;
 
   /// The outcome of a build that stopped with [error], or wrote [code]
   /// whose compile errors are [compileErrors].
-  const BuildOutcome({required this.services, required this.error, required this.code, required this.compileErrors});
+  const BuildOutcome({
+    required this.services,
+    required this.error,
+    required this.code,
+    required this.compileErrors,
+    this.fakes,
+  });
 
   @override
-  String toString() => 'error: $error\ncompile errors: ${compileErrors.join('\n')}\n$code';
+  String toString() => 'error: $error\ncompile errors: ${compileErrors.join('\n')}\n$code\n$fakes';
 }
 
 /// A package `app` on disk, resolved by the analyzer with the real
@@ -160,6 +171,14 @@ final class ServiceFixture {
         ],
       );
       _write(relative: '$folder/gen/services.g.dart', content: code);
+      final fakes = writeFakes(services);
+      final fakesPath = p.join(_root, folder, 'gen', 'fakes.g.dart');
+      if (fakes != null) {
+        _write(relative: '$folder/gen/fakes.g.dart', content: fakes);
+      } else if (File(fakesPath).existsSync()) {
+        File(fakesPath).deleteSync();
+        _context.changeFile(fakesPath);
+      }
       if (usage != null) {
         _write(relative: '$folder/usage.dart', content: usage);
       }
@@ -168,7 +187,12 @@ final class ServiceFixture {
         services: services,
         error: null,
         code: code,
-        compileErrors: [...await _errorsOf(generated), if (usage != null) ...await _errorsOf(usagePath)],
+        fakes: fakes,
+        compileErrors: [
+          ...await _errorsOf(generated),
+          if (fakes != null) ...await _errorsOf(fakesPath),
+          if (usage != null) ...await _errorsOf(usagePath),
+        ],
       );
     } on InvalidGenerationSourceError catch (error) {
       return BuildOutcome(services: const [], error: error.message, code: null, compileErrors: const []);

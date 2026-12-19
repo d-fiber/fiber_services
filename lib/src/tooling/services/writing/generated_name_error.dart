@@ -115,3 +115,16 @@ final class SharedJobRegistryNameError extends GeneratedNameError {
         'of $owner in the generated file: rename that type.',
       );
 }
+
+/// A type the fakes are written with has the name of another type of
+/// `lib/gen/fakes.g.dart`, so the file could not tell them apart.
+final class SharedFakeTypeNameError extends GeneratedNameError {
+  /// The error of [fake], which needs [reference] where its name already
+  /// names the type of [owner].
+  SharedFakeTypeNameError({required String fake, required TypeReference reference, required String owner})
+    : super(
+        '$fake needs the type ${reference.name} of ${reference.libraryUri} in '
+        'lib/gen/fakes.g.dart, where ${reference.name} already names the one '
+        'of $owner: rename one of them.',
+      );
+}
