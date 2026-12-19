@@ -27,9 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services_example/gen/services.g.dart';
-import 'package:fiber_services_example/src/example_app.dart';
 import 'package:flutter/widgets.dart';
+import 'package:services/services.dart';
+
+import 'example_app.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();

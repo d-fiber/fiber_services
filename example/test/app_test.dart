@@ -27,21 +27,19 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services_example/gen/services.g.dart';
-import 'package:fiber_services_example/src/example_app.dart';
+import 'package:fiber_services_example/example_app.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:services/services.dart';
 
-void main() {
-  testWidgets('the app shows the services and changes the theme', (tester) async {
-    await FiberServices.startForTest(tester: tester);
-    await tester.pumpWidget(const ExampleApp());
+void main() => testWidgets('the app shows the services and changes the theme', (tester) async {
+  await FiberServices.startForTest(tester: tester);
+  await tester.pumpWidget(const ExampleApp());
 
-    await tester.tap(find.text('Theme: system'));
-    await tester.runAsync(pumpEventQueue);
-    await tester.pumpAndSettle();
+  await tester.tap(find.text('Theme: system'));
+  await tester.runAsync(pumpEventQueue);
+  await tester.pumpAndSettle();
 
-    expect(find.textContaining('stranger'), findsOneWidget);
-    expect(find.text('Launch 1'), findsOneWidget);
-    expect(find.text('Theme: light'), findsOneWidget);
-  });
-}
+  expect(find.textContaining('stranger'), findsOneWidget);
+  expect(find.text('Launch 1'), findsOneWidget);
+  expect(find.text('Theme: light'), findsOneWidget);
+});

@@ -42,7 +42,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final daemon = Daemon.instance;
 
-  testWidgets('the app and the device describe themselves', (tester) async {
+  testWidgets('the app and the device describe themselves', (_) async {
     final app = await daemon.app.read();
     final hardware = await daemon.hardware.read();
 
@@ -69,7 +69,7 @@ void main() {
     }
   });
 
-  testWidgets('the network, battery and thermal parts answer', (tester) async {
+  testWidgets('the network, battery and thermal parts answer', (_) async {
     final network = await daemon.network.read();
     final battery = await daemon.battery.read();
     final thermal = await daemon.thermal.read();
@@ -85,7 +85,7 @@ void main() {
     expect(thermal, Platform.isIOS ? isNot(ThermalState.unknown) : ThermalState.unknown);
   });
 
-  testWidgets('storage, memory and processor are consistent', (tester) async {
+  testWidgets('storage, memory and processor are consistent', (_) async {
     final storage = await daemon.storage.read();
     final memory = await daemon.memory.read();
     final cpu = await daemon.cpu.read();
@@ -108,7 +108,7 @@ void main() {
     }
   });
 
-  testWidgets('region, window and settings answer where reported', (tester) async {
+  testWidgets('region, window and settings answer where reported', (_) async {
     final region = await daemon.region.read();
     final window = await daemon.window.read();
     final accessibility = await daemon.accessibility.read();
@@ -124,7 +124,7 @@ void main() {
     }
   });
 
-  testWidgets('the phone parts answer on phones only', (tester) async {
+  testWidgets('the phone parts answer on phones only', (_) async {
     final audio = await daemon.audio.read();
     final isDataSaverOn = await daemon.isDataSaverOn.read();
     final isHdrOn = await daemon.isHdrOn.read();
@@ -146,13 +146,13 @@ void main() {
     }
   });
 
-  testWidgets('a read fills the value of its part', (tester) async {
+  testWidgets('a read fills the value of its part', (_) async {
     final read = await daemon.network.read();
 
     expect(daemon.network.value, read);
   });
 
-  testWidgets('the network turns online once the internet answers', (tester) async {
+  testWidgets('the network turns online once the internet answers', (_) async {
     final online = Completer<DeviceNetwork>();
 
     final subscription = daemon.network.stream.listen((network) {
@@ -184,7 +184,7 @@ void main() {
       daemon.app,
     ];
 
-    final subscriptions = <StreamSubscription<Object>>[for (final part in parts) part.stream.listen((_) {})];
+    final subscriptions = parts.map((part) => part.stream.listen((_) {})).toList();
     await tester.pump(const Duration(seconds: 1));
     final whileListened = daemon.watchedTopics;
     for (final subscription in subscriptions) {
@@ -226,7 +226,7 @@ void main() {
     expect(daemon.watchedTopics, isEmpty);
   });
 
-  testWidgets('an override replaces the device until removed', (tester) async {
+  testWidgets('an override replaces the device until removed', (_) async {
     final real = await daemon.region.read();
     final app = await daemon.app.read();
 
@@ -245,7 +245,7 @@ void main() {
     expect(restored, real);
   });
 
-  testWidgets('a thousand reads in a row stay consistent', (tester) async {
+  testWidgets('a thousand reads in a row stay consistent', (_) async {
     final regions = await Future.wait<DeviceRegion?>([for (var index = 0; index < 1000; index++) daemon.region.read()]);
 
     expect(regions.toSet(), hasLength(1));
