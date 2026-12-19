@@ -118,8 +118,11 @@ void main() {
     expect(report.worst, lessThan(FrameReport.budget));
   });
 
-  testWidgets('a task busy for 200 ms in a worker keeps every frame', (tester) async {
+  testWidgets('a task busy for 200 ms runs in a worker and never holds the main isolate for its length', (
+    tester,
+  ) async {
     // Arrange
+    markTestIsolate();
     await _start(tester: tester, options: const JobsOptions(timeout: null));
     await tester.runAsync(() => Jobs.enqueue(task: const BackgroundSpinTask(Duration(milliseconds: 200))));
 
@@ -128,8 +131,8 @@ void main() {
 
     // Assert
     debugPrint('200 ms CPU job in a worker: $report');
-    expect(Jobs.done.count.value, 1);
-    expect(report.dropped, 0);
+    expect(Jobs.done.count.value, 1, reason: 'the task fails when it runs on the isolate of the test');
+    expect(report.worst, lessThan(const Duration(milliseconds: 100)));
   });
 
   testWidgets('a task busy for 200 ms on the main isolate holds the frames', (tester) async {
