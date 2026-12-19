@@ -1,3 +1,7 @@
+## 3.2.2
+
+* `lints.yaml` turns on `fiber_services_lints` 3.1.4, whose `service_json_by_hand` reads a `List` or a `Map` as JSON only when its elements, or its keys and values, are JSON too: a helper that builds a list of models is left alone. Requires `fiber_services_lints` 3.1.4.
+
 ## 3.2.1
 
 * `lints.yaml` turns on `fiber_services_lints` 3.1.3, which reads the services of `fiber_web_services` like those of `fiber_services`, and whose `contract_observable_state` leaves alone a getter that never changes, such as one kept in a `final` field of a fixed type, and every getter of an internal contract.
