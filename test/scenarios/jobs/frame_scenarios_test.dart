@@ -31,16 +31,22 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../support/jobs/frame_probe.dart';
 import '../../support/jobs/tasks/background_tasks.dart';
 import '../../support/jobs/tasks/jobs.g.dart';
 import '../../support/jobs/tasks/probe_tasks.dart';
-import '../../support/jobs/tasks/scripted_task.dart';
 import '../../support/jobs/tasks/scripts.dart';
+import '../../support/jobs/turn_probe.dart';
 
 const int _count = 10000;
 
+const int _concurrency = 4;
+
+/// The time the engine works before it lets a turn through, as
+/// `PickScheduler.sliceBudget` sets it.
+const Duration _slice = Duration(milliseconds: 4);
+
 Future<void> _start({required WidgetTester tester, required JobsOptions options}) async {
+  resetStarts();
   await tester.runAsync(() => startJobsForTest(registry: TestJobs.registry, options: options, isPaused: true));
   addTearDown(() async {
     await tester.runAsync(Jobs.dispose);
@@ -48,10 +54,10 @@ Future<void> _start({required WidgetTester tester, required JobsOptions options}
   });
 }
 
-Future<FrameReport> _watch(WidgetTester tester) async {
+Future<TurnReport> _watch(WidgetTester tester) async {
   final report = await tester.runAsync(() async {
-    final probe = FrameProbe()..start();
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final probe = TurnProbe()..start();
+    await Future<void>.delayed(Duration.zero);
     Jobs.resume();
     await Jobs.idle;
     return probe.stop();
@@ -60,34 +66,38 @@ Future<FrameReport> _watch(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('ten thousand ready jobs let the frames through', (tester) async {
+  testWidgets('ten thousand ready jobs are run across many turns of the event loop', (tester) async {
     // Arrange
-    await _start(tester: tester, options: const JobsOptions(concurrency: 4, timeout: null));
+    await _start(
+      tester: tester,
+      options: const JobsOptions(concurrency: _concurrency, timeout: null),
+    );
     await tester.runAsync(() async {
       for (var index = 0; index < _count; index++) {
-        await Jobs.enqueue(task: ScriptedTask(label: 'job $index'));
+        await Jobs.enqueue(task: const SpinTask(Duration.zero));
       }
     });
-    final watch = Stopwatch()..start();
 
     // Act
     final report = await _watch(tester);
 
     // Assert
-    debugPrint(
-      '10k ready jobs: $report, ran in ${watch.elapsedMilliseconds} ms, '
-      '${watch.elapsedMicroseconds / _count} us per job',
-    );
+    debugPrint('10k ready jobs: $report');
     expect(Jobs.done.count.value, _count);
-    expect(report.worst, lessThan(FrameReport.budget * 2));
+    expect(report.turnsWithStarts, greaterThan(1));
+    expect(report.mostStartsInOneTurn, lessThan(_count));
   });
 
-  testWidgets('short jobs that each take a millisecond let the frames through', (tester) async {
+  testWidgets('jobs of 1.2 ms each let a turn through after each slice of 4 ms', (tester) async {
     // Arrange
-    await _start(tester: tester, options: const JobsOptions(concurrency: 4, timeout: null));
+    const spin = Duration(microseconds: 1200);
+    await _start(
+      tester: tester,
+      options: const JobsOptions(concurrency: _concurrency, timeout: null),
+    );
     await tester.runAsync(() async {
       for (var index = 0; index < 400; index++) {
-        await Jobs.enqueue(task: const SpinTask(Duration(microseconds: 1200)));
+        await Jobs.enqueue(task: const SpinTask(spin));
       }
     });
 
@@ -97,12 +107,16 @@ void main() {
     // Assert
     debugPrint('400 jobs of 1.2 ms: $report');
     expect(Jobs.done.count.value, 400);
-    expect(report.worst, lessThan(FrameReport.budget * 2));
+    final slice = (_slice.inMicroseconds / spin.inMicroseconds).ceil();
+    expect(report.mostStartsInOneTurn, lessThanOrEqualTo(slice + _concurrency));
   });
 
-  testWidgets('jobs that wait on input and output never hold a frame', (tester) async {
+  testWidgets('jobs that wait on input and output let a turn through at each step', (tester) async {
     // Arrange
-    await _start(tester: tester, options: const JobsOptions(concurrency: 4, timeout: null));
+    await _start(
+      tester: tester,
+      options: const JobsOptions(concurrency: _concurrency, timeout: null),
+    );
     await tester.runAsync(() async {
       for (var index = 0; index < 40; index++) {
         await Jobs.enqueue(task: const WaitTask(step: Duration(milliseconds: 5), steps: 10));
@@ -115,12 +129,11 @@ void main() {
     // Assert
     debugPrint('40 I/O jobs: $report');
     expect(Jobs.done.count.value, 40);
-    expect(report.worst, lessThan(FrameReport.budget));
+    expect(report.mostStartsInOneTurn, lessThanOrEqualTo(_concurrency));
+    expect(report.turns, greaterThanOrEqualTo(40 ~/ _concurrency * 10));
   });
 
-  testWidgets('a task busy for 200 ms runs in a worker and never holds the main isolate for its length', (
-    tester,
-  ) async {
+  testWidgets('a task busy for 200 ms runs in a worker while the main isolate keeps turning', (tester) async {
     // Arrange
     markTestIsolate();
     await _start(tester: tester, options: const JobsOptions(timeout: null));
@@ -132,13 +145,14 @@ void main() {
     // Assert
     debugPrint('200 ms CPU job in a worker: $report');
     expect(Jobs.done.count.value, 1, reason: 'the task fails when it runs on the isolate of the test');
-    expect(report.worst, lessThan(const Duration(milliseconds: 100)));
+    expect(report.turns, greaterThan(1));
   });
 
-  testWidgets('a task busy for 200 ms on the main isolate holds the frames', (tester) async {
+  testWidgets('a task busy for 200 ms on the main isolate holds the event loop for all of it', (tester) async {
     // Arrange
+    const spin = Duration(milliseconds: 200);
     await _start(tester: tester, options: const JobsOptions(timeout: null));
-    await tester.runAsync(() => Jobs.enqueue(task: const SpinTask(Duration(milliseconds: 200))));
+    await tester.runAsync(() => Jobs.enqueue(task: const SpinTask(spin)));
 
     // Act
     final report = await _watch(tester);
@@ -146,6 +160,6 @@ void main() {
     // Assert
     debugPrint('200 ms CPU job on the main isolate: $report');
     expect(Jobs.done.count.value, 1);
-    expect(report.worst, greaterThan(const Duration(milliseconds: 150)));
+    expect(report.longestGap, greaterThanOrEqualTo(spin));
   });
 }

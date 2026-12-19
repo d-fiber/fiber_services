@@ -29,6 +29,8 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+import '../turn_probe.dart';
+
 /// Keeps the processor busy for [spin], as a task that resizes an image
 /// or hashes a file does, on the main isolate.
 @Job('spin')
@@ -41,6 +43,7 @@ final class SpinTask extends JobTask {
 
   @override
   Future<JobOutcome> run(JobContext context) async {
+    startedTasks++;
     final watch = Stopwatch()..start();
     while (watch.elapsed < spin) {}
     return const JobOutcome.done();
@@ -61,6 +64,7 @@ final class WaitTask extends JobTask {
 
   @override
   Future<JobOutcome> run(JobContext context) async {
+    startedTasks++;
     for (var done = 1; done <= steps; done++) {
       await Future<void>.delayed(step);
       context.progress(done / steps);
