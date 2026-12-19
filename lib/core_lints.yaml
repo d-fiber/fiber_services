@@ -49,3 +49,7 @@ linter:
     avoid_positional_boolean_parameters: false
 
     sort_constructors_first: false
+
+    cancel_subscriptions: false
+
+    close_sinks: false
