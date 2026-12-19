@@ -97,7 +97,17 @@ final class ProbeTask extends JobTask {
   }
 }
 
-/// Keeps the processor busy for [spin] in a worker isolate.
+/// Whether the isolate that reads it is the one of the test: `true` once
+/// [markTestIsolate] ran there, `false` in a worker, which has its own
+/// copy of every global.
+bool _isTestIsolate = false;
+
+/// Marks the isolate of the test, so that a [BackgroundSpinTask] that runs
+/// there fails instead of passing.
+void markTestIsolate() => _isTestIsolate = true;
+
+/// Keeps the processor busy for [spin] in a worker isolate, and fails when
+/// it runs on the isolate of the test.
 @Job.background('background_spin')
 final class BackgroundSpinTask extends JobTask {
   /// How long it keeps the processor busy.
@@ -108,6 +118,7 @@ final class BackgroundSpinTask extends JobTask {
 
   @override
   Future<JobOutcome> run(JobContext context) async {
+    if (_isTestIsolate) return const JobOutcome.fail('Ran on the isolate of the test.');
     final watch = Stopwatch()..start();
     while (watch.elapsed < spin) {}
     return const JobOutcome.done();
