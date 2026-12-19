@@ -28,6 +28,8 @@ jobs:
       - run: flutter pub get
       - run: dart format --page-width 120 --set-exit-if-changed .
       - run: dart analyze --fatal-infos
+      - working-directory: example/services
+        run: flutter pub get
       - working-directory: example
         run: dart analyze --fatal-infos
 
@@ -54,6 +56,10 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       - working-directory: example
+        run: flutter test
+      - working-directory: example/services
+        run: flutter pub get
+      - working-directory: example/services
         run: flutter test
 
   downgrade:

@@ -1,0 +1,5 @@
+include: package:fiber_services/lints.yaml
+
+analyzer:
+  exclude:
+    - build/**

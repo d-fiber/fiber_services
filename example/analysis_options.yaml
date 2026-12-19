@@ -1,4 +1,4 @@
-include: package:fiber_services/core_lints.yaml
+include: package:fiber_services/lints.yaml
 
 analyzer:
   exclude:
@@ -8,10 +8,3 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-
-linter:
-  rules:
-    prefer_relative_imports: false
-    always_use_package_imports: true
-    public_member_api_docs: false
-    avoid_classes_with_only_static_members: false
