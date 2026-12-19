@@ -45,6 +45,7 @@ Then run `dart run build_runner build`. A test that loads the preferences alone,
 ### Other changes
 
 * The example keeps a `TapGoal` model in a `PreferenceObject`.
+* The platform bridges are generated with `pigeon` 31.1.0.
 
 ## 2.1.1
 
