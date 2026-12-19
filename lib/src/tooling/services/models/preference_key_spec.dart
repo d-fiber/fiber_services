@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
+
 /// One preference of the app and the key it is kept under, as the first
 /// pass of the builder read it, so that the second pass finds two
 /// preferences kept under the same key.
@@ -41,14 +43,24 @@ final class PreferenceKeySpec {
   /// `lib/src/settings/theme_service.dart:12`.
   final String place;
 
-  /// The preference [name] kept under [key], declared at [place].
-  const PreferenceKeySpec({required this.key, required this.name, required this.place});
+  /// The model a `PreferenceObject` or a `PreferenceObjectOrNull` keeps,
+  /// whose `fromJson` and `toJson` the generated file registers, `null`
+  /// for any other preference.
+  final TypeReference? model;
+
+  /// The preference [name] kept under [key], declared at [place], which
+  /// keeps a [model] when it is an object preference.
+  const PreferenceKeySpec({required this.key, required this.name, required this.place, this.model});
 
   /// A preference saved by [toJson].
   factory PreferenceKeySpec.fromJson(Map<String, Object?> json) => PreferenceKeySpec(
     key: json['key'] as String? ?? '',
     name: json['name'] as String? ?? '',
     place: json['place'] as String? ?? '',
+    model: switch (json['model']) {
+      final Map<String, Object?> model => TypeReference.fromJson(model),
+      _ => null,
+    },
   );
 
   /// Where the preference is declared, such as
@@ -56,5 +68,5 @@ final class PreferenceKeySpec {
   String get location => '$place ($name)';
 
   /// This preference, saved between the two passes of the builder.
-  Map<String, Object?> toJson() => {'key': key, 'name': name, 'place': place};
+  Map<String, Object?> toJson() => {'key': key, 'name': name, 'place': place, 'model': ?model?.toJson()};
 }

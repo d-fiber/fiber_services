@@ -292,6 +292,11 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   T _decode(Object json) {
     try {
       return normalize(_codec.decode(json));
+    }
+    // A missing codec is a mistake of the app, not a value to forget.
+    // ignore: avoid_catching_errors
+    on PreferenceCodecMissingError {
+      rethrow;
     } on Object {
       return defaultValue;
     }

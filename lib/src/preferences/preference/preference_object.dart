@@ -27,42 +27,56 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/preferences/codecs/object_preference_codec.dart';
-import 'package:fiber_services/src/preferences/codecs/preference_json.dart';
+import 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart';
 import 'package:fiber_services/src/preferences/preference/preference.dart';
+import 'package:fiber_services/src/preferences/preference/preference_key.dart';
 
-/// A value of a type of the app kept between two launches, as the JSON its
-/// `toJson` gives, and read back by its `fromJson`, such as the filters of
-/// a list.
+/// A model of the app kept between two launches, as the JSON its
+/// `toJson()` gives, and read back by its `fromJson`, such as the filters
+/// of a list.
 ///
-/// Use it for a value the typed preferences do not cover. A value that
+/// Use it for a value the typed preferences do not cover. The model writes
+/// its own JSON, with `@Json()` of `fiber_json`: the build finds the
+/// preference and registers the `fromJson(Object? json)` and the
+/// `toJson()` of the model, so the preference names neither, and it stops
+/// with the declaration to write when the model has none. A value that
 /// cannot be read back, such as one written by an older version of the app
 /// whose fields changed since, reads [defaultValue] rather than throwing.
 /// Two values that give the same JSON count as the same value, even when
 /// their type has no `==`.
 ///
 /// ```dart
-/// final PreferenceObject<JobFilters> _filters = PreferenceObject(
-///   key: 'job_filters',
-///   defaultValue: JobFilters.none,
-///   toJson: (value) => value.toJson(),
-///   fromJson: (json) => JobFilters.fromJson(json as Map<String, Object?>),
+/// @Json()
+/// final class Cost {
+///   final int minorUnits;
+///   final String currencyCode;
+///
+///   const Cost({required this.minorUnits, required this.currencyCode});
+///
+///   factory Cost.fromJson(Object? json) => _$CostFromJson(json);
+///
+///   Map<String, Object?> toJson() => _$CostToJson(this);
+/// }
+///
+/// final PreferenceObject<Cost> _budget = PreferenceObject(
+///   key: 'budget',
+///   defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
 /// );
 /// ```
+///
+/// The build finds it as a top-level variable or a field of a class, not as
+/// a local variable. Reading or writing it before
+/// `FiberServices.initialize()`, which registers the model, throws a
+/// `PreferenceCodecMissingError`.
 final class PreferenceObject<T extends Object> extends Preference<T> {
   /// The value kept under [key], [defaultValue] while nothing is, turned
-  /// into JSON by [toJson] and read back by [fromJson], which throws when
-  /// the JSON holds no [T], and kept encrypted when [isEncrypted] is `true`.
-  PreferenceObject({
-    required String key,
-    required T defaultValue,
-    required PreferenceToJson<T> toJson,
-    required PreferenceFromJson<T> fromJson,
-    bool isEncrypted = false,
-  }) : super(
-         key: key,
-         defaultValue: defaultValue,
-         codec: ObjectPreferenceCodec(toJson: toJson, fromJson: fromJson),
-         isEncrypted: isEncrypted,
-       );
+  /// into JSON and read back by the model [T], and kept encrypted when
+  /// [isEncrypted] is `true`.
+  PreferenceObject({required String key, required T defaultValue, bool isEncrypted = false})
+    : super(
+        key: key,
+        defaultValue: defaultValue,
+        codec: RegisteredObjectCodec<T>(PreferenceKey(key)),
+        isEncrypted: isEncrypted,
+      );
 }

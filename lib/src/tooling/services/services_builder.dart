@@ -45,8 +45,9 @@ import 'package:glob/glob.dart';
 /// saved and the `@Initialize` functions of `lib/init.dart`, and writes
 /// `lib/gen/services.g.dart`, which calls those functions first, and hands
 /// the registry of `lib/gen/jobs.g.dart` to the queue of the jobs when the
-/// builder of `jobs` wrote one before it. It stops the build first when two
-/// preferences of the package share a key.
+/// builder of `jobs` wrote one before it, and registers the model of each
+/// object preference. It stops the build first when two preferences of the
+/// package share a key.
 final class ServicesBuilder implements Builder {
   /// The services the first pass saved, one file per library.
   static final Glob _saved = Glob('lib/**.service.json');
@@ -65,14 +66,23 @@ final class ServicesBuilder implements Builder {
 
   @override
   Future<void> build(BuildStep buildStep) async {
-    checkPreferenceKeys(await _savedPreferenceKeys(buildStep));
+    final preferences = await _savedPreferenceKeys(buildStep);
+    checkPreferenceKeys(preferences);
     final services = await _savedServices(buildStep);
     final initializers = await _savedInitializers(buildStep);
     if (services.isEmpty && initializers.isEmpty) return;
     final package = buildStep.inputId.package;
     await buildStep.writeAsString(
       AssetId(package, _output),
-      writeServices(services: services, jobs: await _jobRegistryOf(buildStep), initializers: initializers),
+      writeServices(
+        services: services,
+        jobs: await _jobRegistryOf(buildStep),
+        initializers: initializers,
+        preferenceModels: [
+          for (final preference in preferences)
+            if (preference.model case final model?) model,
+        ],
+      ),
     );
   }
 

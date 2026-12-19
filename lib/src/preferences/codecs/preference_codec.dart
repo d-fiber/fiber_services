@@ -29,10 +29,8 @@
 
 /// How a value of a preference becomes JSON to be kept, and comes back.
 ///
-/// Each typed preference has its own, so an app only writes one for a type
-/// the typed preferences do not cover, most often through
-/// `PreferenceObject`, which takes the `toJson` and the `fromJson` of the
-/// type.
+/// Each typed preference has its own, and a `PreferenceObject` uses the
+/// `fromJson` and the `toJson` of its model, so an app rarely writes one.
 ///
 /// ```dart
 /// final class ProfileCodec implements PreferenceCodec<Profile> {

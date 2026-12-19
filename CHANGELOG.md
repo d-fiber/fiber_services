@@ -1,3 +1,52 @@
+## 3.0.0
+
+### Breaking changes
+
+* `PreferenceObject` and `PreferenceObjectOrNull` no longer take `toJson` and `fromJson`. The model writes its own JSON, with `@Json()` of `fiber_json`, and the build registers its `fromJson(Object? json)` and its `toJson()` in `FiberServices.initialize()`, before the preferences load.
+* A model without a `fromJson(Object? json)` and a `toJson()`, or a private one, stops the build with the declaration to write.
+* Reading or writing such a preference before its model is registered throws a `PreferenceCodecMissingError` that names the key and the type, instead of reading the default value.
+
+### Migration
+
+Before:
+
+```dart
+final PreferenceObject<Cost> _budget = PreferenceObject(
+  key: 'budget',
+  defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
+  toJson: (cost) => cost.toJson(),
+  fromJson: (json) => Cost.fromJson(json as Map<String, Object?>),
+);
+```
+
+After:
+
+```dart
+@Json()
+final class Cost {
+  final int minorUnits;
+  final String currencyCode;
+
+  const Cost({required this.minorUnits, required this.currencyCode});
+
+  factory Cost.fromJson(Object? json) => _$CostFromJson(json);
+
+  Map<String, Object?> toJson() => _$CostToJson(this);
+}
+
+final PreferenceObject<Cost> _budget = PreferenceObject(
+  key: 'budget',
+  defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
+);
+```
+
+Then run `dart run build_runner build`. A test that loads the preferences alone, without `FiberServices.initialize()` or `FiberServices.startForTest()`, starts the services with `FiberServices.startForTest()` instead.
+
+### Other changes
+
+* The example keeps a `TapGoal` model in a `PreferenceObject`.
+* The platform bridges are generated with `pigeon` 31.1.0.
+
 ## 2.1.1
 
 * `lints.yaml` turns on `fiber_services_lints` 2.0.0, which follows the services without `dispose()` and reports a service that only starts something in its `init()`: an `@Initialize()` function does that.

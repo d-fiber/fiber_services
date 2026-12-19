@@ -27,11 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
+
 /// The source of the generated `FiberServices`, written after the
 /// facades: what `main` awaits before `runApp`, which hands
 /// [registry], the expression of the registry of the jobs, to the queue of
-/// the jobs.
-String fiberServicesSource(String registry) =>
+/// the jobs, after it registers the codec of each of [models], the models
+/// of the object preferences, imported behind their prefix.
+String fiberServicesSource({required String registry, required Map<TypeReference, String> models}) =>
     '''
 /// Starts everything the app needs before its first frame: the logs, the
 /// preferences, the jobs and every service.
@@ -90,7 +93,7 @@ abstract final class FiberServices {
     @visibleForTesting LogDeviceSource? logDevice,
     @visibleForTesting AnalytikaDeviceSource? analytikaDevice,
     @visibleForTesting PreferencesStorage? preferences,
-  }) => ServicesStartup.initialize(
+  }) ${_registeringModels(models)}ServicesStartup.initialize(
     createServices: Services.initialize,
     resetServices: Services.reset,
     log: log,
@@ -101,7 +104,7 @@ abstract final class FiberServices {
     logDevice: logDevice,
     analytikaDevice: analytikaDevice,
     preferences: preferences,
-  );
+  );${models.isEmpty ? '' : '\n  }'}
 
   /// Whether the app is started, now and as it changes: `false` before
   /// [initialize] completes, after a failed one and after [reset].
@@ -172,3 +175,19 @@ abstract final class FiberServices {
   );
 }
 ''';
+
+/// The start of the body of `FiberServices.initialize()`: an arrow without
+/// [models], and otherwise a block that registers the codec of each model
+/// before it returns the start.
+String _registeringModels(Map<TypeReference, String> models) {
+  if (models.isEmpty) return '=> ';
+  final registrations = StringBuffer();
+  for (final MapEntry(key: model, value: prefix) in models.entries) {
+    registrations
+      ..write('    registerPreferenceObjectCodec<$prefix.${model.name}>(\n')
+      ..write('      toJson: (value) => value.toJson(),\n')
+      ..write('      fromJson: $prefix.${model.name}.fromJson,\n')
+      ..write('    );\n');
+  }
+  return '{\n$registrations    return ';
+}

@@ -40,8 +40,6 @@ import 'package:fiber_services/src/preferences/preference/preference_boolean_or_
 import 'package:fiber_services/src/preferences/preference/preference_enumeration.dart';
 import 'package:fiber_services/src/preferences/preference/preference_enumeration_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/preference_key.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list_or_null.dart';
@@ -54,6 +52,8 @@ import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meta/meta.dart';
+
+import '../../support/preferences/object_preferences.dart';
 
 enum _Theme { system, dark }
 
@@ -198,7 +198,7 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceObject',
     json: '{"name":"Ada"}',
     value: const _Profile('Ada'),
-    declare: ({required isEncrypted}) => PreferenceObject(
+    declare: ({required isEncrypted}) => objectPreference(
       key: 'k',
       defaultValue: const _Profile(''),
       toJson: (profile) => profile.toJson(),
@@ -210,7 +210,7 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceObjectOrNull',
     json: '{"name":"Grace"}',
     value: const _Profile('Grace'),
-    declare: ({required isEncrypted}) => PreferenceObjectOrNull(
+    declare: ({required isEncrypted}) => objectPreferenceOrNull(
       key: 'k',
       toJson: (profile) => profile.toJson(),
       fromJson: _Profile.fromJson,

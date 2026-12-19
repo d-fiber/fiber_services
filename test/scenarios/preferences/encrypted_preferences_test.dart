@@ -43,8 +43,6 @@ import 'package:fiber_services/src/preferences/preference/preference_boolean.dar
 import 'package:fiber_services/src/preferences/preference/preference_boolean_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/preference_enumeration.dart';
 import 'package:fiber_services/src/preferences/preference/preference_enumeration_or_null.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list_or_null.dart';
@@ -58,6 +56,8 @@ import 'package:fiber_services/src/preferences/storage/memory_preferences_storag
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
+
+import '../../support/preferences/object_preferences.dart';
 
 enum _Shade { white, midnightBlue }
 
@@ -149,7 +149,7 @@ final List<_RoundTrip<Object?>> _roundTrips = [
   ),
   _RoundTrip<_Profile>(
     name: 'PreferenceObject',
-    preference: PreferenceObject(
+    preference: objectPreference(
       key: 'profile',
       defaultValue: const _Profile(''),
       toJson: (profile) => profile.toJson(),
@@ -209,7 +209,7 @@ final List<_RoundTrip<Object?>> _roundTrips = [
   ),
   _RoundTrip<_Profile?>(
     name: 'PreferenceObjectOrNull',
-    preference: PreferenceObjectOrNull(
+    preference: objectPreferenceOrNull(
       key: 'profile_nullable',
       toJson: (profile) => profile.toJson(),
       fromJson: _Profile.fromJson,
@@ -336,7 +336,7 @@ void main() {
         'its error', () async {
       // Arrange
       await start();
-      final session = PreferenceObjectOrNull<String>(
+      final session = objectPreferenceOrNull<String>(
         key: 'session',
         toJson: (token) => {'token': token, 'at': DateTime(2020)},
         fromJson: (json) => '$json',

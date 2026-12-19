@@ -59,6 +59,10 @@ const String _header = '''
 /// `lib/init.dart`, in their order, before it creates any service. Without
 /// them, the file is the same as before they existed.
 ///
+/// `FiberServices.initialize()` registers the `fromJson` and the `toJson`
+/// of [preferenceModels], the models the object preferences of the package
+/// keep, before the preferences load.
+///
 /// Throws a [ServiceGraphError] when the services cannot be created, and a
 /// [GeneratedNameError] when two getters of a class share a name, a first
 /// folder would name its class `FiberServices`, or two types of the same
@@ -67,7 +71,9 @@ String writeServices({
   required List<ServiceSpec> services,
   TypeReference? jobs,
   List<InitializerSpec> initializers = const [],
+  List<TypeReference> preferenceModels = const [],
 }) {
+  final models = modelPrefixesOf(preferenceModels);
   final graph = ServiceGraph(services);
   final facades = RootFacadeGroup([
     for (final service in services)
@@ -78,6 +84,7 @@ String writeServices({
     classNames: facades.classNames,
     jobs: jobs,
     initializers: initializers,
+    models: models,
   );
   final slots = ServiceSlots(graph.creationOrder);
   final source = [
@@ -86,7 +93,7 @@ String writeServices({
     '\n',
     ServicesClassWriter(graph: graph, slots: slots, facades: facades, initializers: initializers).source,
     facades.folderClasses(slots),
-    fiberServicesSource(jobs == null ? 'JobRegistry.empty' : '${jobs.name}.registry'),
+    fiberServicesSource(registry: jobs == null ? 'JobRegistry.empty' : '${jobs.name}.registry', models: models),
   ].join();
   return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion, pageWidth: 120).format(source);
 }

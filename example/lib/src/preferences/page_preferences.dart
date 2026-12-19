@@ -28,9 +28,15 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_services_example/src/preferences/tap_goal.dart';
 
 abstract final class PagePreferences {
   static final PreferenceInt taps = PreferenceInt(key: 'taps', min: 0);
 
   static final PreferenceStringOrNull nickname = PreferenceStringOrNull(key: 'nickname', isEncrypted: true);
+
+  static final PreferenceObject<TapGoal> goal = PreferenceObject(
+    key: 'goal',
+    defaultValue: const TapGoal(count: 10, label: 'ten'),
+  );
 }
