@@ -27,47 +27,64 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/jobs/annotations/job_runner.dart';
 import 'package:fiber_services/src/tooling/jobs/models/param_spec.dart';
-import 'package:fiber_services/src/tooling/jobs/models/type_reference.dart';
 
-/// What the registry needs to know of one `@Job` class.
+/// What the part of a file needs to know of one of its `@Job` classes.
 final class JobSpec {
   /// The name of the task class.
   final String className;
 
-  /// The library that declares it.
-  final String libraryUri;
-
   /// The name of `@Job`.
   final String name;
 
-  /// Where its attempts run.
-  final JobRunner runner;
+  /// Whether its attempts run in the background.
+  final bool isBackground;
 
-  /// How long after each run it runs again, `null` for a job that runs
-  /// once.
-  final Duration? every;
+  /// Whether the class overrides `JobTask.every`, so that the queue
+  /// builds its task on its own at each start.
+  final bool isPeriodic;
+
+  /// The prefix the file names `JobType`, `JobName` and `JobParams` with,
+  /// such as `jobs.`, or empty.
+  final String ownPrefix;
 
   /// The parameters of its constructor, in their order.
   final List<ParamSpec> params;
 
-  /// The enums, extension types and converters its fields name.
-  final Set<TypeReference> types;
+  /// The contract of the service of its file, as the file names it, `null`
+  /// for a file without a service.
+  final String? serviceType;
 
-  /// The class [className] of [libraryUri], stored under [name], run by
-  /// [runner] and again [every] that long when given, whose constructor
-  /// takes [params] and whose fields name [types].
+  /// The class [className], stored under [name], run in the background when
+  /// [isBackground], scheduled at each start when [isPeriodic], whose
+  /// constructor takes [params], whose file names the types of
+  /// `fiber_services` with [ownPrefix] and declares the service
+  /// [serviceType].
   const JobSpec({
     required this.className,
-    required this.libraryUri,
     required this.name,
-    required this.runner,
-    required this.every,
+    required this.isBackground,
+    required this.isPeriodic,
+    required this.ownPrefix,
     required this.params,
-    required this.types,
+    required this.serviceType,
   });
 
-  /// Whether a field is kept in base64.
-  bool get isBase64Used => params.any((param) => param.codec.isBase64Used);
+  /// The name of the `JobType` the part declares for it, which the registry
+  /// lists: `uploadBackupJobType` for `UploadBackup`.
+  String get typeName => jobTypeNameOf(className);
+
+  /// The name of its member under `jobs`: `uploadBackup` for
+  /// `UploadBackup`.
+  String get memberName => jobMemberNameOf(className);
 }
+
+/// The name of the member of the task class [className] under the
+/// `jobs` of a service: `uploadBackup` for `UploadBackup`.
+String jobMemberNameOf(String className) =>
+    className.isEmpty ? className : '${className[0].toLowerCase()}${className.substring(1)}';
+
+/// The name of the `JobType` of the task class [className]:
+/// `uploadBackupJobType` for `UploadBackup`.
+String jobTypeNameOf(String className) =>
+    className.isEmpty ? 'jobType' : '${className[0].toLowerCase()}${className.substring(1)}JobType';

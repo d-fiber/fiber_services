@@ -116,7 +116,7 @@ void main() {
     expect(tables['runs_before'], ['fiber_services|services']);
   });
 
-  test('the registry of the jobs is written before the services', () {
+  test('the parts of the jobs are written before the services are read', () {
     // Arrange
     final own = _builders('build.yaml');
 
@@ -124,7 +124,7 @@ void main() {
     final jobs = own['jobs'] as YamlMap;
 
     // Assert
-    expect(jobs['runs_before'], ['fiber_services|locator']);
+    expect(jobs['runs_before'], ['fiber_services|services', 'fiber_services|locator']);
   });
 
   test('the models are written before the services are read', () {

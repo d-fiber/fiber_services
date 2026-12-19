@@ -81,7 +81,7 @@ final class AttemptStarter {
   });
 
   /// Where the next attempt of [row] runs.
-  AttemptHost hostOf(JobRow row) => hosts.of(index.named(row.name)?.runner);
+  AttemptHost hostOf(JobRow row) => hosts.of(isBackground: index.named(row.name)?.isBackground ?? false);
 
   /// Writes the start of the next attempt of [row] on [host] at [now], and
   /// answers it, or `null` when the job failed at once instead.
@@ -93,7 +93,14 @@ final class AttemptStarter {
       row: row,
       attempt: store.start(row: row, now: now),
       number: number,
-      order: AttemptOrder(task: task, name: row.name, params: row.params, id: row.id, attempt: number),
+      order: AttemptOrder(
+        task: task,
+        name: row.name,
+        params: row.params,
+        id: row.id,
+        attempt: number,
+        serviceType: index.named(row.name)?.serviceType,
+      ),
       host: host,
     );
   }

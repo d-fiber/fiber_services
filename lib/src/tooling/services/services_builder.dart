@@ -30,12 +30,10 @@
 import 'dart:convert';
 
 import 'package:build/build.dart';
-import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
-import 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart';
+import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
 import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/preference_key_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
-import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/services/preference_keys.dart';
 import 'package:fiber_services/src/tooling/services/service_collector.dart';
 import 'package:fiber_services/src/tooling/services/writing/fakes_writer.dart';
@@ -44,10 +42,9 @@ import 'package:glob/glob.dart';
 
 /// The second pass of the builder: gathers the services every library
 /// saved and the `@Initialize` functions of `lib/init.dart`, and writes
-/// `lib/gen/services.g.dart`, which calls those functions first, and hands
-/// the registry of `lib/gen/jobs.g.dart` to the queue of the jobs when the
-/// builder of `jobs` wrote one before it, and registers the model of each
-/// object preference. It writes `lib/gen/fakes.g.dart` too, the fake of the
+/// `lib/gen/services.g.dart`, which calls those functions first, lists the
+/// `JobType` of every `@Job` class in `FiberServices.jobRegistry` for the
+/// queue of the jobs, and registers the model of each object preference. It writes `lib/gen/fakes.g.dart` too, the fake of the
 /// contract of each service, for the tests. It stops the build first when two preferences of the
 /// package share a key.
 final class ServicesBuilder implements Builder {
@@ -57,6 +54,9 @@ final class ServicesBuilder implements Builder {
   /// The keys of the preferences the first pass saved, one file per
   /// library.
   static final Glob _savedPreferences = Glob('lib/**.preference.json');
+
+  /// The `@Job` classes the first pass saved, one file per library.
+  static final Glob _savedJobs = Glob('lib/**.job.json');
 
   /// The file this pass writes, relative to the package.
   static const String _output = 'lib/gen/services.g.dart';
@@ -75,13 +75,14 @@ final class ServicesBuilder implements Builder {
     checkPreferenceKeys(preferences);
     final services = await _savedServices(buildStep);
     final initializers = await _savedInitializers(buildStep);
-    if (services.isEmpty && initializers.isEmpty) return;
+    final jobs = await _savedJobEntries(buildStep);
+    if (services.isEmpty && initializers.isEmpty && jobs.isEmpty) return;
     final package = buildStep.inputId.package;
     await buildStep.writeAsString(
       AssetId(package, _output),
       writeServices(
         services: services,
-        jobs: await _jobRegistryOf(buildStep),
+        jobs: jobs,
         initializers: initializers,
         preferenceModels: [
           for (final preference in preferences)
@@ -139,11 +140,22 @@ final class ServicesBuilder implements Builder {
     return services..sort((first, second) => first.className.compareTo(second.className));
   }
 
-  /// The registry of `lib/gen/jobs.g.dart`, `null` when the builder of
-  /// `jobs` wrote no such file.
-  static Future<TypeReference?> _jobRegistryOf(BuildStep buildStep) async {
-    final package = buildStep.inputId.package;
-    if (!await buildStep.canRead(AssetId(package, jobsFile))) return null;
-    return TypeReference(name: registryClassOf(package), libraryUri: 'package:$package/gen/jobs.g.dart');
+  /// Every `@Job` class the first pass saved, sorted by library and class,
+  /// so that the generated file does not depend on the order the files are
+  /// found in.
+  static Future<List<JobEntry>> _savedJobEntries(BuildStep buildStep) async {
+    final jobs = <JobEntry>[];
+    await for (final asset in buildStep.findAssets(_savedJobs)) {
+      if (jsonDecode(await buildStep.readAsString(asset)) case final List<Object?> saved) {
+        for (final job in saved) {
+          if (job case final Map<String, Object?> json) {
+            jobs.add(JobEntry.fromJson(json));
+          }
+        }
+      }
+    }
+    return jobs..sort(
+      (first, second) => '${first.libraryUri}#${first.className}'.compareTo('${second.libraryUri}#${second.className}'),
+    );
   }
 }

@@ -32,7 +32,7 @@ import 'package:fiber_services/src/jobs/host/attempt_run.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the engine runs attempts: the main isolate, or the pool of worker
-/// isolates of the `@Job.background` tasks.
+/// isolates of the background tasks.
 @internal
 abstract interface class AttemptHost {
   /// How many more attempts it can start now.

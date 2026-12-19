@@ -31,46 +31,47 @@ import 'dart:io';
 
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
-import 'package:analyzer/dart/element/element.dart';
 import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
-import 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart';
 import 'package:path/path.dart' as p;
 
 import 'builder/resolved_declaration.dart';
 import 'builder/sdk_path.dart';
 
-/// The folder of the tasks of the tests, relative to the package.
-const String tasksFolder = 'test/support/jobs/tasks';
+/// The folders of the tasks of the tests, relative to the package.
+const List<String> taskFolders = ['test/support/jobs/tasks', 'test/scenarios/support/backup'];
 
-/// The registry of the tasks of the tests, relative to the package.
-const String testJobsPath = '$tasksFolder/jobs.g.dart';
-
-/// The registry the builder writes for the tasks of the tests, as
-/// `TestJobs`, each task imported by its path in the folder.
-Future<String> generateTestJobs() async {
+/// The parts the builder writes for the tasks of the tests, by path
+/// relative to the package, as it writes them under `gen/jobs/` for the
+/// files of an app.
+Future<Map<String, String>> generateTestJobs() async {
   final root = Directory.current.absolute.path;
-  final folder = p.join(root, tasksFolder);
-  final collection = AnalysisContextCollection(includedPaths: [folder], sdkPath: dartSdkPath());
-  final context = collection.contextFor(folder);
-  final libraries = <LibraryElement>[];
+  final folders = [for (final folder in taskFolders) p.join(root, folder)];
+  final collection = AnalysisContextCollection(includedPaths: folders, sdkPath: dartSdkPath());
+  final context = collection.contextFor(folders.first);
   final paths = [
-    for (final entity in Directory(folder).listSync())
-      if (entity is File && entity.path.endsWith('.dart') && !entity.path.endsWith('.g.dart')) entity.path,
+    for (final folder in folders)
+      for (final entity in Directory(folder).listSync())
+        if (entity is File && entity.path.endsWith('.dart') && !entity.path.endsWith('.g.dart')) entity.path,
   ]..sort();
+  final parts = <String, String>{};
   for (final path in paths) {
     final result = await context.currentSession.getResolvedLibrary(path);
-    if (result is ResolvedLibraryResult) {
-      libraries.add(result.element);
-    }
+    if (result is! ResolvedLibraryResult) continue;
+    final relative = p.posix.joinAll(p.split(p.relative(path, from: root)));
+    final part = await jobsPartOf(library: result.element, path: relative, declarationOf: resolvedDeclarationOf);
+    final partPath = jobPartPath(relative);
+    if (part != null && partPath != null) parts[partPath] = part;
   }
-  final code = writeJobs(
-    jobs: await readJobs(libraries: libraries, declarationOf: resolvedDeclarationOf),
-    package: 'test',
-  );
-  return code.replaceAll('${Uri.file(folder)}/', '');
+  return parts;
 }
 
-/// Writes the registry of the tasks of the tests again, after a change of
-/// the builder or of a task:
+/// Writes the parts of the tasks of the tests again, after a change of the
+/// builder or of a task:
 /// `dart run test/support/jobs/generate_test_jobs.dart`.
-Future<void> main() async => File(testJobsPath).writeAsStringSync(await generateTestJobs());
+Future<void> main() async {
+  for (final MapEntry(key: path, value: part) in (await generateTestJobs()).entries) {
+    File(path)
+      ..createSync(recursive: true)
+      ..writeAsStringSync(part);
+  }
+}

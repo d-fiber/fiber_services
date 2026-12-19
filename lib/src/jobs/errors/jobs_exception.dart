@@ -30,14 +30,15 @@
 import 'package:fiber_services/src/jobs/errors/jobs_error_code.dart';
 import 'package:meta/meta.dart';
 
-/// Why a call of `Jobs` failed: the only exception the queue throws.
+/// Why a call of `Jobs` or of the `jobs` of a service failed: the only
+/// exception the queue throws.
 ///
 /// [code] tells the case to react to, [message] says what happened and
 /// what to do, and [cause] keeps the original error, to diagnose it.
 ///
 /// ```dart
 /// try {
-///   await Jobs.enqueue(task: BackupPhotos());
+///   await jobs.photos.backupPhotos.add(const BackupPhotos());
 /// } on JobsException catch (failure) {
 ///   if (failure.code == JobsErrorCode.unsupportedRequirement) {
 ///     showBackupNeedsTheApp();

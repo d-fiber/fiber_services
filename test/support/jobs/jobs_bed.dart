@@ -34,8 +34,8 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-import 'tasks/jobs.g.dart';
 import 'tasks/scripts.dart';
+import 'tasks/test_jobs.dart';
 
 /// The queue of a test, started on the tasks of the tests with a clock
 /// moved by hand and requirements met by hand, disposed at the end of the

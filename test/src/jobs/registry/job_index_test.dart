@@ -31,8 +31,8 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/src/jobs/registry/job_index.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/jobs/tasks/jobs.g.dart';
 import '../../../support/jobs/tasks/scripted_task.dart';
+import '../../../support/jobs/tasks/test_jobs.dart';
 
 void main() {
   test('a kind is found by the class of its task and by its name', () {

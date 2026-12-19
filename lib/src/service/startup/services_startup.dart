@@ -32,18 +32,19 @@ import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_log/testing.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/device/adapters/daemon_analytika_device.dart';
-import 'package:fiber_services/src/device/adapters/daemon_job_requirements.dart';
 import 'package:fiber_services/src/device/adapters/daemon_log_device.dart';
 import 'package:fiber_services/src/device/daemon.dart';
 import 'package:fiber_services/src/jobs/jobs.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
+import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/preferences/encryption/preference_encryption_issue.dart';
 import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
 import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
 import 'package:fiber_services/src/service/scope/release_all.dart';
 import 'package:fiber_services/src/service/startup/analytika_breadcrumbs_provider.dart';
+import 'package:fiber_services/src/service/startup/daemon_job_requirements.dart';
 import 'package:fiber_services/src/service/startup/startup_plan.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:flutter/widgets.dart';
@@ -73,7 +74,8 @@ abstract final class ServicesStartup {
   static final Observable<bool> isInitialized = _isInitialized.observable();
 
   /// Opens the database, starts `Logan` and the preferences, gives
-  /// `Analytika` its device, starts the jobs of [jobRegistry] paused, runs
+  /// `Analytika` its device, starts the jobs of [jobRegistry] paused, their
+  /// tasks reading their service through [jobServices], runs
   /// [createServices], then resumes the jobs.
   ///
   /// `Analytika` is not started here: the line `Analytika.initialize()` of
@@ -102,6 +104,7 @@ abstract final class ServicesStartup {
     required LogDeviceSource? logDevice,
     required AnalytikaDeviceSource? analytikaDevice,
     required PreferencesStorage? preferences,
+    JobServiceLookup? jobServices,
   }) {
     if (_initializing case final running?) return running;
     final plan = StartupPlan(
@@ -114,6 +117,7 @@ abstract final class ServicesStartup {
       logDevice: logDevice,
       analytikaDevice: analytikaDevice,
       preferences: preferences,
+      jobServices: jobServices,
     );
     late final Future<void> started;
     started = _startAfterReset(plan).catchError((Object error, StackTrace stackTrace) async {
@@ -186,6 +190,7 @@ abstract final class ServicesStartup {
       registry: plan.jobRegistry,
       options: plan.jobs,
       requirements: const DaemonJobRequirements.platform(),
+      services: plan.jobServices,
     );
     await plan.createServices();
     Jobs.resume();

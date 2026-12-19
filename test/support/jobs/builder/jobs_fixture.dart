@@ -35,9 +35,12 @@ import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
+import 'package:fiber_services/src/tooling/fix/job_migration.dart';
 import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
+import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/job_reader.dart';
-import 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart';
+import 'package:fiber_services/src/tooling/jobs/writing/job_registry_writer.dart';
+import 'package:fiber_services/src/tooling/services/writing/generated_imports.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
 
@@ -49,10 +52,12 @@ final class BuildOutcome {
   /// The message the build stopped with, `null` when it went through.
   final String? error;
 
-  /// The generated registry, `null` when the build stopped or found no job.
+  /// The generated parts and the registry, `null` when the build stopped or
+  /// found no job.
   final String? code;
 
-  /// The compile errors of the generated file and of the usage file.
+  /// The compile errors of the generated files, of the tasks and of the
+  /// usage file.
   final List<String> compileErrors;
 
   /// The outcome of a build that stopped with [error], or wrote [code]
@@ -99,29 +104,65 @@ final class JobsFixture {
   /// Deletes the package.
   void dispose() => Directory(_root).deleteSync(recursive: true);
 
-  /// Writes [files] (paths relative to `lib/<scenario>/`) and runs the
-  /// builder on them. [usage], when given, is the body of a function that
-  /// uses the generated registry, checked with it.
-  Future<BuildOutcome> build({required String scenario, required Map<String, String> files, String? usage}) async {
+  /// Writes [files] (paths relative to `lib/<scenario>/`), each with the
+  /// part of its jobs declared as `fix` declares it unless [isPartAdded] is
+  /// `false`, and runs the builder on them: the part of each file, and a
+  /// `registry.dart` with the `registry` the services list. [usage], when
+  /// given, is the body of a function that uses them, checked with them.
+  Future<BuildOutcome> build({
+    required String scenario,
+    required Map<String, String> files,
+    String? usage,
+    bool isPartAdded = true,
+  }) async {
     final folder = 'lib/$scenario';
     for (final MapEntry(:key, :value) in files.entries) {
-      _write(relative: '$folder/$key', content: value);
+      final path = '$folder/$key';
+      _write(
+        relative: path,
+        content: isPartAdded ? JobMigration.migrate(source: value, path: path, registryClass: 'AppJobs') : value,
+      );
     }
     await _context.applyPendingFileChanges();
     try {
-      final jobs = await readJobs(libraries: await _librariesOf(folder), declarationOf: resolvedDeclarationOf);
-      if (jobs.isEmpty) {
+      final parts = <String, String>{};
+      final entries = <JobEntry>[];
+      for (final library in await _librariesOf(folder)) {
+        final path = p.posix.joinAll(p.split(p.relative(library.firstFragment.source.fullName, from: _root)));
+        final part = await jobsPartOf(library: library, path: path, declarationOf: resolvedDeclarationOf);
+        final partPath = jobPartPath(path);
+        if (part == null || partPath == null) continue;
+        parts[partPath] = part;
+        entries.addAll([
+          for (final element in JobReader.jobClassesOf(library))
+            JobEntry(
+              name: JobReader.nameOf(element) ?? '',
+              className: element.name ?? '',
+              libraryUri: 'package:app/${p.posix.relative(path, from: 'lib')}',
+            ),
+        ]);
+      }
+      if (parts.isEmpty) {
         return const BuildOutcome(error: null, code: null, compileErrors: []);
       }
-      final code = writeJobs(jobs: jobs, package: 'app');
-      final generated = _write(relative: '$folder/gen/jobs.g.dart', content: code);
+      final prefixes = jobPrefixesOf(entries);
+      final registry = [
+        "import 'package:fiber_services/fiber_services.dart';",
+        for (final MapEntry(key: library, value: prefix) in prefixes.entries) "import '$library' as $prefix;",
+        '',
+        'const JobRegistry registry = ${jobRegistryOf(jobs: entries, prefixes: prefixes)};',
+      ].join('\n');
+      final written = [
+        for (final MapEntry(key: path, value: part) in parts.entries) _write(relative: path, content: part),
+        _write(relative: '$folder/registry.dart', content: registry),
+      ];
       final usagePath = usage == null
           ? null
           : _write(
               relative: '$folder/usage.dart',
               content: [
                 "import 'package:fiber_services/fiber_services.dart';",
-                "import 'package:app/$scenario/gen/jobs.g.dart';",
+                "import 'package:app/$scenario/registry.dart';",
                 for (final file in files.keys) "import 'package:app/$scenario/$file';",
                 '',
                 'void use() {',
@@ -132,8 +173,12 @@ final class JobsFixture {
       await _context.applyPendingFileChanges();
       return BuildOutcome(
         error: null,
-        code: code,
-        compileErrors: [...await _errorsOf(generated), if (usagePath != null) ...await _errorsOf(usagePath)],
+        code: [...parts.values, registry].join('\n'),
+        compileErrors: [
+          for (final path in written) ...await _errorsOf(path),
+          for (final file in files.keys) ...await _errorsOf(p.join(_root, folder, file)),
+          if (usagePath != null) ...await _errorsOf(usagePath),
+        ],
       );
     } on InvalidGenerationSourceError catch (error) {
       return BuildOutcome(error: error.message, code: null, compileErrors: const []);
@@ -147,6 +192,7 @@ final class JobsFixture {
             entity.path.endsWith('.dart') &&
             !entity.path.endsWith('.g.dart') &&
             p.basename(entity.path) != 'usage.dart' &&
+            p.basename(entity.path) != 'registry.dart' &&
             JobReader.mayDeclare(entity.readAsStringSync()))
           entity.path,
     ]..sort();

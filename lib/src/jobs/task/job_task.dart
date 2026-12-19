@@ -27,25 +27,29 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_log/fiber_log.dart';
+import 'package:fiber_services/src/device/daemon.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_key.dart';
 import 'package:fiber_services/src/jobs/models/job/job_priority.dart';
 import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
 import 'package:fiber_services/src/jobs/options/retry_policy.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/jobs/task/job_outcome.dart';
+import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
 /// The work of a job: its parameters, saved while the job waits, what it
 /// does when it runs, and how the queue runs it.
 ///
-/// Extend it for each kind of background work, mark the class `@Job`, and
-/// enqueue it with `Jobs.enqueue`. A task holds plain values, never a
+/// Extend it for each kind of background work, in the file of the service
+/// that adds it, mark the class `@Job`, and add it from that service with
+/// `jobs.<folders>.<task>.add`. A task holds plain values, never a
 /// service or a callback, because it may run at the next launch: [run]
 /// reads the services it needs when it runs.
 ///
 /// How a job runs belongs to its task, so that every place that enqueues
 /// an upload uploads it the same way. Override [priority], [requires],
-/// [retry], [unique] and [timeout] when the defaults do not fit; they may
-/// read the fields of the task:
+/// [retry], [unique], [timeout] and [every] when the defaults do not fit;
+/// they may read the fields of the task:
 ///
 /// ```dart
 /// @Job('upload_photo')
@@ -77,7 +81,8 @@ import 'package:fiber_services/src/jobs/task/job_outcome.dart';
 ///   }
 /// }
 ///
-/// await Jobs.enqueue(task: UploadPhoto(photo.id));
+/// // In PhotosServiceImpl, in lib/src/photos/photos_service.dart:
+/// await jobs.photos.uploadPhoto.add(UploadPhoto(photo.id));
 /// ```
 abstract base class JobTask {
   /// A task.
@@ -122,6 +127,107 @@ abstract base class JobTask {
   /// How long a run may take before it is cancelled and counts as failed,
   /// `null` for `JobsOptions.timeout`.
   Duration? get timeout => null;
+
+  /// How long after each run the job runs again, `null` for a task that
+  /// is enqueued by hand and runs once.
+  ///
+  /// A task that repeats, like a sync every few hours, overrides it.
+  /// Nothing enqueues it: the queue schedules it at each start, runs it at
+  /// once the first time, then again [every] after each run ends. Its class
+  /// has a const unnamed constructor without parameters, since the queue
+  /// builds the task on its own:
+  ///
+  /// ```dart
+  /// @Job('daily_backup')
+  /// final class DailyBackup extends JobTask {
+  ///   const DailyBackup();
+  ///
+  ///   @override
+  ///   Duration? get every => const Duration(days: 1);
+  ///
+  ///   @override
+  ///   List<JobRequirement> get requires => const [JobRequirement.network];
+  ///
+  ///   @override
+  ///   Future<JobOutcome> run(JobContext context) async {
+  ///     await Services.backup.upload();
+  ///     return const JobOutcome.done();
+  ///   }
+  /// }
+  /// ```
+  ///
+  /// A periodic job is kept under its `@Job` name as its key, and ignores
+  /// [unique]. Changing [every] keeps the job and its next run, and takes
+  /// the new interval at the next start; removing the override cancels the
+  /// job at the next start. A periodic job never ends, even after a
+  /// failure: its last error stays in `JobInfo.error`, and it runs again at
+  /// its next interval. An interval that is not positive stops
+  /// `Jobs.initialize` with a `JobsException` of code
+  /// `JobsErrorCode.invalidOptions`.
+  ///
+  /// A service does not add such a task: its member under `jobs` is a
+  /// `PeriodicJob`, which only reads the job. `Jobs.enqueue` of such a
+  /// task, as in a test, adds a job that runs once, next to the periodic
+  /// one: [every] counts only for the job the queue schedules on its own.
+  Duration? get every => null;
+
+  /// Writes to the logs of the app from this task:
+  ///
+  /// ```dart
+  /// @override
+  /// Future<JobOutcome> run(JobContext context) async {
+  ///   log.info(message: 'Backup started.', tag: AppTags.backup);
+  ///   await context.service<BackupService>().backUp();
+  ///   return const JobOutcome.done();
+  /// }
+  /// ```
+  ///
+  /// The queue already logs each attempt under `Jobs.logTag`, without the
+  /// fields of the task: write here what only the task knows. A task with
+  /// `isBackground: true` cannot use it, and the build refuses it: it gives
+  /// what it would log in its answer instead.
+  LogWriter get log => const LogWriter();
+
+  /// Records to the analytics of the app what only this task knows: its
+  /// custom events, the errors it shows and its retries.
+  ///
+  /// ```dart
+  /// @override
+  /// Future<JobOutcome> run(JobContext context) async {
+  ///   final report = await context.service<BackupService>().backUp();
+  ///   analytika.track(BackupUploaded(files: report.files));
+  ///   return const JobOutcome.done();
+  /// }
+  /// ```
+  ///
+  /// Nothing is recorded while no service called `Analytika.initialize()`.
+  /// A task with `isBackground: true` cannot use it, and the build refuses
+  /// it.
+  AnalytikaWriter get analytika => const AnalytikaWriter();
+
+  /// The device this app runs on: network, battery, memory, storage and
+  /// the other parts of [Daemon].
+  ///
+  /// Each part is an `Observable`: `value` is the last state known, `stream`
+  /// follows each change, and `read()` asks the device now. A task reads
+  /// it to adapt its work, while [requires] waits for a state before the
+  /// attempt starts:
+  ///
+  /// ```dart
+  /// @override
+  /// Future<JobOutcome> run(JobContext context) async {
+  ///   final network = await daemon.network.read();
+  ///   final quality = network?.isMetered == true ? Quality.low : Quality.high;
+  ///   await context.service<PhotoService>().upload(photoId, quality: quality);
+  ///   return const JobOutcome.done();
+  /// }
+  /// ```
+  ///
+  /// A test sets what the device reports with
+  /// `Daemon.instance.debugOverride`, which this getter reads. A task with
+  /// `isBackground: true` cannot use it, and the build refuses it: the
+  /// device answers the main isolate only.
+  Daemon get daemon => Daemon.instance;
 
   /// Does the work, and tells how it went.
   ///

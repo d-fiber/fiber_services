@@ -34,14 +34,14 @@ import 'package:fiber_parity/fiber_parity.dart';
 import 'package:flutter/foundation.dart';
 
 /// A function run once in the background before the first
-/// `@Job.background` task, to set up what those tasks share, such as an
+/// background task, to set up what those tasks share, such as an
 /// HTTP client.
 ///
 /// It must be a top-level or static function.
 typedef JobWorkerSetup = FutureOr<void> Function();
 
-/// How many `@Job.background` tasks may run at the same time, as
-/// `JobsOptions.workers` takes it.
+/// How many background tasks, `@Job('name', isBackground: true)`, may run
+/// at the same time, as `JobsOptions.workers` takes it.
 ///
 /// The default suits most apps. Raise it for an app that processes many
 /// files, or use [JobWorkers.none] to run every task next to the screens.

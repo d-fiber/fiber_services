@@ -31,6 +31,7 @@ import 'dart:async';
 
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/device/daemon.dart';
+import 'package:fiber_services/src/jobs/writer/jobs_writer.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
 /// The base of every class annotated with `@Service()`.
@@ -146,6 +147,23 @@ abstract base class ServiceImpl {
   ///
   /// Nothing is recorded while no service called `Analytika.initialize()`.
   AnalytikaWriter get analytika => const AnalytikaWriter();
+
+  /// Adds the jobs of this file to the queue, and reads, cancels or retries
+  /// any job by its id.
+  ///
+  /// The builder writes a member per `@Job` class of the file, under its
+  /// folders as for `Services`:
+  ///
+  /// ```dart
+  /// // lib/src/backup/backup_service.dart
+  /// final compress = await jobs.backup.compressBackup.add(CompressBackup(name));
+  /// await jobs.backup.uploadBackup.add(UploadBackup('$name.gz'), after: [compress]);
+  /// ```
+  ///
+  /// A periodic job is added by the queue alone, so its member has no
+  /// `add`. A service reads and changes the jobs here, never through
+  /// `Jobs`, which the screens only read.
+  JobsWriter get jobs => const JobsWriter();
 
   /// The device this app runs on: network, battery, memory, window and the
   /// other parts of [Daemon].

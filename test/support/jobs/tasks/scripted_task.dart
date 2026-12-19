@@ -32,6 +32,8 @@ import 'package:fiber_services/fiber_services.dart';
 import 'scripts.dart';
 import 'task_option_converters.dart';
 
+part '../../../gen/jobs/support/jobs/tasks/scripted_task.g.dart';
+
 /// A task whose attempts run the script of its [label], run as its fields
 /// say, so that a test gives each job the options it needs.
 @Job('scripted')

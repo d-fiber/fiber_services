@@ -54,7 +54,7 @@ import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
 /// }
 ///
 /// await Jobs.initialize(
-///   registry: MyAppJobs.registry,
+///   registry: FiberServices.jobRegistry,
 ///   requirements: ConnectivityRequirements(),
 /// );
 /// ```

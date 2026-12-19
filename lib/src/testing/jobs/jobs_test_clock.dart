@@ -37,7 +37,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// ```dart
 /// final clock = JobsTestClock();
-/// await startJobsForTest(registry: TestJobs.registry, clock: clock);
+/// await startJobsForTest(registry: FiberServices.jobRegistry, clock: clock);
 ///
 /// await Jobs.enqueue(task: const Ping(), runAt: clock.now().add(const Duration(minutes: 5)));
 /// clock.advance(const Duration(minutes: 5));

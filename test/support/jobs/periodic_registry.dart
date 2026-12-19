@@ -29,9 +29,8 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-import 'tasks/jobs.g.dart';
-import 'tasks/scripted_task.dart';
 import 'tasks/scripts.dart';
+import 'tasks/test_jobs.dart';
 
 /// The name of the kind the periodic tests schedule.
 const JobName tickName = JobName('tick');
@@ -39,11 +38,34 @@ const JobName tickName = JobName('tick');
 /// The key the queue gives the periodic job of [tickName].
 const JobKey tickKey = JobKey('tick');
 
+/// The task of [tickName] run again [interval] after each run, as a class
+/// that overrides `every` writes it.
+final class EveryTickTask extends JobTask {
+  /// How long after each run it runs again, `null` for a task that runs
+  /// once.
+  final Duration? interval;
+
+  /// The task, run again [interval] after each run.
+  const EveryTickTask(this.interval);
+
+  @override
+  Duration? get every => interval;
+
+  @override
+  Future<JobOutcome> run(JobContext context) => Scripts.run(label: 'tick', context: context);
+}
+
 /// The task of [tickName] once its getters changed: urgent, and waiting
 /// for a network.
 final class UrgentTickTask extends JobTask {
-  /// The task.
-  const UrgentTickTask();
+  /// How long after each run it runs again.
+  final Duration interval;
+
+  /// The task, run again [interval] after each run.
+  const UrgentTickTask(this.interval);
+
+  @override
+  Duration get every => interval;
 
   @override
   JobPriority get priority => JobPriority.high;
@@ -58,17 +80,31 @@ final class UrgentTickTask extends JobTask {
   Future<JobOutcome> run(JobContext context) => Scripts.run(label: 'tick', context: context);
 }
 
-/// The registry of the tests, its kind [tickName] run every [every] as
-/// `@Job('tick', every: ...)` writes it, or run once when [every] is
-/// `null`.
+/// The registry of the tests, its kind [tickName] scheduled with a task
+/// whose `every` is [every], as the generated `JobType` of a class that
+/// overrides `every` lists it.
 JobRegistry tickingEvery(Duration? every) => JobRegistry([
   for (final type in TestJobs.registry.types)
     if (type.name == tickName)
-      JobType<TickTask>(
+      JobType<EveryTickTask>(
         name: tickName,
         encode: (_) => const JobParams(<String, Object?>{}),
-        decode: (_) => const TickTask(),
-        every: every,
+        decode: (_) => EveryTickTask(every),
+        periodicTask: EveryTickTask(every),
+      )
+    else
+      type,
+]);
+
+/// The registry of the tests, its kind [tickName] enqueued by hand only, as
+/// the `JobType` of a class that does not override `every`.
+JobRegistry get tickingOnce => JobRegistry([
+  for (final type in TestJobs.registry.types)
+    if (type.name == tickName)
+      JobType<EveryTickTask>(
+        name: tickName,
+        encode: (_) => const JobParams(<String, Object?>{}),
+        decode: (_) => const EveryTickTask(null),
       )
     else
       type,
@@ -82,8 +118,8 @@ JobRegistry urgentTickingEvery(Duration every) => JobRegistry([
       JobType<UrgentTickTask>(
         name: tickName,
         encode: (_) => const JobParams(<String, Object?>{}),
-        decode: (_) => const UrgentTickTask(),
-        every: every,
+        decode: (_) => UrgentTickTask(every),
+        periodicTask: UrgentTickTask(every),
       )
     else
       type,

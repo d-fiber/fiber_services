@@ -31,10 +31,17 @@ import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 
 /// The source of the generated `FiberServices`, written after the
 /// facades: what `main` awaits before `runApp`, which hands
-/// [registry], the expression of the registry of the jobs, to the queue of
-/// the jobs, after it registers the codec of each of [models], the models
-/// of the object preferences, imported behind their prefix.
-String fiberServicesSource({required String registry, required Map<TypeReference, String> models}) =>
+/// `FiberServices.jobRegistry`, [registry] the const expression of the
+/// registry of the jobs, to the queue of the jobs, after it registers the
+/// codec of each of [models], the models of the object preferences,
+/// imported behind their prefix. [jobServices] is the body of
+/// `FiberServices.jobService`, through which the tasks read the service of
+/// their file.
+String fiberServicesSource({
+  required String registry,
+  required Map<TypeReference, String> models,
+  required String jobServices,
+}) =>
     '''
 /// Starts everything the app needs before its first frame: the logs, the
 /// preferences, the jobs and every service.
@@ -52,6 +59,33 @@ String fiberServicesSource({required String registry, required Map<TypeReference
 /// }
 /// ```
 abstract final class FiberServices {
+  /// Every `@Job` task of the package, which [initialize] hands to the
+  /// queue of the jobs.
+  ///
+  /// A test that starts the queue alone gives it to `startJobsForTest`:
+  ///
+  /// ```dart
+  /// setUp(() => startJobsForTest(registry: FiberServices.jobRegistry));
+  /// ```
+  static const JobRegistry jobRegistry = $registry;
+
+  /// The service a job reads with `context.service`, read as [type]: the
+  /// one of the file of the job, the same object the app uses, or the fake
+  /// a test registered with `Services.register`.
+  ///
+  /// [initialize] hands it to the queue of the jobs. A test that starts the
+  /// queue alone gives it to `startJobsForTest`, so that a job reads the
+  /// fake:
+  ///
+  /// ```dart
+  /// Services.register<BackupService>(service: FakeBackupService());
+  /// await startJobsForTest(registry: FiberServices.jobRegistry, services: FiberServices.jobService);
+  /// ```
+  ///
+  /// Throws an [ArgumentError] for a type no job reads.
+  static Object jobService(Type type) {
+$jobServices  }
+
   /// Starts the logs, the preferences and the jobs, then creates the
   /// services.
   ///
@@ -98,7 +132,8 @@ abstract final class FiberServices {
     resetServices: Services.reset,
     log: log,
     jobs: jobs,
-    jobRegistry: $registry,
+    jobRegistry: jobRegistry,
+    jobServices: jobService,
     database: database,
     keys: keys,
     logDevice: logDevice,

@@ -35,6 +35,8 @@ import 'package:flutter/services.dart';
 
 import 'path_plugin.dart';
 
+part '../../../gen/jobs/support/jobs/tasks/background_tasks.g.dart';
+
 /// What a [ProbeTask] does in its worker.
 enum Probe {
   /// Fails with the name of its isolate.
@@ -56,7 +58,7 @@ enum Probe {
 
 /// A background task that tells the test what its worker sees, through
 /// the reason it fails with.
-@Job.background('probe')
+@Job('probe', isBackground: true)
 final class ProbeTask extends JobTask {
   /// What it does.
   final Probe probe;
@@ -108,7 +110,7 @@ void markTestIsolate() => _isTestIsolate = true;
 
 /// Keeps the processor busy for [spin] in a worker isolate, and fails when
 /// it runs on the isolate of the test.
-@Job.background('background_spin')
+@Job('background_spin', isBackground: true)
 final class BackgroundSpinTask extends JobTask {
   /// How long it keeps the processor busy.
   final Duration spin;

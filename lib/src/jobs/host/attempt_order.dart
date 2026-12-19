@@ -51,13 +51,18 @@ final class AttemptOrder {
   /// Which attempt this is, from 1.
   final int attempt;
 
+  /// The contract of the service of the file of the task, which
+  /// `JobContext.service` reads, `null` without one.
+  final Type? serviceType;
+
   /// The [attempt]th attempt of the job [id], whose [task] of kind [name]
-  /// is stored as [params].
+  /// is stored as [params] and reads the service [serviceType].
   const AttemptOrder({
     required this.task,
     required this.name,
     required this.params,
     required this.id,
     required this.attempt,
+    this.serviceType,
   });
 }

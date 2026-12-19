@@ -27,21 +27,44 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// Where a kind of job runs, as `@Job` and `@Job.background` set it.
-///
-/// A task runs next to the screens unless it says otherwise. A task that
-/// waits on the network or on a file costs the screens nothing, but a task
-/// that computes (resizing an image, hashing a file, parsing a large
-/// document) freezes them until it returns. Mark such a task
-/// `@Job.background('resize_photo')`.
-enum JobRunner {
-  /// Next to the screens and the services: the task uses `Services`,
-  /// `Logan` and every plugin as anywhere else in the app. Right for a task
-  /// that mostly waits.
-  main,
+import 'package:fiber_services/src/tooling/names/dart_names.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-  /// In the background, so that the screens keep drawing. The task gets
-  /// its fields, its `JobContext` and the plugins, but not the services of
-  /// the app. On the web, it runs next to the screens.
-  background,
+void main() {
+  test('snake, kebab and camel case give the same words', () {
+    // Arrange
+    const names = ['shop_cart', 'shop-cart', 'shopCart', 'ShopCart'];
+
+    // Act
+    final words = names.map(wordsOf);
+
+    // Assert
+    expect(words, everyElement(['shop', 'cart']));
+  });
+
+  test('a folder becomes a lowerCamelCase getter and an UpperCamelCase '
+      'class', () {
+    // Arrange
+    const folder = 'app_sync';
+
+    // Act
+    final getter = camelCase(folder);
+    final className = pascalCase(folder);
+
+    // Assert
+    expect(getter, 'appSync');
+    expect(className, 'AppSync');
+  });
+
+  test('a name that starts with a digit or is a reserved word is not an '
+      'identifier', () {
+    // Arrange
+    const names = ['2fa', 'class', 'new', 'network', r'$cache'];
+
+    // Act
+    final identifiers = names.where(isIdentifier);
+
+    // Assert
+    expect(identifiers, ['network', r'$cache']);
+  });
 }

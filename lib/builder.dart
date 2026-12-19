@@ -28,8 +28,8 @@
 // in legal action.
 
 /// The builders of `fiber_services`: `lib/gen/services.g.dart` from the
-/// `@Service` classes of the app, and `lib/gen/jobs.g.dart` from its `@Job`
-/// tasks, so that the queue can store and run them.
+/// `@Service` classes of the app, and the parts under `lib/gen/jobs/` from
+/// its `@Job` tasks, so that the queue can store and run them.
 library;
 
 import 'package:build/build.dart';
@@ -37,8 +37,7 @@ import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
 import 'package:fiber_services/src/tooling/services/service_collector.dart';
 import 'package:fiber_services/src/tooling/services/services_builder.dart';
 
-export 'package:fiber_services/src/tooling/jobs/jobs_builder.dart' show jobsFile;
-export 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart' show registryClassOf;
+export 'package:fiber_services/src/tooling/jobs/jobs_builder.dart' show jobPartPath;
 
 /// The first pass, which reads the `@Service` classes of each library.
 ///
@@ -60,6 +59,6 @@ Builder serviceCollector(BuilderOptions options) => ServiceCollector(options.con
 /// services the first pass read.
 Builder servicesBuilder(BuilderOptions options) => ServicesBuilder();
 
-/// Writes `lib/gen/jobs.g.dart` with the registry of every `@Job` task of
-/// the package.
+/// Writes the part of each file of `lib/` that holds a `@Job` task under
+/// `lib/gen/jobs/`, in the tree of the file.
 Builder jobsBuilder(BuilderOptions options) => const JobsBuilder();

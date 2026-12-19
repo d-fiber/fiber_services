@@ -187,6 +187,39 @@ void main() {
       expect(messages.single, contains(p.join('gen', 'log', 'tasks', 'task_service.g.dart')));
     });
 
+    test('moves the jobs to the shape of fiber_services 4, then builds before it fixes', () async {
+      // Arrange
+      write('src/backup/backup_service.dart', "@Job.background('hash')\nfinal class Hash extends JobTask {}\n");
+      final calls = <String>[];
+      final messages = <String>[];
+      final command = ServicesFixCommand(
+        directory: root,
+        fix: (arguments) async {
+          calls.add('fix');
+          return 0;
+        },
+        build: () async {
+          calls.add('build');
+          write('gen/jobs/backup/backup_service.g.dart', '');
+          return 0;
+        },
+        write: messages.add,
+      );
+
+      // Act
+      final code = await command.run(const []);
+
+      // Assert
+      expect(code, 0);
+      expect(calls, ['build', 'fix']);
+      expect(messages.first, contains('fiber_services 4'));
+      expect(
+        File(p.join(root.path, 'lib', 'src', 'backup', 'backup_service.dart')).readAsStringSync(),
+        "part '../../gen/jobs/backup/backup_service.g.dart';\n\n@Job('hash', isBackground: true)\n"
+        'final class Hash extends JobTask {}\n',
+      );
+    });
+
     test('stops at the first build that fails', () async {
       // Arrange
       var fixes = 0;

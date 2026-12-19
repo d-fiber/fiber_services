@@ -75,4 +75,9 @@ enum JobsErrorCode {
 
   /// The saved jobs could not be opened, read or written.
   unavailable,
+
+  /// `JobContext.service` was asked for a service the task cannot read:
+  /// not the contract of the service of its file, a task that runs in the
+  /// background, or the queue started without the services.
+  serviceUnavailable,
 }

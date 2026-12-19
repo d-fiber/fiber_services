@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:analyzer/dart/element/element.dart';
-import 'package:fiber_services/src/tooling/services/dart_names.dart';
+import 'package:fiber_services/src/tooling/names/dart_names.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_class.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_declaration_error.dart';
 import 'package:source_gen/source_gen.dart';

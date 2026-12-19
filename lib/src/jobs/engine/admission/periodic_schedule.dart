@@ -33,19 +33,18 @@ import 'package:fiber_services/src/jobs/engine/transitions/job_transitions.dart'
 import 'package:fiber_services/src/jobs/models/identity/job_key.dart';
 import 'package:fiber_services/src/jobs/models/job/job_state.dart';
 import 'package:fiber_services/src/jobs/registry/job_index.dart';
-import 'package:fiber_services/src/jobs/registry/job_params.dart';
 import 'package:fiber_services/src/jobs/store/job_store.dart';
 import 'package:fiber_services/src/jobs/store/table/job_row.dart';
 import 'package:meta/meta.dart';
 
 /// Puts in the queue, at each start, the periodic kinds of the registry,
-/// those marked `@Job('name', every: ...)`, and cancels the periodic jobs
-/// that no kind schedules anymore.
+/// those whose task overrides `JobTask.every`, and cancels the periodic
+/// jobs that no kind schedules anymore.
 ///
 /// A periodic job is kept under its `@Job` name as its key, so that the
 /// next start finds it again: it keeps its next run and takes the interval
 /// and the getters of its task of now. A periodic job whose kind lost its
-/// `every:`, or no longer exists, is cancelled, so that removing `every:`
+/// `every`, or no longer exists, is cancelled, so that removing `every`
 /// stops it.
 @internal
 final class PeriodicSchedule {
@@ -84,19 +83,16 @@ final class PeriodicSchedule {
       }
     });
     for (final type in index.registry.types) {
-      if (type.every case final every?) {
-        admission.admit(
-          JobRequest.periodic(
-            task: type.decode(const JobParams(<String, Object?>{})),
-            key: JobKey(type.name.value),
-            interval: every,
-          ),
-        );
+      if (type.periodicTask case final task?) {
+        if (task.every case final every?) {
+          admission.admit(JobRequest.periodic(task: task, key: JobKey(type.name.value), interval: every));
+        }
       }
     }
   }
 
   /// Whether [row] is the job a periodic kind schedules: its kind is still
   /// periodic, and it holds the name of that kind.
-  bool _isScheduled(JobRow row) => index.named(row.name)?.every != null && row.key == JobKey(row.name.value);
+  bool _isScheduled(JobRow row) =>
+      index.named(row.name)?.periodicTask?.every != null && row.key == JobKey(row.name.value);
 }

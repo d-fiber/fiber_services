@@ -37,10 +37,10 @@ import 'package:fiber_services/testing.dart';
 import 'package:flutter/services.dart';
 
 import '../../support/jobs/tasks/background_tasks.dart';
-import '../../support/jobs/tasks/jobs.g.dart';
 import '../../support/jobs/tasks/path_plugin.dart';
 import '../../support/jobs/tasks/scripted_task.dart';
 import '../../support/jobs/tasks/scripts.dart';
+import '../../support/jobs/tasks/test_jobs.dart';
 
 Future<void> _start([JobsOptions options = const JobsOptions()]) async {
   TestWidgetsFlutterBinding.ensureInitialized();

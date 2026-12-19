@@ -40,9 +40,10 @@
 /// ];
 /// ```
 ///
-/// [network] works everywhere. [unmeteredNetwork] and [charging] work on
-/// phones and desktops, not on the web, where `Jobs.enqueue` refuses them
-/// with a `JobsException` of code `JobsErrorCode.unsupportedRequirement`.
+/// [network] works everywhere. [unmeteredNetwork], [charging],
+/// [batteryNotLow] and [storageNotLow] work on phones and desktops, not on
+/// the web, where `Jobs.enqueue` refuses them with a `JobsException` of
+/// code `JobsErrorCode.unsupportedRequirement`.
 ///
 /// A requirement is checked before each attempt starts. A job that runs
 /// when its requirement goes away is not stopped: its task sees the error
@@ -57,8 +58,21 @@ enum JobRequirement {
 
   /// The device runs on external power: charging, full, or a computer
   /// without a battery.
-  charging;
+  charging,
 
-  /// The bit of this requirement in a saved set of requirements.
+  /// The battery is not low: above 20 percent (`DeviceBattery.lowLevel`)
+  /// or plugged in, and the power saving mode is off, as the `daemon`
+  /// reports it. Always met on a computer without a battery. Right for
+  /// heavy work that can wait, such as a backup.
+  batteryNotLow,
+
+  /// The storage of the app has at least 1 GiB free
+  /// (`DeviceStorage.lowFreeBytes`), as the `daemon` reports it, so that a
+  /// task that writes files, such as a download, does not fill the device.
+  storageNotLow;
+
+  /// The bit of this requirement in a saved set of requirements. New
+  /// requirements come last, so that the bits already saved keep their
+  /// meaning.
   int get bit => 1 << index;
 }

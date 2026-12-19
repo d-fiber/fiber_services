@@ -35,9 +35,9 @@ import 'package:fiber_services/testing.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../support/jobs/jobs_bed.dart';
-import '../../support/jobs/tasks/jobs.g.dart';
 import '../../support/jobs/tasks/scripted_task.dart';
 import '../../support/jobs/tasks/scripts.dart';
+import '../../support/jobs/tasks/test_jobs.dart';
 
 Matcher _throwsCode(JobsErrorCode code) =>
     throwsA(isA<JobsException>().having((failure) => failure.code, 'code', code));

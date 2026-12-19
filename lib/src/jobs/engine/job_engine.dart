@@ -105,7 +105,7 @@ final class JobEngine {
   /// from [environment].
   JobEngine({required this.store, required this.index, required this.options, required JobsEnvironment environment})
     : clock = environment.clock,
-      _hosts = AttemptHosts(registry: index.registry, options: options) {
+      _hosts = AttemptHosts(registry: index.registry, options: options, services: environment.services) {
     _picks = PickScheduler(onPick: _pick, isWorking: () => _running.count > 0);
     _watch = RequirementWatch(source: environment.requirements, onChange: _picks.schedule);
     _wake = WakeTimer(clock: clock, onWake: _picks.schedule);
@@ -189,7 +189,7 @@ final class JobEngine {
   /// Whether a timer waits for the next job due.
   bool get isWakeTimerOn => _wake.isActive;
 
-  /// Where the `@Job.background` tasks run, for the tests of the pool.
+  /// Where the background tasks run, for the tests of the pool.
   AttemptHost get workers => _hosts.background;
 
   /// Settles what the last launch left: puts back in the queue the jobs it

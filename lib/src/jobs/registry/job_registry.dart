@@ -33,22 +33,19 @@ import 'package:fiber_services/src/jobs/task/job_task.dart';
 /// Every kind of job an app runs, which the queue needs to save a task and
 /// to rebuild it at the next launch.
 ///
-/// It is generated in `lib/gen/jobs.g.dart` as `<Package>Jobs.registry`
-/// (`ServicesJobs.registry` for a package named `services`), and
-/// `FiberServices.initialize()` hands it to the queue. An app without
-/// `fiber_services` gives it to `Jobs.initialize`:
+/// It is generated in `lib/gen/services.g.dart` as
+/// `FiberServices.jobRegistry`, which `FiberServices.initialize()` hands to
+/// the queue. A test that starts the queue alone gives it to
+/// `startJobsForTest`:
 ///
 /// ```dart
-/// await Jobs.initialize(
-///   registry: MyAppJobs.registry,
-///   requirements: const JobRequirements.none(),
-/// );
+/// setUp(() => startJobsForTest(registry: FiberServices.jobRegistry));
 /// ```
 ///
-/// The registries of two packages join into one:
+/// Two registries join into one:
 ///
 /// ```dart
-/// JobRegistry([...MyAppJobs.registry.types, ...SyncJobs.registry.types]);
+/// JobRegistry([...FiberServices.jobRegistry.types, ...other.types]);
 /// ```
 final class JobRegistry {
   /// A registry without any job, for an app that declares no `@Job`.

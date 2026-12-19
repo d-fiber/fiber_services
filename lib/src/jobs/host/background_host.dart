@@ -37,7 +37,7 @@ import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/jobs/worker/worker_pool.dart';
 import 'package:meta/meta.dart';
 
-/// Where the `@Job.background` tasks of [registry] run, as [options] say:
+/// Where the background tasks of [registry] run, as [options] say:
 /// a pool of worker isolates, or the main isolate with
 /// `JobWorkers.none()`.
 @internal

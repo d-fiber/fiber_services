@@ -33,7 +33,7 @@ import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:meta/meta.dart';
 
-/// Where the `@Job.background` tasks run on the web, which has no
+/// Where the background tasks run on the web, which has no
 /// isolate: on the main isolate, as with `JobWorkers.none()`.
 @internal
 AttemptHost backgroundHost({required JobRegistry registry, required JobsOptions options}) =>

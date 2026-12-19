@@ -45,7 +45,7 @@ enum JobErrorKind {
   /// `JobsOptions.timeout`.
   timedOut,
 
-  /// A `@Job.background` task crashed, for example out of memory. The job
+  /// A background task crashed, for example out of memory. The job
   /// is tried again, as after an error.
   crashed,
 
