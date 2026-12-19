@@ -29,6 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:services/services.dart';
 
 import 'read_once_line.dart';
 import 'watched_line.dart';
@@ -41,7 +42,7 @@ final class DeviceStatePage extends StatefulWidget {
 }
 
 final class _DeviceStatePageState extends State<DeviceStatePage> {
-  final Daemon _daemon = Daemon.instance;
+  final DeviceService _device = Services.device;
   late Future<AppInfo?> _app;
   late Future<DeviceHardware?> _hardware;
 
@@ -52,8 +53,8 @@ final class _DeviceStatePageState extends State<DeviceStatePage> {
   }
 
   void _readIdentity() {
-    _app = _daemon.app.read();
-    _hardware = _daemon.hardware.read();
+    _app = _device.readApp();
+    _hardware = _device.readHardware();
   }
 
   @override
@@ -71,20 +72,20 @@ final class _DeviceStatePageState extends State<DeviceStatePage> {
         children: [
           Text('Watched', style: titleStyle),
           WatchedLine<DeviceNetwork>(
-            part: _daemon.network,
+            part: _device.network,
             label: 'Network',
             describe: (network) =>
                 '${network.kind?.name ?? 'unknown kind'}, '
                 'online: ${network.isOnline}',
           ),
           WatchedLine<DeviceBattery>(
-            part: _daemon.battery,
+            part: _device.battery,
             label: 'Battery',
             describe: (battery) =>
                 '${battery.state.name}, ${battery.level ?? '?'} %, '
                 'power saving: ${battery.isPowerSaving}',
           ),
-          WatchedLine<ThermalState>(part: _daemon.thermal, label: 'Thermal', describe: (thermal) => thermal.name),
+          WatchedLine<ThermalState>(part: _device.thermal, label: 'Thermal', describe: (thermal) => thermal.name),
           const SizedBox(height: 16),
           Text('Read once', style: titleStyle),
           ReadOnceLine<AppInfo>(future: _app, label: 'App', describe: (app) => '${app.name} ${app.fullVersion}'),

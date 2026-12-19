@@ -30,10 +30,22 @@
 import 'package:fiber_services/testing.dart';
 import 'package:services/src/clock_service.dart';
 
-void main() => test('the clock starts at the time of the device', () {
-  final before = DateTime.now();
+void main() {
+  test('the time on screen starts at the time of the device', () {
+    final before = DateTime.now();
 
-  final now = ClockServiceImpl().now.value;
+    final time = ClockServiceImpl().time.value;
 
-  expect(now.isBefore(before.subtract(const Duration(seconds: 1))), isFalse);
-});
+    expect(time.isBefore(before.subtract(const Duration(seconds: 1))), isFalse);
+  });
+
+  test('now reads the time of the device at the moment of the call', () {
+    final clock = ClockServiceImpl();
+    final before = DateTime.now();
+
+    final now = clock.now();
+
+    expect(now.isBefore(before), isFalse);
+    expect(now.difference(before), lessThan(const Duration(seconds: 1)));
+  });
+}

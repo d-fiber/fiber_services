@@ -52,8 +52,8 @@ final class ExampleApp extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               StreamBuilder(
-                initialData: Services.clock.now.value,
-                stream: Services.clock.now.stream,
+                initialData: Services.clock.time.value,
+                stream: Services.clock.time.stream,
                 builder: (context, now) => Text(
                   '${Services.greeting.message()} '
                   'It is ${TimeOfDay.fromDateTime(now.requireData).format(context)}.',

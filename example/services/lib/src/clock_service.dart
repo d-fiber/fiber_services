@@ -31,25 +31,33 @@ import 'dart:async';
 
 import 'package:fiber_services/fiber_services.dart';
 
-/// The time of the device, ticking every second, read in one place so that a test can fix it.
+/// The time of the device, read in one place so that a test can fix it.
 abstract interface class ClockService {
-  /// The time now: `now.value` once, `now.stream` for each second.
-  Observable<DateTime> get now;
+  /// The time shown on screen, updated every second: `time.value` once, `time.stream` for each second.
+  Observable<DateTime> get time;
+
+  /// The time now, exact to the moment of the call.
+  DateTime now();
 }
 
 @Service()
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
-  final ObservableObject<DateTime> _now = ObservableObject(value: DateTime.now());
+  final ObservableObject<DateTime> _time = ObservableObject(value: DateTime.now());
 
   @override
-  Observable<DateTime> get now => _now.observable();
+  Observable<DateTime> get time => _time.observable();
+
+  @override
+  DateTime now() => readNow();
 
   @override
   void init() => startTicking();
 }
 
 extension on ClockServiceImpl {
-  void startTicking() => Timer.periodic(const Duration(seconds: 1), (_) => setNow());
+  DateTime readNow() => DateTime.now();
 
-  void setNow() => _now.value = DateTime.now();
+  void startTicking() => Timer.periodic(const Duration(seconds: 1), (_) => setTime());
+
+  void setTime() => _time.value = now();
 }

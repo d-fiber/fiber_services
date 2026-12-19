@@ -1,0 +1,66 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_services/testing.dart';
+import 'package:services/services.dart';
+
+const DeviceState _state = DeviceState(
+  network: DeviceNetwork(kind: NetworkKind.wifi, isOnline: true, isMetered: false),
+  battery: DeviceBattery(level: 42, state: BatteryState.discharging, isPowerSaving: true),
+  app: AppInfo(name: 'Demo', packageName: 'dev.caleb.demo', version: '1.2.3', buildNumber: '4'),
+  hardware: DeviceHardware(manufacturer: 'Google', model: 'Pixel 8', osName: 'Android', osVersion: '14'),
+  thermal: ThermalState.fair,
+);
+
+void main() {
+  setUp(() => Daemon.instance.debugOverride(_state));
+
+  tearDown(() => Daemon.instance.debugOverride(null));
+
+  test('the parts followed give the state of the device', () async {
+    await FiberServices.startForTest();
+
+    final device = Services.device;
+
+    expect(device.network.value?.isOnline, isTrue);
+    expect(device.battery.value?.level, 42);
+    expect(device.thermal.value, ThermalState.fair);
+  });
+
+  test('the parts read once give the app and the hardware', () async {
+    await FiberServices.startForTest();
+
+    final app = await Services.device.readApp();
+    final hardware = await Services.device.readHardware();
+
+    expect(app?.fullVersion, '1.2.3+4');
+    expect(hardware?.model, 'Pixel 8');
+  });
+}
