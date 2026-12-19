@@ -1,3 +1,7 @@
+## 3.2.0
+
+* `dart run fiber_services:fix` runs the build each time the fixes create or change a group of log messages or a `part`, then fixes again until a round changes nothing the build reads. The fix of `typed_log_messages_only` turns a `Logan.info(message: ...)` into a typed message, and the call it writes, `log.<group>.<message>()`, resolves in the same command. A `part` whose file is missing is built first, and the command stops after 5 builds if the log messages keep changing.
+
 ## 3.1.0
 
 * The builder writes `lib/gen/fakes.g.dart`, with a fake of the contract of each service for the tests: `FakeCounterService(count: const Observable.constant(3), increment: () async {})` implements `CounterService` with the members it is given, by name, and throws a `FakeMemberMissingError` that names any member it was not given. A getter whose type allows `null` reads `null` when it is not given.
