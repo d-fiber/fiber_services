@@ -27,44 +27,29 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/tooling/services/dart_names.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:fiber_services/src/jobs/jobs.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_key.dart';
+import 'package:fiber_services/src/jobs/models/job/job_info.dart';
+import 'package:fiber_services/src/jobs/read/jobs_observable.dart';
+import 'package:fiber_services/src/jobs/task/job_task.dart';
+import 'package:meta/meta.dart';
 
-void main() {
-  test('snake, kebab and camel case give the same words', () {
-    // Arrange
-    const names = ['shop_cart', 'shop-cart', 'shopCart', 'ShopCart'];
+/// The periodic job of the `@Job` class [T], which overrides
+/// `JobTask.every`: the queue adds it alone at start, so a service only
+/// reads it, through `jobs.<folders>.<job>`.
+///
+/// ```dart
+/// Observable<JobInfo?> get dailyBackup => jobs.backup.dailyBackup.info;
+/// ```
+final class PeriodicJob<T extends JobTask> {
+  /// The key the queue keeps the job under: the name of its `@Job`.
+  final JobKey key;
 
-    // Act
-    final words = names.map(wordsOf);
+  /// The periodic job of [T], which only the builder creates.
+  @internal
+  const PeriodicJob.internal(this.key);
 
-    // Assert
-    expect(words, everyElement(['shop', 'cart']));
-  });
-
-  test('a folder becomes a lowerCamelCase getter and an UpperCamelCase '
-      'class', () {
-    // Arrange
-    const folder = 'app_sync';
-
-    // Act
-    final getter = camelCase(folder);
-    final className = pascalCase(folder);
-
-    // Assert
-    expect(getter, 'appSync');
-    expect(className, 'AppSync');
-  });
-
-  test('a name that starts with a digit or is a reserved word is not an '
-      'identifier', () {
-    // Arrange
-    const names = ['2fa', 'class', 'new', 'network', r'$cache'];
-
-    // Act
-    final identifiers = names.where(isIdentifier);
-
-    // Assert
-    expect(identifiers, ['network', r'$cache']);
-  });
+  /// The job, queued or running, or else its last run, `null` before the
+  /// queue first added it.
+  JobsObservable<JobInfo?> get info => Jobs.byKey(key);
 }

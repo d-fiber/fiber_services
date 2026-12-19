@@ -31,6 +31,8 @@ import 'package:fiber_services/fiber_services.dart';
 
 import '../turn_probe.dart';
 
+part '../../../gen/jobs/support/jobs/tasks/probe_tasks.g.dart';
+
 /// Keeps the processor busy for [spin], as a task that resizes an image
 /// or hashes a file does, on the main isolate.
 @Job('spin')

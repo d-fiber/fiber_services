@@ -103,7 +103,6 @@ export 'package:fiber_services/src/device/models/settings/device_accessibility.d
 export 'package:fiber_services/src/device/models/settings/device_region.dart';
 export 'package:fiber_services/src/device/models/settings/measurement_system.dart';
 export 'package:fiber_services/src/jobs/annotations/job.dart';
-export 'package:fiber_services/src/jobs/annotations/job_runner.dart';
 export 'package:fiber_services/src/jobs/errors/jobs_error_code.dart';
 export 'package:fiber_services/src/jobs/errors/jobs_exception.dart';
 export 'package:fiber_services/src/jobs/jobs.dart';
@@ -130,6 +129,9 @@ export 'package:fiber_services/src/jobs/requirement/job_requirements.dart';
 export 'package:fiber_services/src/jobs/task/job_context.dart';
 export 'package:fiber_services/src/jobs/task/job_outcome.dart';
 export 'package:fiber_services/src/jobs/task/job_task.dart';
+export 'package:fiber_services/src/jobs/writer/job_queue.dart';
+export 'package:fiber_services/src/jobs/writer/jobs_writer.dart';
+export 'package:fiber_services/src/jobs/writer/periodic_job.dart';
 export 'package:fiber_services/src/preferences/codecs/preference_codec.dart';
 export 'package:fiber_services/src/preferences/codecs/preference_json.dart';
 export 'package:fiber_services/src/preferences/encryption/preference_encryption_issue.dart';

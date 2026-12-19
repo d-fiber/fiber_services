@@ -32,9 +32,9 @@ import 'package:fake_async/fake_async.dart';
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
 
-import '../../support/jobs/tasks/jobs.g.dart';
 import '../../support/jobs/tasks/scripted_task.dart';
 import '../../support/jobs/tasks/scripts.dart';
+import '../../support/jobs/tasks/test_jobs.dart';
 
 void main() {
   tearDown(Scripts.reset);

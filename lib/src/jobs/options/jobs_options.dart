@@ -64,11 +64,12 @@ final class JobsOptions {
   /// are forgotten when the queue starts.
   final Duration keepFinishedFor;
 
-  /// How many `@Job.background` tasks may run at the same time.
+  /// How many background tasks, `@Job('name', isBackground: true)`, may
+  /// run at the same time.
   final JobWorkers workers;
 
-  /// What runs once in the background before the first `@Job.background`
-  /// task, `null` for nothing.
+  /// What runs once in the background before the first background task,
+  /// `null` for nothing.
   ///
   /// ```dart
   /// const JobsOptions(workerSetup: setUpHttpClient);

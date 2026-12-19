@@ -33,6 +33,8 @@ import 'package:fiber_services/fiber_services.dart';
 
 import 'clock_service.dart';
 
+part '../gen/jobs/work_service.g.dart';
+
 const Duration _countDelay = Duration(seconds: 10);
 
 @Job('count')
@@ -63,7 +65,7 @@ final class CountJob extends JobTask {
   }
 }
 
-@Job.background('hash')
+@Job('hash', isBackground: true)
 final class HashJob extends JobTask {
   final int megabytes;
   static const int _fnvPrime = 0x01000193;
@@ -139,19 +141,15 @@ final class WorkServiceImpl extends ServiceImpl implements WorkService {
 }
 
 extension on WorkServiceImpl {
-  Observable<int> readPending() => Jobs.pending.count;
+  Observable<int> readPending() => jobs.pending.count;
 
-  Observable<int> readDone() => Jobs.done.count;
+  Observable<int> readDone() => jobs.done.count;
 
   Future<JobId> enqueueCountJob({required int target, bool isUnique = false, bool isFailingOnce = false}) =>
-      Jobs.enqueue(
-        task: CountJob(target: target, isFailingOnce: isFailingOnce, isUnique: isUnique),
-      );
+      jobs.countJob.add(CountJob(target: target, isFailingOnce: isFailingOnce, isUnique: isUnique));
 
-  Future<JobId> enqueueLaterCountJob(int target) => Jobs.enqueue(
-    task: CountJob(target: target),
-    runAt: _clock.now().add(_countDelay),
-  );
+  Future<JobId> enqueueLaterCountJob(int target) =>
+      jobs.countJob.add(CountJob(target: target), runAt: _clock.now().add(_countDelay));
 
-  Future<JobId> enqueueHashJob(int megabytes) => Jobs.enqueue(task: HashJob(megabytes));
+  Future<JobId> enqueueHashJob(int megabytes) => jobs.hashJob.add(HashJob(megabytes));
 }

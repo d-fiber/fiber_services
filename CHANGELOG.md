@@ -1,3 +1,36 @@
+## 4.0.0
+
+### Breaking changes
+
+* `@Job` has one shape: `const Job(this.name, {this.isBackground = false})`. `Job.background` and `every:` are gone, and `JobRunner` is no longer public. `JobType` reads `isBackground` too.
+* A periodic task overrides `JobTask.every`, `Duration? get every => null` by default. The queue builds the task itself at start, from a const constructor without parameters, and schedules it under the name of its `@Job`: changing `every` keeps the job and its next run, removing it cancels the job at the next start, and the job never ends, even after a failure. An interval that is not positive stops the start with a `JobsException` of code `invalidOptions`. `unique` counts for nothing on a periodic job.
+* The code of the jobs follows the layout of the log messages: no more `lib/gen/jobs.g.dart`. Each file that holds a `@Job` class declares `part '../../gen/jobs/<folders>/<file>.g.dart';`, the part holds a private codec per task and one public `const JobType` (`uploadBackupJobType`), and the registry is `FiberServices.jobRegistry` of `lib/gen/services.g.dart`, the aggregate that already hands it to `FiberServices.initialize`.
+* A service no longer calls the static `Jobs`: it goes through `ServiceImpl.jobs`, a `JobsWriter`. The build writes, in the part of each file, a member per job under the folders of the file, as for `Services`: `jobs.backup.uploadBackup` is a `JobQueue<UploadBackup>` with `add(task, {after, runAt})`; the member of a periodic job is a `PeriodicJob`, which only reads it. These members are seen in their file alone, so a service adds only the jobs of its own file. `JobsWriter` also carries `cancel`, `retry`, `pause`, `resume`, `isPaused`, `byId`, `byKey`, `attempts`, `pending`, `running`, `done`, `failed`, `cancelled` and `ofState`. The screens still read `Jobs`.
+
+### Migration
+
+`dart run fiber_services:fix` does every line of this table, then runs the build: it adds the missing `part`, deletes `lib/gen/jobs.g.dart` and rewrites the files that read its registry.
+
+| 3.x | 4.0.0 |
+| --- | --- |
+| `@Job.background('x')` | `@Job('x', isBackground: true)` |
+| `@Job('x', every: d)` | `@Job('x')` and `@override Duration? get every => d;` in the class |
+| `lib/gen/jobs.g.dart` | `part '../../gen/jobs/<folders>/<file>.g.dart';` in each file of jobs |
+| `ServicesJobs.registry` | `FiberServices.jobRegistry` |
+| `Jobs.enqueue(task: X(...), after: a, runAt: t)` in a service | `jobs.<folders>.x.add(X(...), after: a, runAt: t)` |
+| `Jobs.cancel(id)`, `Jobs.retry(id)`, `Jobs.pending` in a service | `jobs.cancel(id)`, `jobs.retry(id)`, `jobs.pending` |
+| `Services.backup.backup.backUp()` in a task | `context.service<BackupService>().backUp()` |
+
+The last line is by hand. A task enqueued by hand in a service for another file, or a periodic task enqueued by hand, is left to the lints.
+
+### New
+
+* A task reads the service of its file: `await context.service<BackupService>().backUp();`. The build refuses another type, a file without a service and a background task; at run time, another type throws a `JobsException` of the new code `serviceUnavailable`. The service is the one the app started, or the fake a test registered; a lazy service is created on demand. `FiberServices.jobService` gives it to `startJobsForTest(services:)`.
+* `JobTask` gains `log`, `analytika` and `daemon`, as in `ServiceImpl`. A background task cannot use them: the build says so, and the task returns what is worth logging in its result.
+* `JobRequirement.batteryNotLow` (more than 20 percent left or charging, and not in power saving) and `JobRequirement.storageNotLow` (at least 1 GiB free), checked on mobile and desktop like `charging` and refused on the web.
+* `JobParams.bytesToJson` and `JobParams.bytesFromJson`, which the parts use for a `Uint8List`.
+* The example service adds its jobs through `jobs`, and its hash job is `@Job('hash', isBackground: true)`.
+
 ## 3.2.2
 
 * `lints.yaml` turns on `fiber_services_lints` 3.1.4, whose `service_json_by_hand` reads a `List` or a `Map` as JSON only when its elements, or its keys and values, are JSON too: a helper that builds a list of models is left alone. Requires `fiber_services_lints` 3.1.4.

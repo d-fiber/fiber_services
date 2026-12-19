@@ -27,28 +27,37 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:analyzer/dart/element/element.dart';
-
-import 'package:fiber_services/src/tooling/jobs/reading/declaration_of.dart';
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/main_only_finder.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/refusal.dart';
+import 'package:fiber_services/src/tooling/jobs/reading/task_use_finder.dart';
 
-/// Refuses with [refuse] the background task [element] when its code, as
-/// [declarationOf] finds it, names what only the main isolate has.
-Future<void> checkBackgroundTask({
-  required ClassElement element,
-  required DeclarationOf declarationOf,
-  required Refusal refuse,
-}) async {
-  final declaration = await declarationOf(element);
-  if (declaration == null) return;
+/// Refuses with [refuse] the background task whose code is [declaration]
+/// when it names what only the main isolate has, or reads its service or
+/// the helpers `log`, `analytika` and `daemon` of `JobTask`.
+void checkBackgroundTask({required AstNode declaration, required TaskUseFinder uses, required Refusal refuse}) {
+  if (uses.services.isNotEmpty) {
+    refuse(
+      'runs in a worker isolate (isBackground: true) but reads '
+      'context.service, which only the main isolate has. Give the task what '
+      'it needs as fields, or run it on the main isolate without isBackground',
+    );
+  }
+  if (uses.helpers.firstOrNull case final helper?) {
+    refuse(
+      'runs in a worker isolate (isBackground: true) but reads $helper, '
+      'which only the main isolate has. A background task gives what it would '
+      'log in its answer, such as JobOutcome.fail(reason), and the queue logs '
+      'each attempt; or run it on the main isolate without isBackground',
+    );
+  }
   final finder = MainOnlyFinder();
   declaration.accept(finder);
   if (finder.found case final found?) {
     refuse(
-      'runs in a worker isolate (@Job.background) but names $found, '
+      'runs in a worker isolate (isBackground: true) but names $found, '
       'which only the main isolate has. Give the task what it needs as '
-      'fields, or run it on the main isolate with @Job',
+      'fields, or run it on the main isolate without isBackground',
     );
   }
 }

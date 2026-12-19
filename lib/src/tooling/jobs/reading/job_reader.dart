@@ -28,25 +28,27 @@
 // in legal action.
 
 import 'package:analyzer/dart/element/element.dart';
-import 'package:fiber_services/src/jobs/annotations/job_runner.dart';
 import 'package:fiber_services/src/tooling/jobs/models/job_spec.dart';
-import 'package:fiber_services/src/tooling/jobs/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/background_check.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/declaration_of.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/field_reader.dart';
+import 'package:fiber_services/src/tooling/jobs/reading/library_names.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/refusal.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/task_class_check.dart';
+import 'package:fiber_services/src/tooling/jobs/reading/task_use_finder.dart';
 import 'package:source_gen/source_gen.dart';
 
-/// Reads the `@Job` classes of a resolved library into the specs the
-/// registry is written from.
+/// Reads the `@Job` classes of a resolved library into the specs its part
+/// is written from.
 ///
 /// It refuses, with an [InvalidGenerationSourceError] that names the
-/// class, a class the registry could not store or build back (see
+/// class, a class the part could not store or build back (see
 /// [checkTaskClass] and [FieldReader]), a name that is no name of a job, a
-/// constructor that is not const, a periodic task whose constructor takes
-/// parameters or whose interval is not positive, and a background task
-/// that names what only the main isolate has (see [checkBackgroundTask]).
+/// constructor that is not const, a periodic task (one that overrides
+/// `JobTask.every`) whose constructor takes parameters, a task that asks
+/// `context.service` for another type than the contract of the service of
+/// its file, and a background task that names what only the main isolate
+/// has (see [checkBackgroundTask]).
 final class JobReader {
   /// Finds the declaration of a class.
   final DeclarationOf declarationOf;
@@ -55,32 +57,50 @@ final class JobReader {
   /// it reads.
   static const TypeChecker _job = TypeChecker.typeNamedLiterally('Job', inPackage: 'fiber_services');
 
-  /// `Job(` or `Job.background(`, also behind an import prefix, or a
-  /// `part` directive, whose file may hold a job.
-  static final RegExp _mayDeclare = RegExp(r'''\bJob\s*(\.\s*background\s*)?\(|\bpart\s+['"]''');
+  /// `Job(`, also behind an import prefix, or a `part` directive, whose
+  /// file may hold a job.
+  static final RegExp _mayDeclare = RegExp(r'''\bJob\s*\(|\bpart\s+['"]''');
 
   /// A valid name of a job.
   static final RegExp _validName = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
 
-  /// A reader of `@Job` classes, which finds the code of a background task
-  /// with [declarationOf].
+  /// A reader of `@Job` classes, which finds the code of each task with
+  /// [declarationOf].
   const JobReader(this.declarationOf);
 
   /// Whether [source] may hold a `@Job`, checked as text so that a library
   /// without one is skipped cheaply.
   static bool mayDeclare(String source) => _mayDeclare.hasMatch(source);
 
+  /// The `@Job` classes of [library], whose part declares their `JobType`.
+  static List<ClassElement> jobClassesOf(LibraryElement library) => [
+    for (final element in library.classes)
+      if (_job.hasAnnotationOf(element)) element,
+  ];
+
+  /// The name `@Job` gives [element], `null` when it has none.
+  static String? nameOf(ClassElement element) => _job.firstAnnotationOf(element)?.getField('name')?.toStringValue();
+
   /// The jobs declared in [library].
   ///
   /// Throws an [InvalidGenerationSourceError] when a class cannot be a
   /// job: see [JobReader] and "Jobs" of the guide of fiber_services.
   Future<List<JobSpec>> jobsOf(LibraryElement library) async => [
-    for (final element in library.classes)
-      if (_job.firstAnnotationOf(element) case final annotation?)
-        await _specOf(element: element, annotation: ConstantReader(annotation)),
+    for (final element in jobClassesOf(library))
+      await _specOf(
+        element: element,
+        annotation: ConstantReader(_job.firstAnnotationOf(element)),
+        names: LibraryNames(library),
+        contracts: serviceContractsOf(library),
+      ),
   ];
 
-  Future<JobSpec> _specOf({required ClassElement element, required ConstantReader annotation}) async {
+  Future<JobSpec> _specOf({
+    required ClassElement element,
+    required ConstantReader annotation,
+    required LibraryNames names,
+    required List<InterfaceElement> contracts,
+  }) async {
     final className = element.name ?? '';
     Never refuse(String reason) =>
         throw InvalidGenerationSourceError('@Job class $className $reason.', element: element);
@@ -94,53 +114,76 @@ final class JobReader {
         'fields',
       );
     }
-    final every = _everyOf(annotation: annotation, refuse: refuse);
-    if (every != null && constructor.formalParameters.isNotEmpty) {
+    final isPeriodic = isPeriodicTask(element);
+    if (isPeriodic && constructor.formalParameters.isNotEmpty) {
       refuse(
         'is periodic, but its constructor takes parameters, so the queue '
         'could not build its task on its own: write `const $className();` '
         'and read what the task needs when it runs',
       );
     }
-    final types = <TypeReference>{};
-    final fields = FieldReader(element: element, types: types, refuse: refuse);
+    final ownPrefix = names.ownPrefix(refuse);
+    final fields = FieldReader(element: element, names: names, ownPrefix: ownPrefix, refuse: refuse);
     final params = [for (final parameter in constructor.formalParameters) fields.read(parameter)];
-    final runner = JobRunner.values[annotation.read('runner').read('index').intValue];
-    if (runner == JobRunner.background) {
-      await checkBackgroundTask(element: element, declarationOf: declarationOf, refuse: refuse);
+    final isBackground = annotation.read('isBackground').boolValue;
+    final declaration = await declarationOf(element);
+    final uses = TaskUseFinder();
+    declaration?.accept(uses);
+    if (isBackground && declaration != null) {
+      checkBackgroundTask(declaration: declaration, uses: uses, refuse: refuse);
     }
+    final contract = _contractOf(uses: uses, contracts: contracts, refuse: refuse);
     return JobSpec(
       className: className,
-      libraryUri: '${element.library.uri}',
       name: name,
-      runner: runner,
-      every: every,
+      isBackground: isBackground,
+      isPeriodic: isPeriodic,
+      ownPrefix: ownPrefix,
       params: params,
-      types: types,
+      serviceType: contract == null || isBackground ? null : names.of(element: contract, refuse: refuse),
     );
   }
 
-  /// The interval [annotation] gives a periodic job, `null` for a job
-  /// that runs once, refused with [refuse] unless it is positive.
-  static Duration? _everyOf({required ConstantReader annotation, required Refusal refuse}) {
-    final every = annotation.read('every');
-    if (every.isNull) return null;
-    final value = every.objectValue;
-    final micros = (value.getField('inMicroseconds') ?? value.getField('_duration'))?.toIntValue();
-    if (micros == null) {
-      refuse(
-        'runs every $value, which the builder cannot read: '
-        'write a Duration such as every: Duration(hours: 6)',
-      );
+  /// The contract `JobContext.service` reads for the task, `null` when its
+  /// file declares no service, refused with [refuse] when the task asks for
+  /// another type, or when the file declares several services and the task
+  /// asks for one.
+  static InterfaceElement? _contractOf({
+    required TaskUseFinder uses,
+    required List<InterfaceElement> contracts,
+    required Refusal refuse,
+  }) {
+    final names = contracts.map((contract) => contract.name).join(' and ');
+    for (final type in uses.services) {
+      if (contracts.isEmpty) {
+        refuse(
+          'reads context.service<${type.getDisplayString()}>(), but its file '
+          'declares no service: a job reads the service of its file only, so '
+          'declare the job in the file of that service',
+        );
+      }
+      if (contracts.length > 1) {
+        refuse(
+          'reads context.service, but its file declares $names: keep one '
+          'service per file, so that the job knows which one is its own',
+        );
+      }
+      if (type.element != contracts.single) {
+        refuse(
+          'reads context.service<${type.getDisplayString()}>(), but a job reads '
+          'the service of its file only: context.service<$names>()',
+        );
+      }
     }
-    final interval = Duration(microseconds: micros);
-    if (interval <= Duration.zero) {
-      refuse(
-        'runs every $interval, which is not a positive interval: write one '
-        'such as every: Duration(hours: 6)',
-      );
-    }
-    return interval;
+    return contracts.length == 1 ? contracts.single : null;
+  }
+
+  /// Whether [element] overrides `JobTask.every`, itself or through a class
+  /// it extends, so that the queue schedules it at each start.
+  static bool isPeriodicTask(ClassElement element) {
+    final every = element.lookUpGetter(name: 'every', library: element.library);
+    final owner = every?.enclosingElement;
+    return owner != null && !(owner.name == 'JobTask' && '${owner.library?.uri}'.startsWith('package:fiber_services/'));
   }
 
   /// The name [annotation] gives the job, refused with [refuse] unless it

@@ -31,5 +31,5 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 
 /// Finds the resolved declaration of [element], to read the code of a
-/// background task.
+/// task.
 typedef DeclarationOf = Future<AstNode?> Function(ClassElement element);

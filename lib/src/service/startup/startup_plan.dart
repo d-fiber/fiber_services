@@ -31,6 +31,7 @@ import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
+import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
 import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
@@ -54,6 +55,9 @@ final class StartupPlan {
   /// The tasks the queue of the jobs can run, written by the builder of
   /// `jobs`.
   final JobRegistry jobRegistry;
+
+  /// Where the tasks read the service of their file, `null` for none.
+  final JobServiceLookup? jobServices;
 
   /// The database a test opens in memory, `null` for the encrypted
   /// database of the app.
@@ -85,5 +89,6 @@ final class StartupPlan {
     required this.logDevice,
     required this.analytikaDevice,
     required this.preferences,
+    this.jobServices,
   });
 }

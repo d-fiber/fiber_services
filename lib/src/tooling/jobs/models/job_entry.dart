@@ -27,23 +27,34 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_parity/fiber_parity.dart';
-import 'package:meta/meta.dart';
+import 'package:fiber_services/src/tooling/jobs/models/job_spec.dart';
 
-/// A type the generated registry names, and the library that declares it.
-@immutable
-final class TypeReference with Parity {
-  /// The name of the type, as the generated code writes it.
+/// One `@Job` class as the registry lists it: the `JobType` its part
+/// declares, saved by the first pass of the builder for the second one.
+final class JobEntry {
+  /// The name of `@Job`.
   final String name;
 
-  /// The library that declares it.
+  /// The name of the task class.
+  final String className;
+
+  /// The library that declares the class, whose part declares its
+  /// `JobType`.
   final String libraryUri;
 
-  /// The type [name] of [libraryUri].
-  const TypeReference({required this.name, required this.libraryUri});
+  /// The class [className] of [libraryUri], stored under [name].
+  const JobEntry({required this.name, required this.className, required this.libraryUri});
 
-  @override
-  void props(ParityProps props) => props
-    ..value('name', name)
-    ..value('libraryUri', libraryUri);
+  /// The entry saved as [json] by [toJson].
+  factory JobEntry.fromJson(Map<String, Object?> json) => JobEntry(
+    name: json['name'] as String? ?? '',
+    className: json['className'] as String? ?? '',
+    libraryUri: json['libraryUri'] as String? ?? '',
+  );
+
+  /// The name of the `JobType` of the class.
+  String get typeName => jobTypeNameOf(className);
+
+  /// This entry as JSON, for [JobEntry.fromJson].
+  Map<String, Object?> toJson() => {'name': name, 'className': className, 'libraryUri': libraryUri};
 }

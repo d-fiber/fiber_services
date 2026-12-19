@@ -29,7 +29,6 @@
 
 import 'dart:io';
 
-import 'package:fiber_services/src/tooling/jobs/writing/jobs_writer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/jobs/builder/jobs_fixture.dart';
@@ -43,6 +42,25 @@ void main() {
 
   Future<String?> refusalOf({required String scenario, required String task}) async =>
       (await fixture.build(scenario: scenario, files: {'task.dart': task})).error;
+
+  String backgroundTask({required String body, List<String> imports = const []}) => taskFile(
+    body:
+        '''
+@Job('resize', isBackground: true)
+final class Resize extends JobTask {
+  const Resize(this.width);
+
+  final int width;
+
+  @override
+  Future<JobOutcome> run(JobContext context) async {
+    $body
+    return const JobOutcome.done();
+  }
+}
+''',
+    imports: imports,
+  );
 
   test('a task of every kind of field is written and compiles', () async {
     // Arrange
@@ -72,7 +90,7 @@ final class Upload extends JobTask {
       scenario: 'every_kind',
       files: {'task.dart': task},
       usage: '''
-  final type = AppJobs.registry.types.single;
+  final type = registry.types.single;
   type.encode(Upload(const ItemId(1), Kind.b, at: DateTime.utc(2026)));
 ''',
     );
@@ -80,14 +98,13 @@ final class Upload extends JobTask {
     // Assert
     expect(outcome.error, isNull);
     expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-    expect(
-      outcome.code,
-      contains("JobType<Upload>(name: JobName('upload'), encode: _encodeUpload, decode: _decodeUpload)"),
-    );
+    expect(outcome.code, contains("part of '../../../every_kind/task.dart';"));
+    expect(outcome.code, contains('const JobType<Upload> uploadJobType = JobType<Upload>('));
+    expect(outcome.code, contains(r'encode: _$encodeUpload,'));
     expect(outcome.code, contains("'id': task.id.value"));
     expect(outcome.code, contains("Kind.values.byName(params['kind'] as String)"));
     expect(outcome.code, contains('at: DateTime.fromMicrosecondsSinceEpoch'));
-    expect(outcome.code, isNot(contains("import 'dart:convert';")));
+    expect(outcome.code, contains(r'JobRegistry([$jobs0.uploadJobType])'));
   });
 
   test('a package without a job writes nothing', () async {
@@ -113,8 +130,7 @@ final class Upload extends JobTask {
     final outcome = await fixture.build(scenario: 'sorted', files: files);
 
     // Assert
-    final code = outcome.code!;
-    expect(code.indexOf("JobName('beta')"), lessThan(code.indexOf("JobName('zeta')")));
+    expect(outcome.code, contains(r'JobRegistry([$jobs1.betaJobType, $jobs0.alphaJobType])'));
     expect(outcome.compileErrors, isEmpty, reason: '$outcome');
   });
 
@@ -385,7 +401,7 @@ final class ScaledTask extends JobTask {
     expect(outcome.error, contains("@Job('same') names both First and Second"));
   });
 
-  test('two types of one name in two libraries are refused', () async {
+  test('two task classes of one name in two libraries both compile', () async {
     // Arrange
     final files = {
       'a.dart': simpleTask(className: 'Same', name: 'first'),
@@ -396,40 +412,12 @@ final class ScaledTask extends JobTask {
     final outcome = await fixture.build(scenario: 'clash', files: files);
 
     // Assert
-    expect(outcome.error, contains('names Same of'));
+    expect(outcome.error, isNull);
+    expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+    expect(outcome.code, contains(r'JobRegistry([$jobs0.sameJobType, $jobs1.sameJobType])'));
   });
 
-  test('a task named like the registry class is refused', () async {
-    // Arrange
-    final task = simpleTask(className: 'AppJobs', name: 'app_jobs');
-
-    // Act
-    final error = await refusalOf(scenario: 'registry_clash', task: task);
-
-    // Assert
-    expect(error, contains('names AppJobs of'));
-  });
-
-  String backgroundTask({required String body, List<String> imports = const []}) => taskFile(
-    body:
-        '''
-@Job.background('resize')
-final class Resize extends JobTask {
-  const Resize(this.width);
-
-  final int width;
-
-  @override
-  Future<JobOutcome> run(JobContext context) async {
-    $body
-    return const JobOutcome.done();
-  }
-}
-''',
-    imports: imports,
-  );
-
-  test('a background job is written with its runner and compiles', () async {
+  test('a background job is written as such and compiles', () async {
     // Arrange
     final task = backgroundTask(body: 'final pixels = List.filled(width, 0);');
 
@@ -438,26 +426,26 @@ final class Resize extends JobTask {
       scenario: 'background',
       files: {'task.dart': task},
       usage: '''
-  final type = AppJobs.registry.types.single;
-  assert(type.runner == JobRunner.background);
+  assert(registry.types.single.isBackground);
 ''',
     );
 
     // Assert
     expect(outcome.error, isNull);
     expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-    expect(outcome.code, contains('runner: JobRunner.background'));
-    expect(outcome.code, contains('show JobName, JobParams, JobRegistry, '));
-    expect(outcome.code, contains('JobRunner'));
+    expect(outcome.code, contains('isBackground: true,'));
   });
 
-  test('a periodic job is written with its interval and compiles', () async {
+  test('a periodic job is written with the task the queue schedules and compiles', () async {
     // Arrange
     final task = taskFile(
       body: '''
-@Job('sync_tasks', every: Duration(hours: 6))
+@Job('sync_tasks')
 final class SyncTasks extends JobTask {
   const SyncTasks();
+
+  @override
+  Duration? get every => const Duration(hours: 6);
 
   @override
   List<JobRequirement> get requires => const [JobRequirement.network];
@@ -466,8 +454,15 @@ final class SyncTasks extends JobTask {
   Future<JobOutcome> run(JobContext context) async => const JobOutcome.done();
 }
 
-@Job.background('tidy', every: Duration(minutes: 90))
-final class Tidy extends JobTask {
+abstract base class Hourly extends JobTask {
+  const Hourly();
+
+  @override
+  Duration? get every => const Duration(hours: 1);
+}
+
+@Job('tidy', isBackground: true)
+final class Tidy extends Hourly {
   const Tidy();
 
   @override
@@ -481,20 +476,19 @@ final class Tidy extends JobTask {
       scenario: 'periodic',
       files: {'task.dart': task},
       usage: '''
-  final types = AppJobs.registry.types;
-  assert(types.first.every == const Duration(hours: 6));
-  assert(types.last.every == const Duration(minutes: 90));
+  assert(syncTasksJobType.periodicTask?.every == const Duration(hours: 6));
+  assert(tidyJobType.periodicTask?.every == const Duration(hours: 1));
 ''',
     );
 
     // Assert
     expect(outcome.error, isNull);
     expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-    expect(outcome.code, contains('every: Duration(hours: 6)'));
-    expect(outcome.code, contains('every: Duration(minutes: 90)'));
+    expect(outcome.code, contains('periodicTask: SyncTasks(),'));
+    expect(outcome.code, contains('periodicTask: Tidy(),'));
   });
 
-  test('a job without every is written without an interval', () async {
+  test('a job without every is written without a periodic task', () async {
     // Arrange
     final task = simpleTask(className: 'Plain', name: 'plain');
 
@@ -502,7 +496,7 @@ final class Tidy extends JobTask {
     final outcome = await fixture.build(scenario: 'not_periodic', files: {'task.dart': task});
 
     // Assert
-    expect(outcome.code, isNot(contains('every:')));
+    expect(outcome.code, isNot(contains('periodicTask')));
   });
 
   test('a periodic task whose constructor takes parameters is '
@@ -510,11 +504,14 @@ final class Tidy extends JobTask {
     // Arrange
     final task = taskFile(
       body: '''
-@Job('sync_list', every: Duration(hours: 1))
+@Job('sync_list')
 final class SyncList extends JobTask {
   const SyncList(this.listId);
 
   final int listId;
+
+  @override
+  Duration? get every => const Duration(hours: 1);
 
   @override
   Future<JobOutcome> run(JobContext context) async => const JobOutcome.done();
@@ -528,39 +525,6 @@ final class SyncList extends JobTask {
     // Assert
     expect(error, contains('@Job class SyncList is periodic'));
     expect(error, contains('const SyncList();'));
-  });
-
-  test('a periodic interval that is not positive is refused', () async {
-    // Arrange
-    final task = taskFile(
-      body: '''
-@Job('stalled', every: Duration.zero)
-final class Stalled extends JobTask {
-  const Stalled();
-
-  @override
-  Future<JobOutcome> run(JobContext context) async => const JobOutcome.done();
-}
-''',
-    );
-
-    // Act
-    final error = await refusalOf(scenario: 'periodic_zero', task: task);
-
-    // Assert
-    expect(error, contains('which is not a positive interval'));
-  });
-
-  test('a registry without a background job does not import its '
-      'runner', () async {
-    // Arrange
-    final task = simpleTask(className: 'Plain', name: 'plain');
-
-    // Act
-    final outcome = await fixture.build(scenario: 'main_only', files: {'task.dart': task});
-
-    // Assert
-    expect(outcome.code, isNot(contains('JobRunner')));
   });
 
   test('a background task that logs with Logan is refused', () async {
@@ -597,51 +561,311 @@ final class Stalled extends JobTask {
     expect(error, contains('Services, the services of the app'));
   });
 
-  test('a task of the main isolate may log with Logan', () async {
+  test('a task of the main isolate may use log, analytika and daemon', () async {
     // Arrange
     final task = taskFile(
       body: '''
 @Job('log')
-final class Logan extends JobTask {
-  const Logan();
+final class LogTask extends JobTask {
+  const LogTask();
 
   @override
   Future<JobOutcome> run(JobContext context) async {
-    Logan.info('logged');
-    return const JobOutcome.done();
+    log.info(message: 'logged');
+    analytika.errorShown(const AnalytikaId('failed'));
+    final network = await daemon.network.read();
+    return network?.isOnline ?? false ? const JobOutcome.done() : const JobOutcome.retry();
   }
 }
 ''',
-      imports: ['package:fiber_log/fiber_log.dart'],
     );
 
     // Act
-    final outcome = await fixture.build(scenario: 'main_log', files: {'task.dart': task});
+    final outcome = await fixture.build(scenario: 'main_helpers', files: {'task.dart': task});
 
     // Assert
     expect(outcome.error, isNull);
     expect(outcome.compileErrors, isEmpty, reason: '$outcome');
   });
 
-  test('the registry is named after its package', () {
+  for (final helper in ['log', 'analytika', 'daemon']) {
+    test('a background task that reads $helper is refused', () async {
+      // Arrange
+      final task = backgroundTask(body: 'final read = $helper;');
+
+      // Act
+      final error = await refusalOf(scenario: 'background_$helper', task: task);
+
+      // Assert
+      expect(error, contains('@Job class Resize runs in a worker isolate (isBackground: true) but reads $helper'));
+    });
+  }
+
+  String serviceFile({required String job, String service = 'BackupService'}) => taskFile(
+    body:
+        '''
+abstract interface class BackupService {
+  Future<void> backUp();
+}
+
+abstract interface class OtherService {}
+
+@Service()
+final class BackupServiceImpl extends ServiceImpl implements BackupService {
+  @override
+  Future<void> backUp() async {}
+}
+
+$job
+''',
+  );
+
+  test('a job reads the service of its file, written in its part', () async {
     // Arrange
-    final packages = ['services', 'my_app', 'a__b'];
+    final file = serviceFile(
+      job: '''
+@Job('daily_backup')
+final class DailyBackup extends JobTask {
+  const DailyBackup();
+
+  @override
+  Duration? get every => const Duration(days: 1);
+
+  @override
+  Future<JobOutcome> run(JobContext context) async {
+    await context.service<BackupService>().backUp();
+    return const JobOutcome.done();
+  }
+}
+''',
+    );
 
     // Act
-    final names = packages.map(registryClassOf);
+    final outcome = await fixture.build(
+      scenario: 'service',
+      files: {'backup_service.dart': file},
+      usage: '  assert(dailyBackupJobType.serviceType == BackupService);',
+    );
 
     // Assert
-    expect(names, ['ServicesJobs', 'MyAppJobs', 'ABJobs']);
+    expect(outcome.error, isNull);
+    expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+    expect(outcome.code, contains('serviceType: BackupService,'));
   });
 
-  test('the registry of the tests is up to date', () async {
+  test('a job that reads another service than the one of its file is refused', () async {
     // Arrange
-    final written = File(testJobsPath).readAsStringSync();
+    final file = serviceFile(
+      job: '''
+@Job('other')
+final class Other extends JobTask {
+  const Other();
 
+  @override
+  Future<JobOutcome> run(JobContext context) async {
+    context.service<OtherService>();
+    return const JobOutcome.done();
+  }
+}
+''',
+    );
+
+    // Act
+    final error = await refusalOf(scenario: 'other_service', task: file);
+
+    // Assert
+    expect(error, contains('reads context.service<OtherService>(), but a job reads the service of its file only'));
+    expect(error, contains('context.service<BackupService>()'));
+  });
+
+  test('a job of a file without a service that reads one is refused', () async {
+    // Arrange
+    final task = simpleTask(
+      className: 'Lonely',
+      name: 'lonely',
+      members: '''
+  Object read(JobContext context) => context.service<Object>();
+''',
+    );
+
+    // Act
+    final error = await refusalOf(scenario: 'no_service', task: task);
+
+    // Assert
+    expect(error, contains('but its file declares no service'));
+  });
+
+  test('a background job that reads its service is refused', () async {
+    // Arrange
+    final file = serviceFile(
+      job: '''
+@Job('heavy', isBackground: true)
+final class Heavy extends JobTask {
+  const Heavy();
+
+  @override
+  Future<JobOutcome> run(JobContext context) async {
+    await context.service<BackupService>().backUp();
+    return const JobOutcome.done();
+  }
+}
+''',
+    );
+
+    // Act
+    final error = await refusalOf(scenario: 'background_service', task: file);
+
+    // Assert
+    expect(error, contains('(isBackground: true) but reads context.service'));
+  });
+
+  String queueFile({required String use}) => taskFile(
+    body:
+        '''
+@Service()
+final class BackupServiceImpl extends ServiceImpl {
+  Future<Object?> use() async => $use;
+}
+
+@Job('upload_backup')
+final class UploadBackup extends JobTask {
+  const UploadBackup(this.name);
+
+  final String name;
+
+  @override
+  Future<JobOutcome> run(JobContext context) async => const JobOutcome.done();
+}
+
+@Job('daily_backup')
+final class DailyBackup extends JobTask {
+  const DailyBackup();
+
+  @override
+  Duration? get every => const Duration(days: 1);
+
+  @override
+  Future<JobOutcome> run(JobContext context) async => const JobOutcome.done();
+}
+''',
+  );
+
+  test('a service adds the jobs of its file through jobs, under its folder', () async {
+    // Arrange
+    final file = queueFile(use: "jobs.queue.uploadBackup.add(const UploadBackup('a'), after: const [])");
+
+    // Act
+    final outcome = await fixture.build(scenario: 'queue', files: {'backup_service.dart': file});
+
+    // Assert
+    expect(outcome.error, isNull);
+    expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+    expect(outcome.code, contains('JobQueue<UploadBackup> get uploadBackup =>'));
+    expect(
+      outcome.code,
+      contains(
+        "PeriodicJob<DailyBackup> get dailyBackup => const PeriodicJob<DailyBackup>.internal(JobKey('daily_backup'));",
+      ),
+    );
+  });
+
+  test('the member of a periodic job reads it, and has no add', () async {
+    // Arrange
+    final reads = queueFile(use: 'jobs.periodicRead.dailyBackup.info.value');
+    final adds = queueFile(use: 'jobs.periodicAdd.dailyBackup.add(const DailyBackup())');
+
+    // Act
+    final read = await fixture.build(scenario: 'periodic_read', files: {'backup_service.dart': reads});
+    final added = await fixture.build(scenario: 'periodic_add', files: {'backup_service.dart': adds});
+
+    // Assert
+    expect(read.compileErrors, isEmpty, reason: '$read');
+    expect(
+      added.compileErrors.join('\n'),
+      contains("The member 'add' isn't defined for the type 'PeriodicJob<DailyBackup>'"),
+    );
+  });
+
+  test('another file does not see the jobs of a file', () async {
+    // Arrange
+    final file = queueFile(use: 'null');
+
+    // Act
+    final outcome = await fixture.build(
+      scenario: 'other_file',
+      files: {'backup_service.dart': file},
+      usage: "  const JobsWriter().otherFile.uploadBackup.add(const UploadBackup('a'));",
+    );
+
+    // Assert
+    expect(outcome.compileErrors.join('\n'), contains("The member 'otherFile' isn't defined"));
+  });
+
+  test('a folder named like a member of JobsWriter is refused', () async {
+    // Arrange
+    final file = queueFile(use: 'null');
+
+    // Act
+    final error = (await fixture.build(scenario: 'pending', files: {'backup_service.dart': file})).error;
+
+    // Assert
+    expect(error, contains('The folder pending of the @Job class UploadBackup gives the member pending under jobs'));
+    expect(error, contains('rename the folder'));
+  });
+
+  test('a file of jobs without the part of its jobs is refused', () async {
+    // Arrange
+    final task = simpleTask(className: 'Partless', name: 'partless');
+
+    // Act
+    final outcome = await fixture.build(scenario: 'partless', files: {'task.dart': task}, isPartAdded: false);
+
+    // Assert
+    expect(
+      outcome.error,
+      contains("task.dart holds the @Job class Partless: add part '../gen/jobs/partless/task.g.dart';"),
+    );
+  });
+
+  test('a file that imports fiber_services behind a prefix gets a part that compiles', () async {
+    // Arrange
+    const task = '''
+import 'dart:typed_data';
+
+import 'package:fiber_services/fiber_services.dart' as fs;
+
+enum Size { small, large }
+
+@fs.Job('prefixed', isBackground: true)
+final class Prefixed extends fs.JobTask {
+  const Prefixed(this.size, this.bytes);
+
+  final Size size;
+  final Uint8List bytes;
+
+  @override
+  Future<fs.JobOutcome> run(fs.JobContext context) async => const fs.JobOutcome.done();
+}
+''';
+
+    // Act
+    final outcome = await fixture.build(scenario: 'prefixed', files: {'task.dart': task});
+
+    // Assert
+    expect(outcome.error, isNull);
+    expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+    expect(outcome.code, contains('const fs.JobType<Prefixed> prefixedJobType = fs.JobType<Prefixed>('));
+    expect(outcome.code, contains('fs.JobParams.bytesToJson(task.bytes)'));
+  });
+
+  test('the parts of the tasks of the tests are up to date', () async {
     // Act
     final generated = await generateTestJobs();
 
     // Assert
-    expect(written, generated);
+    expect(generated, isNotEmpty);
+    for (final MapEntry(key: path, value: part) in generated.entries) {
+      expect(File(path).readAsStringSync(), part, reason: path);
+    }
   });
 }

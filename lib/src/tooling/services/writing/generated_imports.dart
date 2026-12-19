@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
 import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
@@ -67,6 +68,14 @@ const String _generatedCode = 'the generated code';
 /// The library of the function that registers the codec of a model.
 const String _modelCodecs = 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart';
 
+/// The prefix of each library that declares one of [jobs], one per library
+/// in the order of their URIs: the `JobType` of two libraries never meet in
+/// the generated file.
+Map<String, String> jobPrefixesOf(List<JobEntry> jobs) {
+  final libraries = {for (final job in jobs) job.libraryUri}.toList()..sort();
+  return {for (var index = 0; index < libraries.length; index++) libraries[index]: '\$jobs$index'};
+}
+
 /// The prefix of the library of each of [models], the models the object
 /// preferences keep, one per model in the order of their names: two models
 /// of the same name in two libraries never meet in the generated file.
@@ -78,21 +87,20 @@ Map<TypeReference, String> modelPrefixesOf(List<TypeReference> models) {
 
 /// The import directives of the generated file, sorted: the libraries of
 /// `fiber_services` and Flutter with the names it writes, then every library
-/// that declares a type of [services], then the library of [jobs], the
-/// registry of the jobs, when there is one, and the library of
-/// [initializers] behind [initializersPrefix], when there are some.
+/// that declares a type of [services], then each library of [jobs] behind
+/// its prefix, and the library of [initializers] behind
+/// [initializersPrefix], when there are some.
 ///
 /// [classNames] are the classes the generated file declares, which no type
 /// can be named after either.
 ///
-/// Throws a [SharedJobRegistryNameError] or a [SharedTypeNameError] when
-/// two of those types, or one of them and a name the generated code
+/// Throws a [SharedTypeNameError] when two of those types, or one of them and a name the generated code
 /// imports or declares, share a name: the generated code could not tell
 /// them apart.
 List<String> importDirectivesOf({
   required List<ServiceSpec> services,
   required Iterable<String> classNames,
-  required TypeReference? jobs,
+  Map<String, String> jobs = const {},
   List<InitializerSpec> initializers = const [],
   Map<TypeReference, String> models = const {},
 }) {
@@ -101,12 +109,6 @@ List<String> importDirectivesOf({
       for (final name in names) name: library,
     for (final name in ['Services', 'FiberServices', ...classNames]) name: _generatedCode,
   };
-  if (jobs != null) {
-    final owner = owners.putIfAbsent(jobs.name, () => jobs.libraryUri);
-    if (owner != jobs.libraryUri) {
-      throw SharedJobRegistryNameError(jobs: jobs, owner: owner);
-    }
-  }
   final libraries = <String>{};
   for (final service in services) {
     for (final reference in service.references) {
@@ -122,7 +124,7 @@ List<String> importDirectivesOf({
       "import '$library' show ${names.join(', ')};",
     for (final library in libraries)
       if (!_ownImports.containsKey(library)) "import '$library';",
-    if (jobs != null) "import '${jobs.libraryUri}' show ${jobs.name};",
+    for (final MapEntry(key: library, value: prefix) in jobs.entries) "import '$library' as $prefix;",
     if (initializers.firstOrNull case final initializer?) "import '${initializer.libraryUri}' as $initializersPrefix;",
     if (models.isNotEmpty) "import '$_modelCodecs' show registerPreferenceObjectCodec;",
     for (final MapEntry(key: model, value: prefix) in models.entries) "import '${model.libraryUri}' as $prefix;",

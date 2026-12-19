@@ -35,7 +35,6 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../../support/jobs/jobs_bed.dart';
 import '../../support/jobs/periodic_registry.dart';
-import '../../support/jobs/tasks/scripted_task.dart';
 import '../../support/jobs/tasks/scripts.dart';
 
 const Duration _hour = Duration(hours: 1);
@@ -145,7 +144,7 @@ void main() {
     expect(_tick?.nextRunAt, before?.nextRunAt);
   });
 
-  test('removing every: cancels the periodic job at the next start', () async {
+  test('removing the override of every cancels the periodic job at the next start', () async {
     // Arrange
     final database = sqlite3.openInMemory();
     await _holdTables(database);
@@ -156,7 +155,7 @@ void main() {
     await Jobs.dispose();
 
     // Act
-    final bed = await JobsBed.start(registry: tickingEvery(null), database: database, clock: clock);
+    final bed = await JobsBed.start(registry: tickingOnce, database: database, clock: clock);
     await bed.advance(const Duration(hours: 3));
 
     // Assert
@@ -249,14 +248,32 @@ void main() {
     expect(Scripts.started, ['tick', 'tick']);
   });
 
-  test('a task enqueued by hand of a periodic kind runs once, next to the '
-      'periodic job', () async {
+  test('an every that answers null cancels the periodic job at the next start', () async {
+    // Arrange
+    final database = sqlite3.openInMemory();
+    await _holdTables(database);
+    final clock = JobsTestClock();
+    await JobsBed.start(registry: tickingEvery(_hour), database: database, clock: clock);
+    await Jobs.idle;
+    final id = _tick?.id;
+    await Jobs.dispose();
+
+    // Act
+    await JobsBed.start(registry: tickingEvery(null), database: database, clock: clock);
+
+    // Assert
+    expect(Jobs.byId(id!).value?.state, JobState.cancelled);
+    expect(Jobs.pending.count.value, 0);
+  });
+
+  test('a periodic task enqueued by hand runs once, next to the periodic '
+      'job', () async {
     // Arrange
     final bed = await JobsBed.start(registry: tickingEvery(_hour));
     await Jobs.idle;
 
     // Act
-    final once = await Jobs.enqueue(task: const TickTask());
+    final once = await Jobs.enqueue(task: const EveryTickTask(_hour));
     await bed.advance(Duration.zero);
 
     // Assert
@@ -267,9 +284,17 @@ void main() {
     expect(Scripts.started, ['tick', 'tick']);
   });
 
-  test('an interval that is not positive fails the start', () async {
+  test('an interval of zero fails the start', () async {
     // Act
     final start = JobsBed.start(registry: tickingEvery(Duration.zero));
+
+    // Assert
+    await expectLater(start, _throwsCode(JobsErrorCode.invalidOptions));
+  });
+
+  test('a negative interval fails the start', () async {
+    // Act
+    final start = JobsBed.start(registry: tickingEvery(-_hour));
 
     // Assert
     await expectLater(start, _throwsCode(JobsErrorCode.invalidOptions));

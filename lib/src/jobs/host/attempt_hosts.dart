@@ -27,37 +27,35 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/jobs/annotations/job_runner.dart';
 import 'package:fiber_services/src/jobs/host/attempt_host.dart';
 import 'package:fiber_services/src/jobs/host/background_host.dart'
     if (dart.library.js_interop) 'package:fiber_services/src/jobs/host/background_host_web.dart';
 import 'package:fiber_services/src/jobs/host/main/main_host.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
+import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:meta/meta.dart';
 
 /// The two places the attempts run: the main isolate, and the host of the
-/// `@Job.background` tasks.
+/// background tasks, `@Job('name', isBackground: true)`.
 @internal
 final class AttemptHosts {
   /// Where the `@Job` tasks run.
   final AttemptHost main;
 
-  /// Where the `@Job.background` tasks run: a pool of worker isolates, or
+  /// Where the background tasks run: a pool of worker isolates, or
   /// the main isolate on the web and with `JobWorkers.none()`.
   final AttemptHost background;
 
-  /// The hosts of the tasks of [registry], sized by [options].
-  AttemptHosts({required JobRegistry registry, required JobsOptions options})
-    : main = MainHost(options.concurrency),
+  /// The hosts of the tasks of [registry], sized by [options], the tasks
+  /// of the main isolate reading their service through [services].
+  AttemptHosts({required JobRegistry registry, required JobsOptions options, JobServiceLookup? services})
+    : main = MainHost(options.concurrency, services: services),
       background = backgroundHost(registry: registry, options: options);
 
-  /// The host of the tasks of [runner], the main isolate for a kind the
-  /// registry does not know.
-  AttemptHost of(JobRunner? runner) => switch (runner) {
-    JobRunner.background => background,
-    JobRunner.main || null => main,
-  };
+  /// The host of the background tasks when [isBackground], of the other
+  /// tasks otherwise.
+  AttemptHost of({required bool isBackground}) => isBackground ? background : main;
 
   /// Stops every attempt and every worker, completing once they stopped.
   Future<void> dispose() => Future.wait([main.dispose(), background.dispose()]);

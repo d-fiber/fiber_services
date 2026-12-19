@@ -32,6 +32,8 @@ import 'dart:convert';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:build/build.dart';
 
+import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
+import 'package:fiber_services/src/tooling/jobs/reading/job_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/initializer_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/preference_key_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_reader.dart';
@@ -39,9 +41,10 @@ import 'package:fiber_services/src/tooling/services/reading/service_reader.dart'
 /// The first pass of the builder: reads the `@Service` classes of one
 /// library with a [ServiceReader] and saves what the second pass needs in a
 /// `.service.json`, the `@Initialize` functions of `lib/init.dart` with an
-/// [InitializerReader] in `lib/init.initialize.json`, and the keys of its
-/// preferences with a [PreferenceKeyReader] in a `.preference.json`, all
-/// kept in the build cache, never in the sources.
+/// [InitializerReader] in `lib/init.initialize.json`, the keys of its
+/// preferences with a [PreferenceKeyReader] in a `.preference.json`, and
+/// its `@Job` classes in a `.job.json`, all kept in the build cache, never
+/// in the sources.
 final class ServiceCollector implements Builder {
   /// The file of the `@Initialize` functions, relative to the package.
   static const String initFile = 'lib/init.dart';
@@ -59,7 +62,7 @@ final class ServiceCollector implements Builder {
 
   @override
   Map<String, List<String>> get buildExtensions => const {
-    '.dart': ['.service.json', '.initialize.json', '.preference.json'],
+    '.dart': ['.service.json', '.initialize.json', '.preference.json', '.job.json'],
   };
 
   @override
@@ -71,11 +74,24 @@ final class ServiceCollector implements Builder {
     final mayDeclareInitializer = InitializerReader.mayDeclareInitializer(source);
     final mayDeclarePreference =
         PreferenceKeyReader.mayDeclarePreference(source) || ServiceReader.mayDeclareService(source);
-    if ((!mayDeclareService && !mayDeclareInitializer && !mayDeclarePreference) ||
+    final mayDeclareJob = JobReader.mayDeclare(source);
+    if ((!mayDeclareService && !mayDeclareInitializer && !mayDeclarePreference && !mayDeclareJob) ||
         !await buildStep.resolver.isLibrary(input)) {
       return;
     }
     final library = await buildStep.inputLibrary;
+    if (mayDeclareJob) {
+      final jobs = [
+        for (final element in JobReader.jobClassesOf(library))
+          JobEntry(name: JobReader.nameOf(element) ?? '', className: element.name ?? '', libraryUri: '${library.uri}'),
+      ];
+      if (jobs.isNotEmpty) {
+        await buildStep.writeAsString(
+          input.changeExtension('.job.json'),
+          jsonEncode([for (final job in jobs) job.toJson()]),
+        );
+      }
+    }
     if (mayDeclarePreference) {
       final unit = await buildStep.resolver.compilationUnitFor(input);
       final preferences = [

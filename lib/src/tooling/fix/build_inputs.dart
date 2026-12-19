@@ -32,11 +32,12 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 /// What the build reads to write the log messages and the other parts of a
-/// services package: the `part` directives of its files and its groups of
-/// log messages, the classes annotated with `@Log`.
+/// services package: the `part` directives of its files, its `@Job`
+/// annotations and its groups of log messages, the classes annotated with
+/// `@Log`.
 ///
 /// Two snapshots differ when a fix created or changed a group of log
-/// messages or a `part`, so the generated files are out of date:
+/// messages, a job or a `part`, so the generated files are out of date:
 ///
 /// ```dart
 /// final before = BuildInputs.of(Directory('lib'));
@@ -68,14 +69,14 @@ final class BuildInputs {
     return BuildInputs._(files);
   }
 
-  /// The `part` directives of [content], then its groups of log messages,
-  /// each from its `@Log(` to the `}` that closes its class at the start of
-  /// a line.
+  /// The `part` directives and the `@Job` annotations of [content], then
+  /// its groups of log messages, each from its `@Log(` to the `}` that
+  /// closes its class at the start of a line.
   static String inputsOf(String content) {
     final inputs = <String>[];
     var isInGroup = false;
     for (final line in content.split('\n')) {
-      if (line.startsWith('part ')) inputs.add(line.trim());
+      if (line.startsWith('part ') || line.startsWith('@Job(')) inputs.add(line.trim());
       if (line.startsWith('@Log(')) isInGroup = true;
       if (isInGroup) inputs.add(line.trimRight());
       if (isInGroup && line.startsWith('}')) isInGroup = false;

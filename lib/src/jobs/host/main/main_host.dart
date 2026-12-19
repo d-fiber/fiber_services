@@ -31,23 +31,28 @@ import 'package:fiber_services/src/jobs/host/attempt_host.dart';
 import 'package:fiber_services/src/jobs/host/attempt_order.dart';
 import 'package:fiber_services/src/jobs/host/attempt_run.dart';
 import 'package:fiber_services/src/jobs/host/main/main_run.dart';
+import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:flutter/foundation.dart';
 
 /// Runs the attempts on the main isolate, as async functions next to the
-/// screens: where the `@Job` tasks run, and the `@Job.background` ones on
+/// screens: where the `@Job` tasks run, and the background ones on
 /// the web or with `JobWorkers.none()`.
 @internal
 final class MainHost implements AttemptHost {
   @override
   final int room;
 
+  /// Where the tasks read their service, `null` for a host whose tasks
+  /// read none, as the background tasks.
+  final JobServiceLookup? services;
+
   /// A host that starts up to [room] attempts at a time, the concurrency
-  /// of the queue.
-  const MainHost(this.room);
+  /// of the queue, whose tasks read their service through [services].
+  const MainHost(this.room, {this.services});
 
   @override
   AttemptRun launch({required AttemptOrder order, required ValueChanged<double> onProgress}) =>
-      MainRun(order: order, onProgress: onProgress);
+      MainRun(order: order, onProgress: onProgress, services: services);
 
   @override
   void release() {}

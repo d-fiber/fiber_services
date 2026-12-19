@@ -159,7 +159,7 @@ final class JobAdmission {
         message:
             '${task.runtimeType} is not among the jobs the queue was started '
             'with: annotate it with @Job, run the builder, and start the '
-            'queue with the registry of lib/gen/jobs.g.dart.',
+            'queue with FiberServices.jobRegistry of lib/gen/services.g.dart.',
       ));
 
   JobId _insert({

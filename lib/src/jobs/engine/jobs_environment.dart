@@ -33,11 +33,13 @@ import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/src/jobs/clock/jobs_clock.dart';
 import 'package:fiber_services/src/jobs/clock/system_jobs_clock.dart';
 import 'package:fiber_services/src/jobs/requirement/job_requirements.dart';
+import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
 /// What the queue reads from outside itself: the storage, the time, the
-/// requirements of the device and the randomness of the retries.
+/// requirements of the device, the randomness of the retries and the
+/// services the tasks read.
 ///
 /// In the app they are the device, with [JobsEnvironment.device]; a test
 /// replaces each one with a double through `startJobsForTest`.
@@ -59,6 +61,10 @@ final class JobsEnvironment {
   /// Where the randomness of the retry waits comes from.
   final Random random;
 
+  /// Where the tasks read the service of their file, `null` for a queue
+  /// started without the services.
+  final JobServiceLookup? services;
+
   /// An environment of the given parts.
   const JobsEnvironment({
     required this.database,
@@ -66,11 +72,13 @@ final class JobsEnvironment {
     required this.clock,
     required this.requirements,
     required this.random,
+    this.services,
   });
 
   /// The device the app runs on: the storage of the app, the real clock,
-  /// and the [requirements] the app reads from the device.
-  JobsEnvironment.device({required this.requirements})
+  /// the [requirements] the app reads from the device, and the [services]
+  /// the tasks read.
+  JobsEnvironment.device({required this.requirements, this.services})
     : database = null,
       keys = const DatabaseKeyStore.secure(),
       clock = const SystemJobsClock(),

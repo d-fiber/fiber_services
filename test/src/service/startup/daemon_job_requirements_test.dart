@@ -28,19 +28,26 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/device/adapters/daemon_job_requirements.dart';
+import 'package:fiber_services/src/service/startup/daemon_job_requirements.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const AppInfo _app = AppInfo(name: 'Jobs', packageName: 'dev.fiber.jobs', version: '1.0.0', buildNumber: '1');
 
-DeviceState _device({bool isOnline = true, bool? isMetered = false, BatteryState battery = BatteryState.discharging}) =>
-    DeviceState(
-      app: _app,
-      hardware: DeviceHardware.unknown,
-      network: DeviceNetwork(kind: null, isOnline: isOnline, isMetered: isMetered),
-      battery: DeviceBattery(level: 50, state: battery, isPowerSaving: false),
-    );
+DeviceState _device({
+  bool isOnline = true,
+  bool? isMetered = false,
+  BatteryState battery = BatteryState.discharging,
+  int level = 50,
+  bool isPowerSaving = false,
+  int freeBytes = 8 * DeviceStorage.lowFreeBytes,
+}) => DeviceState(
+  app: _app,
+  hardware: DeviceHardware.unknown,
+  network: DeviceNetwork(kind: null, isOnline: isOnline, isMetered: isMetered),
+  battery: DeviceBattery(level: level, state: battery, isPowerSaving: isPowerSaving),
+  storage: DeviceStorage(totalBytes: 16 * DeviceStorage.lowFreeBytes, freeBytes: freeBytes),
+);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -108,4 +115,80 @@ void main() {
       expect(isCharging, isMet);
     });
   }
+
+  test('a battery above its low level, without power saving, is not low', () async {
+    // Arrange
+    const requirements = DaemonJobRequirements(isWeb: false);
+    Daemon.instance.debugOverride(_device(level: DeviceBattery.lowLevel + 1));
+
+    // Act
+    final isMet = await requirements.watch(JobRequirement.batteryNotLow).first;
+
+    // Assert
+    expect(isMet, isTrue);
+  });
+
+  test('a battery at its low level does not meet batteryNotLow', () async {
+    // Arrange
+    const requirements = DaemonJobRequirements(isWeb: false);
+    Daemon.instance.debugOverride(_device(level: DeviceBattery.lowLevel));
+
+    // Act
+    final isMet = await requirements.watch(JobRequirement.batteryNotLow).first;
+
+    // Assert
+    expect(isMet, isFalse);
+  });
+
+  test('the power saving mode does not meet batteryNotLow, whatever the level', () async {
+    // Arrange
+    const requirements = DaemonJobRequirements(isWeb: false);
+    Daemon.instance.debugOverride(_device(level: 90, isPowerSaving: true));
+
+    // Act
+    final isMet = await requirements.watch(JobRequirement.batteryNotLow).first;
+
+    // Assert
+    expect(isMet, isFalse);
+  });
+
+  test('a low battery that charges, or no battery, meets batteryNotLow', () async {
+    // Arrange
+    const requirements = DaemonJobRequirements(isWeb: false);
+
+    // Act
+    Daemon.instance.debugOverride(_device(level: 5, battery: BatteryState.charging));
+    final isChargingMet = await requirements.watch(JobRequirement.batteryNotLow).first;
+    Daemon.instance.debugOverride(_device(battery: BatteryState.noBattery));
+    final isComputerMet = await requirements.watch(JobRequirement.batteryNotLow).first;
+
+    // Assert
+    expect(isChargingMet, isTrue);
+    expect(isComputerMet, isTrue);
+  });
+
+  test('storageNotLow follows the free space of the storage', () async {
+    // Arrange
+    const requirements = DaemonJobRequirements(isWeb: false);
+
+    // Act
+    Daemon.instance.debugOverride(_device(freeBytes: DeviceStorage.lowFreeBytes));
+    final isEnoughMet = await requirements.watch(JobRequirement.storageNotLow).first;
+    Daemon.instance.debugOverride(_device(freeBytes: DeviceStorage.lowFreeBytes - 1));
+    final isLowMet = await requirements.watch(JobRequirement.storageNotLow).first;
+
+    // Assert
+    expect(isEnoughMet, isTrue);
+    expect(isLowMet, isFalse);
+  });
+
+  test('the new requirements come after the ones already saved', () {
+    // Act
+    final bits = [for (final requirement in JobRequirement.values) requirement.bit];
+
+    // Assert
+    expect(bits, [1, 2, 4, 8, 16]);
+    expect(JobRequirement.batteryNotLow.index, 3);
+    expect(JobRequirement.storageNotLow.index, 4);
+  });
 }

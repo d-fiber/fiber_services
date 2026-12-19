@@ -27,9 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
 import 'package:fiber_services/src/tooling/services/graph/service_graph_error.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
-import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:source_gen/source_gen.dart';
@@ -571,17 +571,28 @@ void main() {
     });
   });
 
-  test('FiberServices hands the registry of the jobs to the queue', () {
+  test('FiberServices lists the jobs in its registry and hands it to the queue', () {
     // Arrange
     final services = [serviceSpec(className: 'Clock')];
-    const jobs = TypeReference(name: 'AppJobs', libraryUri: 'package:app/gen/jobs.g.dart');
+    const jobs = [
+      JobEntry(
+        name: 'upload_backup',
+        className: 'UploadBackup',
+        libraryUri: 'package:app/src/backup/backup_service.dart',
+      ),
+      JobEntry(name: 'clean_cache', className: 'CleanCache', libraryUri: 'package:app/src/cache/cache_service.dart'),
+    ];
 
     // Act
     final source = writeServices(services: services, jobs: jobs);
 
     // Assert
-    expect(source, contains("import 'package:app/gen/jobs.g.dart' show AppJobs;"));
-    expect(source, contains('jobRegistry: AppJobs.registry,'));
+    expect(source, contains(r"import 'package:app/src/backup/backup_service.dart' as $jobs0;"));
+    expect(source, contains(r"import 'package:app/src/cache/cache_service.dart' as $jobs1;"));
+    expect(source, contains(r'$jobs1.cleanCacheJobType'));
+    expect(source.indexOf(r'$jobs1.cleanCacheJobType'), lessThan(source.indexOf(r'$jobs0.uploadBackupJobType')));
+    expect(source, contains('static const JobRegistry jobRegistry = JobRegistry(['));
+    expect(source, contains('jobRegistry: jobRegistry,'));
     expect(source, contains('JobsOptions jobs = const JobsOptions(),'));
   });
 
@@ -593,19 +604,31 @@ void main() {
     final source = writeServices(services: services);
 
     // Assert
-    expect(source, contains('jobRegistry: JobRegistry.empty,'));
-    expect(source, isNot(contains('jobs.g.dart')));
+    expect(source, contains('static const JobRegistry jobRegistry = JobRegistry.empty;'));
+    expect(source, isNot(contains(r'$jobs')));
   });
 
-  test('a service named like the registry of the jobs is refused', () {
+  test('two jobs of the same name are refused', () {
     // Arrange
-    final services = [serviceSpec(className: 'AppJobs')];
-    const jobs = TypeReference(name: 'AppJobs', libraryUri: 'package:app/gen/jobs.g.dart');
+    final services = [serviceSpec(className: 'Clock')];
+    const jobs = [
+      JobEntry(name: 'sync', className: 'SyncTasks', libraryUri: 'package:app/src/tasks/task_service.dart'),
+      JobEntry(name: 'sync', className: 'SyncNotes', libraryUri: 'package:app/src/notes/note_service.dart'),
+    ];
 
     // Act
     void write() => writeServices(services: services, jobs: jobs);
 
     // Assert
-    expect(write, throwsA(isA<InvalidGenerationSourceError>()));
+    expect(
+      write,
+      throwsA(
+        isA<InvalidGenerationSourceError>().having(
+          (error) => error.message,
+          'message',
+          contains("@Job('sync') names both"),
+        ),
+      ),
+    );
   });
 }

@@ -39,6 +39,6 @@ void main() {
     final bits = requirements.map((requirement) => requirement.bit).toSet();
 
     // Assert
-    expect(bits, {1, 2, 4});
+    expect(bits, {1, 2, 4, 8, 16});
   });
 }

@@ -47,7 +47,7 @@ void main() {
     final back = masks.map(converter.fromSql).toList();
 
     // Assert
-    expect(masks, [0, 1, 6, 7]);
+    expect(masks, [0, 1, 6, 31]);
     expect(back, lists);
   });
 

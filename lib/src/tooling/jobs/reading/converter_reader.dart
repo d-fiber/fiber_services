@@ -28,27 +28,29 @@
 // in legal action.
 
 import 'package:analyzer/dart/constant/value.dart';
-import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 
 import 'package:fiber_services/src/tooling/jobs/models/param_codec.dart';
-import 'package:fiber_services/src/tooling/jobs/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/jobs/models/value_kind.dart';
+import 'package:fiber_services/src/tooling/jobs/reading/library_names.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/refusal.dart';
 
 /// Reads the `@Convert` of `database` on a field of a task: the
-/// converter that keeps the field, and the types the generated registry
-/// imports for it.
+/// converter that keeps the field, written as the file of the task names
+/// it.
 final class ConverterReader {
-  /// The enums, extension types and converters the fields name.
-  final Set<TypeReference> types;
+  /// How the file of the task names the converter.
+  final LibraryNames names;
+
+  /// The prefix the file names `JobParams` with, such as `jobs.`, or empty.
+  final String ownPrefix;
 
   /// Stops the build, said of the class being read.
   final Refusal refuse;
 
-  /// A reader that adds the types it meets to [types], and refuses a
+  /// A reader that writes the converters as [names] says, and refuses a
   /// converter it cannot use with [refuse].
-  const ConverterReader({required this.types, required this.refuse});
+  const ConverterReader({required this.names, required this.ownPrefix, required this.refuse});
 
   /// How the field [field] of [type] is kept through the `@Convert`
   /// [annotation].
@@ -93,20 +95,9 @@ final class ConverterReader {
         'double, a String or a Uint8List',
       );
     }
-    types.add(TypeReference(name: converterName, libraryUri: '${library.uri}'));
-    _addTypeArguments(converter);
-    return ConverterCodec(converter: '${converter.getDisplayString()}()', stored: ValueCodec(stored));
-  }
-
-  /// Adds the types [converter] is written with, such as `Money` of
-  /// `JsonConverter<Money>`, which the generated code names.
-  void _addTypeArguments(InterfaceType converter) {
-    for (final argument in converter.typeArguments) {
-      if (argument.element case final Element element?) {
-        if (element.library case final library? when !library.isDartCore) {
-          types.add(TypeReference(name: element.name ?? '', libraryUri: '${library.uri}'));
-        }
-      }
-    }
+    return ConverterCodec(
+      converter: '${names.typeOf(type: converter, refuse: refuse)}()',
+      stored: ValueCodec(stored, ownPrefix: ownPrefix),
+    );
   }
 }

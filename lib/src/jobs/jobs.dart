@@ -51,6 +51,7 @@ import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/jobs/requirement/job_requirements.dart';
 import 'package:fiber_services/src/jobs/store/mapping/attempt_row_views.dart';
 import 'package:fiber_services/src/jobs/store/mapping/job_row_views.dart';
+import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/jobs/task/job_task.dart';
 import 'package:meta/meta.dart';
 
@@ -61,11 +62,18 @@ import 'package:meta/meta.dart';
 /// for it: a photo to upload while the phone is offline, a message to send
 /// when the server is down, a sync that waits for a network. Done in a
 /// service, that work is lost when the app is killed, and each service
-/// writes its own retries. A job survives a restart and retries on its own:
+/// writes its own retries. A job survives a restart and retries on its own.
+///
+/// A service adds the jobs of its file and changes any job through its
+/// `jobs` getter, never through this class:
 ///
 /// ```dart
-/// final id = await Jobs.enqueue(task: UploadPhoto(photo.id));
+/// final id = await jobs.photos.uploadPhoto.add(UploadPhoto(photo.id));
+/// ```
 ///
+/// A screen only reads the jobs here, and asks a service to change them:
+///
+/// ```dart
 /// Jobs.byId(id).stream.listen(showUpload);
 /// Jobs.pending.count.stream.listen(showBadge);
 /// ```
@@ -76,13 +84,14 @@ import 'package:meta/meta.dart';
 /// requirements are met, the most urgent first. A task that throws or
 /// answers `JobOutcome.retry()` is tried again later, as its `RetryPolicy`
 /// says; a job that fails for good cancels the jobs that wait for it. A
-/// task marked `@Job('name', every: ...)` is periodic: the queue schedules
-/// it at each start, without any call. Each attempt is logged to `Logan` under [logTag], without the
+/// task that overrides `JobTask.every` is periodic: the queue schedules it
+/// at each start, without any call. Each attempt is logged to `Logan` under [logTag], without the
 /// parameters of the task.
 ///
 /// `FiberServices.initialize()` starts the queue for you. An app without it
-/// calls [initialize] with the registry generated in `lib/gen/jobs.g.dart`
-/// and the [JobRequirements] of its device.
+/// calls [initialize] with `FiberServices.jobRegistry`, the registry
+/// generated in `lib/gen/services.g.dart`, and the [JobRequirements] of its
+/// device.
 ///
 /// Jobs run only while the app runs: a job due while the app is closed runs
 /// at the next launch.
@@ -105,7 +114,7 @@ abstract final class Jobs {
   ///
   /// ```dart
   /// await Jobs.initialize(
-  ///   registry: MyAppJobs.registry,
+  ///   registry: FiberServices.jobRegistry,
   ///   requirements: const JobRequirements.none(),
   /// );
   /// ```
@@ -119,8 +128,8 @@ abstract final class Jobs {
   /// it again while started does nothing more.
   ///
   /// Throws a `JobsException` of code `JobsErrorCode.invalidOptions` for
-  /// options out of their bounds or a periodic task whose retry policy
-  /// cannot be followed, `unsupportedRequirement` for a periodic task that
+  /// options out of their bounds, a periodic task whose `every` is not
+  /// positive or whose retry policy cannot be followed, `unsupportedRequirement` for a periodic task that
   /// requires what this platform cannot check, `unknownJob` when two jobs
   /// of [registry] share a name, and `unavailable` when the storage cannot
   /// be opened. A later call tries again.
@@ -159,10 +168,11 @@ abstract final class Jobs {
     required JobRegistry registry,
     required JobsOptions options,
     required JobRequirements requirements,
+    JobServiceLookup? services,
   }) => initializeWith(
     registry: registry,
     options: options,
-    environment: JobsEnvironment.device(requirements: requirements),
+    environment: JobsEnvironment.device(requirements: requirements, services: services),
     isPaused: true,
   );
 
@@ -174,7 +184,7 @@ abstract final class Jobs {
   /// ```dart
   /// Jobs.isInitialized.value;               // false
   /// await Jobs.initialize(
-  ///   registry: MyAppJobs.registry,
+  ///   registry: FiberServices.jobRegistry,
   ///   requirements: const JobRequirements.none(),
   /// );
   /// Jobs.isInitialized.value;               // true
@@ -197,6 +207,9 @@ abstract final class Jobs {
   /// met, before the jobs of a lower `JobTask.priority`, and a failure is
   /// retried as `JobTask.retry` says, or as `JobsOptions.retry` says when it
   /// is `null`.
+  ///
+  /// A service adds its jobs through `jobs` instead, which calls this
+  /// one; a test may call it directly:
   ///
   /// ```dart
   /// final upload = await Jobs.enqueue(task: UploadPhoto(photo.id));

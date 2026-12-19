@@ -22,7 +22,6 @@ import 'package:fiber_services/src/service/scope/service_scope.dart' show Servic
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
 import 'package:fiber_services/testing.dart' show FiberServicesTestBed, MemoryPreferencesStorage, WidgetTester;
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:services/gen/jobs.g.dart' show ServicesJobs;
 import 'package:services/init.dart' as $init;
 import 'package:services/models/taps/tap_goal.dart' as $model0;
 import 'package:services/src/clock_service.dart';
@@ -33,6 +32,7 @@ import 'package:services/src/profile_service.dart';
 import 'package:services/src/stats/launch_counter_service.dart';
 import 'package:services/src/tap_service.dart';
 import 'package:services/src/theme_service.dart';
+import 'package:services/src/work_service.dart' as $jobs0;
 import 'package:services/src/work_service.dart';
 
 /// Every service of the app, read through one getter each.
@@ -258,6 +258,35 @@ final class StatsServices {
 /// }
 /// ```
 abstract final class FiberServices {
+  /// Every `@Job` task of the package, which [initialize] hands to the
+  /// queue of the jobs.
+  ///
+  /// A test that starts the queue alone gives it to `startJobsForTest`:
+  ///
+  /// ```dart
+  /// setUp(() => startJobsForTest(registry: FiberServices.jobRegistry));
+  /// ```
+  static const JobRegistry jobRegistry = JobRegistry([$jobs0.countJobJobType, $jobs0.hashJobJobType]);
+
+  /// The service a job reads with `context.service`, read as [type]: the
+  /// one of the file of the job, the same object the app uses, or the fake
+  /// a test registered with `Services.register`.
+  ///
+  /// [initialize] hands it to the queue of the jobs. A test that starts the
+  /// queue alone gives it to `startJobsForTest`, so that a job reads the
+  /// fake:
+  ///
+  /// ```dart
+  /// Services.register<BackupService>(service: FakeBackupService());
+  /// await startJobsForTest(registry: FiberServices.jobRegistry, services: FiberServices.jobService);
+  /// ```
+  ///
+  /// Throws an [ArgumentError] for a type no job reads.
+  static Object jobService(Type type) {
+    if (type == WorkService) return Services._work.service;
+    throw ArgumentError.value(type, 'type', 'No job reads a service of this type.');
+  }
+
   /// Starts the logs, the preferences and the jobs, then creates the
   /// services.
   ///
@@ -309,7 +338,8 @@ abstract final class FiberServices {
       resetServices: Services.reset,
       log: log,
       jobs: jobs,
-      jobRegistry: ServicesJobs.registry,
+      jobRegistry: jobRegistry,
+      jobServices: jobService,
       database: database,
       keys: keys,
       logDevice: logDevice,

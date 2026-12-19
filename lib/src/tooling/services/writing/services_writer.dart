@@ -29,6 +29,8 @@
 
 import 'package:dart_style/dart_style.dart';
 
+import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
+import 'package:fiber_services/src/tooling/jobs/writing/job_registry_writer.dart';
 import 'package:fiber_services/src/tooling/services/graph/service_graph.dart';
 import 'package:fiber_services/src/tooling/services/graph/service_graph_error.dart';
 import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
@@ -51,9 +53,13 @@ const String _header = '''
 ''';
 
 /// The source of `lib/gen/services.g.dart` for [services]: `Services`, one
-/// class of getters per folder, and `FiberServices`, which hands [jobs], the
-/// registry `lib/gen/jobs.g.dart` declares, to the jobs when it is not
-/// `null`.
+/// class of getters per folder, and `FiberServices`, whose `jobRegistry`
+/// lists the `JobType` of each of [jobs], sorted by name, which the parts
+/// under `lib/gen/jobs/` declare, and hands it to the jobs.
+///
+/// The tasks of [jobs] read the service of their file through
+/// `FiberServices.jobService`, which reads its slot: the same object the
+/// app uses, or the fake a test registered.
 ///
 /// `Services._create()` calls [initializers], the `@Initialize` functions of
 /// `lib/init.dart`, in their order, before it creates any service. Without
@@ -65,15 +71,17 @@ const String _header = '''
 ///
 /// Throws a [ServiceGraphError] when the services cannot be created, and a
 /// [GeneratedNameError] when two getters of a class share a name, a first
-/// folder would name its class `FiberServices`, or two types of the same
-/// name would meet in the generated file.
+/// folder would name its class `FiberServices`, two types of the same
+/// name would meet in the generated file, and an
+/// `InvalidGenerationSourceError` when two jobs share a name.
 String writeServices({
   required List<ServiceSpec> services,
-  TypeReference? jobs,
+  List<JobEntry> jobs = const [],
   List<InitializerSpec> initializers = const [],
   List<TypeReference> preferenceModels = const [],
 }) {
   final models = modelPrefixesOf(preferenceModels);
+  final jobPrefixes = jobPrefixesOf(jobs);
   final graph = ServiceGraph(services);
   final facades = RootFacadeGroup([
     for (final service in services)
@@ -82,7 +90,7 @@ String writeServices({
   final imports = importDirectivesOf(
     services: services,
     classNames: facades.classNames,
-    jobs: jobs,
+    jobs: jobPrefixes,
     initializers: initializers,
     models: models,
   );
@@ -93,7 +101,31 @@ String writeServices({
     '\n',
     ServicesClassWriter(graph: graph, slots: slots, facades: facades, initializers: initializers).source,
     facades.folderClasses(slots),
-    fiberServicesSource(registry: jobs == null ? 'JobRegistry.empty' : '${jobs.name}.registry', models: models),
+    fiberServicesSource(
+      registry: jobRegistryOf(jobs: jobs, prefixes: jobPrefixes),
+      models: models,
+      jobServices: _jobServicesOf(services: services, jobs: jobs, slots: slots),
+    ),
   ].join();
   return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion, pageWidth: 120).format(source);
+}
+
+/// The body of `FiberServices.jobService`, which the tasks of [jobs] read
+/// the service of their file through: each contract of a service declared
+/// next to a job read from its slot of [slots].
+String _jobServicesOf({
+  required List<ServiceSpec> services,
+  required List<JobEntry> jobs,
+  required ServiceSlots slots,
+}) {
+  final libraries = {for (final job in jobs) job.libraryUri};
+  final read = [
+    for (final service in services)
+      if (libraries.contains(service.libraryUri)) service,
+  ]..sort((first, second) => first.typeName.compareTo(second.typeName));
+  return [
+    for (final service in read)
+      '    if (type == ${service.typeName}) return Services.${slots.nameOf(service)}.service;\n',
+    "    throw ArgumentError.value(type, 'type', 'No job reads a service of this type.');\n",
+  ].join();
 }

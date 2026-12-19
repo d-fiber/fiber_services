@@ -38,7 +38,7 @@ import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/jobs/worker/job_worker.dart';
 import 'package:flutter/foundation.dart';
 
-/// The worker isolates of the `@Job.background` tasks: up to [size] of
+/// The worker isolates of the background tasks: up to [size] of
 /// them, each running one task at a time.
 ///
 /// Workers start on demand and stop once no background task is left, so

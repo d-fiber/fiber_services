@@ -104,18 +104,6 @@ final class SharedTypeNameError extends GeneratedNameError {
       );
 }
 
-/// The registry of the jobs has the name of another type the generated
-/// file writes.
-final class SharedJobRegistryNameError extends GeneratedNameError {
-  /// The error of the registry [jobs], whose name already names the type
-  /// of [owner].
-  SharedJobRegistryNameError({required TypeReference jobs, required String owner})
-    : super(
-        'The registry of the jobs, ${jobs.name}, is also the name of a type '
-        'of $owner in the generated file: rename that type.',
-      );
-}
-
 /// A type the fakes are written with has the name of another type of
 /// `lib/gen/fakes.g.dart`, so the file could not tell them apart.
 final class SharedFakeTypeNameError extends GeneratedNameError {

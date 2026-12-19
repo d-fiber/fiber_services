@@ -27,12 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The id of a job, given by `Jobs.enqueue`, to follow, cancel or retry
-/// that job.
+/// The id of a job, given when a service adds it, to follow, cancel or
+/// retry that job.
 ///
 /// ```dart
-/// final id = await Jobs.enqueue(task: UploadPhoto(photo.id));
-/// Jobs.byId(id).stream.listen(showUpload);
+/// final id = await jobs.photos.uploadPhoto.add(UploadPhoto(photo.id));
+/// jobs.byId(id).stream.listen(showUpload);
 /// ```
 ///
 /// A later job gets a larger id. Once a finished job is forgotten, after

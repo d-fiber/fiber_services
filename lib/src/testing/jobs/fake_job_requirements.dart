@@ -37,7 +37,7 @@ import 'package:fiber_services/src/jobs/requirement/job_requirements.dart';
 ///
 /// ```dart
 /// final requirements = FakeJobRequirements(met: []);
-/// await startJobsForTest(registry: TestJobs.registry, requirements: requirements);
+/// await startJobsForTest(registry: FiberServices.jobRegistry, requirements: requirements);
 ///
 /// await Jobs.enqueue(task: const Ping()); // Ping requires the network.
 /// requirements.set(requirement: JobRequirement.network, met: true);

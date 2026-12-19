@@ -78,5 +78,7 @@ final class DaemonJobRequirements implements JobRequirements {
     JobRequirement.charging => daemon.battery.stream.map(
       (battery) => battery.isPluggedIn || battery.state == BatteryState.noBattery,
     ),
+    JobRequirement.batteryNotLow => daemon.battery.stream.map((battery) => !battery.isLow && !battery.isPowerSaving),
+    JobRequirement.storageNotLow => daemon.storage.stream.map((storage) => !storage.isLow),
   };
 }

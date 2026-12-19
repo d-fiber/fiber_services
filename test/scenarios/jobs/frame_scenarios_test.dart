@@ -32,9 +32,9 @@ import 'package:fiber_services/testing.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../support/jobs/tasks/background_tasks.dart';
-import '../../support/jobs/tasks/jobs.g.dart';
 import '../../support/jobs/tasks/probe_tasks.dart';
 import '../../support/jobs/tasks/scripts.dart';
+import '../../support/jobs/tasks/test_jobs.dart';
 import '../../support/jobs/turn_probe.dart';
 
 const int _count = 10000;

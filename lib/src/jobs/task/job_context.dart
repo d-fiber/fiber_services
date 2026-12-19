@@ -29,8 +29,13 @@
 
 import 'dart:async';
 
+import 'package:fiber_services/src/jobs/errors/jobs_error_code.dart';
+import 'package:fiber_services/src/jobs/errors/jobs_exception.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
 import 'package:flutter/foundation.dart';
+
+/// Finds the running service read as [type], for `JobContext.service`.
+typedef JobServiceLookup = Object Function(Type type);
 
 /// What a running task knows of its job, and how it reports back.
 ///
@@ -47,6 +52,8 @@ import 'package:flutter/foundation.dart';
 ///   context.progress((sent + 1) / chunks.length);
 /// }
 /// ```
+///
+/// A task reads the service of its file with [service].
 final class JobContext {
   /// The id of the job.
   final JobId id;
@@ -55,12 +62,64 @@ final class JobContext {
   /// after each run.
   final int attempt;
   final ValueChanged<double> _onProgress;
+  final Type? _serviceType;
+  final JobServiceLookup? _services;
   final Completer<void> _cancelled = Completer<void>();
   bool _isOver = false;
 
-  /// The context of the [attempt]th attempt of the job [id].
+  /// The context of the [attempt]th attempt of the job [id], whose task
+  /// reads the service `serviceType` through `services`.
   @internal
-  JobContext({required this.id, required this.attempt, required this._onProgress});
+  JobContext({required this.id, required this.attempt, required this._onProgress, this._serviceType, this._services});
+
+  /// The service of the file that declares the task, read as its contract
+  /// [T]: the same object the app uses, or the fake a test registered.
+  ///
+  /// A job is the work of one service, so it reads that service only, not
+  /// any other: [T] is the contract of the `@Service` of its file.
+  ///
+  /// ```dart
+  /// @Job('daily_backup')
+  /// final class DailyBackup extends JobTask {
+  ///   const DailyBackup();
+  ///
+  ///   @override
+  ///   Duration? get every => const Duration(days: 1);
+  ///
+  ///   @override
+  ///   Future<JobOutcome> run(JobContext context) async {
+  ///     await context.service<BackupService>().backUp();
+  ///     return const JobOutcome.done();
+  ///   }
+  /// }
+  /// ```
+  ///
+  /// Jobs start once every service is created; a lazy service is created
+  /// the first time a task reads it. The build refuses another type, and a
+  /// task with `isBackground: true`, which runs away from the services.
+  ///
+  /// Throws a `JobsException` of code `JobsErrorCode.serviceUnavailable`
+  /// for another type, in a background task, or when the queue was started
+  /// without the services.
+  T service<T extends Object>() {
+    final services = _services;
+    final serviceType = _serviceType;
+    if (services == null || serviceType == null || serviceType != T) {
+      throw JobsException(
+        code: JobsErrorCode.serviceUnavailable,
+        message: switch (serviceType) {
+          _ when serviceType != null && serviceType != T =>
+            'A job reads the service of its file only: $serviceType, not $T.',
+          null => 'The file of this job declares no service, so it has none to read as $T.',
+          _ =>
+            'The service $T is not available here: a background task does not '
+                'see the services, and the queue reads them only once FiberServices '
+                'started it.',
+        },
+      );
+    }
+    return services(serviceType) as T;
+  }
 
   /// Whether the task should stop: the job was cancelled with
   /// `Jobs.cancel`, its timeout passed, or the queue was stopped. What the

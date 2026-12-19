@@ -32,9 +32,9 @@ import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:fiber_services/src/tooling/jobs/models/param_codec.dart';
 import 'package:fiber_services/src/tooling/jobs/models/param_spec.dart';
-import 'package:fiber_services/src/tooling/jobs/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/jobs/models/value_kind.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/converter_reader.dart';
+import 'package:fiber_services/src/tooling/jobs/reading/library_names.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/refusal.dart';
 import 'package:source_gen/source_gen.dart';
 
@@ -53,15 +53,18 @@ final class FieldReader {
   /// The class whose fields are read.
   final ClassElement element;
 
-  /// The enums, extension types and converters the fields name.
-  final Set<TypeReference> types;
+  /// How the file of the class names the types of its fields.
+  final LibraryNames names;
+
+  /// The prefix the file names `JobParams` with, such as `jobs.`, or empty.
+  final String ownPrefix;
 
   /// Stops the build, said of the class being read.
   final Refusal refuse;
 
-  /// A reader of the fields of [element], adding the types they name to
-  /// [types] and refusing with [refuse].
-  const FieldReader({required this.element, required this.types, required this.refuse});
+  /// A reader of the fields of [element], which writes the types they name
+  /// as [names] says, and refuses with [refuse].
+  const FieldReader({required this.element, required this.names, required this.ownPrefix, required this.refuse});
 
   /// The spec of [parameter] and of the field it sets.
   ParamSpec read(FormalParameterElement parameter) {
@@ -92,7 +95,11 @@ final class FieldReader {
     final declaration = element.getField(field);
     if (declaration != null) {
       if (_convert.firstAnnotationOf(declaration) case final converter?) {
-        return ConverterReader(types: types, refuse: refuse).read(annotation: converter, type: type, field: field);
+        return ConverterReader(
+          names: names,
+          ownPrefix: ownPrefix,
+          refuse: refuse,
+        ).read(annotation: converter, type: type, field: field);
       }
     }
     Never refuseType() => refuse(
@@ -119,10 +126,9 @@ final class FieldReader {
       refuseType();
     }
     final inner = _wrappableCodecOf(type: wrapped, refuseType: refuseType);
-    types.add(TypeReference(name: typeName, libraryUri: '${extensionType.library.uri}'));
     final constructor = extensionType.primaryConstructor;
     return ExtensionCodec(
-      typeName: typeName,
+      typeName: names.of(element: extensionType, refuse: refuse),
       representation: representation.name ?? '',
       wrapped: inner,
       isConstructible: constructor.name == 'new' && constructor.isPublic,
@@ -135,9 +141,8 @@ final class FieldReader {
       if (enumName.startsWith('_')) {
         refuseType();
       }
-      types.add(TypeReference(name: enumName, libraryUri: '${enumeration.library.uri}'));
-      return EnumCodec(enumName);
+      return EnumCodec(names.of(element: enumeration, refuse: refuse));
     }
-    return ValueCodec(ValueKind.of(type) ?? refuseType());
+    return ValueCodec(ValueKind.of(type) ?? refuseType(), ownPrefix: ownPrefix);
   }
 }

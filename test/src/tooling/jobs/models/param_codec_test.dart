@@ -34,16 +34,29 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('a plain value is written in the JSON shape of its kind', () {
     // Arrange
-    const dateTime = ValueCodec(ValueKind.dateTime);
-    const bytes = ValueCodec(ValueKind.bytes);
+    const dateTime = ValueCodec(ValueKind.dateTime, ownPrefix: '');
+    const bytes = ValueCodec(ValueKind.bytes, ownPrefix: '');
 
     // Act
-    final written = [dateTime.encode('task.at'), bytes.encode('task.data')];
+    final written = [dateTime.encode('task.at'), bytes.encode('task.data'), bytes.decode("params['data']")];
 
     // Assert
-    expect(written, ['task.at.microsecondsSinceEpoch', 'base64Encode(task.data)']);
-    expect(bytes.isBase64Used, isTrue);
-    expect(dateTime.isBase64Used, isFalse);
+    expect(written, [
+      'task.at.microsecondsSinceEpoch',
+      'JobParams.bytesToJson(task.data)',
+      "JobParams.bytesFromJson(params['data'])",
+    ]);
+  });
+
+  test('bytes are written with the prefix the file imports fiber_services with', () {
+    // Arrange
+    const bytes = ValueCodec(ValueKind.bytes, ownPrefix: 'jobs.');
+
+    // Act
+    final written = bytes.encode('task.data');
+
+    // Assert
+    expect(written, 'jobs.JobParams.bytesToJson(task.data)');
   });
 
   test('an enum is kept as the name of its value', () {

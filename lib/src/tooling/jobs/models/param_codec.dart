@@ -41,9 +41,6 @@ sealed class ParamCodec {
   /// The code of the value of the field read from [json], the code of a
   /// JSON value that is not null.
   String decode(String json);
-
-  /// Whether the code uses `base64Encode` or `base64Decode`.
-  bool get isBase64Used;
 }
 
 /// How a value is kept that an extension type may wrap: a plain value or
@@ -57,18 +54,19 @@ final class ValueCodec extends WrappableCodec {
   /// The shape of the value.
   final ValueKind kind;
 
-  /// A value of [kind].
-  const ValueCodec(this.kind);
+  /// The prefix the file of the task names `JobParams` with, such as
+  /// `jobs.`, or empty.
+  final String ownPrefix;
 
-  @override
-  bool get isBase64Used => kind == ValueKind.bytes;
+  /// A value of [kind], whose file names `JobParams` with [ownPrefix].
+  const ValueCodec(this.kind, {required this.ownPrefix});
 
   @override
   String encode(String value) => switch (kind) {
     ValueKind.integer || ValueKind.real || ValueKind.boolean || ValueKind.text => value,
     ValueKind.dateTime => '$value.microsecondsSinceEpoch',
     ValueKind.duration => '$value.inMicroseconds',
-    ValueKind.bytes => 'base64Encode($value)',
+    ValueKind.bytes => '${ownPrefix}JobParams.bytesToJson($value)',
   };
 
   @override
@@ -79,20 +77,17 @@ final class ValueCodec extends WrappableCodec {
     ValueKind.text => '($json as String)',
     ValueKind.dateTime => 'DateTime.fromMicrosecondsSinceEpoch($json as int, isUtc: true)',
     ValueKind.duration => 'Duration(microseconds: $json as int)',
-    ValueKind.bytes => 'base64Decode($json as String)',
+    ValueKind.bytes => '${ownPrefix}JobParams.bytesFromJson($json)',
   };
 }
 
 /// A value of the enum [typeName], kept as the name of the value.
 final class EnumCodec extends WrappableCodec {
-  /// The name of the enum, as the generated code writes it.
+  /// The name of the enum, as the file of the task writes it.
   final String typeName;
 
   /// A value of the enum [typeName].
   const EnumCodec(this.typeName);
-
-  @override
-  bool get isBase64Used => false;
 
   @override
   String encode(String value) => '$value.name';
@@ -103,7 +98,7 @@ final class EnumCodec extends WrappableCodec {
 
 /// An extension type over a value, kept as what it wraps.
 final class ExtensionCodec extends ParamCodec {
-  /// The name of the extension type.
+  /// The name of the extension type, as the file of the task writes it.
   final String typeName;
 
   /// The name of its representation field.
@@ -124,9 +119,6 @@ final class ExtensionCodec extends ParamCodec {
     required this.wrapped,
     required this.isConstructible,
   });
-
-  @override
-  bool get isBase64Used => wrapped.isBase64Used;
 
   @override
   String encode(String value) => wrapped.encode('$value.$representation');
@@ -150,9 +142,6 @@ final class ConverterCodec extends ParamCodec {
   /// A value kept by `const` [converter], which stores it through
   /// [stored].
   const ConverterCodec({required this.converter, required this.stored});
-
-  @override
-  bool get isBase64Used => stored.isBase64Used;
 
   @override
   String encode(String value) => stored.encode('const $converter.toSql($value)');

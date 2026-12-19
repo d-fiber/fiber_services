@@ -30,11 +30,17 @@
 import 'dart:io';
 
 import 'package:fiber_services/src/tooling/fix/build_inputs.dart';
+import 'package:fiber_services/src/tooling/fix/job_migration.dart';
 import 'package:path/path.dart' as p;
 
 /// Runs the quick fixes of a services package until they converge,
 /// running the build each time they create or change a group of log
-/// messages or a `part`.
+/// messages, a job or a `part`.
+///
+/// It first brings the jobs to the shape of fiber_services 4 with a
+/// [JobMigration], `@Job.background` and `every:` included, declares the
+/// part of each file that holds a job, and builds when that changed a
+/// file.
 ///
 /// The fix of `typed_log_messages_only` writes a group of log messages and
 /// the `part` of its generated file, and the calls it writes, such as
@@ -78,6 +84,12 @@ final class ServicesFixCommand {
   Future<int> run(List<String> arguments) async {
     if (arguments.contains('-h') || arguments.contains('--help')) return fix(arguments);
     final lib = Directory(p.join(directory.path, 'lib'));
+    final migration = JobMigration(directory);
+    if (migration.run()) {
+      write('The jobs moved to the shape of fiber_services 4: building first.');
+      final built = await build();
+      if (built != 0) return built;
+    }
     final missing = BuildInputs.missingPartsOf(lib);
     if (missing.isNotEmpty) {
       write('Building first, for ${missing.join(', ')}.');
@@ -88,12 +100,13 @@ final class ServicesFixCommand {
       final before = BuildInputs.of(lib);
       final fixed = await fix(arguments);
       if (fixed != 0) return fixed;
+      migration.run();
       if (BuildInputs.of(lib).isSameAs(before)) return 0;
       if (builds == maxBuilds) {
         write('The log messages still change after $maxBuilds builds: run the build, then fix again.');
         return 1;
       }
-      write('The fixes changed the log messages or the parts: building, then fixing again.');
+      write('The fixes changed the log messages, the jobs or the parts: building, then fixing again.');
       final built = await build();
       if (built != 0) return built;
     }

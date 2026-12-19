@@ -36,6 +36,7 @@ import 'package:fiber_services/src/jobs/jobs.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/jobs/requirement/job_requirements.dart';
+import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/testing/jobs/fake_job_requirements.dart';
 import 'package:fiber_services/src/testing/jobs/jobs_test_clock.dart';
 import 'package:meta/meta.dart';
@@ -49,10 +50,20 @@ import 'package:sqlite3/common.dart';
 /// turn requirements on and off (a `FakeJobRequirements` with all of them
 /// met by default), and [random] makes
 /// the retry waits predictable. When [isPaused], no job starts before
-/// `Jobs.resume()`.
+/// `Jobs.resume()`. [services] gives the tasks the service of their file:
+/// `FiberServices.jobService` reads the fake `Services.register` put:
 ///
 /// ```dart
-/// setUp(() => startJobsForTest(registry: TestJobs.registry));
+/// Services.register<BackupService>(service: FakeBackupService());
+/// await startJobsForTest(registry: FiberServices.jobRegistry, services: FiberServices.jobService);
+/// ```
+///
+/// A test of the whole app starts the jobs with `FiberServices.startForTest()`
+/// instead, where the tasks read the services it started and the fakes it
+/// registered.
+///
+/// ```dart
+/// setUp(() => startJobsForTest(registry: FiberServices.jobRegistry));
 /// tearDown(Jobs.dispose);
 /// ```
 ///
@@ -66,6 +77,7 @@ Future<void> startJobsForTest({
   JobRequirements? requirements,
   Random? random,
   bool isPaused = false,
+  JobServiceLookup? services,
 }) => Jobs.initializeWith(
   registry: registry,
   options: options,
@@ -76,6 +88,7 @@ Future<void> startJobsForTest({
     clock: clock ?? const SystemJobsClock(),
     requirements: requirements ?? FakeJobRequirements(),
     random: random ?? Random(),
+    services: services,
   ),
   isPaused: isPaused,
 );

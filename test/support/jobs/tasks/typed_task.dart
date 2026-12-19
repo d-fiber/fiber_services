@@ -32,6 +32,8 @@ import 'package:flutter/foundation.dart';
 
 import 'scripts.dart';
 
+part '../../../gen/jobs/support/jobs/tasks/typed_task.g.dart';
+
 /// A color, kept by name.
 enum Shade {
   /// Red.

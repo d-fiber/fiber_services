@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/tooling/services/dart_names.dart';
+import 'package:fiber_services/src/tooling/names/dart_names.dart';
 import 'package:fiber_services/src/tooling/services/models/dependency_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/fake_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_key.dart';
