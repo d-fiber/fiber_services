@@ -19,6 +19,7 @@ import 'package:fiber_services/fiber_services.dart'
         ServicesNotInitializedError;
 import 'package:fiber_services/src/service/scope/service_scope.dart' show ServiceScope, ServiceSlot;
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
+import 'package:fiber_services/testing.dart' show FiberServicesTestBed, MemoryPreferencesStorage, WidgetTester;
 import 'package:fiber_services_example/gen/jobs.g.dart' show FiberServicesExampleJobs;
 import 'package:fiber_services_example/init.dart' as $init;
 import 'package:fiber_services_example/src/clock_service.dart';
@@ -196,12 +197,14 @@ abstract final class FiberServices {
   /// ```dart
   /// await FiberServices.initialize(
   ///   log: const LogOptions(isPrintingToConsole: false),
-  ///   database: sqlite3.openInMemory(),
+  ///   database: openInMemoryDatabase(),
   ///   logDevice: const LogDeviceSource.none(),
   ///   analytikaDevice: const AnalytikaDeviceSource.none(),
   /// );
   /// addTearDown(FiberServices.reset);
   /// ```
+  ///
+  /// [startForTest] does all of it in one line.
   static Future<void> initialize({
     LogOptions log = const LogOptions(),
     JobsOptions jobs = const JobsOptions(),
@@ -245,4 +248,48 @@ abstract final class FiberServices {
   /// nothing before [initialize].
   @visibleForTesting
   static Future<void> reset() => ServicesStartup.reset(Services.reset);
+
+  /// Starts every service in memory for the current test, and [reset]s them
+  /// when it ends: the one way to start them in a test.
+  ///
+  /// The database, the keys and the preferences live in memory, the device
+  /// reports nothing and the logs are not printed. Give [preferences] to
+  /// start with stored values, and [log] and [jobs] to change the options.
+  /// The bed it gives reads what the services wrote in its `database`.
+  ///
+  /// ```dart
+  /// test('the cart counts the launches', () async {
+  ///   await FiberServices.startForTest();
+  ///
+  ///   expect(Services.cart.cart.launches, 1);
+  /// });
+  /// ```
+  ///
+  /// In a widget test, give [tester]: the start and the reset then run in
+  /// `tester.runAsync`, in real time, which the database and the jobs need.
+  ///
+  /// ```dart
+  /// testWidgets('the cart shows its launches', (tester) async {
+  ///   await FiberServices.startForTest(tester: tester);
+  ///   await tester.pumpWidget(const CartView());
+  /// });
+  /// ```
+  ///
+  /// It brings `flutter_test` into the imports of this file, at no cost to
+  /// the app: nothing the app runs calls it, so tree shaking leaves it and
+  /// `flutter_test` out of the built app.
+  @visibleForTesting
+  static Future<FiberServicesTestBed> startForTest({
+    WidgetTester? tester,
+    MemoryPreferencesStorage? preferences,
+    LogOptions log = const LogOptions(isPrintingToConsole: false),
+    JobsOptions jobs = const JobsOptions(),
+  }) => FiberServicesTestBed.start(
+    initialize: initialize,
+    reset: reset,
+    tester: tester,
+    preferences: preferences,
+    log: log,
+    jobs: jobs,
+  );
 }

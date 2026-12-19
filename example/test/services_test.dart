@@ -35,8 +35,6 @@ import 'package:fiber_services_example/src/greeting_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/services_bed.dart';
-
 final class _MorningClock implements ClockService {
   @override
   Observable<DateTime> get now => Observable(value: DateTime(2026, 1, 1, 9), stream: const Stream.empty());
@@ -44,12 +42,11 @@ final class _MorningClock implements ClockService {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  tearDown(stopServices);
 
   test('initialize starts the services behind their getters', () async {
     final storage = MemoryPreferencesStorage();
 
-    await startServices(storage);
+    await FiberServices.startForTest(preferences: storage);
 
     expect(Services.stats.launchCounter.count, 1);
     expect(Services.greeting.message, contains('stranger'));
@@ -57,7 +54,7 @@ void main() {
   });
 
   test('the greeting reads the clock its constructor asks for', () async {
-    await Preferences.initialize(storage: MemoryPreferencesStorage());
+    await FiberServices.startForTest();
     await AppPreferences.name.set('Ada');
     final greeting = GreetingServiceImpl(_MorningClock());
 
@@ -67,7 +64,7 @@ void main() {
   });
 
   test('reset forgets the services', () async {
-    await startServices();
+    await FiberServices.startForTest();
 
     await Services.reset();
 
@@ -76,16 +73,16 @@ void main() {
 
   test('the launch count is kept from one launch to the next', () async {
     final storage = MemoryPreferencesStorage();
-    await startServices(storage);
-    await stopServices();
+    await FiberServices.startForTest(preferences: storage);
+    await FiberServices.reset();
 
-    await startServices(storage);
+    await FiberServices.startForTest(preferences: storage);
 
     expect(Services.stats.launchCounter.count, 2);
   });
 
   test('preferences are read, written and watched', () async {
-    await startServices();
+    await FiberServices.startForTest();
     final themes = <ThemeMode>[];
     AppPreferences.theme.stream.listen(themes.add);
 

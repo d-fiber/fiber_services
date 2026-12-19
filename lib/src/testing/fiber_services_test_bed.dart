@@ -35,15 +35,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// The real services of a package, started in memory for one test.
 ///
 /// Use it to test services as the app runs them, without a device or a
-/// file on disk. [start] starts them and releases them at the end of the
-/// test, and the bed lets the test read what they wrote:
+/// file on disk. `FiberServices.startForTest`, generated in each services
+/// package, starts them through [start] and releases them at the end of
+/// the test, and the bed lets the test read what they wrote:
 ///
 /// ```dart
 /// test('the cart counts the launches', () async {
-///   await FiberServicesTestBed.start(
-///     initialize: FiberServices.initialize,
-///     reset: FiberServices.reset,
-///   );
+///   await FiberServices.startForTest();
 ///
 ///   expect(Services.cart.cart.launches, 1);
 /// });
@@ -73,37 +71,44 @@ final class FiberServicesTestBed {
   /// service that calls `Analytika.initialize()` starts the analytics on a
   /// device that reports nothing, and they record into the same database.
   ///
-  /// In a widget test, call it inside `tester.runAsync`, with a [reset]
-  /// that runs in `tester.runAsync` too:
+  /// In a widget test, give [tester]: the start and the reset then run in
+  /// `tester.runAsync`, on the real clock the database and the jobs need,
+  /// and not on the fake clock of the test.
   ///
-  /// ```dart
-  /// await tester.runAsync(
-  ///   () => FiberServicesTestBed.start(
-  ///     initialize: FiberServices.initialize,
-  ///     reset: () async => tester.runAsync(FiberServices.reset),
-  ///   ),
-  /// );
-  /// ```
+  /// The generated `FiberServices.startForTest` calls it with the
+  /// `initialize` and `reset` of the package.
   static Future<FiberServicesTestBed> start({
     required FiberServicesInitialize initialize,
     required FiberServicesReset reset,
+    WidgetTester? tester,
     MemoryPreferencesStorage? preferences,
     LogOptions log = const LogOptions(isPrintingToConsole: false),
     JobsOptions jobs = const JobsOptions(),
   }) async {
     final bed = FiberServicesTestBed._(preferences);
-    addTearDown(reset);
-    await initialize(
-      log: log,
-      jobs: jobs,
-      database: bed.database,
-      keys: bed.keys,
-      // ignore: invalid_use_of_visible_for_testing_member
-      logDevice: const LogDeviceSource.none(),
-      // ignore: invalid_use_of_visible_for_testing_member
-      analytikaDevice: const AnalytikaDeviceSource.none(),
-      preferences: preferences,
-    );
+    if (tester == null) {
+      addTearDown(reset);
+      await bed._initialize(initialize: initialize, log: log, jobs: jobs);
+      return bed;
+    }
+    addTearDown(() => tester.runAsync(reset));
+    await tester.runAsync(() => bed._initialize(initialize: initialize, log: log, jobs: jobs));
     return bed;
   }
+
+  Future<void> _initialize({
+    required FiberServicesInitialize initialize,
+    required LogOptions log,
+    required JobsOptions jobs,
+  }) => initialize(
+    log: log,
+    jobs: jobs,
+    database: database,
+    keys: keys,
+    // ignore: invalid_use_of_visible_for_testing_member
+    logDevice: const LogDeviceSource.none(),
+    // ignore: invalid_use_of_visible_for_testing_member
+    analytikaDevice: const AnalytikaDeviceSource.none(),
+    preferences: preferences,
+  );
 }

@@ -27,15 +27,21 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services_example/gen/services.g.dart';
+import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
-Future<void> startServices([PreferencesStorage? storage]) async {
-  await Preferences.initialize(storage: storage ?? MemoryPreferencesStorage());
-  await Services.initialize();
-}
-
-Future<void> stopServices() async {
-  await Services.reset();
-  await Preferences.dispose();
+/// What the code under test tracked, for its assertions.
+extension EventBookTesting on EventBook {
+  /// The names of the events of the current session, in the order they
+  /// were tracked; empty before `Analytika.initialize()`.
+  ///
+  /// ```dart
+  /// await Services.cart.pay();
+  ///
+  /// expect(Analytika.events.namesOfCurrentSession, [CartEvents.paid]);
+  /// ```
+  List<AnalytikaEventName> get namesOfCurrentSession {
+    final session = Analytika.sessions.currentId;
+    if (session == null) return const [];
+    return ofSession(session).value.map((event) => event.name).toList();
+  }
 }

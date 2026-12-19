@@ -27,15 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services_example/gen/services.g.dart';
 import 'package:fiber_services_example/src/example_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support/services_bed.dart';
-
 void main() {
   testWidgets('the app shows the services and changes the theme', (tester) async {
-    await tester.runAsync(startServices);
-    addTearDown(() => tester.runAsync(stopServices));
+    await FiberServices.startForTest(tester: tester);
     await tester.pumpWidget(const ExampleApp());
 
     await tester.tap(find.text('Theme: system'));

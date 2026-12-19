@@ -81,6 +81,36 @@ final class DeviceNetwork with Parity {
   /// or estimated from the link until then.
   final NetworkQuality quality;
 
+  /// A Wi-Fi network that reaches the internet and costs nothing by use,
+  /// for tests: `Daemon.instance.debugNetwork(DeviceNetwork.testWifi)`.
+  @visibleForTesting
+  static const DeviceNetwork testWifi = DeviceNetwork(
+    kind: NetworkKind.wifi,
+    isOnline: true,
+    isMetered: false,
+    transports: {NetworkTransport.wifi},
+  );
+
+  /// A mobile network that reaches the internet and is billed by use, for
+  /// tests of what waits for an unmetered network.
+  @visibleForTesting
+  static const DeviceNetwork testCellular = DeviceNetwork(
+    kind: NetworkKind.cellular,
+    isOnline: true,
+    isMetered: true,
+    transports: {NetworkTransport.cellular},
+  );
+
+  /// A Wi-Fi network behind a login page, as in a hotel or a station, for
+  /// tests of what waits for the internet.
+  @visibleForTesting
+  static const DeviceNetwork testCaptive = DeviceNetwork(
+    kind: NetworkKind.wifi,
+    reachability: NetworkReachability.captive,
+    isMetered: false,
+    transports: {NetworkTransport.wifi},
+  );
+
   /// A network of [kind] that reaches as far as [reachability].
   ///
   /// [isOnline] is a shorthand for tests and overrides: `true` stands for
