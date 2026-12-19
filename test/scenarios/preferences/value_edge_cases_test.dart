@@ -35,8 +35,6 @@ import 'package:fiber_services/src/preferences/preference/numbers/preference_int
 import 'package:fiber_services/src/preferences/preference/preference_boolean.dart';
 import 'package:fiber_services/src/preferences/preference/preference_enumeration.dart';
 import 'package:fiber_services/src/preferences/preference/preference_enumeration_or_null.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list_or_null.dart';
@@ -49,6 +47,8 @@ import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/preferences/object_preferences.dart';
 
 enum _Size { small, medium, large }
 
@@ -556,13 +556,13 @@ void main() {
       await _restart(MemoryPreferencesStorage({'a': '{}', 'b': '{}'}));
 
       // Act
-      final plain = PreferenceObject<String>(
+      final plain = objectPreference<String>(
         key: 'a',
         defaultValue: 'none',
         toJson: (value) => value,
         fromJson: (json) => throw const FormatException('old shape'),
       ).value;
-      final nullable = PreferenceObjectOrNull<String>(
+      final nullable = objectPreferenceOrNull<String>(
         key: 'b',
         toJson: (value) => value,
         fromJson: (json) => throw StateError('old shape'),
@@ -577,7 +577,7 @@ void main() {
       // Arrange
       final node = _Node();
       node.children.add(node.children);
-      final tree = PreferenceObjectOrNull<_Node>(
+      final tree = objectPreferenceOrNull<_Node>(
         key: 'tree',
         toJson: (value) => value.children,
         fromJson: (json) => _Node(),
@@ -600,7 +600,7 @@ void main() {
       test('a toJson giving ${unsupported.key} is refused with a typed '
           'error', () async {
         // Arrange
-        final value = PreferenceObjectOrNull<Object>(key: 'value', toJson: (value) => value, fromJson: (json) => json);
+        final value = objectPreferenceOrNull<Object>(key: 'value', toJson: (value) => value, fromJson: (json) => json);
 
         // Act
         final write = value.set(unsupported.value);
@@ -612,7 +612,7 @@ void main() {
 
     test('a toJson that throws fails the set and lets the next writes run', () async {
       // Arrange
-      final value = PreferenceObjectOrNull<int>(
+      final value = objectPreferenceOrNull<int>(
         key: 'value',
         toJson: (value) => value < 0 ? throw StateError('negative') : value,
         fromJson: (json) => json as int,
@@ -631,7 +631,7 @@ void main() {
     test('a map its owner changes after set is kept as it was given', () async {
       // Arrange
       final settings = <String, Object?>{'volume': 1};
-      final value = PreferenceObjectOrNull<Map<String, Object?>>(
+      final value = objectPreferenceOrNull<Map<String, Object?>>(
         key: 'settings',
         toJson: (value) => value,
         fromJson: (json) => Map<String, Object?>.of(json as Map<String, Object?>),

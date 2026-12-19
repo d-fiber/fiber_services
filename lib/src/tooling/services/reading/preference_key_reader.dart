@@ -30,7 +30,9 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:fiber_services/src/tooling/services/models/preference_key_spec.dart';
+import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 import 'package:source_gen/source_gen.dart';
 
 /// Reads the key of each preference a library declares, at the top level
@@ -118,11 +120,87 @@ final class PreferenceKeyReader {
           throw PreferenceKeyFormError(element: element, key: key);
         }
         final line = unit.lineInfo.getLocation(variable.offset).lineNumber;
-        return [PreferenceKeySpec(key: key, name: variable.name.lexeme, place: '$path:$line')];
+        return [
+          PreferenceKeySpec(
+            key: key,
+            name: variable.name.lexeme,
+            place: '$path:$line',
+            model: _modelOf(type: type, element: element),
+          ),
+        ];
       }
     }
     return const [];
   }
+}
+
+/// The model [type] keeps when it is a `PreferenceObject` or a
+/// `PreferenceObjectOrNull`, declared by [element], `null` for any other
+/// preference.
+///
+/// Throws a [PreferenceModelError] when the model has no
+/// `fromJson(Object? json)` or no `toJson()`.
+TypeReference? _modelOf({required DartType type, required VariableElement element}) {
+  if (type is! InterfaceType || !_objectPreferences.contains(type.element.name)) return null;
+  if (type.element.library.uri.toString() != _objectPreferenceLibraries[type.element.name]) return null;
+  final model = type.typeArguments.firstOrNull;
+  if (model is! InterfaceType || model.element is! ClassElement) {
+    throw PreferenceModelError(element: element, model: model?.getDisplayString() ?? 'Object');
+  }
+  final modelClass = model.element as ClassElement;
+  final name = modelClass.name ?? '';
+  if (name.startsWith('_') || !_hasFromJson(modelClass) || !_hasToJson(modelClass)) {
+    throw PreferenceModelError(element: element, model: name);
+  }
+  return TypeReference(name: name, libraryUri: '${modelClass.library.uri}');
+}
+
+/// The object preferences, by name, and the library each one is declared
+/// in.
+const Map<String, String> _objectPreferenceLibraries = {
+  'PreferenceObject': 'package:fiber_services/src/preferences/preference/preference_object.dart',
+  'PreferenceObjectOrNull': 'package:fiber_services/src/preferences/preference/preference_object_or_null.dart',
+};
+
+final Set<String> _objectPreferences = _objectPreferenceLibraries.keys.toSet();
+
+/// Whether [model] has a `fromJson` constructor or static method that takes
+/// one JSON value, `Object?` or `Object`, and nothing else required.
+bool _hasFromJson(ClassElement model) {
+  final constructor = model.constructors.where((constructor) => constructor.name == 'fromJson').firstOrNull;
+  final method = model.methods.where((method) => method.isStatic && method.name == 'fromJson').firstOrNull;
+  final parameters = constructor?.formalParameters ?? method?.formalParameters;
+  if (parameters == null || parameters.isEmpty) return false;
+  final first = parameters.first;
+  final isJson = first.isPositional && (first.type.isDartCoreObject || first.type is DynamicType);
+  final isRestOptional = parameters.skip(1).every((parameter) => !parameter.isRequired);
+  final returnsModel = method == null || method.returnType.element == model;
+  return isJson && isRestOptional && returnsModel;
+}
+
+/// Whether [model] has an instance `toJson()` that needs no argument.
+bool _hasToJson(ClassElement model) {
+  final toJson = model.lookUpMethod(name: 'toJson', library: model.library);
+  return toJson != null && !toJson.isStatic && toJson.formalParameters.every((parameter) => !parameter.isRequired);
+}
+
+/// The model of a `PreferenceObject` or a `PreferenceObjectOrNull` does not
+/// write its own JSON, so the build cannot register it.
+final class PreferenceModelError extends InvalidGenerationSourceError {
+  /// The error of the preference [element], which keeps a [model].
+  PreferenceModelError({required Element element, required String model})
+    : super(
+        "'$model' keeps no JSON of its own: a PreferenceObject keeps a public model with a fromJson(Object? json) "
+        'and a toJson(). Write it with fiber_json:\n'
+        '\n'
+        '@Json()\n'
+        'final class $model {\n'
+        '  factory $model.fromJson(Object? json) => _\$${model}FromJson(json);\n'
+        '\n'
+        '  Map<String, Object?> toJson() => _\$${model}ToJson(this);\n'
+        '}',
+        element: element,
+      );
 }
 
 /// The key of a preference is not a string literal, so the build cannot

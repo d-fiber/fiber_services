@@ -17,6 +17,7 @@ import 'package:fiber_services/fiber_services.dart'
         ServiceAlreadyRegisteredError,
         ServiceNotRegistrableError,
         ServicesNotInitializedError;
+import 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart' show registerPreferenceObjectCodec;
 import 'package:fiber_services/src/service/scope/service_scope.dart' show ServiceScope, ServiceSlot;
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
 import 'package:fiber_services/testing.dart' show FiberServicesTestBed, MemoryPreferencesStorage, WidgetTester;
@@ -24,6 +25,7 @@ import 'package:fiber_services_example/gen/jobs.g.dart' show FiberServicesExampl
 import 'package:fiber_services_example/init.dart' as $init;
 import 'package:fiber_services_example/src/clock_service.dart';
 import 'package:fiber_services_example/src/greeting_service.dart';
+import 'package:fiber_services_example/src/preferences/tap_goal.dart' as $model0;
 import 'package:fiber_services_example/src/stats/launch_counter_service.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -213,18 +215,24 @@ abstract final class FiberServices {
     @visibleForTesting LogDeviceSource? logDevice,
     @visibleForTesting AnalytikaDeviceSource? analytikaDevice,
     @visibleForTesting PreferencesStorage? preferences,
-  }) => ServicesStartup.initialize(
-    createServices: Services.initialize,
-    resetServices: Services.reset,
-    log: log,
-    jobs: jobs,
-    jobRegistry: FiberServicesExampleJobs.registry,
-    database: database,
-    keys: keys,
-    logDevice: logDevice,
-    analytikaDevice: analytikaDevice,
-    preferences: preferences,
-  );
+  }) {
+    registerPreferenceObjectCodec<$model0.TapGoal>(
+      toJson: (value) => value.toJson(),
+      fromJson: $model0.TapGoal.fromJson,
+    );
+    return ServicesStartup.initialize(
+      createServices: Services.initialize,
+      resetServices: Services.reset,
+      log: log,
+      jobs: jobs,
+      jobRegistry: FiberServicesExampleJobs.registry,
+      database: database,
+      keys: keys,
+      logDevice: logDevice,
+      analytikaDevice: analytikaDevice,
+      preferences: preferences,
+    );
+  }
 
   /// Whether the app is started, now and as it changes: `false` before
   /// [initialize] completes, after a failed one and after [reset].

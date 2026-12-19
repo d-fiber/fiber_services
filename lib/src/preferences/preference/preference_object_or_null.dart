@@ -27,38 +27,30 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/preferences/codecs/object_preference_codec.dart';
-import 'package:fiber_services/src/preferences/codecs/preference_json.dart';
+import 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart';
+import 'package:fiber_services/src/preferences/preference/preference_key.dart';
 import 'package:fiber_services/src/preferences/preference/preference_nullable.dart';
 
-/// A value of a type of the app kept between two launches that may be
-/// missing, `null` while nothing is kept, as the JSON its `toJson` gives,
-/// and read back by its `fromJson`, such as the session of the user.
+/// A model of the app kept between two launches that may be missing,
+/// `null` while nothing is kept, as the JSON its `toJson()` gives, and read
+/// back by its `fromJson`, such as the session of the user.
 ///
-/// A value that cannot be read back, such as one written by an older
-/// version of the app whose fields changed since, reads `null` rather than
-/// throwing.
+/// The model writes its own JSON, with `@Json()` of `fiber_json`, as for a
+/// `PreferenceObject`: the build registers its `fromJson(Object? json)` and
+/// its `toJson()`. A value that cannot be read back, such as one written by
+/// an older version of the app whose fields changed since, reads `null`
+/// rather than throwing.
 ///
 /// ```dart
 /// final PreferenceObjectOrNull<Session> _session = PreferenceObjectOrNull(
 ///   key: 'session',
-///   toJson: (value) => value.toJson(),
-///   fromJson: (json) => Session.fromJson(json as Map<String, Object?>),
 ///   isEncrypted: true,
 /// );
 /// ```
 final class PreferenceObjectOrNull<T extends Object> extends PreferenceNullable<T> {
   /// The value kept under [key], `null` while nothing is, turned into JSON
-  /// by [toJson] and read back by [fromJson], which throws when the JSON
-  /// holds no [T], and kept encrypted when [isEncrypted] is `true`.
-  PreferenceObjectOrNull({
-    required String key,
-    required PreferenceToJson<T> toJson,
-    required PreferenceFromJson<T> fromJson,
-    bool isEncrypted = false,
-  }) : super(
-         key: key,
-         codec: ObjectPreferenceCodec(toJson: toJson, fromJson: fromJson),
-         isEncrypted: isEncrypted,
-       );
+  /// and read back by the model [T], and kept encrypted when [isEncrypted]
+  /// is `true`.
+  PreferenceObjectOrNull({required String key, bool isEncrypted = false})
+    : super(key: key, codec: RegisteredObjectCodec<T>(PreferenceKey(key)), isEncrypted: isEncrypted);
 }

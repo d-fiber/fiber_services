@@ -186,6 +186,33 @@ final class PreferenceNotEncodableError extends PreferenceSetupError {
   };
 }
 
+/// A `PreferenceObject` or a `PreferenceObjectOrNull` was read or written
+/// while the `toJson` and the `fromJson` of its type are not registered.
+///
+/// The generated `FiberServices.initialize()` registers them for every such
+/// preference the build found: the preference was used before it, from a
+/// test that loaded the preferences alone, or the build did not run since
+/// the preference was added.
+final class PreferenceCodecMissingError extends PreferenceSetupError {
+  /// The key of the preference.
+  final PreferenceKey key;
+
+  /// The type the preference keeps.
+  final Type type;
+
+  /// The error of the preference of [key], which keeps a [type].
+  PreferenceCodecMissingError({required this.key, required this.type});
+
+  @override
+  String get name => 'PreferenceCodecMissingError';
+
+  @override
+  String get message =>
+      'The preference "$key" keeps a $type, whose fromJson and toJson are not registered: run the build '
+      '(dart run fiber_services:build), then start the app with FiberServices.initialize(), or a test with '
+      'FiberServices.startForTest(), which register them.';
+}
+
 /// A preference was declared with bounds that no value fits: a `min`
 /// greater than its `max`, a bound that is not a number, or a default value
 /// out of its bounds.

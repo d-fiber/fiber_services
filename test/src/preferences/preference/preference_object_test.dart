@@ -27,11 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
 import 'package:fiber_services/src/preferences/preference/preference_object.dart';
 import 'package:fiber_services/src/preferences/preference/preference_object_or_null.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/preferences/object_preferences.dart';
 import '../../../support/preferences/preferences_support.dart';
 
 final class _Filters {
@@ -47,7 +49,13 @@ final class _Filters {
   Map<String, Object?> toJson() => {'status': status, 'radius': radius};
 }
 
-PreferenceObject<_Filters> _filters() => PreferenceObject(
+final class _Unregistered {
+  const _Unregistered();
+
+  Map<String, Object?> toJson() => const {};
+}
+
+PreferenceObject<_Filters> _filters() => objectPreference(
   key: 'job_filters',
   defaultValue: _Filters.none,
   toJson: (filters) => filters.toJson(),
@@ -100,7 +108,7 @@ void main() {
     test('nullable reads null until a value is kept', () async {
       // Arrange
       await loadPreferences();
-      final filters = PreferenceObjectOrNull(
+      final filters = objectPreferenceOrNull(
         key: 'saved_filters',
         toJson: (filters) => filters.toJson(),
         fromJson: (json) => _Filters.fromJson(json as Map<String, Object?>),
@@ -113,6 +121,53 @@ void main() {
       // Assert
       expect(before, isNull);
       expect(filters.value?.status, 'all');
+    });
+
+    test('a model whose codec is not registered throws on read, with its key and type', () async {
+      // Arrange
+      await loadPreferences(MemoryPreferencesStorage({'unregistered': '{}'}));
+      final unregistered = PreferenceObject<_Unregistered>(key: 'unregistered', defaultValue: const _Unregistered());
+
+      // Act
+      Object? read() => unregistered.value;
+
+      // Assert
+      expect(
+        read,
+        throwsA(
+          isA<PreferenceCodecMissingError>()
+              .having((error) => error.key, 'key', 'unregistered')
+              .having((error) => error.type, 'type', _Unregistered)
+              .having((error) => error.message, 'message', contains('FiberServices.initialize()')),
+        ),
+      );
+    });
+
+    test('a model whose codec is not registered throws on write too', () async {
+      // Arrange
+      await loadPreferences();
+      final unregistered = PreferenceObjectOrNull<_Unregistered>(key: 'unregistered');
+
+      // Act
+      Future<bool> write() => unregistered.set(const _Unregistered());
+
+      // Assert
+      await expectLater(write, throwsA(isA<PreferenceCodecMissingError>()));
+    });
+
+    test('a plain declaration reads through the codec registered for its model', () async {
+      // Arrange
+      final storage = MemoryPreferencesStorage();
+      await loadPreferences(storage);
+      _filters();
+      final declared = PreferenceObject<_Filters>(key: 'declared_filters', defaultValue: _Filters.none);
+
+      // Act
+      await declared.set(const _Filters(status: 'done', radius: 3));
+
+      // Assert
+      expect(storage.values, {'declared_filters': '{"status":"done","radius":3}'});
+      expect(declared.value.status, 'done');
     });
   });
 }

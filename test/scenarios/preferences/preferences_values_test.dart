@@ -37,8 +37,6 @@ import 'package:fiber_services/src/preferences/preference/numbers/preference_int
 import 'package:fiber_services/src/preferences/preference/preference_boolean.dart';
 import 'package:fiber_services/src/preferences/preference/preference_enumeration.dart';
 import 'package:fiber_services/src/preferences/preference/preference_enumeration_or_null.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_or_null.dart';
@@ -50,6 +48,7 @@ import 'package:fiber_services/src/preferences/storage/memory_preferences_storag
 import 'package:fiber_services/src/preferences/store/preferences_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/preferences/object_preferences.dart';
 import '../../support/preferences/preferences_support.dart';
 
 enum _Theme { system, light, dark }
@@ -278,7 +277,7 @@ void main() {
       await loadPreferences(MemoryPreferencesStorage({'filters': '{"q": 1}'}));
 
       // Act
-      final filters = PreferenceObject(
+      final filters = objectPreference(
         key: 'filters',
         defaultValue: const _Filters(''),
         toJson: (filters) => {'query': filters.query},
@@ -508,7 +507,7 @@ void main() {
     test('an object whose toJson gives null is refused on set', () async {
       // Arrange
       await loadPreferences();
-      final filters = PreferenceObjectOrNull<_Filters>(
+      final filters = objectPreferenceOrNull<_Filters>(
         key: 'filters',
         toJson: (filters) => null,
         fromJson: (json) => _Filters('$json'),
@@ -526,7 +525,7 @@ void main() {
         'on set, naming what was refused', () async {
       // Arrange
       await loadPreferences();
-      final filters = PreferenceObject(
+      final filters = objectPreference(
         key: 'filters',
         defaultValue: const _Filters(''),
         toJson: (filters) => {'at': DateTime(2020)},

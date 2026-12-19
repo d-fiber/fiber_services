@@ -151,7 +151,14 @@ final class ServiceFixture {
       if (services.isEmpty && read.initializers.isEmpty) {
         return BuildOutcome(services: services, error: null, code: null, compileErrors: const []);
       }
-      final code = writeServices(services: services, initializers: read.initializers);
+      final code = writeServices(
+        services: services,
+        initializers: read.initializers,
+        preferenceModels: [
+          for (final preference in read.preferences)
+            if (preference.model case final model?) model,
+        ],
+      );
       _write(relative: '$folder/gen/services.g.dart', content: code);
       if (usage != null) {
         _write(relative: '$folder/usage.dart', content: usage);

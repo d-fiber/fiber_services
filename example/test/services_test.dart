@@ -32,6 +32,8 @@ import 'package:fiber_services_example/gen/services.g.dart';
 import 'package:fiber_services_example/src/app_preferences.dart';
 import 'package:fiber_services_example/src/clock_service.dart';
 import 'package:fiber_services_example/src/greeting_service.dart';
+import 'package:fiber_services_example/src/preferences/page_preferences.dart';
+import 'package:fiber_services_example/src/preferences/tap_goal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,5 +97,15 @@ void main() {
     expect(AppPreferences.isExcited.value, isTrue);
     expect(themes, [ThemeMode.system, ThemeMode.light]);
     expect(Services.greeting.message, endsWith('Ada!'));
+  });
+
+  test('a model is kept as its own JSON', () async {
+    final storage = MemoryPreferencesStorage();
+    await FiberServices.startForTest(preferences: storage);
+
+    await PagePreferences.goal.set(const TapGoal(count: 20, label: 'twenty'));
+
+    expect(storage.values['goal'], '{"count":20,"label":"twenty"}');
+    expect(PagePreferences.goal.value.label, 'twenty');
   });
 }

@@ -370,4 +370,90 @@ final PreferenceBoolean _isNight = PreferenceBoolean(key: 'is_dark');
       expect(outcome.error, contains('settings_values.dart'));
     });
   });
+
+  group('models of the object preferences', () {
+    String model(String name, {bool hasFromJson = true}) => [
+      'final class $name {',
+      '  const $name();',
+      '',
+      if (hasFromJson) '  factory $name.fromJson(Object? json) => const $name();',
+      '',
+      '  Map<String, Object?> toJson() => const {};',
+      '}',
+    ].join('\n');
+
+    test('each model is registered before the preferences load, and the file compiles', () async {
+      // Arrange
+      final files = {
+        'cost.dart': model('Cost'),
+        'session.dart': model('Session'),
+        'budget_service.dart': simpleService(className: 'BudgetService', imports: ['cost.dart', 'session.dart'])
+            .replaceFirst(
+              'abstract interface class',
+              "final PreferenceObject<Cost> _budget = PreferenceObject(key: 'budget', defaultValue: const Cost());\n"
+                  "final PreferenceObjectOrNull<Session> _session = PreferenceObjectOrNull(key: 'session');\n\n"
+                  'abstract interface class',
+            ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'object_models', files: files);
+
+      // Assert
+      expect(outcome.error, isNull);
+      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+      expect(outcome.code, contains(r"import 'package:app/object_models/cost.dart' as $model0;"));
+      expect(outcome.code, contains(r'registerPreferenceObjectCodec<$model0.Cost>('));
+      expect(outcome.code, contains(r'fromJson: $model1.Session.fromJson,'));
+    });
+
+    test('two models of the same name in two libraries are both registered', () async {
+      // Arrange
+      final files = {
+        'a/cost.dart': model('Cost'),
+        'b/cost.dart': model('Cost'),
+        'budget_service.dart': simpleService(className: 'BudgetService', imports: ['a/cost.dart', 'b/cost.dart'])
+            .replaceFirst(
+              "import 'a/cost.dart';\nimport 'b/cost.dart';",
+              "import 'a/cost.dart' as a;\nimport 'b/cost.dart' as b;",
+            )
+            .replaceFirst(
+              'abstract interface class',
+              "final PreferenceObject<a.Cost> _first = PreferenceObject(key: 'first', defaultValue: const a.Cost());\n"
+                  "final PreferenceObject<b.Cost> _second = PreferenceObject(key: 'second', defaultValue: const b.Cost());\n\n"
+                  'abstract interface class',
+            ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'same_model_name', files: files);
+
+      // Assert
+      expect(outcome.error, isNull);
+      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+      expect(outcome.code, contains(r'registerPreferenceObjectCodec<$model0.Cost>('));
+      expect(outcome.code, contains(r'registerPreferenceObjectCodec<$model1.Cost>('));
+    });
+
+    test('a model without its own JSON stops the build with the model to write', () async {
+      // Arrange
+      final files = {
+        'cost.dart': model('Cost', hasFromJson: false),
+        'budget_service.dart': simpleService(className: 'BudgetService', imports: ['cost.dart']).replaceFirst(
+          'abstract interface class',
+          "final PreferenceObject<Cost> _budget = PreferenceObject(key: 'budget', defaultValue: const Cost());\n\n"
+              'abstract interface class',
+        ),
+      };
+
+      // Act
+      final outcome = await fixture.build(scenario: 'model_without_json', files: files);
+
+      // Assert
+      expect(outcome.error, contains("'Cost' keeps no JSON of its own"));
+      expect(outcome.error, contains('@Json()'));
+      expect(outcome.error, contains(r'factory Cost.fromJson(Object? json) => _$CostFromJson(json);'));
+      expect(outcome.error, contains(r'Map<String, Object?> toJson() => _$CostToJson(this);'));
+    });
+  });
 }

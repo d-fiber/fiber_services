@@ -2,7 +2,7 @@ name: fiber_services
 description: >-
   The services side of a Fiber app in one dependency: services built from
   their classes, typed preferences, a persistent job queue and the device.
-version: 2.1.1
+version: 3.0.0
 repository: https://github.com/d-fiber/fiber_services
 
 environment:

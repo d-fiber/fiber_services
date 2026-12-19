@@ -32,7 +32,6 @@ import 'dart:async';
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_double.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_int.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_or_null.dart';
@@ -41,6 +40,7 @@ import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/preferences/object_preferences.dart';
 import '../../support/preferences/preferences_support.dart';
 
 /// A value without an `==` of its own, so that two equal values are two
@@ -287,7 +287,7 @@ void main() {
     test('an object without == of the same JSON is emitted once', () async {
       // Arrange
       await loadPreferences();
-      final point = PreferenceObject(
+      final point = objectPreference(
         key: 'point',
         defaultValue: const _Point(0),
         toJson: (point) => point.toJson(),
@@ -467,7 +467,7 @@ void main() {
         'written nor emitted again for the same JSON', () async {
       // Arrange
       final storage = await loadPreferences() as MemoryPreferencesStorage;
-      final points = PreferenceObject<List<_Point>>(
+      final points = objectPreference<List<_Point>>(
         key: 'points',
         defaultValue: const [],
         toJson: (points) => {'points': points},
