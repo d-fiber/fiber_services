@@ -1,3 +1,8 @@
+## 3.2.1
+
+* `lints.yaml` turns on `fiber_services_lints` 3.1.3, which reads the services of `fiber_web_services` like those of `fiber_services`, and whose `contract_observable_state` leaves alone a getter that never changes, such as one kept in a `final` field of a fixed type, and every getter of an internal contract.
+* Requires the latest `fiber_database` (1.1.2), `fiber_lint` (1.2.8), `fiber_log` (2.0.2), `fiber_services_analytika` (1.0.3), `fiber_services_network_media` (1.0.2) and `fiber_services_lints` (3.1.3), and tests against `fiber_analytika` 1.0.4.
+
 ## 3.2.0
 
 * `dart run fiber_services:fix` runs the build each time the fixes create or change a group of log messages or a `part`, then fixes again until a round changes nothing the build reads. The fix of `typed_log_messages_only` turns a `Logan.info(message: ...)` into a typed message, and the call it writes, `log.<group>.<message>()`, resolves in the same command. A `part` whose file is missing is built first, and the command stops after 5 builds if the log messages keep changing.
