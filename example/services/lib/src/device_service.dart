@@ -28,41 +28,51 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:services/services.dart';
 
-final class PreferencesPage extends StatelessWidget {
-  const PreferencesPage({super.key});
+/// The state of the device the app runs on: the parts it follows, and the parts it reads once.
+abstract interface class DeviceService {
+  /// The network, or null until the device reports it.
+  Observable<DeviceNetwork?> get network;
+
+  /// The battery, or null until the device reports it.
+  Observable<DeviceBattery?> get battery;
+
+  /// The thermal state, or null until the device reports it.
+  Observable<ThermalState?> get thermal;
+
+  /// The name and the version of the app, or null where the device does not tell them.
+  Future<AppInfo?> readApp();
+
+  /// The maker, the model and the system of the device, or null where the device does not tell them.
+  Future<DeviceHardware?> readHardware();
+}
+
+@Service()
+final class DeviceServiceImpl extends ServiceImpl implements DeviceService {
+  @override
+  Observable<DeviceNetwork?> get network => readNetwork();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Preferences')),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        StreamBuilder<String?>(
-          initialData: Services.profile.nickname.value,
-          stream: Services.profile.nickname.stream,
-          builder: (_, nickname) => Text('Hello, ${nickname.data ?? 'stranger'}'),
-        ),
-        TextField(
-          decoration: const InputDecoration(labelText: 'Your nickname'),
-          onSubmitted: Services.profile.setNickname,
-        ),
-        StreamBuilder<int>(
-          initialData: Services.tap.taps.value,
-          stream: Services.tap.taps.stream,
-          builder: (_, taps) => Text('Tapped ${taps.requireData} times'),
-        ),
-        FilledButton(onPressed: Services.tap.tap, child: const Text('Tap')),
-        StreamBuilder<AppTheme>(
-          initialData: Services.theme.theme.value,
-          stream: Services.theme.theme.stream,
-          builder: (_, theme) =>
-              OutlinedButton(onPressed: Services.theme.showNextTheme, child: Text('Theme: ${theme.requireData.name}')),
-        ),
-        TextButton(onPressed: Preferences.store.clear, child: const Text('Forget every preference')),
-      ],
-    ),
-  );
+  Observable<DeviceBattery?> get battery => readBattery();
+
+  @override
+  Observable<ThermalState?> get thermal => readThermal();
+
+  @override
+  Future<AppInfo?> readApp() => readDaemonApp();
+
+  @override
+  Future<DeviceHardware?> readHardware() => readDaemonHardware();
+}
+
+extension on DeviceServiceImpl {
+  Observable<DeviceNetwork?> readNetwork() => daemon.network;
+
+  Observable<DeviceBattery?> readBattery() => daemon.battery;
+
+  Observable<ThermalState?> readThermal() => daemon.thermal;
+
+  Future<AppInfo?> readDaemonApp() => daemon.app.read();
+
+  Future<DeviceHardware?> readDaemonHardware() => daemon.hardware.read();
 }

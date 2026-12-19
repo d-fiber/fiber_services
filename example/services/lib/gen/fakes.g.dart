@@ -5,12 +5,15 @@
 
 import 'dart:async' show Future;
 
-import 'package:fiber_services/fiber_services.dart' show Observable;
+import 'package:fiber_services/fiber_services.dart'
+    show AppInfo, DeviceBattery, DeviceHardware, DeviceNetwork, Observable, ThermalState;
 import 'package:fiber_services/testing.dart' show FakeMemberMissingError;
 import 'package:services/models/appearance/app_theme.dart' show AppTheme;
 import 'package:services/models/taps/tap_goal.dart' show TapGoal;
 import 'package:services/src/clock_service.dart' show ClockService;
+import 'package:services/src/device_service.dart' show DeviceService;
 import 'package:services/src/greeting_service.dart' show GreetingService;
+import 'package:services/src/preferences_service.dart' show PreferencesService;
 import 'package:services/src/profile_service.dart' show ProfileService;
 import 'package:services/src/stats/launch_counter_service.dart' show LaunchCounterService;
 import 'package:services/src/tap_service.dart' show TapService;
@@ -23,13 +26,63 @@ import 'package:services/src/work_service.dart' show WorkService;
 /// `FakeMemberMissingError` naming any other. A getter whose type allows
 /// `null` reads `null` when it is not given.
 final class FakeClockService implements ClockService {
-  final Observable<DateTime>? _now;
+  final Observable<DateTime>? _time;
+  final DateTime Function()? _now;
 
   /// A [ClockService] made of the members the test gives.
-  FakeClockService({Observable<DateTime>? now}) : _now = now;
+  FakeClockService({Observable<DateTime>? time, DateTime Function()? now}) : _time = time, _now = now;
 
   @override
-  Observable<DateTime> get now => _now ?? (throw FakeMemberMissingError(fake: 'FakeClockService', member: 'now'));
+  Observable<DateTime> get time => _time ?? (throw FakeMemberMissingError(fake: 'FakeClockService', member: 'time'));
+
+  @override
+  DateTime now() => (_now ?? (throw FakeMemberMissingError(fake: 'FakeClockService', member: 'now')))();
+}
+
+/// A fake [DeviceService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeDeviceService implements DeviceService {
+  final Observable<DeviceNetwork?>? _network;
+  final Observable<DeviceBattery?>? _battery;
+  final Observable<ThermalState?>? _thermal;
+  final Future<AppInfo?> Function()? _readApp;
+  final Future<DeviceHardware?> Function()? _readHardware;
+
+  /// A [DeviceService] made of the members the test gives.
+  FakeDeviceService({
+    Observable<DeviceNetwork?>? network,
+    Observable<DeviceBattery?>? battery,
+    Observable<ThermalState?>? thermal,
+    Future<AppInfo?> Function()? readApp,
+    Future<DeviceHardware?> Function()? readHardware,
+  }) : _network = network,
+       _battery = battery,
+       _thermal = thermal,
+       _readApp = readApp,
+       _readHardware = readHardware;
+
+  @override
+  Observable<DeviceNetwork?> get network =>
+      _network ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'network'));
+
+  @override
+  Observable<DeviceBattery?> get battery =>
+      _battery ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'battery'));
+
+  @override
+  Observable<ThermalState?> get thermal =>
+      _thermal ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'thermal'));
+
+  @override
+  Future<AppInfo?> readApp() =>
+      (_readApp ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'readApp')))();
+
+  @override
+  Future<DeviceHardware?> readHardware() =>
+      (_readHardware ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'readHardware')))();
 }
 
 /// A fake [GreetingService] for a test.
@@ -61,6 +114,21 @@ final class FakeLaunchCounterService implements LaunchCounterService {
   @override
   Observable<int> get count =>
       _count ?? (throw FakeMemberMissingError(fake: 'FakeLaunchCounterService', member: 'count'));
+}
+
+/// A fake [PreferencesService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakePreferencesService implements PreferencesService {
+  final Future<void> Function()? _reset;
+
+  /// A [PreferencesService] made of the members the test gives.
+  FakePreferencesService({Future<void> Function()? reset}) : _reset = reset;
+
+  @override
+  Future<void> reset() => (_reset ?? (throw FakeMemberMissingError(fake: 'FakePreferencesService', member: 'reset')))();
 }
 
 /// A fake [ProfileService] for a test.

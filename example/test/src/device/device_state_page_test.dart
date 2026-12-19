@@ -28,9 +28,10 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services_example/device/device_state_page.dart';
+import 'package:fiber_services_example/src/device/device_state_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:services/services.dart';
 
 const DeviceState _state = DeviceState(
   network: DeviceNetwork(kind: NetworkKind.wifi, isOnline: true, isMetered: false),
@@ -46,6 +47,7 @@ void main() {
   tearDown(() => Daemon.instance.debugOverride(null));
 
   testWidgets('shows the watched parts', (tester) async {
+    await FiberServices.startForTest(tester: tester);
     const page = MaterialApp(home: DeviceStatePage());
 
     await tester.pumpWidget(page);
@@ -57,6 +59,7 @@ void main() {
   });
 
   testWidgets('shows the parts read once', (tester) async {
+    await FiberServices.startForTest(tester: tester);
     const page = MaterialApp(home: DeviceStatePage());
 
     await tester.pumpWidget(page);
@@ -67,6 +70,7 @@ void main() {
   });
 
   testWidgets('shows the last value known on the first frame', (tester) async {
+    await FiberServices.startForTest(tester: tester);
     const page = MaterialApp(home: DeviceStatePage());
 
     await tester.pumpWidget(page);

@@ -1,4 +1,4 @@
-include: package:fiber_services/lints.yaml
+include: package:fiber_services/core_lints.yaml
 
 analyzer:
   exclude:
@@ -8,3 +8,7 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+
+linter:
+  rules:
+    public_member_api_docs: false

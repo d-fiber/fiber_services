@@ -26,7 +26,9 @@ import 'package:services/gen/jobs.g.dart' show ServicesJobs;
 import 'package:services/init.dart' as $init;
 import 'package:services/models/taps/tap_goal.dart' as $model0;
 import 'package:services/src/clock_service.dart';
+import 'package:services/src/device_service.dart';
 import 'package:services/src/greeting_service.dart';
+import 'package:services/src/preferences_service.dart';
 import 'package:services/src/profile_service.dart';
 import 'package:services/src/stats/launch_counter_service.dart';
 import 'package:services/src/tap_service.dart';
@@ -43,9 +45,11 @@ abstract final class Services {
   static final ServiceScope _scope = ServiceScope();
 
   static final ServiceSlot<ClockService> _clock = _scope.slot();
+  static final ServiceSlot<DeviceService> _device = _scope.slot();
   static final ServiceSlot<ProfileService> _profile = _scope.slot();
   static final ServiceSlot<GreetingService> _greeting = _scope.slot();
   static final ServiceSlot<LaunchCounterService> _statsLaunchCounter = _scope.slot();
+  static final ServiceSlot<PreferencesService> _preferences = _scope.slot();
   static final ServiceSlot<TapService> _tap = _scope.slot();
   static final ServiceSlot<ThemeService> _theme = _scope.slot();
   static final ServiceSlot<WorkService> _work = _scope.slot();
@@ -81,11 +85,15 @@ abstract final class Services {
     await $init.recordFirstLaunch();
     _greeting.setLazy(() => GreetingServiceImpl(clock: _clock.service, profile: _profile.service));
     final $clock = ClockServiceImpl();
+    final $device = DeviceServiceImpl();
     final $profile = ProfileServiceImpl();
     final $statsLaunchCounter = LaunchCounterServiceImpl();
+    final $preferences = PreferencesServiceImpl();
     final $tap = TapServiceImpl();
     final $theme = ThemeServiceImpl();
+    _device.set($device);
     _profile.set($profile);
+    _preferences.set($preferences);
     _tap.set($tap);
     _theme.set($theme);
     await Future.wait([
@@ -136,6 +144,10 @@ abstract final class Services {
       _clock.set(service as ClockService);
       return;
     }
+    if (T == DeviceService) {
+      _device.set(service as DeviceService);
+      return;
+    }
     if (T == ProfileService) {
       _profile.set(service as ProfileService);
       return;
@@ -146,6 +158,10 @@ abstract final class Services {
     }
     if (T == LaunchCounterService) {
       _statsLaunchCounter.set(service as LaunchCounterService);
+      return;
+    }
+    if (T == PreferencesService) {
+      _preferences.set(service as PreferencesService);
       return;
     }
     if (T == TapService) {
@@ -172,11 +188,23 @@ abstract final class Services {
   /// `Services.initialize()`.
   static ClockService get clock => _clock.service;
 
+  /// The [DeviceService] of the app, a [DeviceServiceImpl] created by `Services.initialize()`.
+  ///
+  /// Throws a [ServicesNotInitializedError] when read before
+  /// `Services.initialize()`.
+  static DeviceService get device => _device.service;
+
   /// The [GreetingService] of the app, a [GreetingServiceImpl] created on the first read.
   ///
   /// Throws a [ServicesNotInitializedError] when read before
   /// `Services.initialize()`.
   static GreetingService get greeting => _greeting.service;
+
+  /// The [PreferencesService] of the app, a [PreferencesServiceImpl] created by `Services.initialize()`.
+  ///
+  /// Throws a [ServicesNotInitializedError] when read before
+  /// `Services.initialize()`.
+  static PreferencesService get preferences => _preferences.service;
 
   /// The [ProfileService] of the app, a [ProfileServiceImpl] created by `Services.initialize()`.
   ///

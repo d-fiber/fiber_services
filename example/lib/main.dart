@@ -30,7 +30,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:services/services.dart';
 
-import 'example_app.dart';
+import 'src/example_app.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();

@@ -27,14 +27,30 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
+import 'package:services/gen/fakes.g.dart';
 import 'package:services/services.dart';
+import 'package:services/src/work_service.dart';
 
-void main() => test('a count asked for later waits in the queue', () async {
-  await FiberServices.startForTest();
+void main() {
+  test('a count asked for later waits in the queue', () async {
+    await FiberServices.startForTest();
 
-  await Services.work.countLater(3);
+    await Services.work.countLater(3);
 
-  expect(Services.work.pending.value, 1);
-  expect(Services.work.done.value, 0);
-});
+    expect(Services.work.pending.value, 1);
+    expect(Services.work.done.value, 0);
+  });
+
+  test('a count asked for later is due ten seconds after the clock', () async {
+    await FiberServices.startForTest();
+    final at = DateTime(2030, 1, 1, 9);
+    final work = WorkServiceImpl(FakeClockService(now: () => at));
+
+    await work.countLater(3);
+
+    final dueAt = Jobs.pending.value.single.nextRunAt;
+    expect(dueAt.isAtSameMomentAs(at.add(const Duration(seconds: 10))), isTrue);
+  });
+}

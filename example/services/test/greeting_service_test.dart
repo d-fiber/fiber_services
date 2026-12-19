@@ -33,7 +33,7 @@ import 'package:services/gen/fakes.g.dart';
 import 'package:services/src/greeting_service.dart';
 
 GreetingServiceImpl _greetingAt({required DateTime time, String? name, bool isExcited = false}) => GreetingServiceImpl(
-  clock: FakeClockService(now: Observable.constant(time)),
+  clock: FakeClockService(now: () => time),
   profile: FakeProfileService(name: Observable.constant(name), isExcited: Observable.constant(isExcited)),
 );
 

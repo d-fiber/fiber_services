@@ -150,7 +150,7 @@ extension on WorkServiceImpl {
 
   Future<JobId> enqueueLaterCountJob(int target) => Jobs.enqueue(
     task: CountJob(target: target),
-    runAt: _clock.now.value.add(_countDelay),
+    runAt: _clock.now().add(_countDelay),
   );
 
   Future<JobId> enqueueHashJob(int megabytes) => Jobs.enqueue(task: HashJob(megabytes));
