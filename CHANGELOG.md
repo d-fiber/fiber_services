@@ -6,6 +6,7 @@
   * A contract with a private member or an operator, or a default value behind an import prefix, gets no fake.
 * `FakeMemberMissingError` comes with `package:fiber_services/testing.dart`.
 * Requires `fiber_observable` 2.1.0, for `Observable.constant`.
+* `lints.yaml` turns on `fiber_services_lints` 3.0.0, whose `service_json_by_hand` reports a JSON conversion written by hand in a service: the model writes its own JSON with `@Json()`. Requires `fiber_services_lints` 3.0.0.
 * The example tests the greeting with `FakeClockService` and shows the error of a member not given.
 
 ## 3.0.0
