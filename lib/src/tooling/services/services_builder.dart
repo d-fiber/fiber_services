@@ -38,6 +38,7 @@ import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/services/preference_keys.dart';
 import 'package:fiber_services/src/tooling/services/service_collector.dart';
+import 'package:fiber_services/src/tooling/services/writing/fakes_writer.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
 import 'package:glob/glob.dart';
 
@@ -46,7 +47,8 @@ import 'package:glob/glob.dart';
 /// `lib/gen/services.g.dart`, which calls those functions first, and hands
 /// the registry of `lib/gen/jobs.g.dart` to the queue of the jobs when the
 /// builder of `jobs` wrote one before it, and registers the model of each
-/// object preference. It stops the build first when two preferences of the
+/// object preference. It writes `lib/gen/fakes.g.dart` too, the fake of the
+/// contract of each service, for the tests. It stops the build first when two preferences of the
 /// package share a key.
 final class ServicesBuilder implements Builder {
   /// The services the first pass saved, one file per library.
@@ -59,9 +61,12 @@ final class ServicesBuilder implements Builder {
   /// The file this pass writes, relative to the package.
   static const String _output = 'lib/gen/services.g.dart';
 
+  /// The fakes of the contracts, relative to the package.
+  static const String _fakes = 'lib/gen/fakes.g.dart';
+
   @override
   Map<String, List<String>> get buildExtensions => const {
-    r'$lib$': ['gen/services.g.dart'],
+    r'$lib$': ['gen/services.g.dart', 'gen/fakes.g.dart'],
   };
 
   @override
@@ -84,6 +89,9 @@ final class ServicesBuilder implements Builder {
         ],
       ),
     );
+    if (writeFakes(services) case final fakes?) {
+      await buildStep.writeAsString(AssetId(package, _fakes), fakes);
+    }
   }
 
   /// The keys of every preference the first pass saved, sorted by where

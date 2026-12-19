@@ -29,6 +29,7 @@
 
 import 'package:fiber_services/src/tooling/services/dart_names.dart';
 import 'package:fiber_services/src/tooling/services/models/dependency_spec.dart';
+import 'package:fiber_services/src/tooling/services/models/fake_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_key.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 
@@ -76,6 +77,10 @@ final class ServiceSpec {
   /// getter in the facade.
   final bool isInternal;
 
+  /// The fake of its contract, written into `lib/gen/fakes.g.dart`, `null`
+  /// when it has no contract of its own or none a fake can implement.
+  final FakeSpec? fake;
+
   /// The service [className], registered as [typeName].
   const ServiceSpec({
     required this.className,
@@ -90,6 +95,7 @@ final class ServiceSpec {
     required this.isInitDeclared,
     this.order,
     this.isInternal = false,
+    this.fake,
   });
 
   /// A service saved by [toJson].
@@ -112,6 +118,10 @@ final class ServiceSpec {
     isInitDeclared: json['hasInit'] as bool? ?? false,
     order: json['order'] as int?,
     isInternal: json['isInternal'] as bool? ?? false,
+    fake: switch (json['fake']) {
+      final Map<String, Object?> fake => FakeSpec.fromJson(fake),
+      _ => null,
+    },
   );
 
   /// The name of the private field of `Services` that holds it, named
@@ -144,5 +154,6 @@ final class ServiceSpec {
     'hasInit': isInitDeclared,
     'order': order,
     'isInternal': isInternal,
+    'fake': ?fake?.toJson(),
   };
 }

@@ -1,3 +1,14 @@
+## 3.1.0
+
+* The builder writes `lib/gen/fakes.g.dart`, with a fake of the contract of each service for the tests: `FakeCounterService(count: const Observable.constant(3), increment: () async {})` implements `CounterService` with the members it is given, by name, and throws a `FakeMemberMissingError` that names any member it was not given. A getter whose type allows `null` reads `null` when it is not given.
+  * A method keeps its signature: the test gives a function of the same parameters, named parameters and defaults included. A setter is given as `setName`.
+  * Each library is imported with only the names the fakes use, from the public library the contract imports them from.
+  * A contract with a private member or an operator, or a default value behind an import prefix, gets no fake.
+* `FakeMemberMissingError` comes with `package:fiber_services/testing.dart`.
+* Requires `fiber_observable` 2.1.0, for `Observable.constant`.
+* `lints.yaml` turns on `fiber_services_lints` 3.0.0, whose `service_json_by_hand` reports a JSON conversion written by hand in a service: the model writes its own JSON with `@Json()`. Requires `fiber_services_lints` 3.0.0.
+* The example tests the greeting with `FakeClockService` and shows the error of a member not given.
+
 ## 3.0.0
 
 ### Breaking changes

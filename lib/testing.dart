@@ -49,6 +49,11 @@
 ///   app that plays an offline phone: the app has no access to the device
 ///   otherwise. `Daemon.instance.debugNetwork` with `DeviceNetwork.testWifi`,
 ///   `testCellular` or `testCaptive` sets the network alone.
+/// - The fakes of `lib/gen/fakes.g.dart`, generated next to `Services`: one
+///   per contract, such as
+///   `FakeCounterService(count: const Observable.constant(3), increment: ...)`,
+///   which takes only the members the test uses and throws a
+///   `FakeMemberMissingError` naming any other.
 /// - `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements`, for a
 ///   test of the job queue: a queue that keeps nothing between tests, a
 ///   clock moved by hand, and requirements turned on and off.
@@ -81,6 +86,7 @@ export 'package:fiber_services/src/device/models/power/battery_state.dart' show 
 export 'package:fiber_services/src/device/models/power/device_battery.dart' show DeviceBattery;
 export 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart' show MemoryPreferencesStorage;
 export 'package:fiber_services/src/testing/event_book_testing.dart';
+export 'package:fiber_services/src/testing/fake_member_missing_error.dart';
 export 'package:fiber_services/src/testing/fiber_services_initialize.dart';
 export 'package:fiber_services/src/testing/fiber_services_test_bed.dart';
 export 'package:fiber_services/src/testing/in_memory_database.dart';

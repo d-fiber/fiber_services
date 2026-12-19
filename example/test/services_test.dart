@@ -28,19 +28,15 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_services/testing.dart' show FakeMemberMissingError;
+import 'package:fiber_services_example/gen/fakes.g.dart';
 import 'package:fiber_services_example/gen/services.g.dart';
 import 'package:fiber_services_example/src/app_preferences.dart';
-import 'package:fiber_services_example/src/clock_service.dart';
 import 'package:fiber_services_example/src/greeting_service.dart';
 import 'package:fiber_services_example/src/preferences/page_preferences.dart';
 import 'package:fiber_services_example/src/preferences/tap_goal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-final class _MorningClock implements ClockService {
-  @override
-  Observable<DateTime> get now => Observable(value: DateTime(2026, 1, 1, 9), stream: const Stream.empty());
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -58,7 +54,7 @@ void main() {
   test('the greeting reads the clock its constructor asks for', () async {
     await FiberServices.startForTest();
     await AppPreferences.name.set('Ada');
-    final greeting = GreetingServiceImpl(_MorningClock());
+    final greeting = GreetingServiceImpl(FakeClockService(now: Observable.constant(DateTime(2026, 1, 1, 9))));
 
     final text = greeting.message;
 
@@ -107,5 +103,20 @@ void main() {
 
     expect(storage.values['goal'], '{"count":20,"label":"twenty"}');
     expect(PagePreferences.goal.value.label, 'twenty');
+  });
+
+  test('a fake names the member the test did not give it', () {
+    final greeting = FakeGreetingService();
+
+    Object? read() => greeting.message;
+
+    expect(
+      read,
+      throwsA(
+        isA<FakeMemberMissingError>()
+            .having((error) => error.fake, 'fake', 'FakeGreetingService')
+            .having((error) => error.member, 'member', 'message'),
+      ),
+    );
   });
 }

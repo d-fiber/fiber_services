@@ -30,6 +30,7 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
+import 'package:fiber_services/src/tooling/services/reading/fake_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_class.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_declaration_error.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_options.dart';
@@ -107,6 +108,7 @@ final class ServiceReader {
       isInitDeclared: service.isInitDeclared,
       order: options.order,
       isInternal: options.isInternal,
+      fake: type.element == element ? null : fakeOf(type),
     );
   }
 
