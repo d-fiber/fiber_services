@@ -1,3 +1,24 @@
+## 5.0.0
+
+### Breaking changes
+
+* `PreferenceBoolean` names its default value `defaultValue:`, like every other preference: `PreferenceBoolean(key: 'k', isOnByDefault: true)` is now `PreferenceBoolean(key: 'k', defaultValue: true)`, still `false` when it is not given. `isOnByDefault:` is gone. The other preferences already take `key:`, `defaultValue:` and `isEncrypted:`, plus `values:` for an enumeration and `min:` and `max:` for a number.
+* A queued job whose name no `@Job` carries is no longer failed with `JobErrorKind.unknownJob`: it waits, untouched, and runs once a version of the app knows its name again. The queue reads past it, so the other jobs still run. A periodic job whose class is gone waits too: to stop a periodic job for good, remove its `every` first, which cancels it at the next start.
+
+### Migration
+
+`dart run fiber_services:fix` does this line, and every line of the table of 4.0.0, so a package of 3.x moves to 5.0.0 in one run.
+
+| 4.0.0 | 5.0.0 |
+| --- | --- |
+| `PreferenceBoolean(key: 'k', isOnByDefault: true)` | `PreferenceBoolean(key: 'k', defaultValue: true)` |
+
+### New
+
+* A job saved before a parameter was added runs again: the build reads a parameter the saved job lacks as the default value of its constructor, or `null` when it is nullable, and ignores a field the task no longer has. A parameter added to a job already shipped needs a default value or a nullable type, as `job_param_needs_default` of `fiber_services_lints` says.
+* `@Job('upload_photo', previousNames: ['send_photo'])` reads the jobs saved under the names a job had before. A previous name taken by another job, or the job's own name among its previous names, stops the build, and a registry where a name is taken twice is refused at start. A periodic job saved under a previous name is cancelled, and scheduled again under its name.
+* `lints.yaml` turns on `fiber_services_lints` 4.0.1, which follows the jobs of 4.0.0 and adds `service_helper_inline`. Requires `fiber_services_lints` 4.0.1.
+
 ## 4.0.0
 
 ### Breaking changes

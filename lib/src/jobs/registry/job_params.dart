@@ -38,6 +38,10 @@ extension type const JobParams(Map<String, Object?> json) implements Object {
   /// The value of the field [name], `null` when it is missing or null.
   Object? operator [](String name) => json[name];
 
+  /// Whether the job was saved with the field [name]: a field added to its
+  /// task after it was saved is missing, and takes its default value.
+  bool has(String name) => json.containsKey(name);
+
   /// The value a field of type `Uint8List` is saved as: its [bytes] in
   /// base64.
   static String bytesToJson(Uint8List bytes) => base64Encode(bytes);

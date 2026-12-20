@@ -57,8 +57,9 @@ enum JobErrorKind {
   /// cancelled: the message names that job.
   dependencyFailed,
 
-  /// No `@Job` of the app has the name of the job, as after a job was
-  /// renamed or removed.
+  /// No `@Job` of the app had the name of the job, as after a job was
+  /// renamed or removed. Since fiber_services 4.0.1 such a job waits
+  /// instead, so only a job that failed before keeps this kind.
   unknownJob,
 
   /// The saved parameters of the job no longer fit its task, as after a

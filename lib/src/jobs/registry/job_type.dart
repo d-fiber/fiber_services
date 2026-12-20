@@ -60,6 +60,10 @@ final class JobType<T extends JobTask> {
   /// The contract of the service of the file that declares the task, which
   /// `JobContext.service` reads, `null` for a file without a service.
   final Type? serviceType;
+
+  /// The names the jobs of this kind were saved under before, from
+  /// `@Job(previousNames:)`, which the queue reads as [name].
+  final List<JobName> previousNames;
   final JobEncode<T> _encode;
   final JobDecode<T> _decode;
 
@@ -74,6 +78,7 @@ final class JobType<T extends JobTask> {
     this.isBackground = false,
     this.periodicTask,
     this.serviceType,
+    this.previousNames = const [],
   });
 
   /// The task class of these jobs.

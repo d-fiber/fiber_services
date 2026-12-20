@@ -83,7 +83,12 @@ final class ServiceCollector implements Builder {
     if (mayDeclareJob) {
       final jobs = [
         for (final element in JobReader.jobClassesOf(library))
-          JobEntry(name: JobReader.nameOf(element) ?? '', className: element.name ?? '', libraryUri: '${library.uri}'),
+          JobEntry(
+            name: JobReader.nameOf(element) ?? '',
+            className: element.name ?? '',
+            libraryUri: '${library.uri}',
+            previousNames: JobReader.previousNamesOf(element),
+          ),
       ];
       if (jobs.isNotEmpty) {
         await buildStep.writeAsString(

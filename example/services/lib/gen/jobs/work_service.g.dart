@@ -18,8 +18,8 @@ JobParams _$encodeCountJob(CountJob task) =>
 
 CountJob _$decodeCountJob(JobParams params) => CountJob(
   target: (params['target'] as int),
-  isFailingOnce: (params['isFailingOnce'] as bool),
-  isUnique: (params['isUnique'] as bool),
+  isFailingOnce: (params.has('isFailingOnce') ? (params['isFailingOnce'] as bool) : false),
+  isUnique: (params.has('isUnique') ? (params['isUnique'] as bool) : false),
 );
 
 /// The kind of job of [HashJob], which the queue needs to save and run it.

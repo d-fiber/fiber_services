@@ -43,9 +43,21 @@ final class ParamSpec {
   /// How the field is kept.
   final ParamCodec codec;
 
+  /// The default value of the parameter, as its constructor writes it,
+  /// `null` without one: a job saved before the parameter was added takes
+  /// it.
+  final String? defaultValue;
+
   /// The parameter [name], named when [isNamed], whose field is kept
-  /// through [codec], nullable when [isNullable].
-  const ParamSpec({required this.name, required this.isNamed, required this.isNullable, required this.codec});
+  /// through [codec], nullable when [isNullable], taking [defaultValue]
+  /// when a saved job lacks it.
+  const ParamSpec({
+    required this.name,
+    required this.isNamed,
+    required this.isNullable,
+    required this.codec,
+    this.defaultValue,
+  });
 
   /// The code of the JSON value of the field of `task`.
   String get encoded {
@@ -56,12 +68,15 @@ final class ParamSpec {
   }
 
   /// The code of the argument read from `params`, with its name when the
-  /// parameter is named.
+  /// parameter is named: its default value when the saved job lacks it,
+  /// and `null` for a nullable one. A field the task no longer has is
+  /// never read.
   String get decoded {
-    final value = isNullable
+    final read = isNullable
         ? "switch (params['$name']) { null => null, final Object value => "
               "${codec.decode('value')} }"
         : codec.decode("params['$name']");
+    final value = defaultValue == null ? read : "(params.has('$name') ? $read : $defaultValue)";
     return isNamed ? '$name: $value' : value;
   }
 }

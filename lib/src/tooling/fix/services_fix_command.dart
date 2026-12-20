@@ -31,13 +31,16 @@ import 'dart:io';
 
 import 'package:fiber_services/src/tooling/fix/build_inputs.dart';
 import 'package:fiber_services/src/tooling/fix/job_migration.dart';
+import 'package:fiber_services/src/tooling/fix/preference_migration.dart';
 import 'package:path/path.dart' as p;
 
 /// Runs the quick fixes of a services package until they converge,
 /// running the build each time they create or change a group of log
 /// messages, a job or a `part`.
 ///
-/// It first brings the jobs to the shape of fiber_services 4 with a
+/// It first names the default value of each `PreferenceBoolean`
+/// `defaultValue:` with a [PreferenceMigration], then brings the jobs to
+/// the shape of fiber_services 4 with a
 /// [JobMigration], `@Job.background` and `every:` included, declares the
 /// part of each file that holds a job, and builds when that changed a
 /// file.
@@ -84,6 +87,9 @@ final class ServicesFixCommand {
   Future<int> run(List<String> arguments) async {
     if (arguments.contains('-h') || arguments.contains('--help')) return fix(arguments);
     final lib = Directory(p.join(directory.path, 'lib'));
+    if (PreferenceMigration(directory).run()) {
+      write('PreferenceBoolean(isOnByDefault:) is now PreferenceBoolean(defaultValue:).');
+    }
     final migration = JobMigration(directory);
     if (migration.run()) {
       write('The jobs moved to the shape of fiber_services 4: building first.');
