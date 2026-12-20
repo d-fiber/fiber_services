@@ -84,14 +84,17 @@ final class AttemptStarter {
   AttemptHost hostOf(JobRow row) => hosts.of(isBackground: index.named(row.name)?.isBackground ?? false);
 
   /// Writes the start of the next attempt of [row] on [host] at [now], and
-  /// answers it, or `null` when the job failed at once instead.
+  /// answers it, or `null` when the job failed at once instead, or another
+  /// engine started it first.
   RunningJob? start({required JobRow row, required AttemptHost host, required DateTime now}) {
     final task = _taskOf(row: row, now: now);
     if (task == null) return null;
+    final attempt = store.start(row: row, now: now);
+    if (attempt == null) return null;
     final number = row.attempts + 1;
     return RunningJob(
       row: row,
-      attempt: store.start(row: row, now: now),
+      attempt: attempt,
       number: number,
       order: AttemptOrder(
         task: task,
@@ -99,6 +102,7 @@ final class AttemptStarter {
         params: row.params,
         id: row.id,
         attempt: number,
+        idempotencyKey: row.idempotencyKeyOrDefault,
         serviceType: index.named(row.name)?.serviceType,
       ),
       host: host,

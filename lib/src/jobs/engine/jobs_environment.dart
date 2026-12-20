@@ -32,6 +32,8 @@ import 'dart:math';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/src/jobs/clock/jobs_clock.dart';
 import 'package:fiber_services/src/jobs/clock/system_jobs_clock.dart';
+import 'package:fiber_services/src/jobs/lease/engine_presence.dart'
+    if (dart.library.js_interop) 'package:fiber_services/src/jobs/lease/engine_presence_web.dart';
 import 'package:fiber_services/src/jobs/requirement/job_requirements.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:meta/meta.dart';
@@ -65,15 +67,19 @@ final class JobsEnvironment {
   /// started without the services.
   final JobServiceLookup? services;
 
+  /// The engines of the queue alive in this process.
+  final EnginePresence presence;
+
   /// An environment of the given parts.
-  const JobsEnvironment({
+  JobsEnvironment({
     required this.database,
     required this.keys,
     required this.clock,
     required this.requirements,
     required this.random,
     this.services,
-  });
+    EnginePresence? presence,
+  }) : presence = presence ?? EnginePresence();
 
   /// The device the app runs on: the storage of the app, the real clock,
   /// the [requirements] the app reads from the device, and the [services]
@@ -82,5 +88,6 @@ final class JobsEnvironment {
     : database = null,
       keys = const DatabaseKeyStore.secure(),
       clock = const SystemJobsClock(),
-      random = Random();
+      random = Random(),
+      presence = EnginePresence();
 }

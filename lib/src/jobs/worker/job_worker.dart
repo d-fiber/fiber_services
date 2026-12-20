@@ -103,6 +103,8 @@ final class JobWorker {
       params: order.params,
       id: order.id,
       attempt: order.attempt,
+      idempotencyKey: order.idempotencyKey,
+      deadline: order.deadline,
     );
     if (_orders case final orders?) {
       orders.send(message);

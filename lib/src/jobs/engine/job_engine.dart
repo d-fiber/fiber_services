@@ -47,6 +47,10 @@ import 'package:fiber_services/src/jobs/errors/jobs_error_code.dart';
 import 'package:fiber_services/src/jobs/errors/jobs_exception.dart';
 import 'package:fiber_services/src/jobs/host/attempt_host.dart';
 import 'package:fiber_services/src/jobs/host/attempt_hosts.dart';
+import 'package:fiber_services/src/jobs/lease/engine_presence.dart'
+    if (dart.library.js_interop) 'package:fiber_services/src/jobs/lease/engine_presence_web.dart';
+import 'package:fiber_services/src/jobs/lease/lease_owner.dart';
+import 'package:fiber_services/src/jobs/lease/lease_takeover.dart';
 import 'package:fiber_services/src/jobs/log/try_write.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
 import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
@@ -75,6 +79,14 @@ final class JobEngine {
   /// start.
   static const int _blockedWindow = 32;
 
+  /// How often the reads look for the writes of another engine, such as a
+  /// wake run by the system, while something follows them.
+  static const Duration foreignCheckInterval = Duration(seconds: 2);
+
+  /// How many attempts in a row the system may stop before the next one
+  /// counts as a failed attempt.
+  static const int maxInterruptions = 3;
+
   /// The saved jobs, read and written through their DAO.
   final JobStore store;
 
@@ -97,6 +109,12 @@ final class JobEngine {
   late final AttemptRecorder _recorder;
   late final AttemptStarter _starter;
   late final ProgressBatch _progress;
+  late final LeaseTakeover _takeover;
+  final EnginePresence _presence;
+  Timer? _heartbeat;
+  Timer? _foreignCheck;
+  int? _dataVersion;
+  DateTime? _foreignLeaseEnd;
   bool _isPaused = false;
   bool _isDisposed = false;
 
@@ -105,7 +123,13 @@ final class JobEngine {
   /// from [environment].
   JobEngine({required this.store, required this.index, required this.options, required JobsEnvironment environment})
     : clock = environment.clock,
+      _presence = environment.presence,
       _hosts = AttemptHosts(registry: index.registry, options: options, services: environment.services) {
+    _takeover = LeaseTakeover(
+      me: store.owner,
+      isOneProcessPerApp: _presence.isOneProcessPerApp,
+      isEngineAlive: _presence.isAlive,
+    );
     _picks = PickScheduler(onPick: _pick, isWorking: () => _running.count > 0);
     _watch = RequirementWatch(source: environment.requirements, onChange: _picks.schedule);
     _wake = WakeTimer(clock: clock, onWake: _picks.schedule);
@@ -160,8 +184,10 @@ final class JobEngine {
     } on Object catch (failure, stackTrace) {
       throw JobsException.of(failure: failure, stackTrace: stackTrace, action: 'be opened');
     }
+    final presence = environment.presence;
+    final owner = LeaseOwner(process: presence.process, engine: presence.newEngine());
     final engine = JobEngine(
-      store: JobStore(dao: dao, feed: JobsFeed()),
+      store: JobStore(dao: dao, feed: JobsFeed(), owner: owner),
       index: index,
       options: options,
       environment: environment,
@@ -203,7 +229,10 @@ final class JobEngine {
   /// task.
   void start({required bool isPaused}) {
     final now = clock.now();
-    _recorder.recover(now);
+    _presence.enter(store.owner.engine);
+    store.feed.onWatched = _checkForeignLater;
+    _dataVersion = store.dao.dataVersion();
+    _recover(now);
     store.purge(now.subtract(options.keepFinishedFor));
     _periodic.schedule(now);
     _watch.follow([
@@ -223,7 +252,77 @@ final class JobEngine {
   /// Starts picking jobs again after [pause].
   void resume() {
     _isPaused = false;
+    checkForeignWrites();
     _picks.schedule();
+  }
+
+  /// Reads again what another engine wrote since the last check, such as a
+  /// wake the system ran while the app was in the background: the reads
+  /// are told, and the queue picks again.
+  void checkForeignWrites() {
+    if (_isDisposed) return;
+    tryWrite(
+      action: 'look for the writes of another engine',
+      write: () {
+        final version = store.dao.dataVersion();
+        if (version == _dataVersion) return;
+        _dataVersion = version;
+        store.feed.changed();
+        _picks.schedule();
+      },
+    );
+  }
+
+  /// Stops every running attempt because the system ends the time it gave:
+  /// each task is asked to stop, then given [grace] to answer, in real
+  /// time, as the system counts it. An attempt
+  /// still running after it goes back to the queue as if it never started,
+  /// without counting, unless the system already stopped the job
+  /// [maxInterruptions] times in a row: then it counts as failed.
+  ///
+  /// No attempt starts afterwards, as after [pause].
+  Future<void> interrupt({required Duration grace}) async {
+    pause();
+    final current = [..._running.current];
+    if (current.isEmpty) return;
+    for (final running in current) {
+      running.run.cancel();
+    }
+    final waited = Completer<void>();
+    final timer = Timer(grace, waited.complete);
+    await Future.any([
+      Future.wait([for (final running in current) running.ended]),
+      waited.future,
+    ]);
+    timer.cancel();
+    final now = clock.now();
+    for (final running in [..._running.current]) {
+      _running.remove(running);
+      running.timeout?.cancel();
+      if (!running.run.stop()) {
+        _running.abandon(running);
+      }
+      tryWrite(
+        action: 'put back an interrupted job',
+        write: () {
+          store.dao.transaction(() {
+            if (!store.holds(running.row.id)) return;
+            final count = running.row.interruptions + 1;
+            if (count > maxInterruptions) {
+              _recorder.record(running: running, end: AttemptInterrupted(count), now: now, startedAt: now);
+              return;
+            }
+            store.putBack(
+              id: running.row.id,
+              attempt: running.attempt,
+              attempts: running.number - 1,
+              now: now,
+              interruptions: count,
+            );
+          });
+        },
+      );
+    }
   }
 
   /// Keeps [request] in the queue, and answers the id of its job.
@@ -290,6 +389,9 @@ final class JobEngine {
   /// attempt never started. Completes once the workers are stopped.
   Future<void> dispose() {
     _isDisposed = true;
+    _heartbeat?.cancel();
+    _foreignCheck?.cancel();
+    _presence.leave(store.owner.engine);
     _wake.cancel();
     _picks.dispose();
     _watch.dispose();
@@ -302,7 +404,10 @@ final class JobEngine {
       tryWrite(
         action: 'put back a running job',
         write: () {
-          store.putBack(id: running.row.id, attempt: running.attempt, attempts: running.number - 1, now: now);
+          store.dao.transaction(() {
+            if (!store.holds(running.row.id)) return;
+            store.putBack(id: running.row.id, attempt: running.attempt, attempts: running.number - 1, now: now);
+          });
         },
       );
     }
@@ -320,11 +425,18 @@ final class JobEngine {
       action: 'pick the next jobs',
       write: () {
         _watch.release(store.dao.anyQueuedRequiring);
+        if (_foreignLeaseEnd case final end? when !end.isAfter(clock.now())) {
+          _recover(clock.now());
+        }
         if (!_isPaused) {
           _startReady();
         }
         if (!_running.anyOn(_hosts.background)) {
           _hosts.background.release();
+        }
+        if (_running.count == 0) {
+          _heartbeat?.cancel();
+          _heartbeat = null;
         }
         _setWake();
       },
@@ -383,7 +495,83 @@ final class JobEngine {
       );
     }
     running.row.log.started(running.number);
+    _beatLater();
     unawaited(_follow(running: running, startedAt: startedAt));
+  }
+
+  /// Takes over the jobs another engine left running, as [LeaseTakeover]
+  /// allows at [now].
+  ///
+  /// A job left to an engine of another process until its lease runs out
+  /// is looked at again then.
+  void _recover(DateTime now) {
+    DateTime? foreignEnd;
+    _recorder.recover(
+      now: now,
+      canTake: (row) {
+        if (_takeover.canTake(owner: row.leaseOwner, until: row.leaseUntil, now: now)) return true;
+        final until = row.leaseUntil;
+        if (until != null &&
+            row.leaseOwner != store.owner.value &&
+            (foreignEnd == null || until.isBefore(foreignEnd!))) {
+          foreignEnd = until;
+        }
+        return false;
+      },
+    );
+    _foreignLeaseEnd = foreignEnd;
+  }
+
+  void _beatLater() {
+    if (_heartbeat != null || _isDisposed) return;
+    _heartbeat = clock.schedule(after: store.leaseTtl ~/ 4, callback: _beat);
+  }
+
+  /// Pushes back the lease of each running attempt, drops the ones another
+  /// engine took over, and takes over the jobs a dead engine left.
+  void _beat() {
+    _heartbeat = null;
+    if (_isDisposed) return;
+    final now = clock.now();
+    tryWrite(
+      action: 'renew the leases',
+      write: () {
+        for (final running in [..._running.current]) {
+          if (!store.renew(id: running.row.id, now: now)) {
+            _lose(running);
+          }
+        }
+        _recover(now);
+      },
+    );
+    if (_running.count > 0) {
+      _beatLater();
+    }
+    _picks.schedule();
+  }
+
+  /// Stops [running], whose job another engine took over: what it answers
+  /// is never written.
+  void _lose(RunningJob running) {
+    _running.remove(running);
+    running.timeout?.cancel();
+    running.run.cancel();
+    if (!running.run.stop()) {
+      _running.abandon(running);
+    }
+    running.row.log.leaseLost(running.number);
+  }
+
+  void _checkForeignLater() {
+    if (_foreignCheck != null || _isDisposed) return;
+    _foreignCheck = clock.schedule(after: foreignCheckInterval, callback: _checkForeign);
+  }
+
+  void _checkForeign() {
+    _foreignCheck = null;
+    if (_isDisposed || store.feed.listenerCount == 0) return;
+    checkForeignWrites();
+    _checkForeignLater();
   }
 
   Future<void> _follow({required RunningJob running, required DateTime startedAt}) async {
@@ -423,9 +611,13 @@ final class JobEngine {
     tryWrite(
       action: 'record an attempt',
       write: () {
-        store.dao.transaction(
-          () => _recorder.record(running: running, end: end, now: now, startedAt: startedAt ?? now),
-        );
+        store.dao.transaction(() {
+          if (!store.holds(running.row.id)) {
+            running.row.log.leaseLost(running.number);
+            return;
+          }
+          _recorder.record(running: running, end: end, now: now, startedAt: startedAt ?? now);
+        });
       },
     );
     _picks.scheduleAfterWork();
@@ -435,8 +627,11 @@ final class JobEngine {
     _wake.cancel();
     if (_isPaused || _isDisposed) return;
     final now = clock.now();
-    if (store.dao.nextDue(now) case final dueAt?) {
-      _wake.setTo(dueAt: dueAt, now: now);
+    final dueAt = store.dao.nextDue(now);
+    final foreignEnd = _foreignLeaseEnd?.add(const Duration(milliseconds: 1));
+    final at = dueAt == null || (foreignEnd != null && foreignEnd.isBefore(dueAt)) ? foreignEnd : dueAt;
+    if (at != null) {
+      _wake.setTo(dueAt: at, now: now);
     }
   }
 }

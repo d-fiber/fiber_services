@@ -38,6 +38,7 @@ import 'package:fiber_services/src/jobs/models/attempt/job_error_kind.dart';
 import 'package:fiber_services/src/jobs/models/job/job_state.dart';
 import 'package:fiber_services/src/jobs/store/job_store.dart';
 import 'package:fiber_services/src/jobs/store/mapping/job_row_views.dart';
+import 'package:fiber_services/src/jobs/store/table/job_row.dart';
 import 'package:meta/meta.dart';
 
 /// Writes what the end of an attempt means for its job: done, queued again
@@ -85,12 +86,20 @@ final class AttemptRecorder {
     }
   }
 
-  /// Puts back in the queue each job the last launch left running, its
-  /// attempt counted as interrupted, after the wait of its policy, or fails
-  /// it once its attempts are used up.
-  void recover(DateTime now) {
+  /// Puts back in the queue each job left running by an engine that is
+  /// gone, as [canTake] tells, its attempt counted as interrupted, after
+  /// the wait of its policy, or fails it once its attempts are used up.
+  ///
+  /// A job another engine still runs, such as a wake of the system while
+  /// the app starts, is left to it.
+  void recover({required DateTime now, required bool Function(JobRow row) canTake}) {
     for (final row in store.dao.running()) {
+      if (!canTake(row)) continue;
       store.dao.transaction(() {
+        if (store.dao.find(row.id) case final current?
+            when current.state != JobState.running || current.leaseOwner != row.leaseOwner) {
+          return;
+        }
         store.interruptAttempts(id: row.id, now: now);
         const error = JobError(kind: JobErrorKind.interrupted);
         if (row.attempts >= row.maxAttempts) {

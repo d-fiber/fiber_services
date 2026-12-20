@@ -67,4 +67,10 @@ extension JobRowViewsExtension on JobRow {
 
   /// The log of the job.
   JobLog get log => JobLog(name: name, id: id);
+
+  /// The key of the run of the job: the one saved at enqueue, or one made
+  /// of its id and creation time for a job saved before keys existed,
+  /// which stays the same for every attempt too.
+  String get idempotencyKeyOrDefault =>
+      idempotencyKey.isNotEmpty ? idempotencyKey : 'job-${id.value}-${createdAt.microsecondsSinceEpoch}';
 }

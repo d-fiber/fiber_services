@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/src/jobs/engine/transitions/dependency_failure.dart';
+import 'package:fiber_services/src/jobs/lease/random_uuid.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error.dart';
 import 'package:fiber_services/src/jobs/models/job/job_state.dart';
 import 'package:fiber_services/src/jobs/requirement/requirement_watch.dart';
@@ -55,7 +56,7 @@ final class JobTransitions {
 
   /// Queues [row] again, due [at], with [error] as its last error, and its
   /// count of attempts set to [attempts] when given, as for the next run of
-  /// a periodic job.
+  /// a periodic job, which gets a new idempotency key.
   void requeue({
     required JobRow row,
     required DateTime at,
@@ -63,7 +64,14 @@ final class JobTransitions {
     required JobError? error,
     int? attempts,
   }) {
-    store.requeue(id: row.id, at: at, now: now, error: error, attempts: attempts);
+    store.requeue(
+      id: row.id,
+      at: at,
+      now: now,
+      error: error,
+      attempts: attempts,
+      idempotencyKey: attempts == 0 ? randomUuid() : null,
+    );
     watch.follow(row.requirements);
   }
 

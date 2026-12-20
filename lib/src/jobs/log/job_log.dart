@@ -98,6 +98,13 @@ final class JobLog {
     tag: tag,
   );
 
+  /// Writes that another engine took the job over while its [attempt]th
+  /// attempt ran here, so that what it answers is dropped.
+  void leaseLost(int attempt) => Logan.warning(
+    message: '$_label: attempt $attempt was taken over by another engine; its answer is dropped.',
+    tag: tag,
+  );
+
   /// Writes that the job was cancelled, and the [waiting] jobs with it.
   void cancelled(int waiting) => Logan.info(
     message:

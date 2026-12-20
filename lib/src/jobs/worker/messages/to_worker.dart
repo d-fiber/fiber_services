@@ -56,6 +56,12 @@ final class WorkerOrder extends ToWorker {
   /// Which attempt this is, from 1.
   final int attempt;
 
+  /// The key of the run of the job.
+  final String idempotencyKey;
+
+  /// When the wake that runs the attempt ends, `null` in the app.
+  final DateTime? deadline;
+
   /// An order to run a task.
   const WorkerOrder({
     required this.run,
@@ -63,6 +69,8 @@ final class WorkerOrder extends ToWorker {
     required this.params,
     required this.id,
     required this.attempt,
+    required this.idempotencyKey,
+    this.deadline,
   });
 }
 

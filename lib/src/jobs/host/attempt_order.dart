@@ -51,18 +51,28 @@ final class AttemptOrder {
   /// Which attempt this is, from 1.
   final int attempt;
 
+  /// The key of this run of the job, the same for each of its attempts.
+  final String idempotencyKey;
+
+  /// When the system stops the wake that runs the attempt, `null` in the
+  /// app.
+  final DateTime? deadline;
+
   /// The contract of the service of the file of the task, which
   /// `JobContext.service` reads, `null` without one.
   final Type? serviceType;
 
-  /// The [attempt]th attempt of the job [id], whose [task] of kind [name]
-  /// is stored as [params] and reads the service [serviceType].
+  /// The [attempt]th attempt of the job [id] in its run [idempotencyKey],
+  /// whose [task] of kind [name] is stored as [params] and reads the
+  /// service [serviceType].
   const AttemptOrder({
     required this.task,
     required this.name,
     required this.params,
     required this.id,
     required this.attempt,
+    required this.idempotencyKey,
     this.serviceType,
+    this.deadline,
   });
 }

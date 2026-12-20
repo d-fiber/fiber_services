@@ -30,6 +30,7 @@
 import 'package:fiber_services/gen/database/jobs.tables.g.dart';
 import 'package:fiber_services/src/jobs/errors/jobs_error_code.dart';
 import 'package:fiber_services/src/jobs/errors/jobs_exception.dart';
+import 'package:fiber_services/src/jobs/lease/lease_owner.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_attempt_result.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
@@ -48,16 +49,30 @@ import 'package:meta/meta.dart';
 /// observables of `Jobs` read again after it.
 ///
 /// It decides nothing: the engine says what to write, and [dao] how.
+///
+/// Each attempt it starts is leased to [owner] for [leaseTtl], pushed back
+/// with [renew] while it runs, so that two engines on the same database
+/// never run the same job at once.
 @internal
 final class JobStore {
+  /// How long a lease lasts without being renewed.
+  static const Duration defaultLeaseTtl = Duration(seconds: 60);
+
   /// The reads and writes of the tables of the jobs.
   final JobsDao dao;
 
   /// What tells the streams of the writes.
   final JobsFeed feed;
 
-  /// The store of [dao], whose writes go to [feed].
-  JobStore({required this.dao, required this.feed});
+  /// The engine the attempts started here are leased to.
+  final LeaseOwner owner;
+
+  /// How long a lease lasts without being renewed.
+  final Duration leaseTtl;
+
+  /// The store of [dao], whose writes go to [feed], leasing the attempts
+  /// it starts to [owner] for [leaseTtl].
+  JobStore({required this.dao, required this.feed, required this.owner, this.leaseTtl = defaultLeaseTtl});
 
   /// The job [id].
   ///
@@ -85,13 +100,25 @@ final class JobStore {
     feed.changed();
   }
 
-  /// Marks [row] as running its next attempt at [now], and answers the id
-  /// of the attempt.
-  AttemptId start({required JobRow row, required DateTime now}) {
-    final attempt = dao.startAttempt(row: row, now: now);
-    feed.changed();
+  /// Marks [row] as running its next attempt at [now], leased to [owner],
+  /// and answers the id of the attempt, or `null` when another engine
+  /// started the job first.
+  AttemptId? start({required JobRow row, required DateTime now}) {
+    final attempt = dao.startAttempt(row: row, now: now, owner: owner.value, leaseUntil: now.add(leaseTtl));
+    if (attempt != null) {
+      feed.changed();
+    }
     return attempt;
   }
+
+  /// Pushes the lease of the running job [id] back from [now], and answers
+  /// whether [owner] still holds it.
+  bool renew({required JobId id, required DateTime now}) =>
+      dao.renewLease(id: id, owner: owner.value, until: now.add(leaseTtl));
+
+  /// Whether [owner] still holds the running job [id]: an end written
+  /// after another engine took the job over is dropped.
+  bool holds(JobId id) => dao.isLeasedTo(id: id, owner: owner.value);
 
   /// Ends the attempt [id] at [now] with [result] and [error].
   void endAttempt({required AttemptId id, required JobAttemptResult result, required DateTime now, JobError? error}) {
@@ -107,16 +134,31 @@ final class JobStore {
   }
 
   /// Puts the job [id] back in the queue as if its attempt [attempt] never
-  /// started: [attempts] attempts, and no row for the attempt.
-  void putBack({required JobId id, required AttemptId attempt, required int attempts, required DateTime now}) {
-    dao.putBack(id: id, attempt: attempt, attempts: attempts, now: now);
+  /// started: [attempts] attempts, no row for the attempt, and
+  /// [interruptions] attempts stopped by the system in a row when given.
+  void putBack({
+    required JobId id,
+    required AttemptId attempt,
+    required int attempts,
+    required DateTime now,
+    int? interruptions,
+  }) {
+    dao.putBack(id: id, attempt: attempt, attempts: attempts, now: now, interruptions: interruptions);
     feed.changed();
   }
 
   /// Queues the job [id] again, due [at], with [error] as its last error,
-  /// and [attempts] as its count of attempts when given.
-  void requeue({required JobId id, required DateTime at, required DateTime now, JobError? error, int? attempts}) {
-    dao.requeue(id: id, at: at, now: now, error: error, attempts: attempts);
+  /// [attempts] as its count of attempts and [idempotencyKey] as its key
+  /// when given.
+  void requeue({
+    required JobId id,
+    required DateTime at,
+    required DateTime now,
+    JobError? error,
+    int? attempts,
+    String? idempotencyKey,
+  }) {
+    dao.requeue(id: id, at: at, now: now, error: error, attempts: attempts, idempotencyKey: idempotencyKey);
     feed.changed();
   }
 
@@ -146,7 +188,7 @@ final class JobStore {
 
   /// Sets how far the running attempt of [id] went, from 0 to 1.
   void setProgress({required JobId id, required double progress}) {
-    dao.setProgress(id: id, progress: progress);
+    dao.setProgress(id: id, progress: progress, owner: owner.value);
     feed.changed();
   }
 

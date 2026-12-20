@@ -93,6 +93,12 @@ final class _JobsModule extends db.DatabaseModule {
       'CREATE INDEX "jobs_jobs_state_priority_next_run_at_index" ON "jobs_jobs" ("state", "priority", "next_run_at")',
       'CREATE INDEX "jobs_jobs_state_next_run_at_index" ON "jobs_jobs" ("state", "next_run_at")',
     ]),
+    db.DatabaseMigration.sql([
+      'ALTER TABLE "jobs_jobs" ADD COLUMN "lease_owner" TEXT',
+      'ALTER TABLE "jobs_jobs" ADD COLUMN "lease_until" INTEGER',
+      'ALTER TABLE "jobs_jobs" ADD COLUMN "interruptions" INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE "jobs_jobs" ADD COLUMN "idempotency_key" TEXT NOT NULL DEFAULT \'\'',
+    ]),
   ];
 }
 
@@ -513,6 +519,10 @@ const db.TableShape<JobRow, JobId, JobRowWhere, JobRowUpdates, JobRowDraft> _job
     'created_at',
     'updated_at',
     'finished_at',
+    'lease_owner',
+    'lease_until',
+    'interruptions',
+    'idempotency_key',
   ],
   key: 'id',
   keyGeneration: db.KeyGeneration.rowId,
@@ -537,6 +547,10 @@ const db.TableShape<JobRow, JobId, JobRowWhere, JobRowUpdates, JobRowDraft> _job
     'created_at',
     'updated_at',
     'finished_at',
+    'lease_owner',
+    'lease_until',
+    'interruptions',
+    'idempotency_key',
   ],
   uniqueGroups: [
     ['active_key'],
@@ -563,6 +577,10 @@ const db.TableShape<JobRow, JobId, JobRowWhere, JobRowUpdates, JobRowDraft> _job
     'created_at': 'createdAt',
     'updated_at': 'updatedAt',
     'finished_at': 'finishedAt',
+    'lease_owner': 'leaseOwner',
+    'lease_until': 'leaseUntil',
+    'interruptions': 'interruptions',
+    'idempotency_key': 'idempotencyKey',
   },
   cascades: ['jobs_attempts', 'jobs_dependencies'],
   read: _readJobRow,
@@ -604,6 +622,10 @@ JobRow _readJobRow(db.RowValues row, int at, db.Loaded loaded) => JobRow(
   createdAt: row.dateTime(at + 18),
   updatedAt: row.dateTime(at + 19),
   finishedAt: row.nullableDateTime(at + 20),
+  leaseOwner: row.nullableText(at + 21),
+  leaseUntil: row.nullableDateTime(at + 22),
+  interruptions: row.integer(at + 23),
+  idempotencyKey: row.text(at + 24),
 );
 
 JobRow _storedJobRow(db.RowValues row, JobRow source) => JobRow(
@@ -634,6 +656,10 @@ JobRow _storedJobRow(db.RowValues row, JobRow source) => JobRow(
   createdAt: row.dateTime(18),
   updatedAt: row.dateTime(19),
   finishedAt: row.nullableDateTime(20),
+  leaseOwner: row.nullableText(21),
+  leaseUntil: row.nullableDateTime(22),
+  interruptions: row.integer(23),
+  idempotencyKey: row.text(24),
 );
 
 List<Object?> _writeJobRow(JobRow value) => [
@@ -658,6 +684,10 @@ List<Object?> _writeJobRow(JobRow value) => [
   db.SqlValues.dateTime(value.createdAt),
   db.SqlValues.dateTime(value.updatedAt),
   db.SqlValues.nullableDateTime(value.finishedAt),
+  value.leaseOwner,
+  db.SqlValues.nullableDateTime(value.leaseUntil),
+  value.interruptions,
+  value.idempotencyKey,
 ];
 
 JobRow _storedJobRowDraft(db.RowValues row, JobRowDraft source) => JobRow(
@@ -688,6 +718,10 @@ JobRow _storedJobRowDraft(db.RowValues row, JobRowDraft source) => JobRow(
   createdAt: row.dateTime(18),
   updatedAt: row.dateTime(19),
   finishedAt: row.nullableDateTime(20),
+  leaseOwner: row.nullableText(21),
+  leaseUntil: row.nullableDateTime(22),
+  interruptions: row.integer(23),
+  idempotencyKey: row.text(24),
 );
 
 List<Object?> _writeJobRowDraft(JobRowDraft value) => [
@@ -711,6 +745,10 @@ List<Object?> _writeJobRowDraft(JobRowDraft value) => [
   db.SqlValues.dateTime(value.createdAt),
   db.SqlValues.dateTime(value.updatedAt),
   db.SqlValues.nullableDateTime(value.finishedAt),
+  value.leaseOwner,
+  db.SqlValues.nullableDateTime(value.leaseUntil),
+  value.interruptions,
+  value.idempotencyKey,
 ];
 
 JobId _keyOfJobRow(JobRow value) => value.id;
@@ -874,6 +912,34 @@ base class JobRowColumns<R extends Object> extends db.Columns<R> {
     encode: (DateTime? value) => db.SqlValues.nullableDateTime(value),
     decode: (db.RowValues row) => row.nullableDateTime(0),
   );
+
+  /// The column of [JobRow.leaseOwner].
+  late final db.NullableStringField<R, String> leaseOwner = nullableStringField(
+    name: 'lease_owner',
+    encode: (String? value) => value,
+    decode: (db.RowValues row) => row.nullableText(0),
+  );
+
+  /// The column of [JobRow.leaseUntil].
+  late final db.NullableOrderedField<R, DateTime> leaseUntil = nullableOrderedField(
+    name: 'lease_until',
+    encode: (DateTime? value) => db.SqlValues.nullableDateTime(value),
+    decode: (db.RowValues row) => row.nullableDateTime(0),
+  );
+
+  /// The column of [JobRow.interruptions].
+  late final db.OrderedField<R, int> interruptions = orderedField(
+    name: 'interruptions',
+    encode: (int value) => value,
+    decode: (db.RowValues row) => row.integer(0),
+  );
+
+  /// The column of [JobRow.idempotencyKey].
+  late final db.StringField<R, String> idempotencyKey = stringField(
+    name: 'idempotency_key',
+    encode: (String value) => value,
+    decode: (db.RowValues row) => row.text(0),
+  );
 }
 
 /// The typed columns of the table of [JobRow], to write the conditions of a query.
@@ -960,6 +1026,21 @@ final class JobRowUpdates extends db.Updates<JobRowUpdates> {
 
   /// Sets [JobRow.finishedAt] to [value].
   JobRowUpdates finishedAt(DateTime? value) => assign(name: 'finished_at', value: db.SqlValues.nullableDateTime(value));
+
+  /// Sets [JobRow.leaseOwner] to [value].
+  JobRowUpdates leaseOwner(String? value) => assign(name: 'lease_owner', value: value);
+
+  /// Sets [JobRow.leaseUntil] to [value].
+  JobRowUpdates leaseUntil(DateTime? value) => assign(name: 'lease_until', value: db.SqlValues.nullableDateTime(value));
+
+  /// Sets [JobRow.interruptions] to [value].
+  JobRowUpdates interruptions(int value) => assign(name: 'interruptions', value: value);
+
+  /// Adds [by] to [JobRow.interruptions] in the database.
+  JobRowUpdates incrementInterruptions(int by) => increase(name: 'interruptions', delta: by);
+
+  /// Sets [JobRow.idempotencyKey] to [value].
+  JobRowUpdates idempotencyKey(String value) => assign(name: 'idempotency_key', value: value);
 }
 
 /// A new [JobRow], before the table gives its id: what an insert takes.
@@ -986,6 +1067,10 @@ final class JobRowDraft {
     required this.createdAt,
     required this.updatedAt,
     this.finishedAt,
+    this.leaseOwner,
+    this.leaseUntil,
+    this.interruptions = 0,
+    this.idempotencyKey = '',
   });
 
   /// The value of [JobRow.name].
@@ -1047,6 +1132,18 @@ final class JobRowDraft {
 
   /// The value of [JobRow.finishedAt].
   final DateTime? finishedAt;
+
+  /// The value of [JobRow.leaseOwner].
+  final String? leaseOwner;
+
+  /// The value of [JobRow.leaseUntil].
+  final DateTime? leaseUntil;
+
+  /// The value of [JobRow.interruptions].
+  final int interruptions;
+
+  /// The value of [JobRow.idempotencyKey].
+  final String idempotencyKey;
 }
 
 /// The copies of a [JobRow].
@@ -1074,6 +1171,10 @@ extension JobRowCopyExtension on JobRow {
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? Function()? finishedAt,
+    String? Function()? leaseOwner,
+    DateTime? Function()? leaseUntil,
+    int? interruptions,
+    String? idempotencyKey,
   }) => JobRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1096,6 +1197,10 @@ extension JobRowCopyExtension on JobRow {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     finishedAt: finishedAt == null ? this.finishedAt : finishedAt(),
+    leaseOwner: leaseOwner == null ? this.leaseOwner : leaseOwner(),
+    leaseUntil: leaseUntil == null ? this.leaseUntil : leaseUntil(),
+    interruptions: interruptions ?? this.interruptions,
+    idempotencyKey: idempotencyKey ?? this.idempotencyKey,
   );
 }
 
@@ -1125,7 +1230,11 @@ base mixin JobRowEquality {
         self.progress == other.progress &&
         self.createdAt == other.createdAt &&
         self.updatedAt == other.updatedAt &&
-        self.finishedAt == other.finishedAt;
+        self.finishedAt == other.finishedAt &&
+        self.leaseOwner == other.leaseOwner &&
+        self.leaseUntil == other.leaseUntil &&
+        self.interruptions == other.interruptions &&
+        self.idempotencyKey == other.idempotencyKey;
   }
 
   @override
@@ -1153,6 +1262,10 @@ base mixin JobRowEquality {
       self.createdAt,
       self.updatedAt,
       self.finishedAt,
+      self.leaseOwner,
+      self.leaseUntil,
+      self.interruptions,
+      self.idempotencyKey,
     ]);
   }
 }
