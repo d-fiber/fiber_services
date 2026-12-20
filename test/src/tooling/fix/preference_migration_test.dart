@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:io';
+
 import 'package:fiber_services/src/tooling/fix/preference_migration.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -59,5 +61,27 @@ final PreferenceString _name = PreferenceString(key: 'name');
 
     // Assert
     expect(migrated, source);
+  });
+
+  test('a package has its hand-written files migrated, and its generated ones left alone', () {
+    // Arrange
+    final root = Directory.systemTemp.createTempSync('preference_migration');
+    addTearDown(() => root.deleteSync(recursive: true));
+    const before = "final PreferenceBoolean _isOn = PreferenceBoolean(key: 'is_on', isOnByDefault: true);\n";
+    final written = File('${root.path}/lib/src/settings.dart')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(before);
+    final generated = File('${root.path}/lib/gen/settings.g.dart')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(before);
+
+    // Act
+    final isChanged = PreferenceMigration(root).run();
+    final isChangedAgain = PreferenceMigration(root).run();
+
+    // Assert
+    expect((isChanged, isChangedAgain), (true, false));
+    expect(written.readAsStringSync(), contains('defaultValue: true'));
+    expect(generated.readAsStringSync(), before);
   });
 }
