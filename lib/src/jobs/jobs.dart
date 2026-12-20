@@ -35,6 +35,7 @@ import 'package:fiber_services/src/jobs/engine/admission/job_request.dart';
 import 'package:fiber_services/src/jobs/engine/current_engine.dart';
 import 'package:fiber_services/src/jobs/engine/job_engine.dart';
 import 'package:fiber_services/src/jobs/engine/jobs_environment.dart';
+import 'package:fiber_services/src/jobs/errors/jobs_error_code.dart';
 import 'package:fiber_services/src/jobs/errors/jobs_exception.dart';
 import 'package:fiber_services/src/jobs/log/job_log.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_attempt.dart';
@@ -53,9 +54,10 @@ import 'package:fiber_services/src/jobs/store/mapping/attempt_row_views.dart';
 import 'package:fiber_services/src/jobs/store/mapping/job_row_views.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/jobs/task/job_task.dart';
+import 'package:fiber_services/src/jobs/wake/plan/jobs_wake_scheduler.dart';
 import 'package:fiber_services/src/jobs/wake/run/platform_wakes.dart'
     if (dart.library.js_interop) 'package:fiber_services/src/jobs/wake/run/platform_wakes_web.dart';
-import 'package:meta/meta.dart';
+import 'package:flutter/foundation.dart';
 
 /// The queue of the jobs of the app: work that is saved until it is done,
 /// tried again after a failure, and picked up again at the next launch.
@@ -382,6 +384,20 @@ abstract final class Jobs {
 
   /// Starts the engine once the last [dispose] completed. A failed start
   /// leaves the queue stopped so that a later [initialize] tries again.
+  /// Tells the system side how to run the background jobs, and gives what
+  /// the app misses for it, `null` when nothing is missing or the system
+  /// side cannot be reached, which is logged.
+  static Future<JobsException?> _connectWakes(JobsWakeScheduler wakes, {required String library}) async {
+    try {
+      final problem = await wakes.connect(library: library, name: backgroundEntryName);
+      if (problem == null) return null;
+      return JobsException(code: JobsErrorCode.backgroundNotConfigured, message: problem);
+    } on Object catch (failure, stackTrace) {
+      JobLog.unavailable(action: 'connect to the wakes of the system', failure: failure, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
   static Future<void> _startAfterDispose({
     required JobRegistry registry,
     required JobsOptions options,
@@ -392,21 +408,27 @@ abstract final class Jobs {
     final generation = _generation;
     await _disposing;
     try {
-      CurrentEngine.value = await JobEngine.open(
+      final engine = CurrentEngine.value = await JobEngine.open(
         registry: registry,
         options: options,
         environment: environment,
         isPaused: isPaused,
       );
-      if (backgroundLibrary != null) {
-        unawaited(
-          environment.wakes.connect(library: backgroundLibrary, name: backgroundEntryName).catchError((
-            Object failure,
-            StackTrace stackTrace,
-          ) {
-            JobLog.unavailable(action: 'connect to the wakes of the system', failure: failure, stackTrace: stackTrace);
-          }),
-        );
+      if (backgroundLibrary != null && registry.types.any((type) => type.isBackground)) {
+        final problem = await _connectWakes(environment.wakes, library: backgroundLibrary);
+        if (problem != null && kDebugMode) {
+          CurrentEngine.value = null;
+          await engine.dispose();
+          engine.store.dao.close();
+          throw problem;
+        }
+        if (problem != null) {
+          JobLog.unavailable(
+            action: 'run the background jobs with the app closed',
+            failure: problem,
+            stackTrace: StackTrace.current,
+          );
+        }
       }
     } on Object {
       if (generation == _generation) {

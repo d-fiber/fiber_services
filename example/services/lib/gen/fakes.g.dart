@@ -254,6 +254,7 @@ final class FakeWorkService implements WorkService {
   final Future<void> Function(int target)? _countAfterFailure;
   final Future<void> Function(int target)? _countLater;
   final Future<void> Function(int megabytes)? _hash;
+  final Future<void> Function(int megabytes)? _hashLater;
 
   /// A [WorkService] made of the members the test gives.
   FakeWorkService({
@@ -264,13 +265,15 @@ final class FakeWorkService implements WorkService {
     Future<void> Function(int target)? countAfterFailure,
     Future<void> Function(int target)? countLater,
     Future<void> Function(int megabytes)? hash,
+    Future<void> Function(int megabytes)? hashLater,
   }) : _pending = pending,
        _done = done,
        _countTo = countTo,
        _countOnceTo = countOnceTo,
        _countAfterFailure = countAfterFailure,
        _countLater = countLater,
-       _hash = hash;
+       _hash = hash,
+       _hashLater = hashLater;
 
   @override
   Observable<int> get pending => _pending ?? (throw FakeMemberMissingError(fake: 'FakeWorkService', member: 'pending'));
@@ -299,4 +302,8 @@ final class FakeWorkService implements WorkService {
   @override
   Future<void> hash(int megabytes) =>
       (_hash ?? (throw FakeMemberMissingError(fake: 'FakeWorkService', member: 'hash')))(megabytes);
+
+  @override
+  Future<void> hashLater(int megabytes) =>
+      (_hashLater ?? (throw FakeMemberMissingError(fake: 'FakeWorkService', member: 'hashLater')))(megabytes);
 }

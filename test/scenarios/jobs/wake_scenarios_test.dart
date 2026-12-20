@@ -38,6 +38,9 @@ import 'package:fiber_services/src/jobs/store/jobs_dao.dart';
 import 'package:fiber_services/src/jobs/wake/plan/jobs_wake_scheduler.dart';
 import 'package:fiber_services/src/jobs/wake/plan/system_wake.dart';
 import 'package:fiber_services/src/jobs/wake/plan/wake_plan.dart';
+import 'package:fiber_services/src/jobs/wake/run/channel_wake_scheduler.dart';
+import 'package:fiber_services/src/jobs/wake/run/wake_channel.dart';
+import 'package:fiber_services/src/jobs/wake/run/wake_listener.dart';
 import 'package:fiber_services/src/jobs/wake/run/wake_runner.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:flutter/services.dart';
@@ -56,7 +59,7 @@ final class _FakeWakes implements JobsWakeScheduler {
   final List<WakePlan> plans = [];
 
   @override
-  Future<void> connect({required String library, required String name}) async {}
+  Future<String?> connect({required String library, required String name}) async => null;
 
   @override
   Future<void> schedule(WakePlan plan) async => plans.add(plan);
@@ -127,6 +130,37 @@ Future<WakeReport> _drain({
   expired: expired ?? Completer<void>().future,
   options: _inline,
 );
+
+/// The calls the queue made to the system side.
+List<MethodCall> _systemSide() {
+  final calls = <MethodCall>[];
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(wakeChannel, (call) async {
+    calls.add(call);
+    return null;
+  });
+  addTearDown(
+    () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(wakeChannel, null),
+  );
+  return calls;
+}
+
+/// Sends [method] with [arguments] from the system side, and gives the answer.
+Future<Object?> _fromSystem(String method, [Object? arguments]) async {
+  const codec = StandardMethodCodec();
+  final answer = Completer<Object?>();
+  await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
+    wakeChannel.name,
+    codec.encodeMethodCall(MethodCall(method, arguments)),
+    (data) => answer.complete(data == null ? null : codec.decodeEnvelope(data)),
+  );
+  return answer.future;
+}
+
+/// A wake of the system side, which may start attempts for a minute.
+Map<String, Object> _wakeMessage({String id = 'wake'}) {
+  final now = DateTime.now().millisecondsSinceEpoch;
+  return {'id': id, 'deadline': now + 120000, 'startUntil': now + 60000, 'met': 0};
+}
 
 void main() {
   tearDown(Database.reset);
@@ -427,6 +461,147 @@ void main() {
       expect(report.toMessage(), {'end': 'unavailable'});
       expect(file.readAsBytesSync(), List<int>.filled(4096, 7));
       expect(folder.listSync().map((entity) => entity.path.split('/').last), [Database.fileName]);
+    });
+  });
+
+  group('the channel of the plugin', () {
+    test('connecting gives the entry point, then says the app is ready', () async {
+      // Arrange
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final calls = _systemSide();
+
+      // Act
+      await const ChannelWakeScheduler().connect(library: 'package:app/gen/services.g.dart', name: 'run');
+
+      // Assert
+      expect([for (final call in calls) call.method], ['setEntryPoint', 'ready']);
+      expect(calls.first.arguments, {'library': 'package:app/gen/services.g.dart', 'name': 'run'});
+      expect(calls.last.arguments, {'isApp': true});
+    });
+
+    test('a plan goes to the system side as its message', () async {
+      // Arrange
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final calls = _systemSide();
+      final plan = WakePlan([
+        JobWake(requires: const [JobRequirement.network], at: _start, isExpedited: true),
+      ]);
+
+      // Act
+      await const ChannelWakeScheduler().schedule(plan);
+
+      // Assert
+      expect(calls.single.method, 'schedule');
+      expect(calls.single.arguments, {
+        'wakes': [
+          {'mask': JobRequirement.network.bit, 'at': _start.millisecondsSinceEpoch, 'isExpedited': true},
+        ],
+      });
+    });
+
+    test('a wake sent to the app runs in its queue and answers the next wakes', () async {
+      // Arrange
+      final clock = JobsTestClock(_start);
+      await _startApp(database: sqlite3.openInMemory(), clock: clock, isPaused: true);
+      await Jobs.enqueue(task: const BackgroundScriptedTask(label: 'due'));
+      final later = _start.add(const Duration(hours: 1));
+      await Jobs.enqueue(
+        task: const BackgroundScriptedTask(label: 'later'),
+        runAt: later,
+      );
+      _systemSide();
+      await listenForWakesInApp();
+      Jobs.resume();
+
+      // Act
+      final answer = await _fromSystem('runWake', _wakeMessage());
+
+      // Assert
+      expect(Scripts.started, ['due']);
+      expect(answer, {
+        'end': 'drained',
+        'wakes': [
+          {'mask': 0, 'at': later.millisecondsSinceEpoch, 'isExpedited': false},
+        ],
+      });
+    });
+
+    test('a wake sent to a paused app runs nothing, and the app gives its wakes again on resume', () async {
+      // Arrange
+      final clock = JobsTestClock(_start);
+      final wakes = await _startApp(database: sqlite3.openInMemory(), clock: clock, isPaused: true);
+      await Jobs.enqueue(
+        task: const BackgroundScriptedTask(label: 'a'),
+        runAt: _start.add(const Duration(hours: 1)),
+      );
+      await Jobs.idle;
+      final before = wakes.plans.length;
+      _systemSide();
+      await listenForWakesInApp();
+
+      // Act
+      final answer = await _fromSystem('runWake', _wakeMessage());
+      Jobs.resume();
+      await Jobs.idle;
+
+      // Assert
+      expect(answer, {'end': 'paused'});
+      expect(Scripts.started, isEmpty);
+      expect(wakes.plans.length, before + 1);
+    });
+
+    test('a wake sent once the queue is gone asks to try later', () async {
+      // Arrange
+      TestWidgetsFlutterBinding.ensureInitialized();
+      _systemSide();
+      await listenForWakesInApp();
+
+      // Act
+      final answer = await _fromSystem('runWake', _wakeMessage());
+
+      // Assert
+      expect(answer, {'end': 'unavailable'});
+    });
+
+    test('the system side ending a wake puts its attempt back', () async {
+      // Arrange
+      final clock = JobsTestClock(_start);
+      await _startApp(database: sqlite3.openInMemory(), clock: clock, isPaused: true);
+      final id = await Jobs.enqueue(task: const BackgroundScriptedTask(label: 'a'));
+      final started = Completer<void>();
+      Scripts.on(
+        label: 'a',
+        script: (context) {
+          started.complete();
+          return Completer<JobOutcome>().future;
+        },
+      );
+      _systemSide();
+      await listenForWakesInApp();
+      Jobs.resume();
+      final answer = _fromSystem('runWake', _wakeMessage(id: 'w1'));
+      await started.future;
+
+      // Act
+      await _fromSystem('expireWake', 'w1');
+      await _fromSystem('expireWake', 'unknown');
+
+      // Assert
+      expect(await answer, containsPair('end', 'drained'));
+      expect(Jobs.byId(id).value?.state, JobState.queued);
+    });
+
+    test('an unknown call from the system side gets no answer', () async {
+      // Arrange
+      TestWidgetsFlutterBinding.ensureInitialized();
+      _systemSide();
+      await listenForWakesInApp();
+
+      // Act
+      final answer = await _fromSystem('other');
+
+      // Assert
+      expect(answer, isNull);
     });
   });
 }

@@ -38,7 +38,10 @@ abstract interface class JobsWakeScheduler {
   /// Tells the system side which function of the app runs a wake: [name]
   /// in the library [library], such as `package:app/gen/services.g.dart`,
   /// and runs the wakes in the queue of the app while its process lives.
-  Future<void> connect({required String library, required String name});
+  ///
+  /// Completes with what the app misses for the system to wake it, such as
+  /// the lines of its setup, or `null` when nothing is missing.
+  Future<String?> connect({required String library, required String name});
 
   /// Replaces the wakes kept with those of [plan].
   Future<void> schedule(WakePlan plan);
@@ -52,7 +55,7 @@ final class NoWakeScheduler implements JobsWakeScheduler {
   const NoWakeScheduler();
 
   @override
-  Future<void> connect({required String library, required String name}) async {}
+  Future<String?> connect({required String library, required String name}) async => null;
 
   @override
   Future<void> schedule(WakePlan plan) async {}

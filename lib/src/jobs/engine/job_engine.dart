@@ -426,6 +426,10 @@ final class JobEngine {
     );
   }
 
+  /// Forgets the wakes given to the system, so that the next
+  /// [pushWakePlan] gives them again: the system dropped them.
+  void forgetPushedPlan() => _pushedPlan = null;
+
   /// Completes once no attempt runs and no pick is pending, for the tests.
   Future<void> settle() async {
     for (;;) {

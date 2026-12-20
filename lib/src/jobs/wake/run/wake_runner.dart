@@ -49,6 +49,10 @@ enum WakeEnd {
   /// The database could not be opened, such as before the first unlock
   /// after a reboot: the system side tries again later.
   unavailable,
+
+  /// The app paused its queue: nothing runs until it resumes, and then the
+  /// app gives the next wakes again.
+  paused,
 }
 
 /// What a wake answers: how it ended, and the wakes to keep next.

@@ -108,13 +108,20 @@ Future<void> listenForWakes({required WakeRun run, required bool isApp}) async {
 Future<WakeReport> _runInApp(SystemWake wake, Future<void> expired) async {
   final engine = CurrentEngine.value;
   if (engine == null) return const WakeReport(end: WakeEnd.unavailable);
+  if (engine.isPaused) {
+    engine.forgetPushedPlan();
+    return const WakeReport(end: WakeEnd.paused);
+  }
   engine.checkForeignWrites();
   var isExpired = false;
   unawaited(expired.then((_) => isExpired = true));
-  while (!isExpired && !engine.isPaused && DateTime.now().toUtc().isBefore(wake.startUntil)) {
+  while (!isExpired && DateTime.now().toUtc().isBefore(wake.startUntil)) {
     await Future.any([engine.settle(), expired]);
     if (engine.runningCount == 0 && !engine.hasWakeWork) break;
     await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
+  if (isExpired && WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+    await engine.interrupt(grace: wakeExpirationGrace);
   }
   return WakeReport(end: WakeEnd.drained, plan: engine.wakePlan());
 }

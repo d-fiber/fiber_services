@@ -42,9 +42,10 @@ final class ChannelWakeScheduler implements JobsWakeScheduler {
   const ChannelWakeScheduler();
 
   @override
-  Future<void> connect({required String library, required String name}) async {
-    await wakeChannel.invokeMethod<void>('setEntryPoint', {'library': library, 'name': name});
+  Future<String?> connect({required String library, required String name}) async {
+    final problem = await wakeChannel.invokeMethod<String>('setEntryPoint', {'library': library, 'name': name});
     await listenForWakesInApp();
+    return problem;
   }
 
   @override

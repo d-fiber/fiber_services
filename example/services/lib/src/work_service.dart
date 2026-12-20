@@ -36,6 +36,7 @@ import 'clock_service.dart';
 part '../gen/jobs/work_service.g.dart';
 
 const Duration _countDelay = Duration(seconds: 10);
+const Duration _hashDelay = Duration(seconds: 30);
 
 @Job('count')
 final class CountJob extends JobTask {
@@ -110,6 +111,9 @@ abstract interface class WorkService {
 
   /// Hashes [megabytes] of data in a worker isolate.
   Future<void> hash(int megabytes);
+
+  /// Hashes [megabytes] of data thirty seconds from now, even with the app in the background or closed.
+  Future<void> hashLater(int megabytes);
 }
 
 @Service()
@@ -138,6 +142,9 @@ final class WorkServiceImpl extends ServiceImpl implements WorkService {
 
   @override
   Future<void> hash(int megabytes) => enqueueHashJob(megabytes);
+
+  @override
+  Future<void> hashLater(int megabytes) => enqueueLaterHashJob(megabytes);
 }
 
 extension on WorkServiceImpl {
@@ -152,4 +159,7 @@ extension on WorkServiceImpl {
       jobs.countJob.add(CountJob(target: target), runAt: _clock.now().add(_countDelay));
 
   Future<JobId> enqueueHashJob(int megabytes) => jobs.hashJob.add(HashJob(megabytes));
+
+  Future<JobId> enqueueLaterHashJob(int megabytes) =>
+      jobs.hashJob.add(HashJob(megabytes), runAt: _clock.now().add(_hashDelay));
 }
