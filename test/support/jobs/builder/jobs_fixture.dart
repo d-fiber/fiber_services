@@ -139,6 +139,7 @@ final class JobsFixture {
               name: JobReader.nameOf(element) ?? '',
               className: element.name ?? '',
               libraryUri: 'package:app/${p.posix.relative(path, from: 'lib')}',
+              previousNames: JobReader.previousNamesOf(element),
             ),
         ]);
       }
@@ -235,6 +236,7 @@ String taskFile({required String body, List<String> imports = const []}) => [
 String simpleTask({
   required String className,
   String name = 'task',
+  String options = '',
   String constructor = '',
   String members = '',
   String modifier = 'final',
@@ -242,7 +244,7 @@ String simpleTask({
 }) => taskFile(
   body:
       '''
-@Job('$name')
+@Job('$name'$options)
 $modifier class $className extends JobTask {
   ${constructor.isEmpty ? 'const $className();' : constructor}
 

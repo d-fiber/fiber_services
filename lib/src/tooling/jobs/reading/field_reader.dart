@@ -88,6 +88,7 @@ final class FieldReader {
       isNamed: parameter.isNamed,
       isNullable: type.nullabilitySuffix == NullabilitySuffix.question,
       codec: _codecOf(type: type, field: name),
+      defaultValue: parameter.defaultValueCode,
     );
   }
 

@@ -626,7 +626,7 @@ void main() {
         isA<InvalidGenerationSourceError>().having(
           (error) => error.message,
           'message',
-          contains("@Job('sync') names both"),
+          contains("The job name 'sync' is taken by both"),
         ),
       ),
     );

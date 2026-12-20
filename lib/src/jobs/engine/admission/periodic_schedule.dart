@@ -44,8 +44,10 @@ import 'package:meta/meta.dart';
 /// A periodic job is kept under its `@Job` name as its key, so that the
 /// next start finds it again: it keeps its next run and takes the interval
 /// and the getters of its task of now. A periodic job whose kind lost its
-/// `every`, or no longer exists, is cancelled, so that removing `every`
-/// stops it.
+/// `every` is cancelled, so that removing `every` stops it, and so is one
+/// kept under a previous name of its kind, which the queue schedules again
+/// under the new one. A periodic job of a name no kind knows waits, as any
+/// other job of an unknown name.
 @internal
 final class PeriodicSchedule {
   /// The kinds of jobs the app runs.
@@ -93,6 +95,9 @@ final class PeriodicSchedule {
 
   /// Whether [row] is the job a periodic kind schedules: its kind is still
   /// periodic, and it holds the name of that kind.
-  bool _isScheduled(JobRow row) =>
-      index.named(row.name)?.periodicTask?.every != null && row.key == JobKey(row.name.value);
+  bool _isScheduled(JobRow row) {
+    final type = index.named(row.name);
+    if (type == null) return true;
+    return type.name == row.name && type.periodicTask?.every != null && row.key == JobKey(row.name.value);
+  }
 }

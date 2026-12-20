@@ -100,6 +100,10 @@ final class JobEngine {
   bool _isPaused = false;
   bool _isDisposed = false;
 
+  /// How many queued jobs have a name no kind of [index] knows, which a
+  /// pick reads past: they wait for a version of the app that knows them.
+  int _unknownQueued = 0;
+
   /// An engine of [store], running the kinds of [index] with [options],
   /// reading the time, the requirements and the randomness of the retry waits
   /// from [environment].
@@ -194,7 +198,8 @@ final class JobEngine {
 
   /// Settles what the last launch left: puts back in the queue the jobs it
   /// left running, deletes what is older than
-  /// `JobsOptions.keepFinishedFor`, schedules the periodic kinds and
+  /// `JobsOptions.keepFinishedFor`, counts the queued jobs of a name no
+  /// kind knows, which wait, schedules the periodic kinds and
   /// cancels the periodic jobs no kind schedules anymore, follows the
   /// requirements of the queued jobs, then starts picking jobs unless
   /// [isPaused].
@@ -206,6 +211,7 @@ final class JobEngine {
     _recorder.recover(now);
     store.purge(now.subtract(options.keepFinishedFor));
     _periodic.schedule(now);
+    _unknownQueued = store.dao.inState(JobState.queued).where((row) => index.named(row.name) == null).length;
     _watch.follow([
       for (final requirement in JobRequirement.values)
         if (store.dao.anyQueuedRequiring(requirement)) requirement,
@@ -347,14 +353,14 @@ final class JobEngine {
   /// background ones once every worker is busy, and answers them.
   List<RunningJob> _writeStarts({required int free, required DateTime now}) {
     var workerRoom = _hosts.background.room;
-    final window = free + _running.abandonedCount + (workerRoom > 0 ? 0 : _blockedWindow);
+    final window = free + _running.abandonedCount + _unknownQueued + (workerRoom > 0 ? 0 : _blockedWindow);
     final started = <RunningJob>[];
     final ready = store.dao.ready(now: now, unmetMask: _watch.unmetMask, limit: window);
     for (final id in ready) {
       if (started.length == free) break;
       if (_running.isAbandoned(id)) continue;
       final row = store.dao.find(id);
-      if (row == null) continue;
+      if (row == null || index.named(row.name) == null) continue;
       final host = _starter.hostOf(row);
       final isBackground = host == _hosts.background;
       if (isBackground && workerRoom == 0) continue;

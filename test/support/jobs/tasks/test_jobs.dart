@@ -30,6 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 
 import 'background_tasks.dart';
+import 'migrated_task.dart';
 import 'probe_tasks.dart';
 import 'scripted_task.dart';
 import 'typed_task.dart';
@@ -43,6 +44,7 @@ abstract final class TestJobs {
     otherTaskJobType,
     probeTaskJobType,
     scriptedTaskJobType,
+    sendNoteJobType,
     spinTaskJobType,
     tickTaskJobType,
     typedTaskJobType,

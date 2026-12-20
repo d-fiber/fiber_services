@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:fiber_services/src/tooling/jobs/models/job_spec.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/background_check.dart';
@@ -81,6 +82,13 @@ final class JobReader {
   /// The name `@Job` gives [element], `null` when it has none.
   static String? nameOf(ClassElement element) => _job.firstAnnotationOf(element)?.getField('name')?.toStringValue();
 
+  /// The `previousNames` of the `@Job` of [element], empty without any.
+  static List<String> previousNamesOf(ClassElement element) => [
+    for (final name
+        in _job.firstAnnotationOf(element)?.getField('previousNames')?.toListValue() ?? const <DartObject>[])
+      ?name.toStringValue(),
+  ];
+
   /// The jobs declared in [library].
   ///
   /// Throws an [InvalidGenerationSourceError] when a class cannot be a
@@ -106,6 +114,13 @@ final class JobReader {
         throw InvalidGenerationSourceError('@Job class $className $reason.', element: element);
     checkTaskClass(element: element, refuse: refuse);
     final name = _nameOf(annotation: annotation, refuse: refuse);
+    final previousNames = [
+      for (final previous in annotation.read('previousNames').listValue)
+        _checkedName(name: previous.toStringValue() ?? '', refuse: refuse),
+    ];
+    if (previousNames.contains(name)) {
+      refuse("keeps its own name '$name' among its previous names: list only the names it had before");
+    }
     final constructor = element.unnamedConstructor;
     if (constructor == null || !constructor.isConst) {
       refuse(
@@ -141,6 +156,7 @@ final class JobReader {
       ownPrefix: ownPrefix,
       params: params,
       serviceType: contract == null || isBackground ? null : names.of(element: contract, refuse: refuse),
+      previousNames: previousNames,
     );
   }
 
@@ -188,8 +204,12 @@ final class JobReader {
 
   /// The name [annotation] gives the job, refused with [refuse] unless it
   /// is lowercase letters, digits and underscores, starting with a letter.
-  static String _nameOf({required ConstantReader annotation, required Refusal refuse}) {
-    final name = annotation.read('name').stringValue;
+  static String _nameOf({required ConstantReader annotation, required Refusal refuse}) =>
+      _checkedName(name: annotation.read('name').stringValue, refuse: refuse);
+
+  /// [name], refused with [refuse] unless it is lowercase letters, digits
+  /// and underscores, starting with a letter.
+  static String _checkedName({required String name, required Refusal refuse}) {
     if (!_validName.hasMatch(name)) {
       refuse(
         "is named '$name', which is no name of a job: write lowercase "

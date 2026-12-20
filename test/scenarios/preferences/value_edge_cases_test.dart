@@ -653,7 +653,7 @@ void main() {
         await _restart(MemoryPreferencesStorage({'flag': kept}));
 
         // Act
-        final isOn = PreferenceBoolean(key: 'flag', isOnByDefault: true).value;
+        final isOn = PreferenceBoolean(key: 'flag', defaultValue: true).value;
 
         // Assert
         expect(isOn, isTrue);

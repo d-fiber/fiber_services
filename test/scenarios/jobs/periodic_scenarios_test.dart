@@ -166,8 +166,8 @@ void main() {
     expect(bed.clock.pendingTimers, 0);
   });
 
-  test('a periodic job whose kind no longer exists is cancelled at the '
-      'next start', () async {
+  test('a periodic job whose kind no longer exists waits at the next start, '
+      'and runs again once its kind is back', () async {
     // Arrange
     final database = sqlite3.openInMemory();
     await _holdTables(database);
@@ -178,11 +178,17 @@ void main() {
     await Jobs.dispose();
 
     // Act
-    await JobsBed.start(registry: withoutTick, database: database, clock: clock);
+    final bed = await JobsBed.start(registry: withoutTick, database: database, clock: clock);
+    final before = Jobs.byId(id!).value?.attempts;
+    await bed.advance(_hour * 2);
+    final waiting = Jobs.byId(id).value;
+    await Jobs.dispose();
+    await JobsBed.start(registry: tickingEvery(_hour), database: database, clock: clock);
 
     // Assert
-    expect(Jobs.byId(id!).value?.state, JobState.cancelled);
-    expect(Jobs.pending.count.value, 0);
+    expect((waiting?.state, waiting?.attempts), (JobState.queued, before));
+    expect(Jobs.byId(id).value?.state, isIn([JobState.queued, JobState.running]));
+    expect(Jobs.pending.count.value, 1);
   });
 
   test('a periodic job saved under another key than its name is cancelled, '

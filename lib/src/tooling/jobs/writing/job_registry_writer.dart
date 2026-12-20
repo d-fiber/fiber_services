@@ -42,13 +42,15 @@ String jobRegistryOf({required List<JobEntry> jobs, required Map<String, String>
     ..sort((first, second) => '${first.name} ${first.className}'.compareTo('${second.name} ${second.className}'));
   final byName = <String, JobEntry>{};
   for (final job in sorted) {
-    if (byName[job.name] case final other?) {
-      throw InvalidGenerationSourceError(
-        "@Job('${job.name}') names both ${other.className} and ${job.className}, so a stored job could not "
-        'tell which task to build back: give one of them another name.',
-      );
+    for (final name in [job.name, ...job.previousNames]) {
+      if (byName[name] case final other?) {
+        throw InvalidGenerationSourceError(
+          "The job name '$name' is taken by both ${other.className} and ${job.className}, as a name or a previous "
+          'name, so a stored job could not tell which task to build back: give one of them another name.',
+        );
+      }
+      byName[name] = job;
     }
-    byName[job.name] = job;
   }
   return 'JobRegistry([${[for (final job in sorted) '${prefixes[job.libraryUri]}.${job.typeName}'].join(', ')}])';
 }

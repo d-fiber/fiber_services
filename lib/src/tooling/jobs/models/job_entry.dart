@@ -42,19 +42,34 @@ final class JobEntry {
   /// `JobType`.
   final String libraryUri;
 
-  /// The class [className] of [libraryUri], stored under [name].
-  const JobEntry({required this.name, required this.className, required this.libraryUri});
+  /// The names of `@Job(previousNames:)`, which no other job may take.
+  final List<String> previousNames;
+
+  /// The class [className] of [libraryUri], stored under [name], and
+  /// before under [previousNames].
+  const JobEntry({
+    required this.name,
+    required this.className,
+    required this.libraryUri,
+    this.previousNames = const [],
+  });
 
   /// The entry saved as [json] by [toJson].
   factory JobEntry.fromJson(Map<String, Object?> json) => JobEntry(
     name: json['name'] as String? ?? '',
     className: json['className'] as String? ?? '',
     libraryUri: json['libraryUri'] as String? ?? '',
+    previousNames: [for (final name in json['previousNames'] as List<Object?>? ?? const []) ?name as String?],
   );
 
   /// The name of the `JobType` of the class.
   String get typeName => jobTypeNameOf(className);
 
   /// This entry as JSON, for [JobEntry.fromJson].
-  Map<String, Object?> toJson() => {'name': name, 'className': className, 'libraryUri': libraryUri};
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'className': className,
+    'libraryUri': libraryUri,
+    if (previousNames.isNotEmpty) 'previousNames': previousNames,
+  };
 }
