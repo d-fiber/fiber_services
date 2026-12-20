@@ -84,6 +84,7 @@ final class ServicesBuilder implements Builder {
         services: services,
         jobs: jobs,
         initializers: initializers,
+        package: package,
         preferenceModels: [
           for (final preference in preferences)
             if (preference.model case final model?) model,

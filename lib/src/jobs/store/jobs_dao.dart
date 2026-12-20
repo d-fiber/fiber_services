@@ -27,12 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:convert';
+
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/gen/database/jobs.tables.g.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_attempt_result.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_key.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_name.dart';
 import 'package:fiber_services/src/jobs/models/job/job_priority.dart';
 import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
 import 'package:fiber_services/src/jobs/models/job/job_state.dart';
@@ -41,6 +44,7 @@ import 'package:fiber_services/src/jobs/store/job_row_error_updates.dart';
 import 'package:fiber_services/src/jobs/store/table/attempt_row.dart';
 import 'package:fiber_services/src/jobs/store/table/dependency_row.dart';
 import 'package:fiber_services/src/jobs/store/table/job_row.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_plan.dart';
 import 'package:sqlite3/common.dart';
 
 /// Every read and write of the tables of the jobs: `jobs_jobs`, the jobs
@@ -136,6 +140,71 @@ final class JobsDao {
   /// thousand jobs ready as with ten.
   List<JobId> ready({required DateTime now, required int unmetMask, required int limit}) =>
       _tables.jobsQueries.ready(now: now, unmet: unmetMask, count: limit);
+
+  /// Up to [limit] queued jobs of the kinds [names] due at [now], none of
+  /// whose requirements is in [unmetMask], whose dependencies are all
+  /// done, in the order of [ready].
+  ///
+  /// A wake of the system runs the background kinds only: the others need
+  /// the services, which only the app starts.
+  List<JobId> readyAmong({
+    required List<JobName> names,
+    required DateTime now,
+    required int unmetMask,
+    required int limit,
+  }) {
+    if (names.isEmpty) return const [];
+    final rows = _tables.database.select(
+      'SELECT j.id FROM jobs_jobs AS j '
+      'INDEXED BY jobs_jobs_state_priority_next_run_at_index '
+      "WHERE j.state = 'queued' AND j.next_run_at <= ? "
+      'AND (j.requirements & ?) = 0 '
+      'AND j.name IN (SELECT value FROM json_each(?)) '
+      'AND NOT EXISTS (SELECT 1 FROM jobs_dependencies AS d '
+      'JOIN jobs_jobs AS p ON p.id = d.depends_on '
+      "WHERE d.job = j.id AND p.state != 'done') "
+      'ORDER BY j.priority, j.next_run_at, j.id LIMIT ?',
+      [
+        now.microsecondsSinceEpoch,
+        unmetMask,
+        jsonEncode([for (final name in names) name.value]),
+        limit,
+      ],
+    );
+    return [for (final row in rows) JobId(row.values.first! as int)];
+  }
+
+  /// For each set of requirements among the queued jobs of the kinds
+  /// [names] whose dependencies are all done: the earliest time one is
+  /// due, and whether one of `JobPriority.high` is due at [now].
+  List<JobWake> wakesAmong({required List<JobName> names, required DateTime now}) {
+    if (names.isEmpty) return const [];
+    final rows = _tables.database.select(
+      'SELECT j.requirements, min(j.next_run_at), max(j.priority = 0 AND j.next_run_at <= ?) '
+      'FROM jobs_jobs AS j '
+      "WHERE j.state = 'queued' "
+      'AND j.name IN (SELECT value FROM json_each(?)) '
+      'AND NOT EXISTS (SELECT 1 FROM jobs_dependencies AS d '
+      'JOIN jobs_jobs AS p ON p.id = d.depends_on '
+      "WHERE d.job = j.id AND p.state != 'done') "
+      'GROUP BY j.requirements ORDER BY j.requirements',
+      [
+        now.microsecondsSinceEpoch,
+        jsonEncode([for (final name in names) name.value]),
+      ],
+    );
+    return [
+      for (final row in rows)
+        JobWake(
+          requires: [
+            for (final requirement in JobRequirement.values)
+              if ((row.values[0]! as int) & requirement.bit != 0) requirement,
+          ],
+          at: DateTime.fromMicrosecondsSinceEpoch(row.values[1]! as int, isUtc: true),
+          isExpedited: row.values[2] == 1,
+        ),
+    ];
+  }
 
   /// The first time after [now] a queued job is due, `null` when none is,
   /// so that the caller sets one timer instead of polling.

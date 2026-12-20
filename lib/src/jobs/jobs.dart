@@ -53,6 +53,8 @@ import 'package:fiber_services/src/jobs/store/mapping/attempt_row_views.dart';
 import 'package:fiber_services/src/jobs/store/mapping/job_row_views.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/jobs/task/job_task.dart';
+import 'package:fiber_services/src/jobs/wake/run/platform_wakes.dart'
+    if (dart.library.js_interop) 'package:fiber_services/src/jobs/wake/run/platform_wakes_web.dart';
 import 'package:meta/meta.dart';
 
 /// The queue of the jobs of the app: work that is saved until it is done,
@@ -147,17 +149,28 @@ abstract final class Jobs {
 
   /// [initialize] in [environment], paused when [isPaused].
   @internal
+  ///
+  /// With [backgroundLibrary], the library of the generated
+  /// `fiberBackgroundJobs`, the system runs the background jobs while the
+  /// app is in the background or closed, where the platform allows it.
   static Future<void> initializeWith({
     required JobRegistry registry,
     required JobsOptions options,
     required JobsEnvironment environment,
     bool isPaused = false,
+    String? backgroundLibrary,
   }) => _initializing ??= _startAfterDispose(
     registry: registry,
     options: options,
     environment: environment,
     isPaused: isPaused,
+    backgroundLibrary: backgroundLibrary,
   );
+
+  /// The name of the function the builder writes in `lib/gen/services.g.dart`
+  /// for the system to run the background jobs.
+  @internal
+  static const String backgroundEntryName = 'fiberBackgroundJobs';
 
   /// [initialize], paused until [resume].
   ///
@@ -169,11 +182,17 @@ abstract final class Jobs {
     required JobsOptions options,
     required JobRequirements requirements,
     JobServiceLookup? services,
+    String? backgroundLibrary,
   }) => initializeWith(
     registry: registry,
     options: options,
-    environment: JobsEnvironment.device(requirements: requirements, services: services),
+    environment: JobsEnvironment.device(
+      requirements: requirements,
+      services: services,
+      wakes: backgroundLibrary == null ? null : platformWakeScheduler(),
+    ),
     isPaused: true,
+    backgroundLibrary: backgroundLibrary,
   );
 
   /// Whether the queue is started, now and as it changes.
@@ -368,6 +387,7 @@ abstract final class Jobs {
     required JobsOptions options,
     required JobsEnvironment environment,
     required bool isPaused,
+    required String? backgroundLibrary,
   }) async {
     final generation = _generation;
     await _disposing;
@@ -378,6 +398,16 @@ abstract final class Jobs {
         environment: environment,
         isPaused: isPaused,
       );
+      if (backgroundLibrary != null) {
+        unawaited(
+          environment.wakes.connect(library: backgroundLibrary, name: backgroundEntryName).catchError((
+            Object failure,
+            StackTrace stackTrace,
+          ) {
+            JobLog.unavailable(action: 'connect to the wakes of the system', failure: failure, stackTrace: stackTrace);
+          }),
+        );
+      }
     } on Object {
       if (generation == _generation) {
         _initializing = null;

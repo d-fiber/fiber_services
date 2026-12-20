@@ -75,7 +75,8 @@ abstract final class ServicesStartup {
 
   /// Opens the database, starts `Logan` and the preferences, gives
   /// `Analytika` its device, starts the jobs of [jobRegistry] paused, their
-  /// tasks reading their service through [jobServices], runs
+  /// tasks reading their service through [jobServices] and run by the
+  /// system through `fiberBackgroundJobs` of [backgroundJobsLibrary], runs
   /// [createServices], then resumes the jobs.
   ///
   /// `Analytika` is not started here: the line `Analytika.initialize()` of
@@ -105,6 +106,7 @@ abstract final class ServicesStartup {
     required AnalytikaDeviceSource? analytikaDevice,
     required PreferencesStorage? preferences,
     JobServiceLookup? jobServices,
+    String? backgroundJobsLibrary,
   }) {
     if (_initializing case final running?) return running;
     final plan = StartupPlan(
@@ -118,6 +120,7 @@ abstract final class ServicesStartup {
       analytikaDevice: analytikaDevice,
       preferences: preferences,
       jobServices: jobServices,
+      backgroundJobsLibrary: backgroundJobsLibrary,
     );
     late final Future<void> started;
     started = _startAfterReset(plan).catchError((Object error, StackTrace stackTrace) async {
@@ -191,6 +194,7 @@ abstract final class ServicesStartup {
       options: plan.jobs,
       requirements: const DaemonJobRequirements.platform(),
       services: plan.jobServices,
+      backgroundLibrary: plan.database == null ? plan.backgroundJobsLibrary : null,
     );
     await plan.createServices();
     Jobs.resume();

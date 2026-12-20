@@ -1,0 +1,432 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'dart:async';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:fiber_log/testing.dart';
+import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_services/src/jobs/engine/jobs_environment.dart';
+import 'package:fiber_services/src/jobs/store/jobs_dao.dart';
+import 'package:fiber_services/src/jobs/wake/plan/jobs_wake_scheduler.dart';
+import 'package:fiber_services/src/jobs/wake/plan/system_wake.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_plan.dart';
+import 'package:fiber_services/src/jobs/wake/run/wake_runner.dart';
+import 'package:fiber_services/testing.dart';
+import 'package:flutter/services.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
+
+import '../../support/jobs/tasks/scripted_task.dart';
+import '../../support/jobs/tasks/scripts.dart';
+import '../../support/jobs/tasks/test_jobs.dart';
+
+final DateTime _start = DateTime.utc(2026, 3, 2, 9);
+
+const JobsOptions _inline = JobsOptions(timeout: null, workers: JobWorkers.none());
+
+/// Records the plans the queue hands to the system.
+final class _FakeWakes implements JobsWakeScheduler {
+  final List<WakePlan> plans = [];
+
+  @override
+  Future<void> connect({required String library, required String name}) async {}
+
+  @override
+  Future<void> schedule(WakePlan plan) async => plans.add(plan);
+}
+
+/// The environment of a queue on [database] at the time of [clock].
+JobsEnvironment _environment({
+  required CommonDatabase? database,
+  required JobsTestClock clock,
+  JobsWakeScheduler wakes = const NoWakeScheduler(),
+  DatabaseKeyStore? keys,
+}) => JobsEnvironment(
+  database: database,
+  // ignore: invalid_use_of_visible_for_testing_member
+  keys: keys ?? MemoryKeyStore(),
+  clock: clock,
+  requirements: FakeJobRequirements(),
+  random: Random(7),
+  wakes: wakes,
+);
+
+/// Starts the queue of the app on [database], paused when [isPaused].
+Future<_FakeWakes> _startApp({
+  required CommonDatabase database,
+  required JobsTestClock clock,
+  bool isPaused = false,
+}) async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final wakes = _FakeWakes();
+  addTearDown(() async {
+    await Jobs.dispose();
+    await Logan.dispose();
+    Scripts.reset();
+  });
+  await startLogForTest(database: database);
+  // ignore: invalid_use_of_internal_member
+  await Jobs.initializeWith(
+    registry: TestJobs.registry,
+    options: _inline,
+    environment: _environment(database: database, clock: clock, wakes: wakes),
+    isPaused: isPaused,
+  );
+  return wakes;
+}
+
+/// A wake that may start attempts for a minute of real time, on a device
+/// that offers [met].
+SystemWake _wake({List<JobRequirement> met = const [], DateTime? startUntil}) {
+  final now = DateTime.now().toUtc();
+  return SystemWake(
+    id: 'wake',
+    deadline: now.add(const Duration(minutes: 2)),
+    startUntil: startUntil ?? _start.add(const Duration(minutes: 1)),
+    met: met,
+  );
+}
+
+/// Drains [wake] on [database], with the clock at [clock].
+Future<WakeReport> _drain({
+  required CommonDatabase database,
+  required JobsTestClock clock,
+  SystemWake? wake,
+  Future<void>? expired,
+}) => drainWake(
+  registry: TestJobs.registry,
+  wake: wake ?? _wake(),
+  environment: _environment(database: database, clock: clock),
+  expired: expired ?? Completer<void>().future,
+  options: _inline,
+);
+
+void main() {
+  tearDown(Database.reset);
+
+  group('the plan of the wakes', () {
+    test('a background job due later asks for one wake at its time', () async {
+      // Arrange
+      final clock = JobsTestClock(_start);
+      final wakes = await _startApp(database: sqlite3.openInMemory(), clock: clock);
+      final later = _start.add(const Duration(hours: 1));
+
+      // Act
+      await Jobs.enqueue(
+        task: const BackgroundScriptedTask(label: 'a'),
+        runAt: later,
+      );
+      await Jobs.idle;
+
+      // Assert
+      expect(wakes.plans.last, WakePlan([JobWake(requires: const [], at: later, isExpedited: false)]));
+    });
+
+    test('a job of the main isolate asks for no wake', () async {
+      // Arrange
+      final clock = JobsTestClock(_start);
+      final wakes = await _startApp(database: sqlite3.openInMemory(), clock: clock);
+
+      // Act
+      await Jobs.enqueue(
+        task: const ScriptedTask(label: 'a'),
+        runAt: _start.add(const Duration(hours: 1)),
+      );
+      await Jobs.idle;
+
+      // Assert
+      expect(wakes.plans.last, WakePlan.empty);
+    });
+
+    test('each set of requirements gets one wake, at the earliest of its jobs', () async {
+      // Arrange
+      final clock = JobsTestClock(_start);
+      final wakes = await _startApp(database: sqlite3.openInMemory(), clock: clock);
+      const network = [JobRequirement.network];
+
+      // Act
+      await Jobs.enqueue(
+        task: const BackgroundScriptedTask(label: 'a', requires: network),
+        runAt: _start.add(const Duration(hours: 2)),
+      );
+      await Jobs.enqueue(
+        task: const BackgroundScriptedTask(label: 'b', requires: network),
+        runAt: _start.add(const Duration(hours: 1)),
+      );
+      await Jobs.enqueue(
+        task: const BackgroundScriptedTask(label: 'c', requires: [JobRequirement.charging]),
+        runAt: _start.add(const Duration(hours: 3)),
+      );
+      await Jobs.idle;
+
+      // Assert
+      expect(
+        wakes.plans.last,
+        WakePlan([
+          JobWake(requires: network, at: _start.add(const Duration(hours: 1)), isExpedited: false),
+          JobWake(
+            requires: const [JobRequirement.charging],
+            at: _start.add(const Duration(hours: 3)),
+            isExpedited: false,
+          ),
+        ]),
+      );
+    });
+
+    test('a background job waiting for a job of the app asks for a wake once that one is done', () async {
+      // Arrange
+      final clock = JobsTestClock(_start);
+      final wakes = await _startApp(database: sqlite3.openInMemory(), clock: clock);
+      final first = await Jobs.enqueue(
+        task: const ScriptedTask(label: 'first'),
+        runAt: _start.add(const Duration(hours: 1)),
+      );
+      await Jobs.enqueue(
+        task: const BackgroundScriptedTask(label: 'second'),
+        after: [first],
+        runAt: _start.add(const Duration(hours: 2)),
+      );
+      await Jobs.idle;
+      final waiting = wakes.plans.last;
+
+      // Act
+      clock.advance(const Duration(hours: 1));
+      await Jobs.idle;
+
+      // Assert
+      expect(waiting, WakePlan.empty);
+      expect(
+        wakes.plans.last,
+        WakePlan([JobWake(requires: const [], at: _start.add(const Duration(hours: 2)), isExpedited: false)]),
+      );
+    });
+
+    test('an urgent background job due now asks for an expedited wake', () async {
+      // Arrange
+      final clock = JobsTestClock(_start);
+      final wakes = await _startApp(database: sqlite3.openInMemory(), clock: clock, isPaused: true);
+
+      // Act
+      await Jobs.enqueue(
+        task: const BackgroundScriptedTask(label: 'a', priority: JobPriority.high),
+      );
+      await Jobs.idle;
+
+      // Assert
+      expect(wakes.plans.last, WakePlan([JobWake(requires: const [], at: _start, isExpedited: true)]));
+    });
+
+    test('the plan goes to the system only when it changes', () async {
+      // Arrange
+      final clock = JobsTestClock(_start);
+      final wakes = await _startApp(database: sqlite3.openInMemory(), clock: clock);
+      await Jobs.idle;
+      final before = wakes.plans.length;
+
+      // Act
+      for (var index = 0; index < 3; index++) {
+        await Jobs.enqueue(task: ScriptedTask(label: 'app $index'));
+        await Jobs.idle;
+      }
+
+      // Assert
+      expect(wakes.plans.length, before);
+    });
+  });
+
+  group('a wake', () {
+    Future<CommonDatabase> savedQueue(Future<void> Function() enqueue) async {
+      final database = sqlite3.openInMemory();
+      await _startApp(database: database, clock: JobsTestClock(_start), isPaused: true);
+      await enqueue();
+      await Jobs.dispose();
+      return database;
+    }
+
+    test('runs the due background jobs and leaves the others to the app', () async {
+      // Arrange
+      late final JobId background;
+      late final JobId app;
+      late final JobId later;
+      final database = await savedQueue(() async {
+        background = await Jobs.enqueue(task: const BackgroundScriptedTask(label: 'background'));
+        app = await Jobs.enqueue(task: const ScriptedTask(label: 'app'));
+        later = await Jobs.enqueue(
+          task: const BackgroundScriptedTask(label: 'later'),
+          runAt: _start.add(const Duration(hours: 1)),
+        );
+      });
+      final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
+      addTearDown(dao.close);
+
+      // Act
+      final report = await _drain(database: database, clock: JobsTestClock(_start));
+
+      // Assert
+      expect(report.end, WakeEnd.drained);
+      expect(Scripts.started, ['background']);
+      expect(dao.find(background)?.state, JobState.done);
+      expect(dao.find(app)?.state, JobState.queued);
+      expect(dao.find(later)?.state, JobState.queued);
+      expect(
+        report.plan,
+        WakePlan([JobWake(requires: const [], at: _start.add(const Duration(hours: 1)), isExpedited: false)]),
+      );
+      expect(report.toMessage()['end'], 'drained');
+    });
+
+    test('leaves a job whose requirements the device did not offer', () async {
+      // Arrange
+      final database = await savedQueue(
+        () => Jobs.enqueue(
+          task: const BackgroundScriptedTask(label: 'a', requires: [JobRequirement.network]),
+        ),
+      );
+
+      // Act
+      final report = await _drain(database: database, clock: JobsTestClock(_start));
+
+      // Assert
+      expect(Scripts.started, isEmpty);
+      expect(report.plan?.wakes.single.requires, [JobRequirement.network]);
+    });
+
+    test('runs a job whose requirements the device offered', () async {
+      // Arrange
+      final database = await savedQueue(
+        () => Jobs.enqueue(
+          task: const BackgroundScriptedTask(label: 'a', requires: [JobRequirement.network]),
+        ),
+      );
+
+      // Act
+      final report = await _drain(
+        database: database,
+        clock: JobsTestClock(_start),
+        wake: _wake(met: [JobRequirement.network]),
+      );
+
+      // Assert
+      expect(Scripts.started, ['a']);
+      expect(report.plan, WakePlan.empty);
+    });
+
+    test('starts no attempt once its time to start is over', () async {
+      // Arrange
+      final database = await savedQueue(() => Jobs.enqueue(task: const BackgroundScriptedTask(label: 'a')));
+
+      // Act
+      await _drain(
+        database: database,
+        clock: JobsTestClock(_start),
+        wake: _wake(startUntil: _start),
+      );
+
+      // Assert
+      expect(Scripts.started, isEmpty);
+    });
+
+    test('tells the task the time left before the system ends it', () async {
+      // Arrange
+      final database = await savedQueue(() => Jobs.enqueue(task: const BackgroundScriptedTask(label: 'a')));
+      final wake = _wake();
+
+      // Act
+      await _drain(database: database, clock: JobsTestClock(_start), wake: wake);
+
+      // Assert
+      final remaining = Scripts.contexts.single.remaining;
+      expect(remaining, isNotNull);
+      expect(remaining! <= const Duration(minutes: 2), isTrue);
+      expect(remaining > Duration.zero, isTrue);
+    });
+
+    test('the system ends puts its attempt back without counting it', () async {
+      // Arrange
+      late final JobId id;
+      final database = await savedQueue(() async {
+        id = await Jobs.enqueue(task: const BackgroundScriptedTask(label: 'a'));
+      });
+      final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
+      addTearDown(dao.close);
+      final expired = Completer<void>();
+      Scripts.on(
+        label: 'a',
+        script: (context) {
+          expired.complete();
+          return Completer<JobOutcome>().future;
+        },
+      );
+
+      // Act
+      final report = await _drain(database: database, clock: JobsTestClock(_start), expired: expired.future);
+
+      // Assert
+      final row = dao.find(id);
+      expect(report.end, WakeEnd.drained);
+      expect(row?.state, JobState.queued);
+      expect(row?.attempts, 0);
+      expect(row?.interruptions, 1);
+      expect(report.plan?.wakes.single.at, _start);
+    });
+
+    test('that cannot read the key of the database ends as unavailable and leaves the file', () async {
+      // Arrange
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final folder = Directory.systemTemp.createTempSync('wake_database');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final file = File('${folder.path}/${Database.fileName}')..writeAsBytesSync(List<int>.filled(4096, 7));
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        (call) async => folder.path,
+      );
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null),
+      );
+
+      // Act
+      final report = await drainWake(
+        registry: TestJobs.registry,
+        wake: _wake(),
+        // ignore: invalid_use_of_visible_for_testing_member
+        environment: _environment(database: null, clock: JobsTestClock(_start), keys: MemoryKeyStore()),
+        expired: Completer<void>().future,
+      );
+
+      // Assert
+      expect(report.end, WakeEnd.unavailable);
+      expect(report.plan, isNull);
+      expect(report.toMessage(), {'end': 'unavailable'});
+      expect(file.readAsBytesSync(), List<int>.filled(4096, 7));
+      expect(folder.listSync().map((entity) => entity.path.split('/').last), [Database.fileName]);
+    });
+  });
+}

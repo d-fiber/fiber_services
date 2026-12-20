@@ -48,6 +48,26 @@ ScriptedTask _$decodeScriptedTask(JobParams params) => ScriptedTask(
   },
 );
 
+/// The kind of job of [BackgroundScriptedTask], which the queue needs to save and run it.
+const JobType<BackgroundScriptedTask> backgroundScriptedTaskJobType = JobType<BackgroundScriptedTask>(
+  name: JobName('scripted_background'),
+  encode: _$encodeBackgroundScriptedTask,
+  decode: _$decodeBackgroundScriptedTask,
+  isBackground: true,
+);
+
+JobParams _$encodeBackgroundScriptedTask(BackgroundScriptedTask task) => JobParams({
+  'label': task.label,
+  'priority': task.priority.name,
+  'requires': const RequirementListConverter().toSql(task.requires),
+});
+
+BackgroundScriptedTask _$decodeBackgroundScriptedTask(JobParams params) => BackgroundScriptedTask(
+  label: (params['label'] as String),
+  priority: JobPriority.values.byName(params['priority'] as String),
+  requires: const RequirementListConverter().fromSql((params['requires'] as int)),
+);
+
 /// The kind of job of [OtherTask], which the queue needs to save and run it.
 const JobType<OtherTask> otherTaskJobType = JobType<OtherTask>(
   name: JobName('other'),
@@ -90,6 +110,7 @@ final class _$SupportJobsTasksJobs {
   const _$SupportJobsTasksJobs();
 
   JobQueue<ScriptedTask> get scriptedTask => const JobQueue<ScriptedTask>.internal();
+  JobQueue<BackgroundScriptedTask> get backgroundScriptedTask => const JobQueue<BackgroundScriptedTask>.internal();
   JobQueue<OtherTask> get otherTask => const JobQueue<OtherTask>.internal();
   JobQueue<TickTask> get tickTask => const JobQueue<TickTask>.internal();
 }

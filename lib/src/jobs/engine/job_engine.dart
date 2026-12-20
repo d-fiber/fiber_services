@@ -51,8 +51,10 @@ import 'package:fiber_services/src/jobs/lease/engine_presence.dart'
     if (dart.library.js_interop) 'package:fiber_services/src/jobs/lease/engine_presence_web.dart';
 import 'package:fiber_services/src/jobs/lease/lease_owner.dart';
 import 'package:fiber_services/src/jobs/lease/lease_takeover.dart';
+import 'package:fiber_services/src/jobs/log/job_log.dart';
 import 'package:fiber_services/src/jobs/log/try_write.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_name.dart';
 import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
 import 'package:fiber_services/src/jobs/models/job/job_state.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
@@ -63,6 +65,9 @@ import 'package:fiber_services/src/jobs/requirement/requirement_watch.dart';
 import 'package:fiber_services/src/jobs/store/job_store.dart';
 import 'package:fiber_services/src/jobs/store/jobs_dao.dart';
 import 'package:fiber_services/src/jobs/store/mapping/job_row_views.dart';
+import 'package:fiber_services/src/jobs/wake/plan/jobs_wake_scheduler.dart';
+import 'package:fiber_services/src/jobs/wake/plan/system_wake.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_plan.dart';
 import 'package:meta/meta.dart';
 
 /// The scheduler of the queue: picks the ready jobs, the most urgent first,
@@ -98,7 +103,17 @@ final class JobEngine {
 
   /// Where the time and the timers come from.
   final JobsClock clock;
+
+  /// The run of the system this engine drains, `null` for the engine of
+  /// the app.
+  final SystemWake? wake;
   final AttemptHosts _hosts;
+  final JobsWakeScheduler _wakes;
+  late final List<JobName> _backgroundNames = [
+    for (final type in index.registry.types)
+      if (type.isBackground) type.name,
+  ];
+  WakePlan? _pushedPlan;
   final RunningJobs _running = RunningJobs();
   late final PickScheduler _picks;
   late final RequirementWatch _watch;
@@ -121,10 +136,16 @@ final class JobEngine {
   /// An engine of [store], running the kinds of [index] with [options],
   /// reading the time, the requirements and the randomness of the retry waits
   /// from [environment].
-  JobEngine({required this.store, required this.index, required this.options, required JobsEnvironment environment})
-    : clock = environment.clock,
-      _presence = environment.presence,
-      _hosts = AttemptHosts(registry: index.registry, options: options, services: environment.services) {
+  JobEngine({
+    required this.store,
+    required this.index,
+    required this.options,
+    required JobsEnvironment environment,
+    this.wake,
+  }) : clock = environment.clock,
+       _presence = environment.presence,
+       _wakes = environment.wakes,
+       _hosts = AttemptHosts(registry: index.registry, options: options, services: environment.services) {
     _takeover = LeaseTakeover(
       me: store.owner,
       isOneProcessPerApp: _presence.isOneProcessPerApp,
@@ -150,6 +171,7 @@ final class JobEngine {
       transitions: _transitions,
       hosts: _hosts,
       onFailedAtOnce: _picks.scheduleAfterWork,
+      deadline: wake?.deadline,
     );
     _progress = ProgressBatch(store: store, running: _running);
   }
@@ -161,11 +183,16 @@ final class JobEngine {
   /// options out of their bounds, `unknownJob` when two kinds of
   /// [registry] share a name, and `unavailable` when the database cannot
   /// be opened or the engine cannot start, with what failed as its cause.
+  ///
+  /// With [wake], the engine drains the background jobs for a run of the
+  /// system: it leaves the housekeeping to the app, starts no attempt
+  /// after `SystemWake.startUntil`, and keeps no wake of its own.
   static Future<JobEngine> open({
     required JobRegistry registry,
     required JobsOptions options,
     required JobsEnvironment environment,
     required bool isPaused,
+    SystemWake? wake,
   }) async {
     if (!options.isValid) {
       throw const JobsException(
@@ -191,6 +218,7 @@ final class JobEngine {
       index: index,
       options: options,
       environment: environment,
+      wake: wake,
     );
     try {
       engine.start(isPaused: isPaused);
@@ -233,8 +261,10 @@ final class JobEngine {
     store.feed.onWatched = _checkForeignLater;
     _dataVersion = store.dao.dataVersion();
     _recover(now);
-    store.purge(now.subtract(options.keepFinishedFor));
-    _periodic.schedule(now);
+    if (wake == null) {
+      store.purge(now.subtract(options.keepFinishedFor));
+      _periodic.schedule(now);
+    }
     _watch.follow([
       for (final requirement in JobRequirement.values)
         if (store.dao.anyQueuedRequiring(requirement)) requirement,
@@ -368,6 +398,34 @@ final class JobEngine {
     _picks.schedule();
   }
 
+  /// Whether a background job is ready to start in the [wake] this engine
+  /// drains: due, its requirements met, before `SystemWake.startUntil`.
+  bool get hasWakeWork {
+    final now = clock.now();
+    if (wake case final wake? when !now.isBefore(wake.startUntil)) return false;
+    return store.dao.readyAmong(names: _backgroundNames, now: now, unmetMask: _watch.unmetMask, limit: 1).isNotEmpty;
+  }
+
+  /// How many attempts run now.
+  int get runningCount => _running.count;
+
+  /// The wakes the system should keep now for the background jobs.
+  WakePlan wakePlan() => WakePlan(store.dao.wakesAmong(names: _backgroundNames, now: clock.now()));
+
+  /// Gives the system the wakes of [wakePlan] when they changed since the
+  /// last time.
+  void pushWakePlan() {
+    if (_backgroundNames.isEmpty && _pushedPlan != null) return;
+    final plan = wakePlan();
+    if (plan == _pushedPlan) return;
+    _pushedPlan = plan;
+    unawaited(
+      _wakes.schedule(plan).catchError((Object failure, StackTrace stackTrace) {
+        JobLog.unavailable(action: 'keep the wakes of the background jobs', failure: failure, stackTrace: stackTrace);
+      }),
+    );
+  }
+
   /// Completes once no attempt runs and no pick is pending, for the tests.
   Future<void> settle() async {
     for (;;) {
@@ -449,6 +507,7 @@ final class JobEngine {
     final free = options.concurrency - _running.count;
     if (free <= 0) return;
     final now = clock.now();
+    if (wake case final wake? when !now.isBefore(wake.startUntil)) return;
     final started = store.dao.transaction(() => _writeStarts(free: free, now: now));
     for (final running in started) {
       _launch(running: running, startedAt: now);
@@ -461,7 +520,9 @@ final class JobEngine {
     var workerRoom = _hosts.background.room;
     final window = free + _running.abandonedCount + (workerRoom > 0 ? 0 : _blockedWindow);
     final started = <RunningJob>[];
-    final ready = store.dao.ready(now: now, unmetMask: _watch.unmetMask, limit: window);
+    final ready = wake == null
+        ? store.dao.ready(now: now, unmetMask: _watch.unmetMask, limit: window)
+        : store.dao.readyAmong(names: _backgroundNames, now: now, unmetMask: _watch.unmetMask, limit: window);
     for (final id in ready) {
       if (started.length == free) break;
       if (_running.isAbandoned(id)) continue;
@@ -625,7 +686,11 @@ final class JobEngine {
 
   void _setWake() {
     _wake.cancel();
-    if (_isPaused || _isDisposed) return;
+    if (_isDisposed) return;
+    if (wake == null) {
+      pushWakePlan();
+    }
+    if (_isPaused) return;
     final now = clock.now();
     final dueAt = store.dao.nextDue(now);
     final foreignEnd = _foreignLeaseEnd?.add(const Duration(milliseconds: 1));

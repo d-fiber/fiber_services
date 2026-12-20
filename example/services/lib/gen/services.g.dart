@@ -17,6 +17,7 @@ import 'package:fiber_services/fiber_services.dart'
         ServiceAlreadyRegisteredError,
         ServiceNotRegistrableError,
         ServicesNotInitializedError;
+import 'package:fiber_services/src/jobs/wake/run/wake_listener.dart' show runBackgroundJobs;
 import 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart' show registerPreferenceObjectCodec;
 import 'package:fiber_services/src/service/scope/service_scope.dart' show ServiceScope, ServiceSlot;
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
@@ -340,6 +341,7 @@ abstract final class FiberServices {
       jobs: jobs,
       jobRegistry: jobRegistry,
       jobServices: jobService,
+      backgroundJobsLibrary: 'package:services/gen/services.g.dart',
       database: database,
       keys: keys,
       logDevice: logDevice,
@@ -415,3 +417,9 @@ abstract final class FiberServices {
     jobs: jobs,
   );
 }
+
+/// Runs the background jobs of [FiberServices.jobRegistry] when the system
+/// wakes the app for them, without a screen: the plugin starts this
+/// function in an engine of its own. Nothing calls it from the app.
+@pragma('vm:entry-point')
+Future<void> fiberBackgroundJobs() => runBackgroundJobs(registry: FiberServices.jobRegistry);

@@ -69,15 +69,19 @@ final class AttemptStarter {
   /// What runs after a job failed before its attempt.
   final VoidCallback onFailedAtOnce;
 
+  /// When the system ends the wake the attempts run in, `null` in the app.
+  final DateTime? deadline;
+
   /// A starter of the kinds of [index], writing to [store], running on
   /// [hosts], and calling [onFailedAtOnce] after a job failed before its
-  /// attempt.
+  /// attempt, in a wake that ends at [deadline] when given.
   const AttemptStarter({
     required this.index,
     required this.store,
     required this.transitions,
     required this.hosts,
     required this.onFailedAtOnce,
+    this.deadline,
   });
 
   /// Where the next attempt of [row] runs.
@@ -103,6 +107,7 @@ final class AttemptStarter {
         id: row.id,
         attempt: number,
         idempotencyKey: row.idempotencyKeyOrDefault,
+        deadline: deadline,
         serviceType: index.named(row.name)?.serviceType,
       ),
       host: host,

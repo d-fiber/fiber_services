@@ -59,6 +59,10 @@ final class StartupPlan {
   /// Where the tasks read the service of their file, `null` for none.
   final JobServiceLookup? jobServices;
 
+  /// The library of the generated `fiberBackgroundJobs`, which the system
+  /// runs for the background jobs, `null` for none.
+  final String? backgroundJobsLibrary;
+
   /// The database a test opens in memory, `null` for the encrypted
   /// database of the app.
   final CommonDatabase? database;
@@ -90,5 +94,6 @@ final class StartupPlan {
     required this.analytikaDevice,
     required this.preferences,
     this.jobServices,
+    this.backgroundJobsLibrary,
   });
 }

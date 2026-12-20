@@ -36,6 +36,7 @@ import 'package:fiber_services/src/jobs/lease/engine_presence.dart'
     if (dart.library.js_interop) 'package:fiber_services/src/jobs/lease/engine_presence_web.dart';
 import 'package:fiber_services/src/jobs/requirement/job_requirements.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
+import 'package:fiber_services/src/jobs/wake/plan/jobs_wake_scheduler.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
@@ -70,6 +71,9 @@ final class JobsEnvironment {
   /// The engines of the queue alive in this process.
   final EnginePresence presence;
 
+  /// Where the wakes of the background jobs are kept.
+  final JobsWakeScheduler wakes;
+
   /// An environment of the given parts.
   JobsEnvironment({
     required this.database,
@@ -79,15 +83,17 @@ final class JobsEnvironment {
     required this.random,
     this.services,
     EnginePresence? presence,
+    this.wakes = const NoWakeScheduler(),
   }) : presence = presence ?? EnginePresence();
 
   /// The device the app runs on: the storage of the app, the real clock,
   /// the [requirements] the app reads from the device, and the [services]
   /// the tasks read.
-  JobsEnvironment.device({required this.requirements, this.services})
+  JobsEnvironment.device({required this.requirements, this.services, JobsWakeScheduler? wakes})
     : database = null,
       keys = const DatabaseKeyStore.secure(),
       clock = const SystemJobsClock(),
       random = Random(),
-      presence = EnginePresence();
+      presence = EnginePresence(),
+      wakes = wakes ?? const NoWakeScheduler();
 }

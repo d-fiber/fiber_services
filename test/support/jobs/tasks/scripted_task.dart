@@ -77,6 +77,28 @@ final class ScriptedTask extends JobTask {
   Future<JobOutcome> run(JobContext context) => Scripts.run(label: label, context: context);
 }
 
+/// A background task whose attempts run the script of its [label], run
+/// with [priority] once [requires] are met, as the system wakes run it.
+@Job('scripted_background', isBackground: true)
+final class BackgroundScriptedTask extends JobTask {
+  /// The script it runs.
+  final String label;
+
+  @override
+  final JobPriority priority;
+
+  @override
+  @Convert(RequirementListConverter())
+  final List<JobRequirement> requires;
+
+  /// A background task running the script of [label], run with
+  /// [priority] once [requires] are met.
+  const BackgroundScriptedTask({required this.label, this.priority = JobPriority.normal, this.requires = const []});
+
+  @override
+  Future<JobOutcome> run(JobContext context) => Scripts.run(label: label, context: context);
+}
+
 /// A second kind of job, to tell two kinds apart.
 @Job('other')
 final class OtherTask extends JobTask {
