@@ -31,6 +31,7 @@ import 'dart:async';
 
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/device/daemon.dart';
+import 'package:fiber_services/src/events/events_writer.dart';
 import 'package:fiber_services/src/jobs/writer/jobs_writer.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
@@ -38,7 +39,7 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 ///
 /// It gives a service one moment to override, [init], to get ready before
 /// anything reads it, and hands it the tools every service uses: [log],
-/// [analytika] and [daemon].
+/// [analytika], [jobs], [events] and [daemon].
 ///
 /// Each service exists once, and is read through the type it implements,
 /// never as a `ServiceImpl`: the class below is read as a `NetworkService`.
@@ -164,6 +165,23 @@ abstract base class ServiceImpl {
   /// `add`. A service reads and changes the jobs here, never through
   /// `Jobs`, which the screens only read.
   JobsWriter get jobs => const JobsWriter();
+
+  /// The events of the services: a service sends those of its own file
+  /// and listens to those of any service.
+  ///
+  /// The builder writes a member per `@Event` class, under the folders of
+  /// its file, as for `Services`:
+  ///
+  /// ```dart
+  /// events.payments.paymentSucceeded.send(PaymentSucceeded(orderId: orderId, amountCents: amountCents));
+  ///
+  /// events.payments.paymentSucceeded.listen((paymentSucceeded) => _paidOrders.add(paymentSucceeded.orderId));
+  /// ```
+  ///
+  /// A service listens once, from its [init], and keeps the listen in no
+  /// field: the listens are closed when the services stop. The app neither
+  /// sends nor listens to the events.
+  EventsWriter get events => const EventsWriter();
 
   /// The device this app runs on: network, battery, memory, window and the
   /// other parts of [Daemon].

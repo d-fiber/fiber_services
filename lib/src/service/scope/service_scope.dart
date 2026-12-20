@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_observable/fiber_observable.dart';
+import 'package:fiber_services/src/events/hub/event_hub.dart';
 import 'package:fiber_services/src/service/errors/service_setup_error.dart';
 import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
 import 'package:fiber_services/src/service/scope/service_slot.dart';
@@ -85,7 +86,8 @@ final class ServiceScope {
   }
 
   /// Empties every slot, without calling anything on the services they
-  /// held, so that a test starts again from empty slots.
+  /// held, and closes the listens of the events, so that a test starts
+  /// again from empty slots.
   ///
   /// It waits for an [initialize] still running first. Every slot reads
   /// empty once it returns, until it is filled again.
@@ -94,15 +96,21 @@ final class ServiceScope {
       await running.then<void>((_) {}, onError: (Object _) {});
     }
     _forget();
+    await EventHub.instance.reset();
   }
 
-  /// Runs [create], and empties the slots when it throws.
+  /// Runs [create] with the events held, so that an event sent from an
+  /// `init()` reaches the services that listen from theirs, and empties the
+  /// slots when it throws.
   Future<void> _initialize(CreateServices create) async {
     try {
+      EventHub.instance.hold();
       await create();
+      EventHub.instance.release();
       _isInitialized.setTrue();
     } on Object {
       _forget();
+      await EventHub.instance.reset();
       rethrow;
     } finally {
       _initializing = null;

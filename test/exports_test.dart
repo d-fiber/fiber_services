@@ -80,6 +80,8 @@ void main() {
     expect(const AnalytikaOptions().retentionDays, AnalytikaOptions.defaultRetentionDays);
     expect(const JobsOptions().concurrency, 2);
     expect(Jobs.logTag, const LogTag('jobs'));
+    expect(const Event('payment_succeeded').name, 'payment_succeeded');
+    expect(const EventsWriter(), isA<EventsWriter>());
     expect(const JsonString().decode('a'), 'a');
     expect(const Env(path: '.env').path, '.env');
     expect(const EnvKey('API_URL', defaultValue: 3).defaultValue, 3);

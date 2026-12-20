@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/events/event_name.dart';
+import 'package:fiber_services/src/events/event_stream.dart';
 import 'package:fiber_services/src/service/errors/service_setup_error.dart';
 import 'package:fiber_services/src/service/scope/service_scope.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -220,5 +222,34 @@ void main() {
       // Assert
       expect(scope.isInitialized.value, isFalse);
     });
+  });
+
+  test('an event sent while the services start reaches a service that listens later', () async {
+    // Arrange
+    const paid = EventStream<String>.internal(EventName('paid'));
+    final heard = <String>[];
+
+    // Act
+    await scope.initialize(() async {
+      paid.sendInternal('o1');
+      paid.listen(heard.add);
+    });
+
+    // Assert
+    expect(heard, ['o1']);
+  });
+
+  test('reset closes the listens of the events', () async {
+    // Arrange
+    const paid = EventStream<String>.internal(EventName('paid'));
+    final heard = <String>[];
+    await scope.initialize(() async => paid.listen(heard.add));
+
+    // Act
+    await scope.reset();
+    paid.sendInternal('o1');
+
+    // Assert
+    expect(heard, isEmpty);
   });
 }
