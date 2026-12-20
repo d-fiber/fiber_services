@@ -1,3 +1,7 @@
+## 5.0.1
+
+* Requires the latest `fiber_database` (1.1.3), `fiber_log` (2.0.3), `fiber_services_analytika` (1.0.4) and `fiber_services_network_media` (1.0.3), and tests against `fiber_analytika` 1.0.5.
+
 ## 5.0.0
 
 ### Breaking changes
