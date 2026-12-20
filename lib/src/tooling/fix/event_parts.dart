@@ -32,6 +32,7 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:fiber_services/src/tooling/events/events_builder.dart';
+import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
 import 'package:path/path.dart' as p;
 
 /// Declares, in each hand-written file of `lib/`, what the build of its
@@ -43,8 +44,9 @@ import 'package:path/path.dart' as p;
 ///   elsewhere;
 /// - no part of `gen/events/` in a file that declares no event anymore,
 ///   whose part the build no longer writes;
-/// - the import of `lib/gen/events/events.g.dart` in a file that declares
-///   an event or sends and listens through `events`.
+/// - the import of `lib/gen/events/events.g.dart`, which declares the
+///   folders, in a file that declares an event in a folder or sends and
+///   listens through a folder of `events`.
 ///
 /// ```dart
 /// import 'package:services/gen/events/events.g.dart';
@@ -55,9 +57,9 @@ import 'package:path/path.dart' as p;
 /// final class PaymentSucceeded { ... }
 /// ```
 final class EventParts {
-  /// A send or a listen through `events`, such as
+  /// A send or a listen through a folder of `events`, such as
   /// `events.payments.paymentSucceeded.listen(`.
-  static final RegExp _eventUse = RegExp(r'(?<![\w.$])events(?:\.\w+)+\.(?:listen|send)\(');
+  static final RegExp _eventUse = RegExp(r'(?<![\w.$])events(?:\.\w+){2,}\.(?:listen|send)\(');
 
   /// The root of the services package.
   final Directory directory;
@@ -105,7 +107,8 @@ final class EventParts {
       (declaration) => declaration.metadata.any(_isEventAnnotation),
     );
     final withPart = _withPart(source: source, unit: unit, path: path, partPath: partPath, hasEvent: hasEvent);
-    if (!hasEvent && !_eventUse.hasMatch(withPart)) return withPart;
+    final isInFolder = hasEvent && jobFoldersOf(path).isNotEmpty;
+    if (!isInFolder && !_eventUse.hasMatch(withPart)) return withPart;
     return _withRegistry(source: withPart, package: package);
   }
 

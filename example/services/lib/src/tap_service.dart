@@ -31,11 +31,20 @@ import 'package:fiber_services/fiber_services.dart';
 
 import '../models/taps/tap_goal.dart';
 
+part '../gen/events/tap_service.g.dart';
+
 final PreferenceInt _taps = PreferenceInt(key: 'taps', min: 0);
 final PreferenceObject<TapGoal> _goal = PreferenceObject(
   key: 'goal',
   defaultValue: const TapGoal(count: 10, label: 'ten'),
 );
+
+@Event('tap_goal_reached')
+final class TapGoalReached {
+  final int taps;
+
+  const TapGoalReached(this.taps);
+}
 
 /// The taps of the preferences screen and the goal they aim at, kept between two launches.
 abstract interface class TapService {
@@ -61,7 +70,10 @@ final class TapServiceImpl extends ServiceImpl implements TapService {
   Observable<TapGoal> get goal => _goal.observable();
 
   @override
-  Future<void> tap() => saveTaps();
+  Future<void> tap() async {
+    await saveTaps();
+    sendTapGoalReached();
+  }
 
   @override
   Future<void> setGoal(TapGoal newGoal) => saveGoal(newGoal);
@@ -69,6 +81,11 @@ final class TapServiceImpl extends ServiceImpl implements TapService {
 
 extension on TapServiceImpl {
   Future<bool> saveTaps() => _taps.update((current) => current + 1);
+
+  void sendTapGoalReached() {
+    if (_taps.value != _goal.value.count) return;
+    events.tapGoalReached.send(TapGoalReached(_taps.value));
+  }
 
   Future<bool> saveGoal(TapGoal newGoal) => _goal.set(newGoal);
 }

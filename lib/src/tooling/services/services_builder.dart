@@ -95,7 +95,9 @@ final class ServicesBuilder implements Builder {
           for (final event in events) event.className,
         ],
       );
-      await buildStep.writeAsString(AssetId(package, _eventRegistry), writeEventRegistry(events));
+      if (events.any((event) => event.folders.isNotEmpty)) {
+        await buildStep.writeAsString(AssetId(package, _eventRegistry), writeEventRegistry(events));
+      }
     }
     if (services.isEmpty && initializers.isEmpty && jobs.isEmpty && events.isEmpty) return;
     await buildStep.writeAsString(

@@ -143,4 +143,18 @@ void main() {
     // Assert
     expect(inputs, "@Event('payment_succeeded')");
   });
+
+  test('a file of lib/src/ itself needs no registry, which declares no folder for it', () {
+    // Arrange
+    const source = "import 'package:fiber_services/fiber_services.dart';\n\n$_event";
+
+    // Act
+    final fixed = EventParts.fix(source: source, path: 'lib/src/tap_service.dart', package: 'services');
+
+    // Assert
+    expect(
+      fixed,
+      "import 'package:fiber_services/fiber_services.dart';\n\npart '../gen/events/tap_service.g.dart';\n\n$_event",
+    );
+  });
 }
