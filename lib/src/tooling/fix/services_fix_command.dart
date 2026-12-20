@@ -30,6 +30,7 @@
 import 'dart:io';
 
 import 'package:fiber_services/src/tooling/fix/build_inputs.dart';
+import 'package:fiber_services/src/tooling/fix/ios_background_setup.dart';
 import 'package:fiber_services/src/tooling/fix/job_migration.dart';
 import 'package:path/path.dart' as p;
 
@@ -37,7 +38,8 @@ import 'package:path/path.dart' as p;
 /// running the build each time they create or change a group of log
 /// messages, a job or a `part`.
 ///
-/// It first brings the jobs to the shape of fiber_services 4 with a
+/// It first sets up the iOS app for the background jobs with an
+/// [IosBackgroundSetup], then brings the jobs to the shape of fiber_services 4 with a
 /// [JobMigration], `@Job.background` and `every:` included, declares the
 /// part of each file that holds a job, and builds when that changed a
 /// file.
@@ -84,6 +86,9 @@ final class ServicesFixCommand {
   Future<int> run(List<String> arguments) async {
     if (arguments.contains('-h') || arguments.contains('--help')) return fix(arguments);
     final lib = Directory(p.join(directory.path, 'lib'));
+    for (final file in IosBackgroundSetup(directory).run()) {
+      write('Set up $file for the background jobs on iOS.');
+    }
     final migration = JobMigration(directory);
     if (migration.run()) {
       write('The jobs moved to the shape of fiber_services 4: building first.');
