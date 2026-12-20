@@ -50,6 +50,7 @@ final class MainOnlyFinder extends RecursiveAstVisitor<void> {
     'Logan': 'package:fiber_log/',
     'Analytika': 'package:fiber_services_analytika/',
     'Jobs': 'package:fiber_services/src/jobs/',
+    'EventHub': 'package:fiber_services/src/events/',
   };
 
   /// The class the builder of `fiber_services` writes, which reaches the

@@ -28,6 +28,8 @@
 // in legal action.
 
 import 'package:dart_style/dart_style.dart';
+import 'package:fiber_services/src/tooling/events/models/event_spec.dart';
+import 'package:fiber_services/src/tooling/names/dart_names.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 import 'package:fiber_services/src/tooling/services/writing/generated_name_error.dart';
@@ -44,26 +46,52 @@ const String _header = '''
 /// The library of the error a fake throws.
 const String _testing = 'package:fiber_services/testing.dart';
 
+/// The library of `EventName`.
+const String _events = 'package:fiber_services/fiber_services.dart';
+
 /// The source of `lib/gen/fakes.g.dart`: the fake of the contract of each of
-/// [services], `null` when none has one.
+/// [services], and `FakeEvents`, which leads to each of [events] as
+/// `events` does, `null` when there is neither.
 ///
 /// Each library is imported with only the names the fakes are written
 /// with, so that the other names of the app never meet in the file.
 ///
 /// Throws a [SharedFakeTypeNameError] when two of those names are the same.
-String? writeFakes(List<ServiceSpec> services) {
+String? writeFakes({required List<ServiceSpec> services, List<EventSpec> events = const []}) {
   final fakes = [
     for (final service in services)
       if (service.fake case final fake?) fake,
   ]..sort((first, second) => first.className.compareTo(second.className));
-  if (fakes.isEmpty) return null;
+  if (fakes.isEmpty && events.isEmpty) return null;
   final owners = <String, String>{
     'FakeMemberMissingError': _testing,
     for (final fake in fakes) fake.className: 'lib/gen/fakes.g.dart',
   };
   final shown = <String, Set<String>>{
-    _testing: {'FakeMemberMissingError'},
+    if (fakes.isNotEmpty) _testing: {'FakeMemberMissingError'},
   };
+  if (events.isNotEmpty) {
+    owners
+      ..['FakeEventStream'] = _testing
+      ..['EventName'] = _events
+      ..['FakeEvents'] = 'lib/gen/fakes.g.dart';
+    shown.putIfAbsent(_testing, () => {}).add('FakeEventStream');
+    shown.putIfAbsent(_events, () => {}).add('EventName');
+    for (final folders in eventFolderPaths(events)) {
+      owners['Fake${eventFolderClassOf(folders)}'] = 'lib/gen/fakes.g.dart';
+    }
+  }
+  for (final event in events) {
+    final owner = owners.putIfAbsent(event.className, () => event.libraryUri);
+    if (owner != event.libraryUri) {
+      throw SharedFakeTypeNameError(
+        fake: 'FakeEvents',
+        reference: TypeReference(name: event.className, libraryUri: event.libraryUri),
+        owner: owner,
+      );
+    }
+    shown.putIfAbsent(event.libraryUri, () => {}).add(event.className);
+  }
   final importedFrom = <String, String>{};
   for (final fake in fakes) {
     for (var index = 0; index < fake.references.length; index++) {
@@ -90,6 +118,52 @@ String? writeFakes(List<ServiceSpec> services) {
     for (final import in imports) '$import\n',
     '\n',
     for (final fake in fakes) '${fake.source}\n',
+    if (events.isNotEmpty) writeFakeEvents(events),
   ].join();
   return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion, pageWidth: 120).format(source);
+}
+
+/// The source of `FakeEvents`, which leads to each of [events] through its
+/// folders, as `events` does in a service, and of the class of each folder.
+String writeFakeEvents(List<EventSpec> events) {
+  final paths = eventFolderPaths(events);
+  String streamOf(EventSpec event) =>
+      '  FakeEventStream<${event.className}> get ${event.memberName} => '
+      "const FakeEventStream<${event.className}>(EventName('${event.name}'));\n";
+  String folderOf(List<String> folders) {
+    final shell = 'Fake${eventFolderClassOf(folders)}';
+    return '$shell get ${camelCase(folders.last)} => const $shell._();\n';
+  }
+
+  final buffer = StringBuffer()
+    ..writeln('/// The events of the services, for a test: `send` plays the service that')
+    ..writeln('/// sends an event, `record` lists the events the services sent.')
+    ..writeln('abstract final class FakeEvents {');
+  for (final folders in paths.where((folders) => folders.length == 1)) {
+    buffer.write('  static ${folderOf(folders)}');
+  }
+  for (final event in events.where((event) => event.folders.isEmpty)) {
+    buffer.write('  static ${streamOf(event).trimLeft()}');
+  }
+  buffer.writeln('}');
+  for (final folders in paths) {
+    final shell = 'Fake${eventFolderClassOf(folders)}';
+    final key = folders.join('/');
+    buffer
+      ..writeln()
+      ..writeln('/// The events of the folder $key, for a test.')
+      ..writeln('final class $shell {')
+      ..writeln('  const $shell._();')
+      ..writeln();
+    for (final child in paths.where(
+      (child) => child.length == folders.length + 1 && child.join('/').startsWith('$key/'),
+    )) {
+      buffer.write('  ${folderOf(child)}');
+    }
+    for (final event in events.where((event) => event.folders.join('/') == key)) {
+      buffer.write(streamOf(event));
+    }
+    buffer.writeln('}');
+  }
+  return '$buffer';
 }

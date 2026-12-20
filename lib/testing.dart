@@ -54,6 +54,9 @@
 ///   `FakeCounterService(count: const Observable.constant(3), increment: ...)`,
 ///   which takes only the members the test uses and throws a
 ///   `FakeMemberMissingError` naming any other.
+/// - `FakeEvents`, generated next to the fakes, and its `FakeEventStream`
+///   for each event: `send` plays the service that sends it, `record`
+///   lists what the services sent.
 /// - `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements`, for a
 ///   test of the job queue: a queue that keeps nothing between tests, a
 ///   clock moved by hand, and requirements turned on and off.
@@ -86,6 +89,7 @@ export 'package:fiber_services/src/device/models/power/battery_state.dart' show 
 export 'package:fiber_services/src/device/models/power/device_battery.dart' show DeviceBattery;
 export 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart' show MemoryPreferencesStorage;
 export 'package:fiber_services/src/testing/event_book_testing.dart';
+export 'package:fiber_services/src/testing/fake_event_stream.dart';
 export 'package:fiber_services/src/testing/fake_member_missing_error.dart';
 export 'package:fiber_services/src/testing/fiber_services_initialize.dart';
 export 'package:fiber_services/src/testing/fiber_services_test_bed.dart';

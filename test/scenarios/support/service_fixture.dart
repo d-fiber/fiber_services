@@ -171,7 +171,7 @@ final class ServiceFixture {
         ],
       );
       _write(relative: '$folder/gen/services.g.dart', content: code);
-      final fakes = writeFakes(services);
+      final fakes = writeFakes(services: services);
       final fakesPath = p.join(_root, folder, 'gen', 'fakes.g.dart');
       if (fakes != null) {
         _write(relative: '$folder/gen/fakes.g.dart', content: fakes);
