@@ -1,3 +1,11 @@
+## 5.1.0
+
+* The `name` of `@Service` is written in snake_case, like the name of a `@Job`, and its lowerCamelCase form is the getter: `@Service(name: 'user_preferences')` gives `Services.settings.userPreferences`. The build refuses another form, such as `'userPreferences'`, and its message gives the snake_case form to write.
+* The `tag` and the `name` of `@Log` are written in snake_case: requires `fiber_log` 3.0.0. The getters on `log` stay the same. The entries written before keep their old tag.
+* Requires `fiber_services_lints` 4.1.0, whose `service_name_format`, `log_name_format` and `table_name_format` report these names, and the names of the tables, views and columns, with a quick fix.
+
+Migration: run `dart run fiber_services:fix`. It writes each `name` of `@Service` and each `tag` and `name` of `@Log` in snake_case; no getter changes, so no call changes. Then run `dart run fiber_services:build`.
+
 ## 5.0.1
 
 * Requires the latest `fiber_database` (1.1.3), `fiber_log` (2.0.3), `fiber_services_analytika` (1.0.4) and `fiber_services_network_media` (1.0.3), and tests against `fiber_analytika` 1.0.5.

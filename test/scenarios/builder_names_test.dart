@@ -269,7 +269,33 @@ final class SyncRequestImpl extends ServiceImpl implements SyncRequest {}
       final outcome = await fixture.build(scenario: 'reserved_name', files: files);
 
       // Assert
-      expect(outcome.error, contains('must be a lowerCamelCase name'));
+      expect(outcome.error, contains('is not a name of Dart'));
+    });
+
+    test('a name that is not in snake_case is refused with its snake_case form', () async {
+      // Arrange
+      final files = {'clock_service.dart': simpleService(className: 'ClockService', annotation: "name: 'wallClock'")};
+
+      // Act
+      final outcome = await fixture.build(scenario: 'camel_name', files: files);
+
+      // Assert
+      expect(outcome.error, contains('such as "wall_clock"'));
+    });
+
+    test('a name in snake_case gives its getter in lowerCamelCase', () async {
+      // Arrange
+      final files = {'clock_service.dart': simpleService(className: 'ClockService', annotation: "name: 'wall_clock'")};
+
+      // Act
+      final outcome = await fixture.build(
+        scenario: 'snake_name',
+        files: files,
+        usage: usageOf(scenario: 'snake_name', body: 'Services.wallClock;'),
+      );
+
+      // Assert
+      expect(outcome.compileErrors, isEmpty, reason: '$outcome');
     });
 
     test('a name that collides with a member of Services is refused', () async {
@@ -285,7 +311,7 @@ final class SyncRequestImpl extends ServiceImpl implements SyncRequest {}
 
     test('a name that collides with a member every object has is refused', () async {
       // Arrange
-      final files = {'hash_service.dart': simpleService(className: 'HashService', annotation: "name: 'hashCode'")};
+      final files = {'hash_service.dart': simpleService(className: 'HashService', annotation: "name: 'hash_code'")};
 
       // Act
       final outcome = await fixture.build(scenario: 'object_member', files: files);
