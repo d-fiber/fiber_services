@@ -8,6 +8,8 @@ cmake_policy(VERSION 3.14...3.25)
 set(PLUGIN_NAME "fiber_services_plugin")
 
 set(BRIDGE_SOURCES
+  "blackbox/bridge/crash.g.cpp"
+  "blackbox/bridge/crash.g.h"
   "daemon/bridge/battery.g.cpp"
   "daemon/bridge/battery.g.h"
   "daemon/bridge/cpu.g.cpp"
@@ -31,6 +33,10 @@ set(BRIDGE_SOURCES
 )
 
 list(APPEND PLUGIN_SOURCES
+  "blackbox/blackbox_plugin.cpp"
+  "blackbox/blackbox_plugin.h"
+  "blackbox/crash_file.cpp"
+  "blackbox/crash_file.h"
   "daemon/daemon_plugin.cpp"
   "daemon/daemon_plugin.h"
   "daemon/core/background_work.cpp"

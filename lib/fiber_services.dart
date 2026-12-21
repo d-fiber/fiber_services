@@ -58,7 +58,18 @@
 /// analytika.track(const CartSynced(items: 3));
 /// ```
 ///
-/// A file can import this library and `package:fiber_app/fiber_app.dart`
+/// Every call of a service is timed on its own and every crash is kept,
+/// each with the device of the moment, on the device and 30 days at most:
+/// `Chrono` and `Blackbox` read and delete them.
+///
+/// ```dart
+/// final slowest = Chrono.instance.slowest(10).value;
+/// final fatal = Blackbox.instance.fatal.count.value;
+/// ```
+///
+/// A file can import this library and the entry library of fiber_app for
+/// its family of apps, `package:fiber_app/mobile.dart`,
+/// `package:fiber_app/desktop.dart` or `package:fiber_app/web.dart`,
 /// together: the types they both export, such as `Observable`, are the
 /// same.
 library;
@@ -171,6 +182,8 @@ export 'package:fiber_services/src/service/initialize.dart';
 export 'package:fiber_services/src/service/service.dart';
 export 'package:fiber_services/src/service/service_impl.dart';
 export 'package:fiber_services_analytika/fiber_services_analytika.dart';
+export 'package:fiber_services_blackbox/fiber_services_blackbox.dart';
+export 'package:fiber_services_chrono/fiber_services_chrono.dart';
 export 'package:fiber_services_network_media/fiber_services_network_media.dart';
 export 'package:sqlite3/common.dart'
     show CommonDatabase, CommonPreparedStatement, ResultSet, SqliteException, SqliteUpdate, SqliteUpdateKind;

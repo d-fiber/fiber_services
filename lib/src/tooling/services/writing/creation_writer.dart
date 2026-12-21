@@ -37,8 +37,10 @@ import 'package:fiber_services/src/tooling/services/writing/service_slots.dart';
 /// Writes the body of `Services._create()`, which creates the services of
 /// a [ServiceGraph] and fills their slots.
 ///
-/// The `@Initialize` functions come first, one after the other, so that
-/// the services are created once they all ran. The lazy services follow,
+/// The `@Initialize` functions come first, one after the other and each
+/// timed by `Chrono`, so that the services are created once they all ran.
+/// Each timed service is created inside its traced class, and its `init()`
+/// timed. The lazy services follow,
 /// as what creates them on their first read, then each stage of the graph,
 /// each service reading the services it needs from their slots.
 final class CreationWriter {
@@ -59,8 +61,13 @@ final class CreationWriter {
   String get body {
     final buffer = StringBuffer();
     for (final initializer in _initializers) {
-      final call = '$initializersPrefix.${initializer.name}();';
-      buffer.writeln(initializer.isAsync ? '    await $call' : '    $call');
+      final member = "const ChronoMember(service: 'Initialize', method: '${initializer.name}')";
+      final call = '$initializersPrefix.${initializer.name}';
+      buffer.writeln(
+        initializer.isAsync
+            ? '    await Chrono.instance.timeFuture<void>(member: $member, call: () async => $call());'
+            : '    Chrono.instance.timeCall<void>(member: $member, call: $call);',
+      );
     }
     for (final service in _graph.creationOrder) {
       if (service.isLazy) {
@@ -86,10 +93,17 @@ final class CreationWriter {
     for (final service in stage) {
       final slot = _slots.nameOf(service);
       final local = _slots.localOf(service);
-      if (service.isInitDeclared) {
+      final wrapped = _traced(service: service, created: local);
+      if (!service.isInitDeclared) {
+        buffer.writeln('    $slot.set($wrapped);');
+      } else if (service.tracedClassName == null) {
         starts.add('$slot.start(service: $local, init: $local.init)');
       } else {
-        buffer.writeln('    $slot.set($local);');
+        final member = "const ChronoMember(service: '${service.typeName}', method: 'init')";
+        starts.add(
+          '$slot.start(service: $wrapped, '
+          'init: () => Chrono.instance.timeFuture<void>(member: $member, call: () async => $local.init()))',
+        );
       }
     }
     switch (starts) {
@@ -105,7 +119,15 @@ final class CreationWriter {
 
   /// What fills the slot of the lazy [service] with what creates it on its
   /// first read.
-  String _lazy(ServiceSpec service) => '    ${_slots.nameOf(service)}.setLazy(() => ${_creation(service)});\n';
+  String _lazy(ServiceSpec service) =>
+      '    ${_slots.nameOf(service)}.setLazy(() => ${_traced(service: service, created: _creation(service))});\n';
+
+  /// [created], the expression of [service], in the class that times its
+  /// calls when it has one.
+  static String _traced({required ServiceSpec service, required String created}) => switch (service.tracedClassName) {
+    final traced? => '$traced($created)',
+    null => created,
+  };
 
   /// The expression that creates [service], each service it needs read
   /// from its slot.

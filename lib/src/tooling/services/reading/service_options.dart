@@ -33,8 +33,8 @@ import 'package:fiber_services/src/tooling/services/reading/service_class.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_declaration_error.dart';
 import 'package:source_gen/source_gen.dart';
 
-/// What the `@Service(...)` of a class sets: `name`, `lazy`, `internal` and
-/// `order`.
+/// What the `@Service(...)` of a class sets: `name`, `lazy`, `internal`,
+/// `order` and `traced`.
 final class ServiceOptions {
   /// The name of the service in snake_case, whose lowerCamelCase form is
   /// its getter, `null` to take it from the type.
@@ -50,12 +50,16 @@ final class ServiceOptions {
   /// `null` when the annotation sets none.
   final int? order;
 
+  /// Whether `Chrono` times the calls of the service.
+  final bool isTraced;
+
   /// The options written in [annotation].
   ServiceOptions(ConstantReader annotation)
     : name = annotation.peek('name')?.stringValue,
       isLazy = annotation.read('isLazy').boolValue,
       isInternal = annotation.read('isInternal').boolValue,
-      order = annotation.peek('order')?.intValue;
+      order = annotation.peek('order')?.intValue,
+      isTraced = annotation.peek('isTraced')?.boolValue ?? true;
 
   /// The names `@Service(name:)` accepts: lowercase letters and digits, in
   /// words joined by one underscore, starting with a letter.

@@ -90,6 +90,7 @@ FakeSpec? fakeOf(InterfaceType contract) {
   return FakeSpec(
     className: className,
     source: fake.source,
+    tracedSource: fake.tracedSource,
     references: _publicReferences(references: declared, library: element.library),
     origins: [for (final reference in declared) reference.libraryUri],
   );
@@ -145,6 +146,13 @@ final class _FakeWriter {
   /// The members of the contract, overridden.
   final List<String> overrides = [];
 
+  /// The members of the contract in the traced class, each passed to the
+  /// service, its sync and `Future` methods timed.
+  final List<String> tracedOverrides = [];
+
+  /// The names of the methods the traced class times, in order.
+  final List<String> timed = [];
+
   /// The named types the members are written with.
   final List<TypeReference> references = [];
 
@@ -184,6 +192,7 @@ final class _FakeWriter {
       _take(parameter: name, type: '$written?');
       overrides.add('@override\n$written get $name => _$name ?? ${_missing(name)};');
     }
+    tracedOverrides.add('@override\n$written get $name => _service.$name;');
   }
 
   /// Takes what [setter] does, as `setName`.
@@ -195,6 +204,7 @@ final class _FakeWriter {
     final parameter = 'set${name[0].toUpperCase()}${name.substring(1)}';
     _take(parameter: parameter, type: 'void Function($type value)?');
     overrides.add('@override\nset $name($type value) => (_$parameter ?? ${_missing(name)})(value);');
+    tracedOverrides.add('@override\nset $name($type value) => _service.$name = value;');
   }
 
   /// Takes what [method] does, as a function of the same signature.
@@ -263,7 +273,44 @@ final class _FakeWriter {
       '@override\n$returnType $name$generics(${list(optional: optional, named: named)}) => '
       '(_$name ?? ${_missing(name)})$typeArguments(${arguments.join(', ')});',
     );
+    final call = '_service.$name$typeArguments(${arguments.join(', ')})';
+    final timing = switch (_timingOf(method.returnType)) {
+      _Timing.future => 'Chrono.instance.timeFuture(member: _${name}Member, call: () => $call)',
+      _Timing.sync => 'Chrono.instance.timeCall(member: _${name}Member, call: () => $call)',
+      _Timing.none => call,
+    };
+    if (_timingOf(method.returnType) != _Timing.none) timed.add(name);
+    tracedOverrides.add('@override\n$returnType $name$generics(${list(optional: optional, named: named)}) => $timing;');
     return true;
+  }
+
+  /// The name of the traced class.
+  String get tracedClassName => 'Traced$contract';
+
+  /// The source of the traced class, which passes each member to the
+  /// service it wraps and times its sync and `Future` methods.
+  String get tracedSource {
+    final members = [
+      for (final name in timed)
+        "static const ChronoMember _${name}Member = ChronoMember(service: '$contract', method: '$name');",
+    ];
+    return '''
+/// The [$contract] of the app, each call of a sync or `Future` method timed
+/// by `Chrono`.
+///
+/// The generated `Services` creates it around the service; nothing else
+/// does.
+final class $tracedClassName implements $contract {
+${members.join('\n')}
+
+final $contract _service;
+
+/// The [$contract] [_service], timed.
+$tracedClassName(this._service);
+
+${tracedOverrides.join('\n\n')}
+}
+''';
   }
 
   /// The source of the fake.
@@ -287,6 +334,35 @@ ${overrides.join('\n\n')}
 }
 ''';
   }
+}
+
+/// How the traced class times a method.
+enum _Timing {
+  /// Until its future completes.
+  future,
+
+  /// Until it returns.
+  sync,
+
+  /// Not at all: it gives a stream, an observable or a `FutureOr`, which
+  /// outlive the call.
+  none,
+}
+
+/// How a method that returns [type] is timed.
+_Timing _timingOf(DartType type) {
+  if (type.isDartAsyncFuture) return _Timing.future;
+  if (type.isDartAsyncFutureOr || type.isDartAsyncStream) return _Timing.none;
+  if (type is InterfaceType &&
+      [type, ...type.element.allSupertypes].any(
+        (supertype) =>
+            supertype.isDartAsyncStream ||
+            (supertype.element.name == 'Observable' &&
+                '${supertype.element.library.uri}'.startsWith('package:fiber_observable/')),
+      )) {
+    return _Timing.none;
+  }
+  return _Timing.sync;
 }
 
 /// Whether [type] already allows `null`, so that a getter of that type

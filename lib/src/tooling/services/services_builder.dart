@@ -41,6 +41,7 @@ import 'package:fiber_services/src/tooling/services/preference_keys.dart';
 import 'package:fiber_services/src/tooling/services/service_collector.dart';
 import 'package:fiber_services/src/tooling/services/writing/fakes_writer.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
+import 'package:fiber_services/src/tooling/services/writing/traced_writer.dart';
 import 'package:glob/glob.dart';
 
 /// The second pass of the builder: gathers the services every library
@@ -73,9 +74,12 @@ final class ServicesBuilder implements Builder {
   /// The fakes of the contracts, relative to the package.
   static const String _fakes = 'lib/gen/fakes.g.dart';
 
+  /// The traced classes of the timed services, relative to the package.
+  static const String _traced = 'lib/gen/traced.g.dart';
+
   @override
   Map<String, List<String>> get buildExtensions => const {
-    r'$lib$': ['gen/services.g.dart', 'gen/fakes.g.dart', eventRegistryFile],
+    r'$lib$': ['gen/services.g.dart', 'gen/fakes.g.dart', 'gen/traced.g.dart', eventRegistryFile],
   };
 
   @override
@@ -114,6 +118,9 @@ final class ServicesBuilder implements Builder {
     );
     if (writeFakes(services: services, events: events) case final fakes?) {
       await buildStep.writeAsString(AssetId(package, _fakes), fakes);
+    }
+    if (writeTraced(services) case final traced?) {
+      await buildStep.writeAsString(AssetId(package, _traced), traced);
     }
   }
 

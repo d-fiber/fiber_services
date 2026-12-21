@@ -238,3 +238,23 @@ final class ServiceOutsideRootError extends ServiceDeclarationError {
         element: element,
       );
 }
+
+/// A traced service declares a default value its contract does not, which
+/// the traced class, written from the contract, would replace.
+final class TracedDefaultMismatchError extends ServiceDeclarationError {
+  /// The error of the class [element], whose [method] gives [parameter] the
+  /// default [serviceDefault] while its contract gives [contractDefault].
+  TracedDefaultMismatchError({
+    required ClassElement element,
+    required String method,
+    required String parameter,
+    required String? serviceDefault,
+    required String? contractDefault,
+  }) : super(
+         message:
+             '${element.name}.$method gives $parameter the default ${serviceDefault ?? 'none'}, its contract '
+             '${contractDefault ?? 'none'}: Chrono times the service through its contract, so give both the same '
+             'default, or write @Service(isTraced: false).',
+         element: element,
+       );
+}

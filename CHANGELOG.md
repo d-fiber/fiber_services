@@ -1,3 +1,17 @@
+## 6.1.0
+
+### New
+
+* Times every call of a service with `Chrono`, from `fiber_services_chrono`, which `fiber_services` exports. `dart run fiber_services:build` writes `lib/gen/traced.g.dart`: a `Traced` class around each service with a contract, which times each sync and `Future` method. Getters, setters, `Stream` and `Observable` members are passed through. The start of the services, each `init()`, each initializer and each run of a job are timed too, so a call made inside another one is kept as its child.
+  * `@Service(isTraced: false)` leaves a service out. A method whose service gives a default its contract does not give stops the build, since the traced class could not keep it.
+  * `Chrono.instance` reads the calls kept on the device: `between`, `after`, `before`, `ofService`, `ofMethod`, `slowest`, `failures`, `offline`, `where`, `byId`, `tree`, and deletes them with the same filters.
+* Keeps every crash with `Blackbox`, from `fiber_services_blackbox`, which `fiber_services` exports: the uncaught errors Logan sees, a job that fails in its isolate, and the crashes of the native code, read at the next start. On Android, the uncaught exceptions of the JVM; on iOS and macOS, the uncaught `NSException` and the fatal signals; on Linux, the fatal signals; on Windows, the unhandled structured exceptions. A crash keeps the call that failed when there is one.
+  * `Blackbox.instance` reads the crashes: `between`, `after`, `before`, `ofKind`, `ofType`, `ofService`, `ofMethod`, `fatal`, `offline`, `where`, `byId`, and deletes them with the same filters.
+* Every call and every crash keeps the device of that moment: the network and whether it was online, the battery, the heat, the memory, the free storage, the locale, the time zone, the system, the model and the version of the app. It is read from `Daemon`, which `fiber_services` keeps in memory, so a call costs no read of the device.
+* Nothing leaves the device. The calls and the crashes are kept 30 days at most, the default: `FiberServices.initialize(chrono: ChronoOptions(...), blackbox: BlackboxOptions(...))` keeps them less, or turns them off.
+* Requires `fiber_log` 3.3.0, `fiber_observable` 3.0.2, `fiber_services_analytika` 1.2.0 and `fiber_services_lints` 4.4.0 or later, their latest versions. `lib/lints.yaml` asks for `fiber_services_lints` 4.4.0.
+* The library documentation of `fiber_services` names `package:fiber_app/mobile.dart`, `desktop.dart` or `web.dart` as the import of the app.
+
 ## 6.0.1
 
 ### Changes

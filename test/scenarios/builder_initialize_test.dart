@@ -70,9 +70,9 @@ void registerHandlers() {}
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
       final code = outcome.code!;
-      final locale = code.indexOf(r'    $init.setDefaultLocale();');
-      final cache = code.indexOf(r'    await $init.warmUpCache();');
-      final handlers = code.indexOf(r'    $init.registerHandlers();');
+      final locale = code.indexOf(r'call: $init.setDefaultLocale,');
+      final cache = code.indexOf(r'call: () async => $init.warmUpCache(),');
+      final handlers = code.indexOf(r'call: $init.registerHandlers,');
       expect(locale, greaterThan(code.indexOf('static Future<void> _create() async {')));
       expect(cache, greaterThan(locale));
       expect(handlers, greaterThan(cache));
@@ -93,7 +93,7 @@ void registerHandlers() {}
 
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(outcome.code, contains(r'$init.setDefaultLocale();'));
+      expect(outcome.code, contains(r'call: $init.setDefaultLocale,'));
     });
 
     test('an init.dart without an annotated function changes nothing', () async {
@@ -154,7 +154,7 @@ void readApiUrl() => apiBase = Uri.parse(Configuration.apiUrl);
 
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(outcome.code, contains(r'$init.readApiUrl();'));
+      expect(outcome.code, contains(r'$init.readApiUrl'));
     });
   });
 
