@@ -29,6 +29,7 @@ import 'package:services/src/device_service.dart';
 import 'package:services/src/greeting_service.dart';
 import 'package:services/src/preferences_service.dart';
 import 'package:services/src/profile_service.dart';
+import 'package:services/src/stats/goal_service.dart';
 import 'package:services/src/stats/launch_counter_service.dart';
 import 'package:services/src/tap_service.dart';
 import 'package:services/src/theme_service.dart';
@@ -46,6 +47,7 @@ abstract final class Services {
 
   static final ServiceSlot<ClockService> _clock = _scope.slot();
   static final ServiceSlot<DeviceService> _device = _scope.slot();
+  static final ServiceSlot<GoalService> _statsGoal = _scope.slot();
   static final ServiceSlot<ProfileService> _profile = _scope.slot();
   static final ServiceSlot<GreetingService> _greeting = _scope.slot();
   static final ServiceSlot<LaunchCounterService> _statsLaunchCounter = _scope.slot();
@@ -86,6 +88,7 @@ abstract final class Services {
     _greeting.setLazy(() => GreetingServiceImpl(clock: _clock.service, profile: _profile.service));
     final $clock = ClockServiceImpl();
     final $device = DeviceServiceImpl();
+    final $statsGoal = GoalServiceImpl();
     final $profile = ProfileServiceImpl();
     final $statsLaunchCounter = LaunchCounterServiceImpl();
     final $preferences = PreferencesServiceImpl();
@@ -98,6 +101,7 @@ abstract final class Services {
     _theme.set($theme);
     await Future.wait([
       _clock.start(service: $clock, init: $clock.init),
+      _statsGoal.start(service: $statsGoal, init: $statsGoal.init),
       _statsLaunchCounter.start(service: $statsLaunchCounter, init: $statsLaunchCounter.init),
     ]);
     final $work = WorkServiceImpl(_clock.service);
@@ -146,6 +150,10 @@ abstract final class Services {
     }
     if (T == DeviceService) {
       _device.set(service as DeviceService);
+      return;
+    }
+    if (T == GoalService) {
+      _statsGoal.set(service as GoalService);
       return;
     }
     if (T == ProfileService) {
@@ -234,6 +242,12 @@ abstract final class Services {
 /// The services in the folder `stats`.
 final class StatsServices {
   const StatsServices._();
+
+  /// The [GoalService] of the app, a [GoalServiceImpl] created by `Services.initialize()`.
+  ///
+  /// Throws a [ServicesNotInitializedError] when read before
+  /// `Services.initialize()`.
+  GoalService get goal => Services._statsGoal.service;
 
   /// The [LaunchCounterService] of the app, a [LaunchCounterServiceImpl] created by `Services.initialize()`.
   ///

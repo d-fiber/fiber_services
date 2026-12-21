@@ -80,7 +80,7 @@ void main() {
     final own = _builders('build.yaml');
 
     // Act
-    final names = <String>['jobs', 'services', 'locator'];
+    final names = <String>['jobs', 'events', 'services', 'locator'];
 
     // Assert
     expect(own.keys, unorderedEquals(<String>['tables', 'json', 'log', 'env', ...names]));
@@ -90,6 +90,7 @@ void main() {
       expect(builder['auto_apply'], 'dependents');
     }
     expect((own['jobs'] as YamlMap)['builder_factories'], ['jobsBuilder']);
+    expect((own['events'] as YamlMap)['builder_factories'], ['eventsBuilder']);
     expect((own['services'] as YamlMap)['builder_factories'], ['serviceCollector']);
     expect((own['locator'] as YamlMap)['builder_factories'], ['servicesBuilder']);
   });

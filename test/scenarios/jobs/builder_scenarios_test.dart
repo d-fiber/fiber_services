@@ -646,7 +646,7 @@ final class LogTask extends JobTask {
     expect(outcome.compileErrors, isEmpty, reason: '$outcome');
   });
 
-  for (final helper in ['log', 'analytika', 'daemon']) {
+  for (final helper in ['log', 'analytika', 'daemon', 'events']) {
     test('a background task that reads $helper is refused', () async {
       // Arrange
       final task = backgroundTask(body: 'final read = $helper;');
