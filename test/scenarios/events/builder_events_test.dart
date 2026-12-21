@@ -194,4 +194,80 @@ final class PaymentSucceeded {
     // Assert
     expect(outcome.error, contains("are both named 'payment_succeeded'"));
   });
+
+  for (final MapEntry(key: scenario, value: (body)) in {
+    'private_event': "@Event('paid')\nfinal class _Paid {\n  const _Paid();\n}\n\nconst Object paid = _Paid();\n",
+    'abstract_event': "@Event('paid')\nabstract final class Paid {\n  const Paid();\n}\n",
+    'generic_event': "@Event('paid')\nfinal class Paid<T> {\n  const Paid();\n}\n",
+    'no_const': "@Event('paid')\nfinal class Paid {\n  Paid();\n}\n",
+  }.entries) {
+    test('a class that cannot be an event is refused: $scenario', () async {
+      // Arrange
+      final file = eventFile(scenario: scenario, file: 'payment_service.dart', body: body);
+
+      // Act
+      final outcome = await fixture.build(scenario: scenario, files: {'payment_service.dart': file});
+
+      // Assert
+      expect(outcome.error, startsWith('@Event class '));
+    });
+  }
+
+  test('a folder that every object has as a member is refused', () async {
+    // Arrange
+    final payments = eventFile(scenario: 'hash_code', file: 'payment_service.dart', body: _paymentSucceeded);
+
+    // Act
+    final outcome = await fixture.build(scenario: 'hash_code', files: {'payment_service.dart': payments});
+
+    // Assert
+    expect(outcome.error, contains('gives the member hashCode under events'));
+  });
+
+  test('a part of the events that points elsewhere is refused with the line to write', () async {
+    // Arrange
+    final payments = eventFile(
+      scenario: 'misplaced',
+      file: 'payment_service.dart',
+      body: _paymentSucceeded,
+    ).replaceFirst("part '../gen/events/misplaced/", "part '../gen/events/");
+
+    // Act
+    final outcome = await fixture.build(scenario: 'misplaced', files: {'payment_service.dart': payments});
+
+    // Assert
+    expect(outcome.error, contains("replace it with part '../gen/events/misplaced/payment_service.g.dart';"));
+  });
+
+  test('a file of events in a folder without the import of the registry is refused', () async {
+    // Arrange
+    final payments = eventFile(
+      scenario: 'no_registry',
+      file: 'payment_service.dart',
+      body: _paymentSucceeded,
+    ).replaceFirst("import 'package:app/gen/events/events.g.dart';\n", '');
+
+    // Act
+    final outcome = await fixture.build(scenario: 'no_registry', files: {'payment_service.dart': payments});
+
+    // Assert
+    expect(outcome.error, contains("add import 'package:app/gen/events/events.g.dart';"));
+  });
+
+  test('two events of one file giving one member are refused', () async {
+    // Arrange
+    final payments = eventFile(
+      scenario: 'same_member',
+      file: 'payment_service.dart',
+      body:
+          "$_paymentSucceeded\n@Event('payment_succeeded_again')\nfinal class paymentSucceeded {\n"
+          '  const paymentSucceeded();\n}\n',
+    );
+
+    // Act
+    final outcome = await fixture.build(scenario: 'same_member', files: {'payment_service.dart': payments});
+
+    // Assert
+    expect(outcome.error, contains('the @Event class PaymentSucceeded gives too'));
+  });
 }

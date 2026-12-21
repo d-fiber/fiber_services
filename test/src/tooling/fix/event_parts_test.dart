@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:io';
+
 import 'package:fiber_services/src/tooling/fix/build_inputs.dart';
 import 'package:fiber_services/src/tooling/fix/event_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,5 +158,44 @@ void main() {
       fixed,
       "import 'package:fiber_services/fiber_services.dart';\n\npart '../gen/events/tap_service.g.dart';\n\n$_event",
     );
+  });
+
+  test('a package is fixed file by file, its generated files left alone', () {
+    // Arrange
+    final root = Directory.systemTemp.createTempSync('event_parts');
+    addTearDown(() => root.deleteSync(recursive: true));
+    File('${root.path}/pubspec.yaml').writeAsStringSync('name: services\n');
+    final file = File('${root.path}/lib/src/payments/payment_service.dart')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(_event);
+    final generated = File('${root.path}/lib/gen/events/payments/payment_service.g.dart')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(_event);
+
+    // Act
+    final isChanged = EventParts(root).run();
+    final isChangedAgain = EventParts(root).run();
+
+    // Assert
+    expect(isChanged, isTrue);
+    expect(isChangedAgain, isFalse);
+    expect(
+      file.readAsStringSync(),
+      "import 'package:services/gen/events/events.g.dart';\n\n"
+      "part '../../gen/events/payments/payment_service.g.dart';\n\n$_event",
+    );
+    expect(generated.readAsStringSync(), _event);
+  });
+
+  test('a package without lib is left as it is', () {
+    // Arrange
+    final root = Directory.systemTemp.createTempSync('event_parts');
+    addTearDown(() => root.deleteSync(recursive: true));
+
+    // Act
+    final isChanged = EventParts(root).run();
+
+    // Assert
+    expect(isChanged, isFalse);
   });
 }
