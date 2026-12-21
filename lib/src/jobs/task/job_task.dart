@@ -29,6 +29,7 @@
 
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/device/daemon.dart';
+import 'package:fiber_services/src/events/events_writer.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_key.dart';
 import 'package:fiber_services/src/jobs/models/job/job_priority.dart';
 import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
@@ -150,7 +151,7 @@ abstract base class JobTask {
   ///
   ///   @override
   ///   Future<JobOutcome> run(JobContext context) async {
-  ///     await Services.backup.upload();
+  ///     await context.service<BackupService>().upload();
   ///     return const JobOutcome.done();
   ///   }
   /// }
@@ -228,6 +229,22 @@ abstract base class JobTask {
   /// `isBackground: true` cannot use it, and the build refuses it: the
   /// device answers the main isolate only.
   Daemon get daemon => Daemon.instance;
+
+  /// Sends the events of the file of this task, as its service does:
+  ///
+  /// ```dart
+  /// @override
+  /// Future<JobOutcome> run(JobContext context) async {
+  ///   final report = await context.service<BackupService>().backUp();
+  ///   events.backup.backupUploaded.send(BackupUploaded(files: report.files));
+  ///   return const JobOutcome.done();
+  /// }
+  /// ```
+  ///
+  /// A task listens to no event: its service does, from its `init()`. A
+  /// task with `isBackground: true` cannot use it, and the build refuses
+  /// it.
+  EventsWriter get events => const EventsWriter();
 
   /// Does the work, and tells how it went.
   ///
