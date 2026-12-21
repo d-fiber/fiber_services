@@ -107,7 +107,7 @@ final class ServiceScope {
       EventHub.instance.hold();
       await create();
       EventHub.instance.release();
-      _isInitialized.setTrue();
+      _isInitialized.set(true);
     } on Object {
       _forget();
       await EventHub.instance.reset();
@@ -119,7 +119,7 @@ final class ServiceScope {
 
   /// Empties every slot.
   void _forget() {
-    _isInitialized.setFalse();
+    _isInitialized.set(false);
     for (final slot in _slots) {
       slot.empty();
     }

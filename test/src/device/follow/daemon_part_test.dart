@@ -315,7 +315,7 @@ void main() {
     await pumpEventQueue();
 
     // Act
-    isLoggedIn.setTrue();
+    isLoggedIn.set(true);
     await pumpEventQueue();
     final isAllowedAfterLogin = isSyncAllowed.value;
     await isSyncAllowed.close();

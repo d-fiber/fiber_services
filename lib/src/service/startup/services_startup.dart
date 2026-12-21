@@ -194,7 +194,7 @@ abstract final class ServicesStartup {
     );
     await plan.createServices();
     Jobs.resume();
-    _isInitialized.setTrue();
+    _isInitialized.set(true);
   }
 
   /// Starts `Logan` with the options of [plan], on the device a test
@@ -236,7 +236,7 @@ abstract final class ServicesStartup {
   /// the preferences, `Analytika` when a service started it, and `Logan`,
   /// each one even when one before it throws.
   static Future<void> _stop(ResetServices resetServices) {
-    _isInitialized.setFalse();
+    _isInitialized.set(false);
     Logan.contextProviders.remove(const AnalytikaBreadcrumbsProvider());
     return releaseAll([
       Jobs.dispose,

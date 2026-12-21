@@ -1,4 +1,19 @@
-## 5.2.0
+## 6.0.0
+
+### Breaking changes
+
+* Requires `fiber_observable` 3.0.0, which `fiber_services` exports: `ObservableBoolean` and `ObservableBooleanOrNull` set their value with `set(true)` and `set(false)`. `setTrue()` and `setFalse()` are gone.
+
+### Migration
+
+`dart fix --apply` writes `set(true)` for `setTrue()` and `set(false)` for `setFalse()`.
+
+| 5.x | 6.0.0 |
+| --- | --- |
+| `_isBusy.setTrue()` | `_isBusy.set(true)` |
+| `_isBusy.setFalse()` | `_isBusy.set(false)` |
+
+### New
 
 * Adds events between services: a service tells the others that something happened without depending on them. An `@Event('payment_succeeded')` class, with final fields and a const constructor, lives in the file of the service that sends it, above its contract. That service sends it with `events.payments.paymentSucceeded.send(PaymentSucceeded(orderId: orderId))`, and any service listens to it once, from its `init()`, with `events.payments.paymentSucceeded.listen((paymentSucceeded) => ...)`.
   * `send` returns once every listener has run, in the order they listened. An event sent by a listener is delivered after the one it listens to.
