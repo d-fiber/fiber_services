@@ -1,3 +1,9 @@
+## 6.0.1
+
+### Changes
+
+* Requires `fiber_analytika` 1.0.6, `fiber_database` 1.2.1, `fiber_log` 3.1.1, `fiber_observable` 3.0.1, `fiber_services_analytika` 1.1.1, `fiber_services_lints` 4.3.1 and `fiber_services_network_media` 1.0.4 or later, their latest versions.
+
 ## 6.0.0
 
 ### Breaking changes
