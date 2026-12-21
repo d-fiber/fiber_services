@@ -24,6 +24,7 @@
 * `FakeEvents`, in `lib/gen/fakes.g.dart`, lets a test send an event without its service, `FakeEvents.payments.paymentSucceeded.send(...)`, and list what the services sent, `FakeEvents.payments.paymentSucceeded.record()`.
 * `dart run fiber_services:fix` adds the part of a file of events and the import of `lib/gen/events/events.g.dart`, and removes the part of a file that no longer declares events.
 * `JobTask.events` sends the events of the file of a job.
+* Requires `fiber_database` 1.2.0, `fiber_log` 3.1.0, `fiber_services_analytika` 1.1.0 and `fiber_lint` 1.2.9, which follow `fiber_observable` 3.0.0.
 * Requires `fiber_services_lints` 4.2.0, also in `lib/lints.yaml`. Its rules on events report an event sent from another file, a listen that does not run once from `init()`, and `EventHub` or `FakeEvents` in a service.
 * The dartdoc of `JobTask.every` reads the service with `context.service<BackupService>()`.
 
