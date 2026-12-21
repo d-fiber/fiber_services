@@ -34,6 +34,7 @@ import 'package:fiber_services/src/tooling/services/reading/fake_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_class.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_declaration_error.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_options.dart';
+import 'package:fiber_services/src/tooling/services/reading/traced_defaults.dart';
 import 'package:fiber_services/src/tooling/services/reading/type_references.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
@@ -92,6 +93,8 @@ final class ServiceReader {
     final name = options.getterName(typeName: typeName, element: element);
     final dependencies = service.dependencies;
     options.check(service);
+    final fake = type.element == element ? null : fakeOf(type);
+    if (fake != null && options.isTraced) checkTracedDefaults(service: element, contract: type);
     return ServiceSpec(
       className: service.name,
       libraryUri: '${element.library.uri}',
@@ -108,7 +111,8 @@ final class ServiceReader {
       isInitDeclared: service.isInitDeclared,
       order: options.order,
       isInternal: options.isInternal,
-      fake: type.element == element ? null : fakeOf(type),
+      isTraced: options.isTraced,
+      fake: fake,
     );
   }
 

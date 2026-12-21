@@ -32,8 +32,10 @@ import 'dart:async';
 import 'package:fiber_services/src/jobs/engine/attempts/attempt_end.dart';
 import 'package:fiber_services/src/jobs/host/attempt_order.dart';
 import 'package:fiber_services/src/jobs/host/attempt_run.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_name.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/jobs/task/job_task.dart';
+import 'package:fiber_services_chrono/fiber_services_chrono.dart';
 import 'package:flutter/foundation.dart';
 
 /// An attempt that runs on the main isolate, started once the engine
@@ -54,12 +56,18 @@ final class MainRun implements AttemptRun {
         serviceType: order.serviceType,
         services: services,
       ) {
-    ended = Future<AttemptEnd>.microtask(() => _run(order.task));
+    ended = Future<AttemptEnd>.microtask(() => _run(task: order.task, name: order.name));
   }
 
-  Future<AttemptEnd> _run(JobTask task) async {
+  Future<AttemptEnd> _run({required JobTask task, required JobName name}) async {
     try {
-      return AttemptEnd.answered(await task.run(_context));
+      final outcome = await Chrono.instance.timeRoot(
+        member: ChronoMember(service: 'Job', method: name.value),
+        origin: CallOrigin.job,
+        job: name.value,
+        call: () => task.run(_context),
+      );
+      return AttemptEnd.answered(outcome);
     } on Object catch (error, stackTrace) {
       return AttemptThrew.of(error: error, stackTrace: stackTrace);
     }

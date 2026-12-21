@@ -77,6 +77,10 @@ final class ServiceSpec {
   /// getter in the facade.
   final bool isInternal;
 
+  /// Whether `Chrono` times its calls, through the traced class of its
+  /// [fake].
+  final bool isTraced;
+
   /// The fake of its contract, written into `lib/gen/fakes.g.dart`, `null`
   /// when it has no contract of its own or none a fake can implement.
   final FakeSpec? fake;
@@ -95,6 +99,7 @@ final class ServiceSpec {
     required this.isInitDeclared,
     this.order,
     this.isInternal = false,
+    this.isTraced = true,
     this.fake,
   });
 
@@ -118,6 +123,7 @@ final class ServiceSpec {
     isInitDeclared: json['hasInit'] as bool? ?? false,
     order: json['order'] as int?,
     isInternal: json['isInternal'] as bool? ?? false,
+    isTraced: json['isTraced'] as bool? ?? true,
     fake: switch (json['fake']) {
       final Map<String, Object?> fake => FakeSpec.fromJson(fake),
       _ => null,
@@ -130,6 +136,13 @@ final class ServiceSpec {
   ///
   /// The writer adds a number to it when another service already took it.
   String get slotName => '_${camelCase([...folders, name].join('_'))}';
+
+  /// The class `Services` wraps the service in, `null` when its calls are
+  /// not timed.
+  String? get tracedClassName => switch (fake) {
+    final fake? when isTraced && fake.tracedSource.isNotEmpty => fake.tracedClassName,
+    _ => null,
+  };
 
   /// What tells [typeName] apart from a type of the same name declared in
   /// another library, matched against `DependencySpec.typeKey`.
@@ -154,6 +167,7 @@ final class ServiceSpec {
     'hasInit': isInitDeclared,
     'order': order,
     'isInternal': isInternal,
+    'isTraced': isTraced,
     'fake': ?fake?.toJson(),
   };
 }

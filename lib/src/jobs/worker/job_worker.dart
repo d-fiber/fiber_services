@@ -41,6 +41,7 @@ import 'package:fiber_services/src/jobs/worker/messages/from_worker.dart';
 import 'package:fiber_services/src/jobs/worker/messages/to_worker.dart';
 import 'package:fiber_services/src/jobs/worker/messages/worker_start.dart';
 import 'package:fiber_services/src/jobs/worker/worker_run.dart';
+import 'package:fiber_services_blackbox/fiber_services_blackbox.dart';
 import 'package:flutter/foundation.dart';
 
 /// One worker isolate, seen from the main isolate: it sends the worker one
@@ -186,8 +187,9 @@ final class JobWorker {
   }
 
   void _failed(Object? message) {
-    if (message case [final Object? error, _]) {
+    if (message case [final Object? error, final Object? stack]) {
       _lastError = '$error';
+      Blackbox.instance.recordIsolate(message: '$error', stack: stack is String ? stack : null);
     }
   }
 

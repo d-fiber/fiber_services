@@ -40,6 +40,10 @@ const Map<String, List<String>> _ownImports = {
   'package:flutter/foundation.dart': ['visibleForTesting'],
   'package:fiber_services/fiber_services.dart': [
     'AnalytikaDeviceSource',
+    'BlackboxOptions',
+    'Chrono',
+    'ChronoMember',
+    'ChronoOptions',
     'CommonDatabase',
     'DatabaseKeyStore',
     'JobRegistry',
@@ -88,8 +92,8 @@ Map<TypeReference, String> modelPrefixesOf(List<TypeReference> models) {
 /// The import directives of the generated file, sorted: the libraries of
 /// `fiber_services` and Flutter with the names it writes, then every library
 /// that declares a type of [services], then each library of [jobs] behind
-/// its prefix, and the library of [initializers] behind
-/// [initializersPrefix], when there are some.
+/// its prefix, the library of [initializers] behind [initializersPrefix],
+/// when there are some, and `traced.g.dart` with the [traced] classes.
 ///
 /// [classNames] are the classes the generated file declares, which no type
 /// can be named after either.
@@ -103,6 +107,7 @@ List<String> importDirectivesOf({
   Map<String, String> jobs = const {},
   List<InitializerSpec> initializers = const [],
   Map<TypeReference, String> models = const {},
+  List<String> traced = const [],
 }) {
   final owners = <String, String>{
     for (final MapEntry(key: library, value: names) in _ownImports.entries)
@@ -127,6 +132,7 @@ List<String> importDirectivesOf({
     for (final MapEntry(key: library, value: prefix) in jobs.entries) "import '$library' as $prefix;",
     if (initializers.firstOrNull case final initializer?) "import '${initializer.libraryUri}' as $initializersPrefix;",
     if (models.isNotEmpty) "import '$_modelCodecs' show registerPreferenceObjectCodec;",
+    if (traced.isNotEmpty) "import 'traced.g.dart' show ${traced.join(', ')};",
     for (final MapEntry(key: model, value: prefix) in models.entries) "import '${model.libraryUri}' as $prefix;",
   ]..sort();
 }

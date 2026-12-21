@@ -34,6 +34,8 @@ import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/device/adapters/daemon_analytika_device.dart';
 import 'package:fiber_services/src/device/adapters/daemon_log_device.dart';
 import 'package:fiber_services/src/device/daemon.dart';
+import 'package:fiber_services/src/diagnostics/device_snapshot_feed.dart';
+import 'package:fiber_services/src/diagnostics/native_crash_bridge.dart';
 import 'package:fiber_services/src/jobs/jobs.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
@@ -47,6 +49,8 @@ import 'package:fiber_services/src/service/startup/analytika_breadcrumbs_provide
 import 'package:fiber_services/src/service/startup/daemon_job_requirements.dart';
 import 'package:fiber_services/src/service/startup/startup_plan.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
+import 'package:fiber_services_blackbox/fiber_services_blackbox.dart';
+import 'package:fiber_services_chrono/fiber_services_chrono.dart';
 import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
@@ -65,6 +69,16 @@ abstract final class ServicesStartup {
 
   /// The [reset] running, `null` when none is.
   static Future<void>? _resetting;
+
+  /// The member the start of the services is timed as, the root of the
+  /// calls it makes.
+  static const ChronoMember _servicesStart = ChronoMember(service: 'Services', method: 'initialize');
+
+  /// The native side of the crashes.
+  static final NativeCrashBridge _nativeCrashes = NativeCrashBridge();
+
+  /// What keeps the device context of the timings and the crashes.
+  static final DeviceSnapshotFeed _snapshots = DeviceSnapshotFeed(daemon: Daemon.instance, native: _nativeCrashes);
 
   /// What [isInitialized] shows.
   static final ObservableBoolean _isInitialized = ObservableBoolean();
@@ -99,6 +113,8 @@ abstract final class ServicesStartup {
     required LogOptions log,
     required JobsOptions jobs,
     required JobRegistry jobRegistry,
+    ChronoOptions chrono = const ChronoOptions(),
+    BlackboxOptions blackbox = const BlackboxOptions(),
     required CommonDatabase? database,
     required DatabaseKeyStore keys,
     required LogDeviceSource? logDevice,
@@ -111,6 +127,8 @@ abstract final class ServicesStartup {
       createServices: createServices,
       log: log,
       jobs: jobs,
+      chrono: chrono,
+      blackbox: blackbox,
       jobRegistry: jobRegistry,
       database: database,
       keys: keys,
@@ -185,6 +203,7 @@ abstract final class ServicesStartup {
     Analytika.defaultDevice = plan.analytikaDevice ?? const DaemonAnalytikaDevice();
     Logan.contextProviders.add(const AnalytikaBreadcrumbsProvider());
     Preferences.store.issues.forEach(_report);
+    await _startDiagnostics(plan);
     // ignore: invalid_use_of_internal_member
     await Jobs.initializePaused(
       registry: plan.jobRegistry,
@@ -192,9 +211,27 @@ abstract final class ServicesStartup {
       requirements: const DaemonJobRequirements.platform(),
       services: plan.jobServices,
     );
-    await plan.createServices();
+    await Chrono.instance.timeRoot(
+      member: _servicesStart,
+      origin: CallOrigin.startup,
+      call: () async => plan.createServices(),
+    );
     Jobs.resume();
     _isInitialized.set(true);
+  }
+
+  /// Starts the capture of the crashes, writes those the native side wrote
+  /// as the last launch died, starts the timings of the service calls, and,
+  /// out of a test, follows the device for the context of both.
+  static Future<void> _startDiagnostics(StartupPlan plan) async {
+    await Blackbox.instance.initialize(options: plan.blackbox, database: plan.database, keys: plan.keys);
+    if (await _nativeCrashes.takePending() case final pending?) {
+      Blackbox.instance.ingest(pending);
+    }
+    await Chrono.instance.initialize(options: plan.chrono, database: plan.database, keys: plan.keys);
+    if (plan.logDevice == null) {
+      await _snapshots.start();
+    }
   }
 
   /// Starts `Logan` with the options of [plan], on the device a test
@@ -241,6 +278,9 @@ abstract final class ServicesStartup {
     return releaseAll([
       Jobs.dispose,
       resetServices,
+      Chrono.instance.dispose,
+      _snapshots.stop,
+      Blackbox.instance.dispose,
       Preferences.dispose,
       Analytika.dispose,
       _forgetAnalytikaDevice,

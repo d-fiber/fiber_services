@@ -87,9 +87,14 @@ String writeServices({
     for (final service in services)
       if (!service.isInternal) service,
   ])..check();
+  final traced = [
+    for (final service in services)
+      if (service.tracedClassName case final name?) name,
+  ]..sort();
   final imports = importDirectivesOf(
     services: services,
-    classNames: facades.classNames,
+    classNames: [...facades.classNames, ...traced],
+    traced: traced,
     jobs: jobPrefixes,
     initializers: initializers,
     models: models,
