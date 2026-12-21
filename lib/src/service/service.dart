@@ -66,13 +66,15 @@ import 'package:meta/meta_meta.dart';
 /// It goes on a class only, not on an enum, a mixin or an extension type.
 @Target({TargetKind.classType})
 final class Service {
-  /// The name of the getter of the service, in place of the one taken from
-  /// its type.
+  /// The name of the service, whose lowerCamelCase form is its getter, in
+  /// place of the one taken from its type.
   ///
   /// `@Service(name: 'preferences')` on a `SharedPreferencesService` gives
   /// `Services.settings.preferences` rather than
-  /// `Services.settings.sharedPreferences`. It is a lowerCamelCase name, or
-  /// the build stops.
+  /// `Services.settings.sharedPreferences`, and `@Service(name:
+  /// 'user_preferences')` gives `Services.settings.userPreferences`. It is
+  /// written in snake_case, lowercase letters, digits and underscores
+  /// starting with a letter, or the build stops.
   final String? name;
 
   /// Whether the service is created the first time its getter is read,

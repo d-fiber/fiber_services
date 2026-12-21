@@ -36,7 +36,8 @@ import 'package:source_gen/source_gen.dart';
 /// What the `@Service(...)` of a class sets: `name`, `lazy`, `internal` and
 /// `order`.
 final class ServiceOptions {
-  /// The name of the getter, `null` to take it from the type.
+  /// The name of the service in snake_case, whose lowerCamelCase form is
+  /// its getter, `null` to take it from the type.
   final String? name;
 
   /// Whether the service is created on its first read.
@@ -56,15 +57,23 @@ final class ServiceOptions {
       isInternal = annotation.read('isInternal').boolValue,
       order = annotation.peek('order')?.intValue;
 
+  /// The names `@Service(name:)` accepts: lowercase letters and digits, in
+  /// words joined by one underscore, starting with a letter.
+  static final RegExp nameFormat = RegExp(r'^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$');
+
   /// The name of the getter of the service of [element], read as
   /// [typeName]: [name], else [typeName] without its type arguments nor its
   /// `Service` suffix, in lowerCamelCase.
   ///
-  /// Throws an [InvalidGetterNameError] when that name is not a
-  /// lowerCamelCase name.
+  /// Throws an [InvalidServiceNameError] when [name] is not in snake_case,
+  /// and an [InvalidGetterNameError] when the getter is not a name of Dart.
   String getterName({required String typeName, required Element element}) {
-    final getter = name ?? camelCase(_withoutServiceSuffix(typeName));
-    if (!isIdentifier(getter) || getter != camelCase(getter)) {
+    final written = name;
+    if (written != null && !nameFormat.hasMatch(written)) {
+      throw InvalidServiceNameError(element: element, name: written);
+    }
+    final getter = camelCase(written ?? _withoutServiceSuffix(typeName));
+    if (!isIdentifier(getter)) {
       throw InvalidGetterNameError(element: element, name: getter);
     }
     return getter;

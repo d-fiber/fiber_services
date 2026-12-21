@@ -47,6 +47,10 @@ String camelCase(String text) {
   return words.first + words.skip(1).map(_capitalized).join();
 }
 
+/// [text] in snake_case: `shopCart`, `ShopCart` and `shop-cart` give
+/// `shop_cart`.
+String snakeCaseOf(String text) => wordsOf(text.replaceAll(RegExp('[^A-Za-z0-9]+'), '_')).join('_');
+
 /// [text] as an UpperCamelCase name: `shop_cart` gives `ShopCart`.
 String pascalCase(String text) => wordsOf(text).map(_capitalized).join();
 
