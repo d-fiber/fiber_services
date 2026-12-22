@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_diagnostics.dart';
 import 'package:meta/meta.dart';
 
 /// A run of the background jobs the system started: what it allows, and
@@ -48,9 +49,18 @@ final class SystemWake {
   /// What the device offered when the wake started.
   final List<JobRequirement> met;
 
+  /// What the app asked of its logs, its timings and its crashes.
+  final WakeDiagnostics diagnostics;
+
   /// The wake [id], which may start attempts until [startUntil] and ends
   /// at [deadline], on a device that offers [met].
-  const SystemWake({required this.id, required this.deadline, required this.startUntil, required this.met});
+  const SystemWake({
+    required this.id,
+    required this.deadline,
+    required this.startUntil,
+    required this.met,
+    this.diagnostics = const WakeDiagnostics(),
+  });
 
   /// The wake the system side described in [message].
   factory SystemWake.fromMessage(Map<Object?, Object?> message) {
@@ -63,6 +73,7 @@ final class SystemWake {
         for (final requirement in JobRequirement.values)
           if (mask & requirement.bit != 0) requirement,
       ],
+      diagnostics: WakeDiagnostics.fromMessage(message['diagnostics'] as String?),
     );
   }
 }

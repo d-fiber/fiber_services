@@ -23,7 +23,9 @@
           result(FlutterError(code: "invalid", message: "setEntryPoint needs a library and a name.", details: nil))
           return
         }
-        host.settings.save(WakeSettings.EntryPoint(library: library, name: name))
+        host.settings.save(
+          WakeSettings.EntryPoint(
+            library: library, name: name, diagnostics: arguments?["diagnostics"] as? String))
         result(host.setupProblem)
       case "schedule":
         host.schedule(WakeRequest.list(from: arguments))

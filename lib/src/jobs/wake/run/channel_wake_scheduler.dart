@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/src/jobs/wake/plan/jobs_wake_scheduler.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_diagnostics.dart';
 import 'package:fiber_services/src/jobs/wake/plan/wake_plan.dart';
 import 'package:fiber_services/src/jobs/wake/run/wake_channel.dart';
 import 'package:fiber_services/src/jobs/wake/run/wake_listener.dart';
@@ -42,8 +43,16 @@ final class ChannelWakeScheduler implements JobsWakeScheduler {
   const ChannelWakeScheduler();
 
   @override
-  Future<String?> connect({required String library, required String name}) async {
-    final problem = await wakeChannel.invokeMethod<String>('setEntryPoint', {'library': library, 'name': name});
+  Future<String?> connect({
+    required String library,
+    required String name,
+    WakeDiagnostics diagnostics = const WakeDiagnostics(),
+  }) async {
+    final problem = await wakeChannel.invokeMethod<String>('setEntryPoint', {
+      'library': library,
+      'name': name,
+      'diagnostics': diagnostics.toMessage(),
+    });
     await listenForWakesInApp();
     return problem;
   }

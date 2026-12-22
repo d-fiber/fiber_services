@@ -87,7 +87,8 @@
         }
       }
       WakeConditions.read { met in
-        let wake = WakeMessage.starting(id: id, at: Date(), kind: kind, met: met)
+        let wake = WakeMessage.starting(
+          id: id, at: Date(), kind: kind, met: met, diagnostics: self.settings.entryPoint?.diagnostics)
         self.serially { done in
           self.run(wake) { report in
             self.end(wake, report: report)

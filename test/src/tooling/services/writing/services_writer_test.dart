@@ -54,7 +54,7 @@ void main() {
     // Assert
     expect(
       source,
-      contains("import 'package:fiber_services/src/jobs/wake/run/wake_listener.dart' show runBackgroundJobs;"),
+      contains("import 'package:fiber_services/src/service/startup/background_startup.dart' show runBackgroundJobs;"),
     );
     expect(source, contains("backgroundJobsLibrary: 'package:app/gen/services.g.dart',"));
     expect(

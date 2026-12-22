@@ -1889,6 +1889,19 @@ final class JobsWakeTests: XCTestCase {
     XCTAssertEqual(refresh.arguments["met"] as? Int, 1)
   }
 
+  func testWakeCarriesTheOptionsOfTheDiagnosticsTheAppSaved() {
+    let defaults = UserDefaults(suiteName: "fiber_services.tests.diagnostics")!
+    defaults.removePersistentDomain(forName: "fiber_services.tests.diagnostics")
+    let settings = WakeSettings(defaults: defaults)
+    settings.save(WakeSettings.EntryPoint(library: "package:app/gen/services.g.dart", name: "run", diagnostics: "{}"))
+
+    let wake = WakeMessage.starting(
+      id: "w", at: Date(), kind: .processing, met: 0, diagnostics: settings.entryPoint?.diagnostics)
+
+    XCTAssertEqual(settings.entryPoint?.diagnostics, "{}")
+    XCTAssertEqual(wake.arguments["diagnostics"] as? String, "{}")
+  }
+
   func testReportReadsHowTheWakeEnded() {
     let drained = WakeReport.of(["end": "drained", "wakes": [["mask": 0, "at": 1000]]])
 

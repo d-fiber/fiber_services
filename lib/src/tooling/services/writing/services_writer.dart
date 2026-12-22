@@ -144,4 +144,4 @@ String _jobServicesOf({
 
 /// The import of what `fiberBackgroundJobs` calls.
 const String _backgroundImport =
-    "import 'package:fiber_services/src/jobs/wake/run/wake_listener.dart' show runBackgroundJobs;";
+    "import 'package:fiber_services/src/service/startup/background_startup.dart' show runBackgroundJobs;";

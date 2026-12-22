@@ -40,6 +40,7 @@ import 'package:fiber_services/src/jobs/jobs.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_diagnostics.dart';
 import 'package:fiber_services/src/preferences/encryption/preference_encryption_issue.dart';
 import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
@@ -214,6 +215,7 @@ abstract final class ServicesStartup {
       requirements: const DaemonJobRequirements.platform(),
       services: plan.jobServices,
       backgroundLibrary: plan.database == null ? plan.backgroundJobsLibrary : null,
+      diagnostics: WakeDiagnostics(log: plan.log, chrono: plan.chrono, blackbox: plan.blackbox),
     );
     await Chrono.instance.timeRoot(
       member: _servicesStart,

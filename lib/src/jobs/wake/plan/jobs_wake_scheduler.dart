@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/jobs/wake/plan/wake_diagnostics.dart';
 import 'package:fiber_services/src/jobs/wake/plan/wake_plan.dart';
 import 'package:meta/meta.dart';
 
@@ -41,7 +42,14 @@ abstract interface class JobsWakeScheduler {
   ///
   /// Completes with what the app misses for the system to wake it, such as
   /// the lines of its setup, or `null` when nothing is missing.
-  Future<String?> connect({required String library, required String name});
+  ///
+  /// The wakes keep the logs, the timings and the crashes as [diagnostics]
+  /// say.
+  Future<String?> connect({
+    required String library,
+    required String name,
+    WakeDiagnostics diagnostics = const WakeDiagnostics(),
+  });
 
   /// Replaces the wakes kept with those of [plan].
   Future<void> schedule(WakePlan plan);
@@ -55,7 +63,11 @@ final class NoWakeScheduler implements JobsWakeScheduler {
   const NoWakeScheduler();
 
   @override
-  Future<String?> connect({required String library, required String name}) async => null;
+  Future<String?> connect({
+    required String library,
+    required String name,
+    WakeDiagnostics diagnostics = const WakeDiagnostics(),
+  }) async => null;
 
   @override
   Future<void> schedule(WakePlan plan) async {}

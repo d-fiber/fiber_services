@@ -23,7 +23,8 @@ internal class JobsChannel(context: Context, messenger: BinaryMessenger) : Metho
                     result.error("invalid", "setEntryPoint needs a library and a name.", null)
                     return
                 }
-                WakeSettings(context).saveEntryPoint(WakeSettings.EntryPoint(library, name))
+                val diagnostics = arguments?.get("diagnostics") as? String
+                WakeSettings(context).saveEntryPoint(WakeSettings.EntryPoint(library, name, diagnostics))
                 result.success(null)
             }
             "schedule" -> {

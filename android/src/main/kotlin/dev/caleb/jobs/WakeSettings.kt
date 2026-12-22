@@ -11,11 +11,15 @@ internal class WakeSettings(context: Context) : MaskStore {
         get() {
             val library = preferences.getString(LIBRARY, null) ?: return null
             val name = preferences.getString(NAME, null) ?: return null
-            return EntryPoint(library, name)
+            return EntryPoint(library, name, preferences.getString(DIAGNOSTICS, null))
         }
 
     fun saveEntryPoint(entryPoint: EntryPoint) {
-        preferences.edit().putString(LIBRARY, entryPoint.library).putString(NAME, entryPoint.name).apply()
+        preferences.edit()
+            .putString(LIBRARY, entryPoint.library)
+            .putString(NAME, entryPoint.name)
+            .putString(DIAGNOSTICS, entryPoint.diagnostics)
+            .apply()
     }
 
     override fun read(): Set<Int> =
@@ -25,12 +29,13 @@ internal class WakeSettings(context: Context) : MaskStore {
         preferences.edit().putStringSet(MASKS, masks.map { it.toString() }.toSet()).apply()
     }
 
-    data class EntryPoint(val library: String, val name: String)
+    data class EntryPoint(val library: String, val name: String, val diagnostics: String? = null)
 
     private companion object {
         const val FILE = "fiber_services.jobs"
         const val LIBRARY = "library"
         const val NAME = "name"
+        const val DIAGNOSTICS = "diagnostics"
         const val MASKS = "masks"
     }
 }

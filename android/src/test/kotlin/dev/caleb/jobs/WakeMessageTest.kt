@@ -16,6 +16,13 @@ internal class WakeMessageTest {
     }
 
     @Test
+    fun startingAt_carriesTheOptionsOfTheDiagnosticsOfTheApp() {
+        val wake = WakeMessage.startingAt(id = "w", nowMillis = 1_000, met = 3, diagnostics = "{\"log\":{}}")
+
+        assertEquals("{\"log\":{}}", wake.toMap()["diagnostics"])
+    }
+
+    @Test
     fun reportOf_readsThePlanOfADrainedWake() {
         val report = WakeReport.of(
             mapOf("end" to "drained", "wakes" to listOf(mapOf("mask" to 1, "at" to 42L, "isExpedited" to true))),

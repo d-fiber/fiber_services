@@ -37,6 +37,7 @@ import 'package:fiber_services/src/jobs/engine/jobs_environment.dart';
 import 'package:fiber_services/src/jobs/store/jobs_dao.dart';
 import 'package:fiber_services/src/jobs/wake/plan/jobs_wake_scheduler.dart';
 import 'package:fiber_services/src/jobs/wake/plan/system_wake.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_diagnostics.dart';
 import 'package:fiber_services/src/jobs/wake/plan/wake_plan.dart';
 import 'package:fiber_services/src/jobs/wake/run/channel_wake_scheduler.dart';
 import 'package:fiber_services/src/jobs/wake/run/wake_channel.dart';
@@ -59,7 +60,11 @@ final class _FakeWakes implements JobsWakeScheduler {
   final List<WakePlan> plans = [];
 
   @override
-  Future<String?> connect({required String library, required String name}) async => null;
+  Future<String?> connect({
+    required String library,
+    required String name,
+    WakeDiagnostics diagnostics = const WakeDiagnostics(),
+  }) async => null;
 
   @override
   Future<void> schedule(WakePlan plan) async => plans.add(plan);
@@ -472,8 +477,42 @@ void main() {
 
       // Assert
       expect([for (final call in calls) call.method], ['setEntryPoint', 'ready']);
-      expect(calls.first.arguments, {'library': 'package:app/gen/services.g.dart', 'name': 'run'});
+      expect(calls.first.arguments, {
+        'library': 'package:app/gen/services.g.dart',
+        'name': 'run',
+        'diagnostics': const WakeDiagnostics().toMessage(),
+      });
       expect(calls.last.arguments, {'isApp': true});
+    });
+
+    test('the options of the logs, the timings and the crashes reach the wakes', () async {
+      // Arrange
+      const diagnostics = WakeDiagnostics(
+        log: LogOptions(keepFor: Duration(days: 7)),
+        chrono: ChronoOptions(isEnabled: false, keepFor: Duration(days: 3), maxCalls: 50),
+        blackbox: BlackboxOptions(keepFor: Duration(days: 2), maxCrashes: 9, maxPerMinute: 4),
+      );
+      final message = {..._wakeMessage(), 'diagnostics': diagnostics.toMessage()};
+
+      // Act
+      final wake = SystemWake.fromMessage(message);
+
+      // Assert
+      expect(wake.diagnostics, diagnostics);
+      expect(wake.diagnostics.log.keepFor, const Duration(days: 7));
+    });
+
+    test('a wake without options keeps the defaults, 30 days at most', () {
+      // Arrange
+      final message = _wakeMessage();
+
+      // Act
+      final wake = SystemWake.fromMessage(message);
+
+      // Assert
+      expect(wake.diagnostics, const WakeDiagnostics());
+      expect(wake.diagnostics.chrono.effectiveKeepFor, ChronoOptions.maxKeepFor);
+      expect(wake.diagnostics.blackbox.effectiveKeepFor, BlackboxOptions.maxKeepFor);
     });
 
     test('a plan goes to the system side as its message', () async {

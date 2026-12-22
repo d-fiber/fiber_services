@@ -96,7 +96,13 @@ final class JobWorker {
   /// the engine follows.
   WorkerRun run({required AttemptOrder order, required ValueChanged<double> onProgress}) {
     final number = ++_runs;
-    final run = WorkerRun(number: number, onProgress: onProgress, onCancel: () => _cancel(number), onStop: stop);
+    final run = WorkerRun(
+      number: number,
+      name: order.name,
+      onProgress: onProgress,
+      onCancel: () => _cancel(number),
+      onStop: stop,
+    );
     _run = run;
     final message = WorkerOrder(
       run: number,

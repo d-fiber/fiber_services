@@ -16,6 +16,7 @@ class JobsWakeWorker(context: Context, parameters: WorkerParameters) : Coroutine
                 id = id.toString(),
                 nowMillis = System.currentTimeMillis(),
                 met = DeviceConditions.read(applicationContext),
+                diagnostics = WakeSettings(applicationContext).entryPoint?.diagnostics,
             )
             val report = WakeHost.run(applicationContext, wake) ?: return Result.success()
             if (report.isPaused) {

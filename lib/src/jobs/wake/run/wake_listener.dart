@@ -28,40 +28,14 @@
 // in legal action.
 
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:fiber_services/src/jobs/engine/current_engine.dart';
-import 'package:fiber_services/src/jobs/engine/jobs_environment.dart';
-import 'package:fiber_services/src/jobs/registry/job_registry.dart';
-import 'package:fiber_services/src/jobs/requirement/job_requirements.dart';
 import 'package:fiber_services/src/jobs/wake/plan/system_wake.dart';
 import 'package:fiber_services/src/jobs/wake/run/wake_channel.dart';
 import 'package:fiber_services/src/jobs/wake/run/wake_runner.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
-
-/// Runs the background jobs of [registry] when the system wakes the app
-/// for them, with no screen.
-///
-/// The generated `fiberBackgroundJobs` of `lib/gen/services.g.dart` calls
-/// it: the plugin starts that function in an engine of its own when the
-/// app is not running, and keeps the engine a short while for the next
-/// wake.
-@internal
-Future<void> runBackgroundJobs({required JobRegistry registry}) async {
-  WidgetsFlutterBinding.ensureInitialized();
-  DartPluginRegistrant.ensureInitialized();
-  await listenForWakes(
-    run: (wake, expired) => drainWake(
-      registry: registry,
-      wake: wake,
-      environment: JobsEnvironment.device(requirements: const JobRequirements.none()),
-      expired: expired,
-    ),
-    isApp: false,
-  );
-}
 
 /// Runs the wakes of the system in the queue the app started, when the
 /// process of the app still runs: the plugin sends them here rather than

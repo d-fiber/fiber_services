@@ -55,6 +55,7 @@ import 'package:fiber_services/src/jobs/store/mapping/job_row_views.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/jobs/task/job_task.dart';
 import 'package:fiber_services/src/jobs/wake/plan/jobs_wake_scheduler.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_diagnostics.dart';
 import 'package:fiber_services/src/jobs/wake/run/platform_wakes.dart'
     if (dart.library.js_interop) 'package:fiber_services/src/jobs/wake/run/platform_wakes_web.dart';
 import 'package:flutter/foundation.dart';
@@ -161,12 +162,14 @@ abstract final class Jobs {
     required JobsEnvironment environment,
     bool isPaused = false,
     String? backgroundLibrary,
+    WakeDiagnostics diagnostics = const WakeDiagnostics(),
   }) => _initializing ??= _startAfterDispose(
     registry: registry,
     options: options,
     environment: environment,
     isPaused: isPaused,
     backgroundLibrary: backgroundLibrary,
+    diagnostics: diagnostics,
   );
 
   /// The name of the function the builder writes in `lib/gen/services.g.dart`
@@ -185,6 +188,7 @@ abstract final class Jobs {
     required JobRequirements requirements,
     JobServiceLookup? services,
     String? backgroundLibrary,
+    WakeDiagnostics diagnostics = const WakeDiagnostics(),
   }) => initializeWith(
     registry: registry,
     options: options,
@@ -195,6 +199,7 @@ abstract final class Jobs {
     ),
     isPaused: true,
     backgroundLibrary: backgroundLibrary,
+    diagnostics: diagnostics,
   );
 
   /// Whether the queue is started, now and as it changes.
@@ -387,9 +392,13 @@ abstract final class Jobs {
   /// Tells the system side how to run the background jobs, and gives what
   /// the app misses for it, `null` when nothing is missing or the system
   /// side cannot be reached, which is logged.
-  static Future<JobsException?> _connectWakes(JobsWakeScheduler wakes, {required String library}) async {
+  static Future<JobsException?> _connectWakes(
+    JobsWakeScheduler wakes, {
+    required String library,
+    required WakeDiagnostics diagnostics,
+  }) async {
     try {
-      final problem = await wakes.connect(library: library, name: backgroundEntryName);
+      final problem = await wakes.connect(library: library, name: backgroundEntryName, diagnostics: diagnostics);
       if (problem == null) return null;
       return JobsException(code: JobsErrorCode.backgroundNotConfigured, message: problem);
     } on Object catch (failure, stackTrace) {
@@ -404,6 +413,7 @@ abstract final class Jobs {
     required JobsEnvironment environment,
     required bool isPaused,
     required String? backgroundLibrary,
+    required WakeDiagnostics diagnostics,
   }) async {
     final generation = _generation;
     await _disposing;
@@ -415,7 +425,7 @@ abstract final class Jobs {
         isPaused: isPaused,
       );
       if (backgroundLibrary != null && registry.types.any((type) => type.isBackground)) {
-        final problem = await _connectWakes(environment.wakes, library: backgroundLibrary);
+        final problem = await _connectWakes(environment.wakes, library: backgroundLibrary, diagnostics: diagnostics);
         if (problem != null && kDebugMode) {
           CurrentEngine.value = null;
           await engine.dispose();
