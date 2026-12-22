@@ -238,7 +238,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [analyze, test, downgrade, coverage, score, docs, publish-dry-run, release-check, pull-request-title, commits, audit]
+    needs: [analyze, test, downgrade, coverage, score, docs, publish-dry-run, release-check, pull-request-title, commits, audit, linux, windows]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
