@@ -1,7 +1,6 @@
 #if os(iOS)
   import LocalAuthentication
   import UIKit
-  import UserNotifications
 
   final class AccessObserver {
     private static let notifications: [NSNotification.Name] = [
@@ -22,17 +21,9 @@
     }
 
     func read(completion: @escaping (AccessMessage) -> Void) {
-      UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
-        let notificationsEnabled = Self.isEnabled(settings.authorizationStatus)
-        DispatchQueue.main.async {
-          let access = AccessMessage(
-            notificationsEnabled: notificationsEnabled,
-            hasPasscode: LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
-          )
-          self?.latest = access
-          completion(access)
-        }
-      }
+      let access = AccessMessage(hasPasscode: LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil))
+      latest = access
+      completion(access)
     }
 
     func start(onChange: @escaping () -> Void) {
@@ -57,18 +48,6 @@
     private func refresh() {
       read { [weak self] _ in
         self?.onChange?()
-      }
-    }
-
-    private static func isEnabled(_ status: UNAuthorizationStatus) -> Bool {
-      switch status {
-      case .authorized, .provisional:
-        return true
-      default:
-        if #available(iOS 14.0, *) {
-          return status == .ephemeral
-        }
-        return false
       }
     }
   }

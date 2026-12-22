@@ -6,7 +6,16 @@
 import 'dart:async' show Future;
 
 import 'package:fiber_services/fiber_services.dart'
-    show AppInfo, Chrono, ChronoMember, DeviceBattery, DeviceHardware, DeviceNetwork, Observable, ThermalState;
+    show
+        AppInfo,
+        Chrono,
+        ChronoMember,
+        DeviceBattery,
+        DeviceHardware,
+        DeviceNetwork,
+        Observable,
+        PermissionStatus,
+        ThermalState;
 import 'package:services/models/appearance/app_theme.dart' show AppTheme;
 import 'package:services/models/taps/tap_goal.dart' show TapGoal;
 import 'package:services/src/clock_service.dart' show ClockService;
@@ -14,6 +23,7 @@ import 'package:services/src/device_service.dart' show DeviceService;
 import 'package:services/src/greeting_service.dart' show GreetingService;
 import 'package:services/src/preferences_service.dart' show PreferencesService;
 import 'package:services/src/profile_service.dart' show ProfileService;
+import 'package:services/src/scan_service.dart' show ScanService;
 import 'package:services/src/stats/goal_service.dart' show GoalService;
 import 'package:services/src/stats/launch_counter_service.dart' show LaunchCounterService;
 import 'package:services/src/tap_service.dart' show TapService;
@@ -170,6 +180,43 @@ final class TracedProfileService implements ProfileService {
   @override
   Future<void> setExcited(bool isNowExcited) =>
       Chrono.instance.timeFuture(member: _setExcitedMember, call: () => _service.setExcited(isNowExcited));
+}
+
+/// The [ScanService] of the app, each call of a sync or `Future` method timed
+/// by `Chrono`.
+///
+/// The generated `Services` creates it around the service; nothing else
+/// does.
+final class TracedScanService implements ScanService {
+  static const ChronoMember _allowCameraMember = ChronoMember(service: 'ScanService', method: 'allowCamera');
+  static const ChronoMember _allowLocationMember = ChronoMember(service: 'ScanService', method: 'allowLocation');
+  static const ChronoMember _openCameraSettingsMember = ChronoMember(
+    service: 'ScanService',
+    method: 'openCameraSettings',
+  );
+
+  final ScanService _service;
+
+  /// The [ScanService] [_service], timed.
+  TracedScanService(this._service);
+
+  @override
+  Observable<PermissionStatus> get camera => _service.camera;
+
+  @override
+  Observable<bool> get isCameraRationaleNeeded => _service.isCameraRationaleNeeded;
+
+  @override
+  Future<PermissionStatus> allowCamera() =>
+      Chrono.instance.timeFuture(member: _allowCameraMember, call: () => _service.allowCamera());
+
+  @override
+  Future<PermissionStatus> allowLocation() =>
+      Chrono.instance.timeFuture(member: _allowLocationMember, call: () => _service.allowLocation());
+
+  @override
+  Future<bool> openCameraSettings() =>
+      Chrono.instance.timeFuture(member: _openCameraSettingsMember, call: () => _service.openCameraSettings());
 }
 
 /// The [TapService] of the app, each call of a sync or `Future` method timed

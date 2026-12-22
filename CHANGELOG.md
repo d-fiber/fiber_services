@@ -1,3 +1,34 @@
+## 8.0.0
+
+### Breaking
+
+* Removes `DeviceAccess.isNotificationEnabled` and `AccessMessage.notificationsEnabled`. `permissions.notifications.status` replaces them, and also tells when the notifications are provisional or not asked yet.
+* `FiberServicesPlugin` on Android is now `ActivityAware`, so that it can show the dialogs of the permissions.
+
+### New
+
+* A service reads and asks the permissions of the device through the `permissions` getter of `ServiceImpl`. There is no annotation: the use is the declaration.
+
+  ```dart
+  Observable<PermissionStatus> readCamera() => permissions.camera.status;
+
+  Future<PermissionStatus> requestCamera() => permissions.camera.request();
+  ```
+
+  * There are 16 permissions: `camera`, `microphone`, `location`, `photos`, `savePhotos`, `audioFiles`, `notifications`, `contacts`, `calendar`, `reminders`, `bluetooth`, `motion`, `speech`, `tracking`, `biometrics` and `exactAlarm`.
+  * Each permission has a `status` that follows the settings, `isRationaleNeeded`, `request()` and `openSettings()`.
+  * Some requests take options: `location.request(precision:, isAlways:)`, `calendar.request(isWriteOnly:)`, `notifications.request(isProvisional:)` and `bluetooth.request(uses:)`. `photos.selectMore()` shows the picker of limited photos.
+  * Requests run one at a time, and two requests of the same permission share one dialog. `requestAll` asks one permission after the other.
+  * A permission the platform lacks is `PermissionStatus.unavailable`.
+  * A request that the native files of the app do not declare throws `PermissionSetupError` before the system is asked.
+* The build finds each `permissions.<permission>` of the services with its options and writes `lib/gen/permissions.json`. That file holds the permissions, their uses, and what `Info.plist`, `AndroidManifest.xml` and the macOS entitlements need. `fiber build` reads it to write them.
+  * The build stops when `permissions` is kept in a variable, or when an option of `request` is not a constant.
+  * `FiberServices.initialize` reads the status of these permissions before the first `init()`.
+* iOS and macOS never link a framework that needs a usage key. Each one is loaded when a permission of it is first read.
+* Android asks for the background location after the location in use, as the system requires.
+* The web goes through the Permissions API. Windows and Linux grant every permission they support.
+* `bed.permissions` (`FakePermissions`) sets the answers of the user in a test, and records the requests and the openings of the settings.
+
 ## 7.0.0
 
 ### Breaking

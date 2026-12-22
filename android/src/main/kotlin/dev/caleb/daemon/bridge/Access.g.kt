@@ -180,20 +180,17 @@ private object AccessPigeonUtils {
 }
 
 data class AccessMessage (
-  val notificationsEnabled: Boolean,
   val hasPasscode: Boolean
 )
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): AccessMessage {
-      val notificationsEnabled = pigeonVar_list[0] as Boolean
-      val hasPasscode = pigeonVar_list[1] as Boolean
-      return AccessMessage(notificationsEnabled, hasPasscode)
+      val hasPasscode = pigeonVar_list[0] as Boolean
+      return AccessMessage(hasPasscode)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
-      notificationsEnabled,
       hasPasscode,
     )
   }
@@ -205,17 +202,16 @@ data class AccessMessage (
       return true
     }
     val other = other as AccessMessage
-    return AccessPigeonUtils.deepEquals(this.notificationsEnabled, other.notificationsEnabled) && AccessPigeonUtils.deepEquals(this.hasPasscode, other.hasPasscode)
+    return AccessPigeonUtils.deepEquals(this.hasPasscode, other.hasPasscode)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
-    result = 31 * result + AccessPigeonUtils.deepHash(this.notificationsEnabled)
     result = 31 * result + AccessPigeonUtils.deepHash(this.hasPasscode)
     return result
   }
   override fun toString(): String {
-    return "AccessMessage(notificationsEnabled=$notificationsEnabled, hasPasscode=$hasPasscode)"
+    return "AccessMessage(hasPasscode=$hasPasscode)"
   }
 }
 private open class AccessPigeonCodec : StandardMessageCodec() {

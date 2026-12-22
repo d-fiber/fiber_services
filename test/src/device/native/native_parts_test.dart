@@ -84,7 +84,7 @@ void _fakeNative(WidgetTester tester) {
   );
   answer(
     channel: 'AccessHostApi.read',
-    reply: AccessMessage(notificationsEnabled: true, hasPasscode: false),
+    reply: AccessMessage(hasPasscode: false),
     codec: AccessHostApi.pigeonChannelCodec,
   );
   answer(
@@ -127,7 +127,7 @@ void main() {
     expect(state?.network?.reachability, NetworkReachability.online);
     expect(state?.network?.transports, {NetworkTransport.wifi, NetworkTransport.vpn});
     expect(state?.network?.quality.downlinkKbps, 5000);
-    expect(state?.access?.isNotificationEnabled, isTrue);
+    expect(state?.access?.isPasscodeSet, isFalse);
     expect(state?.access?.isPasscodeSet, isFalse);
     expect(state?.cpu?.cores, 8);
     expect(state?.cpu?.architecture, CpuArchitecture.arm64);

@@ -1576,7 +1576,7 @@ class IOSTests: XCTestCase {
 
     XCTAssertEqual(access.values.count, 1)
     XCTAssertEqual(observer.current(), access.values.first)
-    XCTAssertEqual(access.values.first?.notificationsEnabled, false)
+    XCTAssertNotNil(access.values.first?.hasPasscode)
   }
 
   func testAccessObserverRefreshesWhenTheAppBecomesActive() {
@@ -1675,8 +1675,7 @@ class IOSTests: XCTestCase {
         test: self))
     bridge.tearDown()
 
-    let access = try XCTUnwrap(answer.first as? AccessMessage)
-    XCTAssertEqual(access.notificationsEnabled, false)
+    XCTAssertNotNil(answer.first as? AccessMessage)
   }
 
   func testEveryPhoneBridgeDropsItsChannelsOnTearDown() {

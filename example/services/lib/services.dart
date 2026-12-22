@@ -37,6 +37,7 @@ export 'package:services/src/device_service.dart' show DeviceService;
 export 'package:services/src/greeting_service.dart' show GreetingService;
 export 'package:services/src/preferences_service.dart' show PreferencesService;
 export 'package:services/src/profile_service.dart' show ProfileService;
+export 'package:services/src/scan_service.dart' show ScanService;
 export 'package:services/src/stats/goal_service.dart' show GoalService;
 export 'package:services/src/stats/launch_counter_service.dart' show LaunchCounterService;
 export 'package:services/src/tap_service.dart' show TapService;

@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera scans the label of a parcel.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your location finds the nearest locker.</string>
 </dict>
 </plist>

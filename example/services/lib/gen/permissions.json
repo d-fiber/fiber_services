@@ -1,0 +1,94 @@
+{
+  "package": "services",
+  "permissions": [
+    {
+      "kind": "camera",
+      "variants": [],
+      "uses": [
+        {
+          "service": "ScanServiceImpl",
+          "file": "lib/src/scan_service.dart",
+          "line": 77,
+          "variants": []
+        },
+        {
+          "service": "ScanServiceImpl",
+          "file": "lib/src/scan_service.dart",
+          "line": 79,
+          "variants": []
+        },
+        {
+          "service": "ScanServiceImpl",
+          "file": "lib/src/scan_service.dart",
+          "line": 81,
+          "variants": []
+        },
+        {
+          "service": "ScanServiceImpl",
+          "file": "lib/src/scan_service.dart",
+          "line": 85,
+          "variants": []
+        }
+      ],
+      "android": [
+        {
+          "name": "android.permission.CAMERA"
+        }
+      ],
+      "apple": [
+        {
+          "key": "NSCameraUsageDescription",
+          "text": "camera_reason",
+          "platforms": [
+            "ios",
+            "macos"
+          ]
+        }
+      ],
+      "entitlements": [
+        "com.apple.security.device.camera"
+      ]
+    },
+    {
+      "kind": "location",
+      "variants": [
+        "approximate"
+      ],
+      "uses": [
+        {
+          "service": "ScanServiceImpl",
+          "file": "lib/src/scan_service.dart",
+          "line": 83,
+          "variants": [
+            "approximate"
+          ]
+        }
+      ],
+      "android": [
+        {
+          "name": "android.permission.ACCESS_COARSE_LOCATION"
+        }
+      ],
+      "apple": [
+        {
+          "key": "NSLocationWhenInUseUsageDescription",
+          "text": "location_reason",
+          "platforms": [
+            "ios",
+            "macos"
+          ]
+        },
+        {
+          "key": "NSLocationUsageDescription",
+          "text": "location_reason",
+          "platforms": [
+            "macos"
+          ]
+        }
+      ],
+      "entitlements": [
+        "com.apple.security.personal-information.location"
+      ]
+    }
+  ]
+}

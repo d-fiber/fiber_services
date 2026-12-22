@@ -101,6 +101,8 @@ export 'package:fiber_services/src/testing/jobs/fake_job_requirements.dart';
 export 'package:fiber_services/src/testing/jobs/jobs_test_clock.dart';
 export 'package:fiber_services/src/testing/jobs/start_jobs_for_test.dart';
 export 'package:fiber_services/src/testing/log_book_testing.dart';
+export 'package:fiber_services/src/testing/permissions/fake_permission.dart';
+export 'package:fiber_services/src/testing/permissions/fake_permissions.dart';
 export 'package:fiber_services_analytika/fiber_services_analytika.dart';
 export 'package:fiber_services_analytika/testing.dart' show AnalytikaTrackTesting;
 export 'package:flutter_test/flutter_test.dart';
