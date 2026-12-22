@@ -53,7 +53,7 @@ void _slowJobs() => Scripts.on(
 Future<int> _drainElsewhere(String path) async {
   _slowJobs();
   await startJobsForTest(registry: TestJobs.registry, database: sqlite3.open(path));
-  final database = sqlite3.open(path)..execute('PRAGMA busy_timeout = 5000');
+  final database = sqlite3.open(path);
   while (database.select("SELECT 1 FROM jobs_jobs WHERE state != 'done' LIMIT 1").isNotEmpty) {
     await Future<void>.delayed(const Duration(milliseconds: 20));
   }
@@ -68,6 +68,9 @@ void main() {
     final folder = Directory.systemTemp.createTempSync('jobs_two_engines');
     addTearDown(() => folder.deleteSync(recursive: true));
     final path = '${folder.path}/app.sqlite';
+    sqlite3.open(path)
+      ..execute('PRAGMA journal_mode = WAL')
+      ..close();
     await JobsBed.start(database: sqlite3.open(path), clock: JobsTestClock(DateTime.now()), isPaused: true);
     for (var index = 0; index < _jobs; index++) {
       await Jobs.enqueue(task: const ScriptedTask(label: 'job'));
