@@ -55,7 +55,7 @@
 ///
 /// // In a service.
 /// log.info(message: 'Cart synced.', tag: AppTags.sync);
-/// analytika.track(const CartSynced(items: 3));
+/// analytika.cart.synced(items: 3);
 /// ```
 ///
 /// Every call of a service is timed on its own and every crash is kept,

@@ -138,13 +138,25 @@ abstract base class ServiceImpl {
   /// the services alone, is kept until they are.
   LogWriter get log => const LogWriter();
 
-  /// Records to the analytics of the app what only this service knows: its
-  /// custom events, the errors it shows and its retries.
+  /// Records to the analytics of the app what only this service knows: the
+  /// events of its `@Analytics` group, the errors it shows and its retries,
+  /// and reads their counts.
   ///
   /// ```dart
-  /// analytika.track(const CartPaid(items: 3, method: PaymentMethod.card));
+  /// @Analytics(tag: 'payment')
+  /// abstract final class PaymentAnalytics {
+  ///   @Track()
+  ///   void succeeded({required int amountCents, required PaymentMethod method});
+  /// }
+  ///
+  /// analytika.payment.succeeded(amountCents: 1200, method: PaymentMethod.card);
   /// analytika.errorShown(AppIds.syncFailed);
+  /// final paidOnce = analytika.payment.succeeded.count.value > 0;
   /// ```
+  ///
+  /// The build writes the event `payment_succeeded`, with the fields
+  /// `amount_cents` and `method`, in the part of the file under
+  /// `lib/gen/analytika/`.
   ///
   /// Nothing is recorded while no service called `Analytika.initialize()`.
   AnalytikaWriter get analytika => const AnalytikaWriter();
