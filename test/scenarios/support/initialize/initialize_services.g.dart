@@ -9,6 +9,7 @@ import 'initialize_services.dart';
 import 'package:fiber_services/fiber_services.dart'
     show
         AnalytikaDeviceSource,
+        AnalytikaWriter,
         BlackboxOptions,
         Chrono,
         ChronoMember,

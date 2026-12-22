@@ -65,6 +65,19 @@ void main() {
       expect(inputs, "part '../../gen/log/tasks.g.dart';\n${_group.trimRight()}");
     });
 
+    test('reads the groups of analytics events', () {
+      // Arrange
+      const group =
+          "@Analytics(tag: 'payment')\nabstract final class PaymentAnalytics {\n  @Track()\n  void paid();\n}";
+      const content = "import 'a.dart';\n\n$group\nfinal class Other {}\n";
+
+      // Act
+      final inputs = BuildInputs.inputsOf(content);
+
+      // Assert
+      expect(inputs, group);
+    });
+
     test('leaves the generated files out', () {
       // Arrange
       write('gen/log/tasks.g.dart', _group);

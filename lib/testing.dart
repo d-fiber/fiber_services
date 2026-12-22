@@ -44,6 +44,9 @@
 ///   checks what `AnalytikaApp` recorded: the app gets only `AnalytikaApp`
 ///   from `fiber_app`, and `Analytika.events.namesOfCurrentSession`, the
 ///   events of the test in order.
+/// - `sent` on each event of an `@Analytics` group, the values a service
+///   sent it with during the test, oldest first:
+///   `Services.analytika.payment.succeeded.sent`.
 /// - `Daemon` and the values `Daemon.instance.debugOverride` takes
 ///   (`DeviceState`, `DeviceNetwork`, `DeviceBattery`...), for a test of the
 ///   app that plays an offline phone: the app has no access to the device
@@ -99,4 +102,5 @@ export 'package:fiber_services/src/testing/jobs/jobs_test_clock.dart';
 export 'package:fiber_services/src/testing/jobs/start_jobs_for_test.dart';
 export 'package:fiber_services/src/testing/log_book_testing.dart';
 export 'package:fiber_services_analytika/fiber_services_analytika.dart';
+export 'package:fiber_services_analytika/testing.dart' show AnalytikaTrackTesting;
 export 'package:flutter_test/flutter_test.dart';

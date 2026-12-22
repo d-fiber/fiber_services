@@ -50,6 +50,10 @@ final class ServicesClassWriter {
   /// The `@Initialize` functions, called before any service is created.
   final List<InitializerSpec> _initializers;
 
+  /// Whether the services declare `@Analytics` groups, which
+  /// `Services.analytika` reaches.
+  final bool _isReachingAnalytics;
+
   /// The writer of `Services` for the services of a graph, held in their
   /// slots and read through the getters of the root folder, created once
   /// the `@Initialize` functions ran.
@@ -58,6 +62,7 @@ final class ServicesClassWriter {
     required this._slots,
     required this._facades,
     required this._initializers,
+    this._isReachingAnalytics = false,
   });
 
   /// The source of the class `Services`.
@@ -86,7 +91,7 @@ $_resetDoc
 $_isInitializedDoc
   static Observable<bool> get isInitialized => _scope.isInitialized;
 
-$_registerDoc
+${_isReachingAnalytics ? _analytikaField : ''}$_registerDoc
   static void register<T extends Object>({required T service}) {
 $_registerCases    throw ServiceNotRegistrableError(T);
   }
@@ -182,3 +187,19 @@ const String _registerDoc = '''
   /// Throws a [ServiceNotRegistrableError] when no service is read as [T],
   /// and a [ServiceAlreadyRegisteredError] when the service read as [T] is
   /// already there.''';
+
+/// The field of the generated `Services` that reaches the `@Analytics`
+/// groups.
+const String _analytikaField = '''
+  /// The `@Analytics` groups of the services, for a test to read what a
+  /// service sent:
+  ///
+  /// ```dart
+  /// expect(Services.analytika.payment.succeeded.sent, [
+  ///   const PaymentSucceededSent(amountCents: 1200),
+  /// ]);
+  /// ```
+  @visibleForTesting
+  static const ServicesAnalytika analytika = ServicesAnalytika._();
+
+''';

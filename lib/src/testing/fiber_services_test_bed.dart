@@ -30,6 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/src/testing/fiber_services_initialize.dart';
 import 'package:fiber_services/src/testing/in_memory_database.dart';
+import 'package:fiber_services_analytika/testing.dart' show captureTracksForTest, stopCapturingTracksForTest;
 import 'package:flutter_test/flutter_test.dart';
 
 /// The real services of a package, started in memory for one test.
@@ -70,6 +71,9 @@ final class FiberServicesTestBed {
   /// the network they wait for with `Daemon.instance.debugOverride`. A
   /// service that calls `Analytika.initialize()` starts the analytics on a
   /// device that reports nothing, and they record into the same database.
+  /// The events of the `@Analytics` groups are kept for the test, which
+  /// reads them with `sent`, such as
+  /// `Services.analytika.payment.succeeded.sent`.
   ///
   /// In a widget test, give [tester]: the start and the reset then run in
   /// `tester.runAsync`, on the real clock the database and the jobs need,
@@ -86,6 +90,8 @@ final class FiberServicesTestBed {
     JobsOptions jobs = const JobsOptions(),
   }) async {
     final bed = FiberServicesTestBed._(preferences);
+    captureTracksForTest();
+    addTearDown(stopCapturingTracksForTest);
     if (tester == null) {
       addTearDown(reset);
       await bed._initialize(initialize: initialize, log: log, jobs: jobs);

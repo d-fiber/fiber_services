@@ -32,29 +32,22 @@ import 'package:fiber_services/testing.dart';
 
 import 'support/startup/startup_services.g.dart';
 
-final class _Opened extends AnalytikaEvent {
-  static const AnalytikaEventName eventName = AnalytikaEventName('opened');
-
-  const _Opened();
+final class _DoorSent extends AnalytikaSent {
+  const _DoorSent();
 
   @override
-  AnalytikaEventName get name => eventName;
-
-  @override
-  Map<String, Object?> toJson() => const {};
+  void props(ParityProps props) {}
 }
 
-final class _Closed extends AnalytikaEvent {
-  static const AnalytikaEventName eventName = AnalytikaEventName('closed');
+final class _DoorTrack extends AnalytikaTrack<_DoorSent> {
+  const _DoorTrack(super.name);
 
-  const _Closed();
-
-  @override
-  AnalytikaEventName get name => eventName;
-
-  @override
-  Map<String, Object?> toJson() => const {};
+  void call() => send(const _DoorSent(), fields: const {});
 }
+
+const _DoorTrack _opened = _DoorTrack(AnalytikaEventName('door_opened'));
+
+const _DoorTrack _closed = _DoorTrack(AnalytikaEventName('door_closed'));
 
 void main() {
   tearDown(Database.reset);
@@ -105,12 +98,11 @@ void main() {
     await Analytika.initialize();
 
     // Act
-    Analytika.events
-      ..track(const _Opened())
-      ..track(const _Closed());
+    _opened();
+    _closed();
 
     // Assert
-    expect(Analytika.events.namesOfCurrentSession, [_Opened.eventName, _Closed.eventName]);
+    expect(Analytika.events.namesOfCurrentSession, [_opened.name, _closed.name]);
   });
 
   test('namesOfCurrentSession is empty before the analytics start', () {

@@ -129,7 +129,7 @@ void main() {
 
   test('the analytics of a service are no events', () {
     // Arrange
-    const source = 'void track() => Analytika.events.track(event);\n';
+    const source = 'void track() => analytika.payment.succeeded(amountCents: 300);\n';
 
     // Act
     final fixed = _fixed(source);

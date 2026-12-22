@@ -75,12 +75,12 @@ void main() {
     _expectSameBuilders(own: own, source: env);
   });
 
-  test('the services and the jobs are built by this package', () {
+  test('the services, the jobs, the analytics and the events are built by this package', () {
     // Arrange
     final own = _builders('build.yaml');
 
     // Act
-    final names = <String>['jobs', 'events', 'services', 'locator'];
+    final names = <String>['jobs', 'analytika', 'events', 'services', 'locator'];
 
     // Assert
     expect(own.keys, unorderedEquals(<String>['tables', 'json', 'log', 'env', ...names]));
@@ -90,6 +90,7 @@ void main() {
       expect(builder['auto_apply'], 'dependents');
     }
     expect((own['jobs'] as YamlMap)['builder_factories'], ['jobsBuilder']);
+    expect((own['analytika'] as YamlMap)['builder_factories'], ['analytikaBuilder']);
     expect((own['events'] as YamlMap)['builder_factories'], ['eventsBuilder']);
     expect((own['services'] as YamlMap)['builder_factories'], ['serviceCollector']);
     expect((own['locator'] as YamlMap)['builder_factories'], ['servicesBuilder']);
@@ -126,6 +127,18 @@ void main() {
 
     // Assert
     expect(jobs['runs_before'], ['fiber_services|services', 'fiber_services|locator']);
+  });
+
+  test('the parts of the analytics are written before the services are read', () {
+    // Arrange
+    final own = _builders('build.yaml');
+
+    // Act
+    final analytika = own['analytika'] as YamlMap;
+
+    // Assert
+    expect(analytika['runs_before'], ['fiber_services|services', 'fiber_services|locator']);
+    expect(analytika['build_to'], 'source');
   });
 
   test('the models are written before the services are read', () {

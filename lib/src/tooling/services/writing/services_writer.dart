@@ -29,6 +29,7 @@
 
 import 'package:dart_style/dart_style.dart';
 
+import 'package:fiber_services/src/tooling/analytika/reading/analytics_group_declaration.dart';
 import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
 import 'package:fiber_services/src/tooling/jobs/writing/job_registry_writer.dart';
 import 'package:fiber_services/src/tooling/services/graph/service_graph.dart';
@@ -65,6 +66,10 @@ const String _header = '''
 /// `lib/init.dart`, in their order, before it creates any service. Without
 /// them, the file is the same as before they existed.
 ///
+/// `Services.analytika` reaches the `@Analytics` groups of [analytics],
+/// read from the files of `lib/`, for the tests: a group is declared in the
+/// library of its service, which the barrel of the package does not export.
+///
 /// `FiberServices.initialize()` registers the `fromJson` and the `toJson`
 /// of [preferenceModels], the models the object preferences of the package
 /// keep, before the preferences load.
@@ -76,6 +81,7 @@ const String _header = '''
 /// `InvalidGenerationSourceError` when two jobs share a name.
 String writeServices({
   required List<ServiceSpec> services,
+  List<AnalyticsGroupDeclaration> analytics = const [],
   List<JobEntry> jobs = const [],
   List<InitializerSpec> initializers = const [],
   List<TypeReference> preferenceModels = const [],
@@ -93,18 +99,30 @@ String writeServices({
   ]..sort();
   final imports = importDirectivesOf(
     services: services,
-    classNames: [...facades.classNames, ...traced],
+    classNames: [...facades.classNames, ...traced, if (analytics.isNotEmpty) 'ServicesAnalytika'],
     traced: traced,
     jobs: jobPrefixes,
     initializers: initializers,
     models: models,
   );
+  final analytikaPrefixes = analytikaPrefixesOf(analytics);
   final slots = ServiceSlots(graph.creationOrder);
   final source = [
     _header,
-    for (final import in imports) '$import\n',
+    for (final import in [
+      ...imports,
+      for (final MapEntry(key: library, value: prefix) in analytikaPrefixes.entries) "import '$library' as $prefix;",
+    ])
+      '$import\n',
     '\n',
-    ServicesClassWriter(graph: graph, slots: slots, facades: facades, initializers: initializers).source,
+    ServicesClassWriter(
+      graph: graph,
+      slots: slots,
+      facades: facades,
+      initializers: initializers,
+      isReachingAnalytics: analytics.isNotEmpty,
+    ).source,
+    _analytikaSource(analytics: analytics, prefixes: analytikaPrefixes),
     facades.folderClasses(slots),
     fiberServicesSource(
       registry: jobRegistryOf(jobs: jobs, prefixes: jobPrefixes),
@@ -132,5 +150,32 @@ String _jobServicesOf({
     for (final service in read)
       '    if (type == ${service.typeName}) return Services.${slots.nameOf(service)}.service;\n',
     "    throw ArgumentError.value(type, 'type', 'No job reads a service of this type.');\n",
+  ].join();
+}
+
+/// The prefix of each library that declares one of [analytics], one per
+/// library in the order of their URIs, so that the classes of two groups
+/// never meet in the generated file.
+Map<String, String> analytikaPrefixesOf(List<AnalyticsGroupDeclaration> analytics) {
+  final libraries = {for (final group in analytics) group.path}.toList()..sort();
+  return {for (var index = 0; index < libraries.length; index++) libraries[index]: '\$analytika$index'};
+}
+
+/// `ServicesAnalytika`, the getter of each group of [analytics] behind its
+/// prefix of [prefixes], empty when there is none.
+String _analytikaSource({required List<AnalyticsGroupDeclaration> analytics, required Map<String, String> prefixes}) {
+  if (analytics.isEmpty) return '';
+  final groups = [...analytics]..sort((first, second) => first.getter.compareTo(second.getter));
+  return [
+    '/// The `@Analytics` groups of the services, read by the tests through\n',
+    '/// `Services.analytika`, such as\n',
+    '/// `Services.analytika.payment.succeeded.sent`.\n',
+    'final class ServicesAnalytika {\n',
+    '  const ServicesAnalytika._();\n\n',
+    for (final group in groups) ...[
+      '  /// The events of `${group.className}`.\n',
+      '  ${prefixes[group.path]}.${group.className}Tracks get ${group.getter} => const AnalytikaWriter().${group.getter};\n\n',
+    ],
+    '}\n\n',
   ].join();
 }
