@@ -29,6 +29,14 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+/// The camera and the location a scan of a parcel needs: their status, as
+/// it changes, and the requests that show the dialogs of the system.
+///
+/// ```dart
+/// if (Services.scan.camera.value == PermissionStatus.notDetermined) {
+///   await Services.scan.allowCamera();
+/// }
+/// ```
 abstract interface class ScanService {
   /// Whether the camera can be used, now and as it changes.
   Observable<PermissionStatus> get camera;
@@ -40,8 +48,7 @@ abstract interface class ScanService {
   /// Asks for the camera, when the user did not answer yet.
   Future<PermissionStatus> allowCamera();
 
-  /// Asks for the location of the nearest locker, precise and only while
-  /// the app is in use.
+  /// Asks for the approximate location, enough to find the nearest locker.
   Future<PermissionStatus> allowLocation();
 
   /// Opens the settings of the camera, where the user can change a refusal.
@@ -51,17 +58,29 @@ abstract interface class ScanService {
 @Service()
 final class ScanServiceImpl extends ServiceImpl implements ScanService {
   @override
-  Observable<PermissionStatus> get camera => permissions.camera.status;
+  Observable<PermissionStatus> get camera => readCamera();
 
   @override
-  Observable<bool> get isCameraRationaleNeeded => permissions.camera.isRationaleNeeded;
+  Observable<bool> get isCameraRationaleNeeded => readCameraRationale();
 
   @override
-  Future<PermissionStatus> allowCamera() => permissions.camera.request();
+  Future<PermissionStatus> allowCamera() => requestCamera();
 
   @override
-  Future<PermissionStatus> allowLocation() => permissions.location.request(precision: .precise);
+  Future<PermissionStatus> allowLocation() => requestApproximateLocation();
 
   @override
-  Future<bool> openCameraSettings() => permissions.camera.openSettings();
+  Future<bool> openCameraSettings() => openSettingsOfCamera();
+}
+
+extension on ScanServiceImpl {
+  Observable<PermissionStatus> readCamera() => permissions.camera.status;
+
+  Observable<bool> readCameraRationale() => permissions.camera.isRationaleNeeded;
+
+  Future<PermissionStatus> requestCamera() => permissions.camera.request();
+
+  Future<PermissionStatus> requestApproximateLocation() => permissions.location.request(precision: .approximate);
+
+  Future<bool> openSettingsOfCamera() => permissions.camera.openSettings();
 }

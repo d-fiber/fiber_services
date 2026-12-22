@@ -8,25 +8,25 @@
         {
           "service": "ScanServiceImpl",
           "file": "lib/src/scan_service.dart",
-          "line": 54,
+          "line": 77,
           "variants": []
         },
         {
           "service": "ScanServiceImpl",
           "file": "lib/src/scan_service.dart",
-          "line": 57,
+          "line": 79,
           "variants": []
         },
         {
           "service": "ScanServiceImpl",
           "file": "lib/src/scan_service.dart",
-          "line": 60,
+          "line": 81,
           "variants": []
         },
         {
           "service": "ScanServiceImpl",
           "file": "lib/src/scan_service.dart",
-          "line": 66,
+          "line": 85,
           "variants": []
         }
       ],
@@ -52,24 +52,21 @@
     {
       "kind": "location",
       "variants": [
-        "precise"
+        "approximate"
       ],
       "uses": [
         {
           "service": "ScanServiceImpl",
           "file": "lib/src/scan_service.dart",
-          "line": 63,
+          "line": 83,
           "variants": [
-            "precise"
+            "approximate"
           ]
         }
       ],
       "android": [
         {
           "name": "android.permission.ACCESS_COARSE_LOCATION"
-        },
-        {
-          "name": "android.permission.ACCESS_FINE_LOCATION"
         }
       ],
       "apple": [
@@ -87,14 +84,6 @@
           "platforms": [
             "macos"
           ]
-        },
-        {
-          "key": "NSLocationTemporaryUsageDescriptionDictionary",
-          "text": "location_precise_reason",
-          "platforms": [
-            "ios"
-          ],
-          "entry": "FiberPrecise"
         }
       ],
       "entitlements": [

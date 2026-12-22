@@ -21,6 +21,7 @@ import 'package:fiber_services/fiber_services.dart'
         ServiceAlreadyRegisteredError,
         ServiceNotRegistrableError,
         ServicesNotInitializedError;
+import 'package:fiber_services/src/permissions/models/permission_kind.dart' show PermissionKind;
 import 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart' show registerPreferenceObjectCodec;
 import 'package:fiber_services/src/service/scope/service_scope.dart' show ServiceScope, ServiceSlot;
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
