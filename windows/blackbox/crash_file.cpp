@@ -1,5 +1,6 @@
 #include "blackbox/crash_file.h"
 
+#include <winsock2.h>
 #include <windows.h>
 
 #include <atomic>
@@ -82,6 +83,9 @@ LONG WINAPI Handle(EXCEPTION_POINTERS* pointers) {
     const int active = active_context.load();
     length = Append(length, contexts[active], context_lengths[active]);
     length = AppendText(length, "}\n");
+    LARGE_INTEGER end;
+    end.QuadPart = 0;
+    SetFilePointerEx(file, end, nullptr, FILE_END);
     DWORD written = 0;
     WriteFile(file, line, static_cast<DWORD>(length), &written, nullptr);
     FlushFileBuffers(file);
