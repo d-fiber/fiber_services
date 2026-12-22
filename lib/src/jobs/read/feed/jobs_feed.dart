@@ -30,7 +30,7 @@
 import 'dart:async';
 
 import 'package:fiber_services/src/jobs/read/feed/feed_listener.dart';
-import 'package:meta/meta.dart';
+import 'package:flutter/foundation.dart';
 
 /// Tells the reads that the jobs changed, once per burst of writes, so
 /// that a burst of writes refreshes each read once.
@@ -44,7 +44,6 @@ final class JobsFeed {
   bool get isClosed => _isClosed;
 
   /// How many listeners the feed tells of the writes now.
-  @visibleForTesting
   int get listenerCount => _listeners.length;
 
   /// Records a write, and tells the listeners in a microtask.
@@ -54,8 +53,18 @@ final class JobsFeed {
     scheduleMicrotask(_notify);
   }
 
+  /// What runs when a first listener comes, so that the queue looks for
+  /// the writes of another engine only while something follows the jobs.
+  VoidCallback? onWatched;
+
   /// Starts telling [listener] of the writes, until [remove] or [close].
-  void add(FeedListener listener) => _listeners.add(listener);
+  void add(FeedListener listener) {
+    final isFirst = _listeners.isEmpty;
+    _listeners.add(listener);
+    if (isFirst && !_isClosed) {
+      onWatched?.call();
+    }
+  }
 
   /// Stops telling [listener] of the writes.
   void remove(FeedListener listener) => _listeners.remove(listener);

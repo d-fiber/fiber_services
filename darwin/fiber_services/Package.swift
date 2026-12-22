@@ -27,6 +27,7 @@ let package = Package(
                 .linkedFramework("UserNotifications", .when(platforms: [.iOS])),
                 .linkedFramework("LocalAuthentication", .when(platforms: [.iOS])),
                 .linkedFramework("CoreHaptics", .when(platforms: [.iOS])),
+                .linkedFramework("BackgroundTasks", .when(platforms: [.iOS])),
             ]
         )
     ]

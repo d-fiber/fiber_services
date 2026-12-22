@@ -44,6 +44,7 @@ abstract final class TestJobs {
     otherTaskJobType,
     probeTaskJobType,
     scriptedTaskJobType,
+    backgroundScriptedTaskJobType,
     sendNoteJobType,
     spinTaskJobType,
     tickTaskJobType,

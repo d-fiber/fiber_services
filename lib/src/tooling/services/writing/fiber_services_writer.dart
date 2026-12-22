@@ -36,11 +36,14 @@ import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
 /// codec of each of [models], the models of the object preferences,
 /// imported behind their prefix. [jobServices] is the body of
 /// `FiberServices.jobService`, through which the tasks read the service of
-/// their file.
+/// their file. With [backgroundLibrary], the library of the file written,
+/// the system runs the background jobs through the `fiberBackgroundJobs`
+/// written after it.
 String fiberServicesSource({
   required String registry,
   required Map<TypeReference, String> models,
   required String jobServices,
+  String? backgroundLibrary,
   List<String> permissions = const [],
 }) =>
     '''
@@ -141,7 +144,7 @@ $jobServices  }
     chrono: chrono,
     blackbox: blackbox,
     jobRegistry: jobRegistry,
-    jobServices: jobService,
+    jobServices: jobService,${backgroundLibrary == null ? '' : "\n    backgroundJobsLibrary: '$backgroundLibrary',"}
     database: database,
     keys: keys,
     logDevice: logDevice,
@@ -217,6 +220,16 @@ $jobServices  }
     jobs: jobs,
   );
 }
+${backgroundLibrary == null ? '' : _backgroundEntry}''';
+
+/// The function the system runs for the background jobs, in an engine of
+/// its own, when the app is in the background or closed.
+const String _backgroundEntry = '''
+/// Runs the background jobs of [FiberServices.jobRegistry] when the system
+/// wakes the app for them, without a screen: the plugin starts this
+/// function in an engine of its own. Nothing calls it from the app.
+@pragma('vm:entry-point')
+Future<void> fiberBackgroundJobs() => runBackgroundJobs(registry: FiberServices.jobRegistry);
 ''';
 
 /// The start of the body of `FiberServices.initialize()`: an arrow without

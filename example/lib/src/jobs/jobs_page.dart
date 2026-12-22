@@ -54,6 +54,11 @@ final class JobsPage extends StatelessWidget {
           subtitle: const Text('Computed in a worker isolate.'),
           onTap: () => Services.work.hash(8),
         ),
+        ListTile(
+          title: const Text('Hash 8 MB in 30 seconds'),
+          subtitle: const Text('Runs even with the app closed.'),
+          onTap: () => Services.work.hashLater(8),
+        ),
       ],
     ),
   );

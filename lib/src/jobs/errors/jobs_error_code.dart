@@ -80,4 +80,11 @@ enum JobsErrorCode {
   /// not the contract of the service of its file, a task that runs in the
   /// background, or the queue started without the services.
   serviceUnavailable,
+
+  /// The app has background jobs, but the system cannot wake it for them:
+  /// on iOS, the line of `AppDelegate` or the keys of `Info.plist` are
+  /// missing. The message gives the lines to add. A debug build stops at
+  /// `FiberServices.initialize()`; a release build logs it and runs the
+  /// background jobs only while the app is open.
+  backgroundNotConfigured,
 }

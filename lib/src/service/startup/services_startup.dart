@@ -40,6 +40,7 @@ import 'package:fiber_services/src/jobs/jobs.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_diagnostics.dart';
 import 'package:fiber_services/src/permissions/models/permission_kind.dart';
 import 'package:fiber_services/src/permissions/permissions.dart';
 import 'package:fiber_services/src/preferences/encryption/preference_encryption_issue.dart';
@@ -91,7 +92,8 @@ abstract final class ServicesStartup {
 
   /// Opens the database, starts `Logan` and the preferences, gives
   /// `Analytika` its device, starts the jobs of [jobRegistry] paused, their
-  /// tasks reading their service through [jobServices], runs
+  /// tasks reading their service through [jobServices] and run by the
+  /// system through `fiberBackgroundJobs` of [backgroundJobsLibrary], runs
   /// [createServices] once the statuses of [permissions] are read, then
   /// resumes the jobs.
   ///
@@ -124,6 +126,7 @@ abstract final class ServicesStartup {
     required AnalytikaDeviceSource? analytikaDevice,
     required PreferencesStorage? preferences,
     JobServiceLookup? jobServices,
+    String? backgroundJobsLibrary,
     List<PermissionKind> permissions = const <PermissionKind>[],
   }) {
     if (_initializing case final running?) return running;
@@ -140,6 +143,7 @@ abstract final class ServicesStartup {
       analytikaDevice: analytikaDevice,
       preferences: preferences,
       jobServices: jobServices,
+      backgroundJobsLibrary: backgroundJobsLibrary,
       permissions: permissions,
     );
     late final Future<void> started;
@@ -215,6 +219,8 @@ abstract final class ServicesStartup {
       options: plan.jobs,
       requirements: const DaemonJobRequirements.platform(),
       services: plan.jobServices,
+      backgroundLibrary: plan.database == null ? plan.backgroundJobsLibrary : null,
+      diagnostics: WakeDiagnostics(log: plan.log, chrono: plan.chrono, blackbox: plan.blackbox),
     );
     await Permissions.instance.start(plan.permissions);
     await Chrono.instance.timeRoot(

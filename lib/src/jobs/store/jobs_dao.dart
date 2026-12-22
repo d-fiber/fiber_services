@@ -27,12 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:convert';
+
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/gen/database/jobs.tables.g.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_attempt_result.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_key.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_name.dart';
 import 'package:fiber_services/src/jobs/models/job/job_priority.dart';
 import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
 import 'package:fiber_services/src/jobs/models/job/job_state.dart';
@@ -41,6 +44,7 @@ import 'package:fiber_services/src/jobs/store/job_row_error_updates.dart';
 import 'package:fiber_services/src/jobs/store/table/attempt_row.dart';
 import 'package:fiber_services/src/jobs/store/table/dependency_row.dart';
 import 'package:fiber_services/src/jobs/store/table/job_row.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_plan.dart';
 import 'package:sqlite3/common.dart';
 
 /// Every read and write of the tables of the jobs: `jobs_jobs`, the jobs
@@ -137,6 +141,71 @@ final class JobsDao {
   List<JobId> ready({required DateTime now, required int unmetMask, required int limit}) =>
       _tables.jobsQueries.ready(now: now, unmet: unmetMask, count: limit);
 
+  /// Up to [limit] queued jobs of the kinds [names] due at [now], none of
+  /// whose requirements is in [unmetMask], whose dependencies are all
+  /// done, in the order of [ready].
+  ///
+  /// A wake of the system runs the background kinds only: the others need
+  /// the services, which only the app starts.
+  List<JobId> readyAmong({
+    required List<JobName> names,
+    required DateTime now,
+    required int unmetMask,
+    required int limit,
+  }) {
+    if (names.isEmpty) return const [];
+    final rows = _tables.database.select(
+      'SELECT j.id FROM jobs_jobs AS j '
+      'INDEXED BY jobs_jobs_state_priority_next_run_at_index '
+      "WHERE j.state = 'queued' AND j.next_run_at <= ? "
+      'AND (j.requirements & ?) = 0 '
+      'AND j.name IN (SELECT value FROM json_each(?)) '
+      'AND NOT EXISTS (SELECT 1 FROM jobs_dependencies AS d '
+      'JOIN jobs_jobs AS p ON p.id = d.depends_on '
+      "WHERE d.job = j.id AND p.state != 'done') "
+      'ORDER BY j.priority, j.next_run_at, j.id LIMIT ?',
+      [
+        now.microsecondsSinceEpoch,
+        unmetMask,
+        jsonEncode([for (final name in names) name.value]),
+        limit,
+      ],
+    );
+    return [for (final row in rows) JobId(row.values.first! as int)];
+  }
+
+  /// For each set of requirements among the queued jobs of the kinds
+  /// [names] whose dependencies are all done: the earliest time one is
+  /// due, and whether one of `JobPriority.high` is due at [now].
+  List<JobWake> wakesAmong({required List<JobName> names, required DateTime now}) {
+    if (names.isEmpty) return const [];
+    final rows = _tables.database.select(
+      'SELECT j.requirements, min(j.next_run_at), max(j.priority = 0 AND j.next_run_at <= ?) '
+      'FROM jobs_jobs AS j '
+      "WHERE j.state = 'queued' "
+      'AND j.name IN (SELECT value FROM json_each(?)) '
+      'AND NOT EXISTS (SELECT 1 FROM jobs_dependencies AS d '
+      'JOIN jobs_jobs AS p ON p.id = d.depends_on '
+      "WHERE d.job = j.id AND p.state != 'done') "
+      'GROUP BY j.requirements ORDER BY j.requirements',
+      [
+        now.microsecondsSinceEpoch,
+        jsonEncode([for (final name in names) name.value]),
+      ],
+    );
+    return [
+      for (final row in rows)
+        JobWake(
+          requires: [
+            for (final requirement in JobRequirement.values)
+              if ((row.values[0]! as int) & requirement.bit != 0) requirement,
+          ],
+          at: DateTime.fromMicrosecondsSinceEpoch(row.values[1]! as int, isUtc: true),
+          isExpedited: row.values[2] == 1,
+        ),
+    ];
+  }
+
   /// The first time after [now] a queued job is due, `null` when none is,
   /// so that the caller sets one timer instead of polling.
   DateTime? nextDue(DateTime now) => _tables.jobsQueries.nextDue(now);
@@ -161,8 +230,8 @@ final class JobsDao {
   /// still hold their key.
   List<JobRow> activePeriodic() => _tables.jobs.where((o) => o.activeKey.isNotNull()..interval.isNotNull()).get();
 
-  /// The jobs still marked running, which at start are the ones the last
-  /// launch left behind when it was killed.
+  /// The jobs still marked running: at start, the ones the last launch
+  /// left behind when it was killed, and the ones another engine runs.
   List<JobRow> running() => _tables.jobs.where((o) => o.state.eq(JobState.running)).get();
 
   /// Inserts [draft], waiting for the jobs of [after], and answers its id.
@@ -188,25 +257,58 @@ final class JobsDao {
     }
   }
 
-  /// Marks [row] as running its next attempt at [now], records that
-  /// attempt as running, and answers its id.
-  AttemptId startAttempt({required JobRow row, required DateTime now}) {
+  /// Marks [row] as running its next attempt at [now], leased to [owner]
+  /// until [leaseUntil], records that attempt as running, and answers its
+  /// id.
+  ///
+  /// Answers `null`, and writes nothing, when the job is no longer queued:
+  /// another engine started it first.
+  AttemptId? startAttempt({required JobRow row, required DateTime now, String? owner, DateTime? leaseUntil}) {
     final number = row.attempts + 1;
     return _tables.transaction(() {
-      _tables.jobs.updateByKey(
-        key: row.id,
-        values: (o) => o
-          ..state(JobState.running)
-          ..attempts(number)
-          ..progress(null)
-          ..updatedAt(now),
-      );
+      final claimed = _tables.jobs
+          .where((o) => o.id.eq(row.id)..state.eq(JobState.queued))
+          .update(
+            (o) => o
+              ..state(JobState.running)
+              ..attempts(number)
+              ..progress(null)
+              ..leaseOwner(owner)
+              ..leaseUntil(leaseUntil)
+              ..updatedAt(now),
+          )
+          .orThrow();
+      if (claimed == 0) return null;
       return _tables.attempts
           .insert(AttemptRowDraft(job: row.id, number: number, startedAt: now, result: JobAttemptResult.running))
           .orThrow()
           .id;
     });
   }
+
+  /// Pushes the lease of the running job [id] held by [owner] back to
+  /// [until], and answers whether [owner] still held it.
+  bool renewLease({required JobId id, required String owner, required DateTime until}) =>
+      _tables.jobs
+          .where(
+            (o) => o.id.eq(id)
+              ..leaseOwner.eq(owner)
+              ..state.eq(JobState.running),
+          )
+          .update((o) => o.leaseUntil(until))
+          .orThrow() ==
+      1;
+
+  /// Whether [owner] holds the lease of the running job [id].
+  bool isLeasedTo({required JobId id, required String owner}) =>
+      _tables.jobs
+          .where(
+            (o) => o.id.eq(id)
+              ..leaseOwner.eq(owner)
+              ..state.eq(JobState.running),
+          )
+          .count() ==
+      1;
 
   /// Ends the attempt [id] at [now] with [result], and the type and the
   /// message of [error] when there is one.
@@ -234,24 +336,49 @@ final class JobsDao {
   }
 
   /// Puts the job [id] back in the queue as if its attempt [attempt] never
-  /// started: [attempts] attempts, and no row for the attempt.
-  void putBack({required JobId id, required AttemptId attempt, required int attempts, required DateTime now}) {
+  /// started: [attempts] attempts, no row for the attempt, no lease, and
+  /// [interruptions] as its count of attempts the system stopped in a row
+  /// when given.
+  void putBack({
+    required JobId id,
+    required AttemptId attempt,
+    required int attempts,
+    required DateTime now,
+    int? interruptions,
+  }) {
     _tables.transaction(() {
       _tables.attempts.deleteEach([attempt]);
       _tables.jobs.updateByKey(
         key: id,
-        values: (o) => o
-          ..state(JobState.queued)
-          ..attempts(attempts)
-          ..progress(null)
-          ..updatedAt(now),
+        values: (o) {
+          o
+            ..state(JobState.queued)
+            ..attempts(attempts)
+            ..progress(null)
+            ..leaseOwner(null)
+            ..leaseUntil(null)
+            ..updatedAt(now);
+          if (interruptions != null) {
+            o.interruptions(interruptions);
+          }
+          return o;
+        },
       );
     });
   }
 
   /// Queues the job [id] again, due [at], with [error] as its last error,
-  /// and [attempts] as its count of attempts when given.
-  void requeue({required JobId id, required DateTime at, required DateTime now, JobError? error, int? attempts}) {
+  /// without a lease or interruptions, [attempts] as its count of attempts
+  /// and [idempotencyKey] as its key when given, as for the next run of a
+  /// periodic job.
+  void requeue({
+    required JobId id,
+    required DateTime at,
+    required DateTime now,
+    JobError? error,
+    int? attempts,
+    String? idempotencyKey,
+  }) {
     _tables.jobs.updateByKey(
       key: id,
       values: (o) {
@@ -260,9 +387,15 @@ final class JobsDao {
           ..nextRunAt(at)
           ..progress(null)
           ..error(error)
+          ..leaseOwner(null)
+          ..leaseUntil(null)
+          ..interruptions(0)
           ..updatedAt(now);
         if (attempts != null) {
           o.attempts(attempts);
+        }
+        if (idempotencyKey != null) {
+          o.idempotencyKey(idempotencyKey);
         }
         return o;
       },
@@ -279,6 +412,9 @@ final class JobsDao {
         ..activeKey(null)
         ..progress(null)
         ..error(error)
+        ..leaseOwner(null)
+        ..leaseUntil(null)
+        ..interruptions(0)
         ..finishedAt(now)
         ..updatedAt(now),
     );
@@ -329,9 +465,18 @@ final class JobsDao {
     );
   }
 
-  /// Sets how far the running attempt of the job [id] went, from 0 to 1.
-  void setProgress({required JobId id, required double progress}) {
-    _tables.jobs.updateByKey(key: id, values: (o) => o.progress(progress));
+  /// Sets how far the running attempt of the job [id] went, from 0 to 1,
+  /// unless another engine than [owner] holds it now.
+  void setProgress({required JobId id, required double progress, String? owner}) {
+    _tables.jobs
+        .where((o) {
+          o.id.eq(id);
+          if (owner != null) {
+            o.leaseOwner.eq(owner);
+          }
+          return o;
+        })
+        .update((o) => o.progress(progress));
   }
 
   /// Gives the periodic job [id] a new [interval], [priority],
@@ -372,6 +517,10 @@ final class JobsDao {
     _tables.attempts.where((o) => o.startedAt.lt(before)).delete();
     return jobs;
   });
+
+  /// A number that changes each time another connection, such as another
+  /// engine on the same file, commits a write.
+  int dataVersion() => _tables.database.select('PRAGMA data_version').single.values.single! as int;
 
   /// Releases the lease of the database this DAO holds. The database itself
   /// closes with the last lease of the app. Calling it twice does nothing.

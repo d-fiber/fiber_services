@@ -44,6 +44,42 @@ String _flat(String source) => source
     .replaceAll(', ]', ']');
 
 void main() {
+  test('a package with jobs gets the entry the system runs for its background jobs', () {
+    // Arrange
+    const jobs = [JobEntry(name: 'sync', className: 'SyncJob', libraryUri: 'package:app/src/sync.dart')];
+
+    // Act
+    final source = writeServices(services: const [], jobs: jobs, package: 'app');
+
+    // Assert
+    expect(
+      source,
+      contains("import 'package:fiber_services/src/service/startup/background_startup.dart' show runBackgroundJobs;"),
+    );
+    expect(source, contains("backgroundJobsLibrary: 'package:app/gen/services.g.dart',"));
+    expect(
+      _flat(source),
+      contains("@pragma('vm:entry-point') Future<void> fiberBackgroundJobs() => runBackgroundJobs("),
+    );
+  });
+
+  test('a package without jobs, or written without its name, gets no entry for the system', () {
+    // Arrange
+    const jobs = [JobEntry(name: 'sync', className: 'SyncJob', libraryUri: 'package:app/src/sync.dart')];
+
+    // Act
+    final withoutJobs = writeServices(
+      services: [serviceSpec(className: 'Client')],
+      package: 'app',
+    );
+    final withoutName = writeServices(services: const [], jobs: jobs);
+
+    // Assert
+    expect(withoutJobs, isNot(contains('fiberBackgroundJobs')));
+    expect(withoutName, isNot(contains('fiberBackgroundJobs')));
+    expect(withoutName, isNot(contains('backgroundJobsLibrary')));
+  });
+
   test('each service is created after the ones it needs', () {
     // Arrange
     final services = [

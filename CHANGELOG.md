@@ -1,3 +1,41 @@
+## 8.1.0
+
+### New
+
+* Background jobs run with the app in the background or closed, on Android and iOS. A `@Job('x', isBackground: true)` task needs nothing new: while the app runs it goes on in a worker isolate, and otherwise the system wakes the app for it. On Android, WorkManager keeps one wake per set of requirements; on iOS, `BGTaskScheduler` keeps one app refresh and one processing request. A wake starts the jobs in the queue of the app when its process still lives, or in an engine of its own, through `fiberBackgroundJobs`, which the build now writes in `lib/gen/services.g.dart`.
+* `JobContext.idempotencyKey`: the same for every attempt of a job, new for each run of a periodic job, to send to a server that keeps it, as the `Idempotency-Key` header.
+* `JobContext.remaining`: the time left before the system ends the wake that runs the attempt, `null` while the app runs.
+* An attempt holds a lease that it renews while it runs, so that two queues on one database, the app and a wake, never run a job twice at the same time, and an attempt whose lease was taken over cannot overwrite the result.
+* An attempt the system stops is put back without counting; after three such stops in a row, the next one counts as a failed attempt of kind `interrupted`, so that a job too long for the system never loops.
+* A wake keeps what the app keeps: the queue writes its logs, each run of a job is timed by `Chrono` with the origin `job`, and a task whose worker dies is kept by `Blackbox`, each with the device of the moment. The wake follows the `log`, `chrono` and `blackbox` options given to `FiberServices.initialize()`, so nothing is kept more than 30 days.
+* A background job that runs in a worker isolate while the app is open is timed by `Chrono` too, as `Job.<name>`; a worker that dies is a failed call.
+* `JobsErrorCode.backgroundNotConfigured`: on iOS, a debug build stops at `FiberServices.initialize()` with the lines to add when the setup of the background jobs is missing; a release build logs it and runs the background jobs only while the app is open.
+
+### Setup on iOS
+
+`dart run fiber_services:fix` adds both, or by hand:
+
+* in `AppDelegate.application(_:didFinishLaunchingWithOptions:)`, before it returns, with `import fiber_services`:
+
+  ```swift
+  FiberServicesPlugin.registerBackgroundJobs { engine in
+    GeneratedPluginRegistrant.register(with: engine)
+  }
+  ```
+
+* in `Info.plist`, `UIBackgroundModes` with `fetch` and `processing`, and `BGTaskSchedulerPermittedIdentifiers` with `$(PRODUCT_BUNDLE_IDENTIFIER).fiber.jobs.refresh` and `$(PRODUCT_BUNDLE_IDENTIFIER).fiber.jobs.processing`.
+
+### Limits
+
+On iOS, the system decides when a background job runs: `runAt` and `every` are the earliest times, not appointments. A job may wait hours, or until the next launch. If the user closes the app from the app switcher, iOS doesn't wake it again until the user opens it. On Android, a force-stopped app isn't woken until the user opens it, and an app the user hasn't opened for days runs its jobs about once a day. On the web and on desktop, jobs run only while the app is open. In all cases a job can run more than once: use `context.idempotencyKey`.
+
+A background task still cannot write logs or events itself, in a wake or in the app: it returns what is worth logging in its result, which the queue logs with each attempt (#52).
+
+### Changes
+
+* Requires `fiber_database` 1.2.2 or later, its latest version: a wake that opens the database while the app writes to it, or the app that starts during a wake, waits for the lock instead of failing at once.
+* Requires `fiber_observable` 3.0.3 and `fiber_services_lints` 5.1.0 or later, their latest versions. `lib/lints.yaml` asks for `fiber_services_lints` 5.1.0.
+
 ## 8.0.0
 
 ### Breaking

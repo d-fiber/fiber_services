@@ -282,6 +282,7 @@ final class TracedWorkService implements WorkService {
   );
   static const ChronoMember _countLaterMember = ChronoMember(service: 'WorkService', method: 'countLater');
   static const ChronoMember _hashMember = ChronoMember(service: 'WorkService', method: 'hash');
+  static const ChronoMember _hashLaterMember = ChronoMember(service: 'WorkService', method: 'hashLater');
 
   final WorkService _service;
 
@@ -313,4 +314,8 @@ final class TracedWorkService implements WorkService {
   @override
   Future<void> hash(int megabytes) =>
       Chrono.instance.timeFuture(member: _hashMember, call: () => _service.hash(megabytes));
+
+  @override
+  Future<void> hashLater(int megabytes) =>
+      Chrono.instance.timeFuture(member: _hashLaterMember, call: () => _service.hashLater(megabytes));
 }

@@ -28,9 +28,12 @@
 // in legal action.
 
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:fiber_services/src/jobs/engine/attempts/attempt_end.dart';
 import 'package:fiber_services/src/jobs/host/attempt_run.dart';
+import 'package:fiber_services/src/jobs/models/identity/job_name.dart';
+import 'package:fiber_services_chrono/fiber_services_chrono.dart';
 import 'package:flutter/foundation.dart';
 
 /// An attempt that runs in a worker isolate, as the main isolate follows
@@ -45,12 +48,41 @@ final class WorkerRun implements AttemptRun {
   final Completer<AttemptEnd> _ended = Completer<AttemptEnd>();
   bool _isClosed = false;
 
-  /// The run [number] of its worker, whose progress goes to `onProgress`,
-  /// cancelled with `onCancel` and stopped with `onStop`.
-  WorkerRun({required this.number, required this._onProgress, required this._onCancel, required this._onStop});
-
   @override
-  Future<AttemptEnd> get ended => _ended.future;
+  late final Future<AttemptEnd> ended;
+
+  /// The run [number] of its worker of the job [name], whose progress goes
+  /// to `onProgress`, cancelled with `onCancel` and stopped with `onStop`.
+  /// The run is timed as `Job.<name>` from the main isolate, from the
+  /// order sent to its end.
+  WorkerRun({
+    required this.number,
+    required JobName name,
+    required this._onProgress,
+    required this._onCancel,
+    required this._onStop,
+  }) {
+    ended = _timed(name.value);
+  }
+
+  /// [_ended], timed as a job: a task that threw or a worker that died
+  /// is a failed call.
+  Future<AttemptEnd> _timed(String name) async {
+    try {
+      return await Chrono.instance.timeRoot(
+        member: ChronoMember(service: 'Job', method: name),
+        origin: CallOrigin.job,
+        job: name,
+        call: () async => switch (await _ended.future) {
+          AttemptThrew(:final thrown, :final stackTrace) => Error.throwWithStackTrace(thrown, stackTrace),
+          AttemptCrashed(:final message) => throw RemoteError(message, ''),
+          final end => end,
+        },
+      );
+    } on Object {
+      return _ended.future;
+    }
+  }
 
   /// Whether the run answered, threw, or its worker stopped.
   bool get isOver => _ended.isCompleted;

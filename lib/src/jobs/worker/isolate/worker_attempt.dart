@@ -60,7 +60,13 @@ final class WorkerAttempt {
 
   /// Where the messages go.
   final SendPort replies;
-  late final JobContext _context = JobContext(id: order.id, attempt: order.attempt, onProgress: _progress);
+  late final JobContext _context = JobContext(
+    id: order.id,
+    attempt: order.attempt,
+    idempotencyKey: order.idempotencyKey,
+    deadline: order.deadline,
+    onProgress: _progress,
+  );
   final Stopwatch _sinceSent = Stopwatch();
   Timer? _pending;
   double _unsent = 0;

@@ -121,6 +121,23 @@ final class JobRow {
   /// When the job ended.
   final DateTime? finishedAt;
 
+  /// The engine that runs the attempt of the job, as `<process>:<engine>`,
+  /// `null` while none does.
+  final String? leaseOwner;
+
+  /// Until when [leaseOwner] holds the job; the engine pushes it back
+  /// while the attempt runs.
+  final DateTime? leaseUntil;
+
+  /// How many attempts in a row the system stopped before they ended.
+  @Default.value(0)
+  final int interruptions;
+
+  /// The key the task sends with what it does, the same for every attempt
+  /// of a run, empty for a job saved before it existed.
+  @Default.value('')
+  final String idempotencyKey;
+
   /// The row of the job [id].
   const JobRow({
     required this.id,
@@ -144,5 +161,9 @@ final class JobRow {
     this.errorMessage,
     this.progress,
     this.finishedAt,
+    this.leaseOwner,
+    this.leaseUntil,
+    required this.interruptions,
+    required this.idempotencyKey,
   });
 }

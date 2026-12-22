@@ -35,6 +35,7 @@ import 'package:fiber_services/src/jobs/engine/admission/job_request.dart';
 import 'package:fiber_services/src/jobs/engine/current_engine.dart';
 import 'package:fiber_services/src/jobs/engine/job_engine.dart';
 import 'package:fiber_services/src/jobs/engine/jobs_environment.dart';
+import 'package:fiber_services/src/jobs/errors/jobs_error_code.dart';
 import 'package:fiber_services/src/jobs/errors/jobs_exception.dart';
 import 'package:fiber_services/src/jobs/log/job_log.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_attempt.dart';
@@ -53,7 +54,11 @@ import 'package:fiber_services/src/jobs/store/mapping/attempt_row_views.dart';
 import 'package:fiber_services/src/jobs/store/mapping/job_row_views.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/jobs/task/job_task.dart';
-import 'package:meta/meta.dart';
+import 'package:fiber_services/src/jobs/wake/plan/jobs_wake_scheduler.dart';
+import 'package:fiber_services/src/jobs/wake/plan/wake_diagnostics.dart';
+import 'package:fiber_services/src/jobs/wake/run/platform_wakes.dart'
+    if (dart.library.js_interop) 'package:fiber_services/src/jobs/wake/run/platform_wakes_web.dart';
+import 'package:flutter/foundation.dart';
 
 /// The queue of the jobs of the app: work that is saved until it is done,
 /// tried again after a failure, and picked up again at the next launch.
@@ -147,17 +152,30 @@ abstract final class Jobs {
 
   /// [initialize] in [environment], paused when [isPaused].
   @internal
+  ///
+  /// With [backgroundLibrary], the library of the generated
+  /// `fiberBackgroundJobs`, the system runs the background jobs while the
+  /// app is in the background or closed, where the platform allows it.
   static Future<void> initializeWith({
     required JobRegistry registry,
     required JobsOptions options,
     required JobsEnvironment environment,
     bool isPaused = false,
+    String? backgroundLibrary,
+    WakeDiagnostics diagnostics = const WakeDiagnostics(),
   }) => _initializing ??= _startAfterDispose(
     registry: registry,
     options: options,
     environment: environment,
     isPaused: isPaused,
+    backgroundLibrary: backgroundLibrary,
+    diagnostics: diagnostics,
   );
+
+  /// The name of the function the builder writes in `lib/gen/services.g.dart`
+  /// for the system to run the background jobs.
+  @internal
+  static const String backgroundEntryName = 'fiberBackgroundJobs';
 
   /// [initialize], paused until [resume].
   ///
@@ -169,11 +187,19 @@ abstract final class Jobs {
     required JobsOptions options,
     required JobRequirements requirements,
     JobServiceLookup? services,
+    String? backgroundLibrary,
+    WakeDiagnostics diagnostics = const WakeDiagnostics(),
   }) => initializeWith(
     registry: registry,
     options: options,
-    environment: JobsEnvironment.device(requirements: requirements, services: services),
+    environment: JobsEnvironment.device(
+      requirements: requirements,
+      services: services,
+      wakes: backgroundLibrary == null ? null : platformWakeScheduler(),
+    ),
     isPaused: true,
+    backgroundLibrary: backgroundLibrary,
+    diagnostics: diagnostics,
   );
 
   /// Whether the queue is started, now and as it changes.
@@ -363,21 +389,57 @@ abstract final class Jobs {
 
   /// Starts the engine once the last [dispose] completed. A failed start
   /// leaves the queue stopped so that a later [initialize] tries again.
+  /// Tells the system side how to run the background jobs, and gives what
+  /// the app misses for it, `null` when nothing is missing or the system
+  /// side cannot be reached, which is logged.
+  static Future<JobsException?> _connectWakes(
+    JobsWakeScheduler wakes, {
+    required String library,
+    required WakeDiagnostics diagnostics,
+  }) async {
+    try {
+      final problem = await wakes.connect(library: library, name: backgroundEntryName, diagnostics: diagnostics);
+      if (problem == null) return null;
+      return JobsException(code: JobsErrorCode.backgroundNotConfigured, message: problem);
+    } on Object catch (failure, stackTrace) {
+      JobLog.unavailable(action: 'connect to the wakes of the system', failure: failure, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
   static Future<void> _startAfterDispose({
     required JobRegistry registry,
     required JobsOptions options,
     required JobsEnvironment environment,
     required bool isPaused,
+    required String? backgroundLibrary,
+    required WakeDiagnostics diagnostics,
   }) async {
     final generation = _generation;
     await _disposing;
     try {
-      CurrentEngine.value = await JobEngine.open(
+      final engine = CurrentEngine.value = await JobEngine.open(
         registry: registry,
         options: options,
         environment: environment,
         isPaused: isPaused,
       );
+      if (backgroundLibrary != null && registry.types.any((type) => type.isBackground)) {
+        final problem = await _connectWakes(environment.wakes, library: backgroundLibrary, diagnostics: diagnostics);
+        if (problem != null && kDebugMode) {
+          CurrentEngine.value = null;
+          await engine.dispose();
+          engine.store.dao.close();
+          throw problem;
+        }
+        if (problem != null) {
+          JobLog.unavailable(
+            action: 'run the background jobs with the app closed',
+            failure: problem,
+            stackTrace: StackTrace.current,
+          );
+        }
+      }
     } on Object {
       if (generation == _generation) {
         _initializing = null;

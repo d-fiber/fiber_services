@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:io';
+
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_attempt_result.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error.dart';
@@ -38,6 +40,7 @@ import 'package:fiber_services/src/jobs/models/job/job_priority.dart';
 import 'package:fiber_services/src/jobs/models/job/job_requirement.dart';
 import 'package:fiber_services/src/jobs/models/job/job_state.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import '../../../support/jobs/jobs_dao_support.dart';
 
@@ -369,7 +372,7 @@ void main() {
       final attempt = dao.startAttempt(
         row: requireJob(dao: dao, id: id),
         now: _later,
-      );
+      )!;
 
       // Act
       dao.endAttempt(id: attempt, result: JobAttemptResult.thrown, now: _later, error: _thrown);
@@ -434,7 +437,7 @@ void main() {
       final attempt = dao.startAttempt(
         row: requireJob(dao: dao, id: id),
         now: _later,
-      );
+      )!;
 
       // Act
       dao.putBack(id: id, attempt: attempt, attempts: 0, now: _later);
@@ -445,9 +448,151 @@ void main() {
       expect(row.attempts, 0);
       expect(dao.attemptsOf(id), isEmpty);
     });
+
+    test('startAttempt leases the job, and a second start of it writes nothing', () async {
+      // Arrange
+      final dao = await openJobsDao();
+      final id = dao.insert(draft: jobDraft(), after: const []);
+      final row = requireJob(dao: dao, id: id);
+      final until = _later.add(const Duration(minutes: 1));
+      dao.startAttempt(row: row, now: _later, owner: '1:a', leaseUntil: until);
+
+      // Act
+      final second = dao.startAttempt(row: row, now: _later, owner: '1:b', leaseUntil: until);
+
+      // Assert
+      final started = requireJob(dao: dao, id: id);
+      expect(second, isNull);
+      expect(started.leaseOwner, '1:a');
+      expect(started.leaseUntil, until);
+      expect(started.attempts, 1);
+      expect(dao.attemptsOf(id), hasLength(1));
+    });
+
+    test('renewLease pushes back the lease of its owner only', () async {
+      // Arrange
+      final dao = await openJobsDao();
+      final id = dao.insert(draft: jobDraft(), after: const []);
+      dao.startAttempt(
+        row: requireJob(dao: dao, id: id),
+        now: _later,
+        owner: '1:a',
+        leaseUntil: _later,
+      );
+      final until = _later.add(const Duration(minutes: 5));
+
+      // Act
+      final isOwner = dao.renewLease(id: id, owner: '1:a', until: until);
+      final isOther = dao.renewLease(id: id, owner: '1:b', until: _later);
+
+      // Assert
+      expect(isOwner, isTrue);
+      expect(isOther, isFalse);
+      expect(requireJob(dao: dao, id: id).leaseUntil, until);
+      expect(dao.isLeasedTo(id: id, owner: '1:a'), isTrue);
+      expect(dao.isLeasedTo(id: id, owner: '1:b'), isFalse);
+    });
+
+    test('putBack drops the lease and keeps the count of interruptions given', () async {
+      // Arrange
+      final dao = await openJobsDao();
+      final id = dao.insert(draft: jobDraft(), after: const []);
+      final attempt = dao.startAttempt(
+        row: requireJob(dao: dao, id: id),
+        now: _later,
+        owner: '1:a',
+        leaseUntil: _later,
+      )!;
+
+      // Act
+      dao.putBack(id: id, attempt: attempt, attempts: 0, now: _later, interruptions: 2);
+
+      // Assert
+      final row = requireJob(dao: dao, id: id);
+      expect(row.leaseOwner, isNull);
+      expect(row.leaseUntil, isNull);
+      expect(row.interruptions, 2);
+    });
+
+    test('setProgress of another owner than the one leased writes nothing', () async {
+      // Arrange
+      final dao = await openJobsDao();
+      final id = dao.insert(draft: jobDraft(), after: const []);
+      dao.startAttempt(
+        row: requireJob(dao: dao, id: id),
+        now: _later,
+        owner: '1:a',
+        leaseUntil: _later,
+      );
+
+      // Act
+      dao
+        ..setProgress(id: id, progress: 0.5, owner: '1:b')
+        ..setProgress(id: id, progress: 0.25, owner: '1:a');
+
+      // Assert
+      expect(requireJob(dao: dao, id: id).progress, 0.25);
+    });
   });
 
   group('the moves of a job', () {
+    test('requeue and finish drop the lease and the interruptions, and requeue sets a new key', () async {
+      // Arrange
+      final dao = await openJobsDao();
+      final first = dao.insert(draft: jobDraft(), after: const []);
+      final second = dao.insert(draft: jobDraft(), after: const []);
+      for (final id in [first, second]) {
+        final attempt = dao.startAttempt(
+          row: requireJob(dao: dao, id: id),
+          now: _later,
+          owner: '1:a',
+          leaseUntil: _later,
+        )!;
+        dao
+          ..putBack(id: id, attempt: attempt, attempts: 0, now: _later, interruptions: 1)
+          ..startAttempt(
+            row: requireJob(dao: dao, id: id),
+            now: _later,
+            owner: '1:a',
+            leaseUntil: _later,
+          );
+      }
+
+      // Act
+      dao
+        ..requeue(id: first, at: _later, now: _later, attempts: 0, idempotencyKey: 'next')
+        ..finish(id: second, state: JobState.done, now: _later);
+
+      // Assert
+      for (final id in [first, second]) {
+        final row = requireJob(dao: dao, id: id);
+        expect(row.leaseOwner, isNull);
+        expect(row.leaseUntil, isNull);
+        expect(row.interruptions, 0);
+      }
+      expect(requireJob(dao: dao, id: first).idempotencyKey, 'next');
+    });
+
+    test('dataVersion moves only with the writes of another connection', () async {
+      // Arrange
+      final folder = Directory.systemTemp.createTempSync('jobs_version');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final path = '${folder.path}/jobs.sqlite';
+      final dao = await openJobsDao(sqlite3.open(path));
+      final other = sqlite3.open(path);
+      addTearDown(other.close);
+      final start = dao.dataVersion();
+      dao.insert(draft: jobDraft(), after: const []);
+      final afterOwn = dao.dataVersion();
+
+      // Act
+      other.execute("UPDATE jobs_jobs SET name = 'renamed'");
+
+      // Assert
+      expect(afterOwn, start);
+      expect(dao.dataVersion(), isNot(start));
+    });
+
     test('requeue queues the job again, due later, with its error', () async {
       // Arrange
       final dao = await openJobsDao();

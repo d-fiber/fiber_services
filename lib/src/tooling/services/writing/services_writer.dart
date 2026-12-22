@@ -80,14 +80,20 @@ const String _header = '''
 /// folder would name its class `FiberServices`, two types of the same
 /// name would meet in the generated file, and an
 /// `InvalidGenerationSourceError` when two jobs share a name.
+///
+/// With [package], the package of the file and [jobs] not empty, the file
+/// also declares `fiberBackgroundJobs`, which the system runs for the
+/// background jobs while the app is in the background or closed.
 String writeServices({
   required List<ServiceSpec> services,
   List<AnalyticsGroupDeclaration> analytics = const [],
   List<JobEntry> jobs = const [],
   List<InitializerSpec> initializers = const [],
   List<TypeReference> preferenceModels = const [],
+  String? package,
   List<String> permissions = const [],
 }) {
+  final backgroundLibrary = package == null || jobs.isEmpty ? null : 'package:$package/gen/services.g.dart';
   final models = modelPrefixesOf(preferenceModels);
   final jobPrefixes = jobPrefixesOf(jobs);
   final graph = ServiceGraph(services);
@@ -113,7 +119,7 @@ String writeServices({
   final source = [
     _header,
     for (final import in [
-      ...imports,
+      ...[...imports, if (backgroundLibrary != null) _backgroundImport]..sort(),
       for (final MapEntry(key: library, value: prefix) in analytikaPrefixes.entries) "import '$library' as $prefix;",
     ])
       '$import\n',
@@ -131,6 +137,7 @@ String writeServices({
       registry: jobRegistryOf(jobs: jobs, prefixes: jobPrefixes),
       models: models,
       jobServices: _jobServicesOf(services: services, jobs: jobs, slots: slots),
+      backgroundLibrary: backgroundLibrary,
       permissions: permissions,
     ),
   ].join();
@@ -156,6 +163,10 @@ String _jobServicesOf({
     "    throw ArgumentError.value(type, 'type', 'No job reads a service of this type.');\n",
   ].join();
 }
+
+/// The import of what `fiberBackgroundJobs` calls.
+const String _backgroundImport =
+    "import 'package:fiber_services/src/service/startup/background_startup.dart' show runBackgroundJobs;";
 
 /// The prefix of each library that declares one of [analytics], one per
 /// library in the order of their URIs, so that the classes of two groups

@@ -36,6 +36,7 @@ import 'package:fiber_services/src/jobs/engine/transitions/dependency_failure.da
 import 'package:fiber_services/src/jobs/engine/transitions/job_transitions.dart';
 import 'package:fiber_services/src/jobs/errors/jobs_error_code.dart';
 import 'package:fiber_services/src/jobs/errors/jobs_exception.dart';
+import 'package:fiber_services/src/jobs/lease/random_uuid.dart';
 import 'package:fiber_services/src/jobs/log/job_log.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_id.dart';
 import 'package:fiber_services/src/jobs/models/job/job_state.dart';
@@ -192,6 +193,7 @@ final class JobAdmission {
         createdAt: now,
         updatedAt: now,
         finishedAt: isStopped ? now : null,
+        idempotencyKey: randomUuid(),
       ),
       after: request.after,
     );

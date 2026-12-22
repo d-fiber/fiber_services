@@ -43,8 +43,14 @@ Matcher _unavailable(String message) => throwsA(
       .having((failure) => failure.message, 'message', contains(message)),
 );
 
-JobContext _context({Type? serviceType, JobServiceLookup? services}) =>
-    JobContext(id: const JobId(1), attempt: 1, onProgress: (_) {}, serviceType: serviceType, services: services);
+JobContext _context({Type? serviceType, JobServiceLookup? services}) => JobContext(
+  id: const JobId(1),
+  attempt: 1,
+  idempotencyKey: 'key',
+  onProgress: (_) {},
+  serviceType: serviceType,
+  services: services,
+);
 
 void main() {
   test('a task reads the service of its file', () {

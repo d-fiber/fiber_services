@@ -25,6 +25,7 @@ import 'package:fiber_services/fiber_services.dart'
 import 'package:fiber_services/src/permissions/models/permission_kind.dart' show PermissionKind;
 import 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart' show registerPreferenceObjectCodec;
 import 'package:fiber_services/src/service/scope/service_scope.dart' show ServiceScope, ServiceSlot;
+import 'package:fiber_services/src/service/startup/background_startup.dart' show runBackgroundJobs;
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
 import 'package:fiber_services/testing.dart' show FiberServicesTestBed, MemoryPreferencesStorage, WidgetTester;
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -421,6 +422,7 @@ abstract final class FiberServices {
       blackbox: blackbox,
       jobRegistry: jobRegistry,
       jobServices: jobService,
+      backgroundJobsLibrary: 'package:services/gen/services.g.dart',
       database: database,
       keys: keys,
       logDevice: logDevice,
@@ -497,3 +499,9 @@ abstract final class FiberServices {
     jobs: jobs,
   );
 }
+
+/// Runs the background jobs of [FiberServices.jobRegistry] when the system
+/// wakes the app for them, without a screen: the plugin starts this
+/// function in an engine of its own. Nothing calls it from the app.
+@pragma('vm:entry-point')
+Future<void> fiberBackgroundJobs() => runBackgroundJobs(registry: FiberServices.jobRegistry);

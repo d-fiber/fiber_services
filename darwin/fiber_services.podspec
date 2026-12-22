@@ -21,7 +21,7 @@ clock changes and the power events to provider, through a Pigeon bridge.
   s.ios.deployment_target = '13.0'
   s.osx.deployment_target = '10.15'
   s.ios.frameworks = 'Network', 'UIKit', 'AVFoundation', 'CoreMotion', 'GameController',
-                     'UserNotifications', 'LocalAuthentication', 'CoreHaptics'
+                     'UserNotifications', 'LocalAuthentication', 'CoreHaptics', 'BackgroundTasks'
   s.osx.frameworks = 'Network', 'IOKit', 'AppKit'
 
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }

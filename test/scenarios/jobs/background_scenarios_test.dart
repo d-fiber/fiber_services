@@ -199,6 +199,41 @@ void main() {
     expect(crash.isFatal, isFalse);
   });
 
+  test('a run in a worker is timed as a job from the main isolate', () async {
+    // Arrange
+    await Chrono.instance.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
+    addTearDown(Chrono.instance.dispose);
+    await _start();
+
+    // Act
+    await Jobs.enqueue(task: const ProbeTask(probe: Probe.isolateName));
+    await Jobs.idle;
+    Chrono.instance.flush();
+
+    // Assert
+    final call = Chrono.instance.ofMethod(service: 'Job', method: 'probe').value.single;
+    expect(call.origin, CallOrigin.job);
+    expect(call.job, 'probe');
+    expect(call.parent, isNull);
+    expect(call.errorType, isNull);
+  });
+
+  test('a worker that dies is timed as a failed job', () async {
+    // Arrange
+    await Chrono.instance.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
+    addTearDown(Chrono.instance.dispose);
+    await _start();
+
+    // Act
+    await Jobs.enqueue(task: const ProbeTask(probe: Probe.crash));
+    await Jobs.idle;
+    Chrono.instance.flush();
+
+    // Assert
+    final call = Chrono.instance.ofMethod(service: 'Job', method: 'probe').value.first;
+    expect(call.errorType, 'RemoteError');
+  });
+
   test('the workers stop once no background task is ready', () async {
     // Arrange
     await _start();

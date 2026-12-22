@@ -178,3 +178,23 @@ final class AttemptTimedOut extends RetryableEnd {
   @override
   JobError get error => JobError(kind: JobErrorKind.timedOut, message: 'The attempt ran longer than $timeout.');
 }
+
+/// The system stopped the attempt [count] times in a row before it ended,
+/// so it counts as a failed attempt.
+@internal
+final class AttemptInterrupted extends RetryableEnd {
+  /// How many times in a row the system stopped the job.
+  final int count;
+
+  /// An attempt stopped by the system for the [count]th time in a row.
+  const AttemptInterrupted(this.count);
+
+  @override
+  JobAttemptResult get result => JobAttemptResult.interrupted;
+
+  @override
+  JobError get error => JobError(
+    kind: JobErrorKind.interrupted,
+    message: 'The system stopped the attempt $count times in a row: it may not fit the time the system gives.',
+  );
+}

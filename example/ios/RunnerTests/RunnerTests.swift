@@ -1,4 +1,5 @@
 import AVFoundation
+import BackgroundTasks
 import Flutter
 import GameController
 import UIKit
@@ -1778,5 +1779,229 @@ class IOSTests: XCTestCase {
     FiberServicesPlugin.register(with: registrar)
 
     XCTAssertTrue(engine.valuePublished(byPlugin: "FiberServicesPluginTest") is FiberServicesPlugin)
+  }
+}
+
+final class JobsWakeTests: XCTestCase {
+  private func wake(_ mask: Int, at seconds: TimeInterval) -> WakeRequest {
+    WakeRequest(mask: mask, at: Date(timeIntervalSince1970: seconds), isExpedited: false)
+  }
+
+  func testPlanReadsTheWakesItUnderstandsAndSkipsTheOthers() {
+    let wakes = WakeRequest.list(from: [
+      "wakes": [
+        ["mask": 3, "at": 5000, "isExpedited": true],
+        ["mask": "x", "at": 1],
+        "broken",
+      ]
+    ])
+
+    XCTAssertEqual(wakes, [WakeRequest(mask: 3, at: Date(timeIntervalSince1970: 5), isExpedited: true)])
+    XCTAssertEqual(WakeRequest.list(from: nil), [])
+  }
+
+  func testSubmissionAsksForNothingWithoutWakes() {
+    XCTAssertEqual(WakeSubmission.of([]), WakeSubmission(refreshAt: nil, processing: nil))
+  }
+
+  func testSubmissionAsksForBothTasksAtTheEarliestWake() {
+    let submission = WakeSubmission.of([
+      wake(WakeRequirement.charging, at: 50),
+      wake(WakeRequirement.network, at: 10),
+    ])
+
+    XCTAssertEqual(submission.refreshAt, Date(timeIntervalSince1970: 10))
+    XCTAssertEqual(
+      submission.processing,
+      WakeSubmission.Processing(at: Date(timeIntervalSince1970: 10), requiresNetwork: true, requiresPower: false)
+    )
+  }
+
+  func testSubmissionAsksForPowerOnlyWhenEveryWakeNeedsIt() {
+    let all = WakeSubmission.of([wake(WakeRequirement.charging, at: 1), wake(WakeRequirement.charging | 1, at: 2)])
+    let some = WakeSubmission.of([wake(WakeRequirement.charging, at: 1), wake(0, at: 2)])
+
+    XCTAssertEqual(all.processing?.requiresPower, true)
+    XCTAssertEqual(some.processing?.requiresPower, false)
+  }
+
+  func testSubmissionCountsTheUnmeteredNetworkAsANetwork() {
+    let submission = WakeSubmission.of([wake(WakeRequirement.unmeteredNetwork, at: 1)])
+
+    XCTAssertEqual(submission.processing?.requiresNetwork, true)
+  }
+
+  func testSubmitterReplacesTheRequestsAndReportsTheFailures() {
+    final class Recorder: WakeTaskScheduler {
+      var calls: [String] = []
+      func submitRefresh(at date: Date) throws {
+        calls.append("refresh \(Int(date.timeIntervalSince1970))")
+      }
+      func submitProcessing(_ processing: WakeSubmission.Processing) throws {
+        calls.append("processing \(Int(processing.at.timeIntervalSince1970))")
+        throw NSError(domain: "test", code: 1)
+      }
+      func cancelAll() {
+        calls.append("cancel")
+      }
+    }
+    let recorder = Recorder()
+
+    let failures = WakeSubmitter(scheduler: recorder).apply([wake(0, at: 7)])
+
+    XCTAssertEqual(recorder.calls, ["cancel", "refresh 7", "processing 7"])
+    XCTAssertEqual(failures.count, 1)
+  }
+
+  func testConditionsTellWhatTheDeviceOffers() {
+    let wifi = WakeConditions.mask(
+      isOnline: true, isExpensive: false, isConstrained: false, isCharging: false,
+      batteryLevel: 0.8, freeBytes: 50, totalBytes: 100)
+    let cellular = WakeConditions.mask(
+      isOnline: true, isExpensive: true, isConstrained: false, isCharging: true,
+      batteryLevel: 0.05, freeBytes: 4, totalBytes: 100)
+
+    XCTAssertEqual(
+      wifi,
+      WakeRequirement.network | WakeRequirement.unmeteredNetwork | WakeRequirement.batteryNotLow
+        | WakeRequirement.storageNotLow)
+    XCTAssertEqual(cellular, WakeRequirement.network | WakeRequirement.charging | WakeRequirement.batteryNotLow)
+  }
+
+  func testConditionsCountALowBatteryOnlyWhenNotCharging() {
+    let low = WakeConditions.mask(
+      isOnline: false, isExpensive: false, isConstrained: false, isCharging: false,
+      batteryLevel: 0.1, freeBytes: 0, totalBytes: 0)
+
+    XCTAssertEqual(low & WakeRequirement.batteryNotLow, 0)
+    XCTAssertEqual(low & WakeRequirement.storageNotLow, WakeRequirement.storageNotLow)
+  }
+
+  func testWakeLetsAttemptsStartForHalfItsBudget() {
+    let start = Date(timeIntervalSince1970: 100)
+
+    let refresh = WakeMessage.starting(id: "w", at: start, kind: .refresh, met: 1)
+
+    XCTAssertEqual(refresh.deadline, Date(timeIntervalSince1970: 130))
+    XCTAssertEqual(refresh.startUntil, Date(timeIntervalSince1970: 115))
+    XCTAssertEqual(refresh.arguments["deadline"] as? Int64, 130_000)
+    XCTAssertEqual(refresh.arguments["met"] as? Int, 1)
+  }
+
+  func testWakeCarriesTheOptionsOfTheDiagnosticsTheAppSaved() {
+    let defaults = UserDefaults(suiteName: "fiber_services.tests.diagnostics")!
+    defaults.removePersistentDomain(forName: "fiber_services.tests.diagnostics")
+    let settings = WakeSettings(defaults: defaults)
+    settings.save(WakeSettings.EntryPoint(library: "package:app/gen/services.g.dart", name: "run", diagnostics: "{}"))
+
+    let wake = WakeMessage.starting(
+      id: "w", at: Date(), kind: .processing, met: 0, diagnostics: settings.entryPoint?.diagnostics)
+
+    XCTAssertEqual(settings.entryPoint?.diagnostics, "{}")
+    XCTAssertEqual(wake.arguments["diagnostics"] as? String, "{}")
+  }
+
+  func testReportReadsHowTheWakeEnded() {
+    let drained = WakeReport.of(["end": "drained", "wakes": [["mask": 0, "at": 1000]]])
+
+    XCTAssertTrue(drained.isDrained)
+    XCTAssertEqual(drained.wakes.count, 1)
+    XCTAssertTrue(WakeReport.of(["end": "paused"]).isPaused)
+    XCTAssertEqual(WakeReport.of(["end": "unavailable"]), .unavailable)
+    XCTAssertEqual(WakeReport.of(nil), .unavailable)
+  }
+
+  func testSetupListsWhatIsMissing() {
+    let identifiers = WakeIdentifiers(bundleIdentifier: "app")
+
+    let nothing = WakeSetup.problem(isCalled: false, isRegistered: false, info: [:], identifiers: identifiers)
+
+    XCTAssertNotNil(nothing)
+    XCTAssertTrue(nothing!.contains("FiberServicesPlugin.registerBackgroundJobs"))
+    XCTAssertTrue(nothing!.contains("UIBackgroundModes: fetch, processing"))
+    XCTAssertTrue(nothing!.contains("app.fiber.jobs.refresh, app.fiber.jobs.processing"))
+  }
+
+  func testSetupIsCompleteWithTheLineAndTheKeys() {
+    let identifiers = WakeIdentifiers(bundleIdentifier: "app")
+    let info: [String: Any] = [
+      "UIBackgroundModes": ["fetch", "processing"],
+      "BGTaskSchedulerPermittedIdentifiers": [identifiers.refresh, identifiers.processing],
+    ]
+
+    XCTAssertNil(WakeSetup.problem(isCalled: true, isRegistered: true, info: info, identifiers: identifiers))
+    XCTAssertNotNil(WakeSetup.problem(isCalled: true, isRegistered: false, info: info, identifiers: identifiers))
+  }
+
+  func testTheExampleIsSetUpForTheBackgroundJobs() {
+    XCTAssertNil(WakeHost.shared.setupProblem)
+  }
+
+  func testSettingsKeepTheEntryPointAndThePlan() {
+    let defaults = UserDefaults(suiteName: "fiber_services.tests.\(UUID().uuidString)")!
+    let settings = WakeSettings(defaults: defaults)
+
+    settings.save(WakeSettings.EntryPoint(library: "package:app/gen/services.g.dart", name: "run"))
+    settings.save(plan: [wake(1, at: 3)])
+
+    XCTAssertEqual(settings.entryPoint, WakeSettings.EntryPoint(library: "package:app/gen/services.g.dart", name: "run"))
+    XCTAssertEqual(settings.plan, [wake(1, at: 3)])
+  }
+}
+
+final class JobsWakeIntegrationTests: XCTestCase {
+  private func waitForTheApp() {
+    let ready = expectation(
+      for: NSPredicate { _, _ in WakeHost.shared.isAppReady && WakeHost.shared.settings.entryPoint != nil },
+      evaluatedWith: nil)
+    wait(for: [ready], timeout: 120)
+  }
+
+  private func report(_ run: (@escaping (WakeReport?) -> Void) -> Void) -> WakeReport? {
+    let ended = expectation(description: "wake")
+    var answer: WakeReport?
+    run { report in
+      answer = report
+      ended.fulfill()
+    }
+    wait(for: [ended], timeout: 120)
+    return answer
+  }
+
+  func testAWakeRunsInTheAppWhileItRuns() {
+    waitForTheApp()
+    let wake = WakeMessage.starting(id: "in-app", at: Date(), kind: .processing, met: 31)
+
+    let report = report { WakeHost.shared.run(wake, completion: $0) }
+
+    XCTAssertEqual(report?.isDrained, true)
+  }
+
+  func testAWakeRunsInAnEngineOfItsOwn() {
+    waitForTheApp()
+    let wake = WakeMessage.starting(id: "headless", at: Date(), kind: .processing, met: 31)
+
+    let report = report { WakeHost.shared.runHeadless(wake, completion: $0) }
+
+    XCTAssertEqual(report?.isDrained, true)
+  }
+
+  func testTheSystemLaunchesTheRegisteredTask() throws {
+    waitForTheApp()
+    let before = WakeHost.shared.endedWakeCount
+    let selector = NSSelectorFromString("_simulateLaunchForTaskWithIdentifier:")
+    try XCTSkipUnless(BGTaskScheduler.shared.responds(to: selector), "No simulated launch on this system.")
+
+    do {
+      try SystemWakeScheduler(identifiers: WakeHost.shared.identifiers).submitRefresh(at: Date())
+    } catch {
+      throw XCTSkip("This system keeps no background task: \(error).")
+    }
+
+    BGTaskScheduler.shared.perform(selector, with: WakeHost.shared.identifiers.refresh)
+
+    let ended = expectation(
+      for: NSPredicate { _, _ in WakeHost.shared.endedWakeCount > before }, evaluatedWith: nil)
+    wait(for: [ended], timeout: 30)
   }
 }

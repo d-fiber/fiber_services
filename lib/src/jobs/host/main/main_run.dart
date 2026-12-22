@@ -52,6 +52,8 @@ final class MainRun implements AttemptRun {
     : _context = JobContext(
         id: order.id,
         attempt: order.attempt,
+        idempotencyKey: order.idempotencyKey,
+        deadline: order.deadline,
         onProgress: onProgress,
         serviceType: order.serviceType,
         services: services,

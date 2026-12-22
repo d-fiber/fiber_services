@@ -61,16 +61,69 @@ final class JobContext {
   /// Which attempt this is, from 1. A periodic job counts again from 1
   /// after each run.
   final int attempt;
+
+  /// A key that names this run of the job, the same for each of its
+  /// attempts, and new at each run of a periodic job.
+  ///
+  /// An attempt can do its work and stop before the queue saves that it
+  /// is done: the process was killed, the phone turned off. The job then
+  /// runs again. Send this key with what the task changes, so that the
+  /// server applies it once, however many attempts send it:
+  ///
+  /// ```dart
+  /// @override
+  /// Future<JobOutcome> run(JobContext context) async {
+  ///   final response = await client.post(
+  ///     uploads,
+  ///     headers: {'Idempotency-Key': context.idempotencyKey},
+  ///     body: photo,
+  ///   );
+  ///   return response.statusCode < 300 ? const JobOutcome.done() : const JobOutcome.retry();
+  /// }
+  /// ```
+  final String idempotencyKey;
+  final DateTime? _deadline;
   final ValueChanged<double> _onProgress;
   final Type? _serviceType;
   final JobServiceLookup? _services;
   final Completer<void> _cancelled = Completer<void>();
   bool _isOver = false;
 
-  /// The context of the [attempt]th attempt of the job [id], whose task
-  /// reads the service `serviceType` through `services`.
+  /// The context of the [attempt]th attempt of the job [id] in its run
+  /// [idempotencyKey], whose task reads the service `serviceType` through
+  /// `services`, and must end before `deadline` when the system gave one.
   @internal
-  JobContext({required this.id, required this.attempt, required this._onProgress, this._serviceType, this._services});
+  JobContext({
+    required this.id,
+    required this.attempt,
+    required this.idempotencyKey,
+    required this._onProgress,
+    this._serviceType,
+    this._services,
+    this._deadline,
+  });
+
+  /// The time left before the system stops the app, when the system woke
+  /// it to run the job; `null` while the app runs as usual.
+  ///
+  /// A task that works in steps stops starting new ones once too little is
+  /// left, and answers `retry`: the job runs again at the next wake, with
+  /// the same [idempotencyKey].
+  ///
+  /// ```dart
+  /// for (final chunk in chunks) {
+  ///   if (context.remaining case final left? when left < const Duration(seconds: 5)) {
+  ///     return const JobOutcome.retry();
+  ///   }
+  ///   await send(chunk);
+  /// }
+  /// ```
+  Duration? get remaining {
+    final deadline = _deadline;
+    if (deadline == null) return null;
+    final left = deadline.difference(DateTime.now().toUtc());
+    return left.isNegative ? Duration.zero : left;
+  }
 
   /// The service of the file that declares the task, read as its contract
   /// [T]: the same object the app uses, or the fake a test registered.

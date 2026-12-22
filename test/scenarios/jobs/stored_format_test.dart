@@ -46,8 +46,7 @@ List<String> _columnsOf({required CommonDatabase database, required String table
 ];
 
 void main() {
-  test('the history of the tables still holds one version, of the module '
-      'jobs', () {
+  test('the history of the tables holds two versions, of the module jobs', () {
     // Arrange
     const history = databaseHistory;
 
@@ -56,7 +55,7 @@ void main() {
 
     // Assert
     expect(history.module, 'jobs');
-    expect(versions, [1]);
+    expect(versions, [1, 2]);
   });
 
   test('the tables keep the names and the columns the jobs on a phone were '
@@ -90,6 +89,10 @@ void main() {
       'created_at',
       'updated_at',
       'finished_at',
+      'lease_owner',
+      'lease_until',
+      'interruptions',
+      'idempotency_key',
     ]);
     expect(_columnsOf(database: database, table: 'jobs_attempts'), [
       'id',
