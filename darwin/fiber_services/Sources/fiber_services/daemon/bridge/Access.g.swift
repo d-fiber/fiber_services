@@ -165,39 +165,34 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 struct AccessMessage: Hashable, CustomStringConvertible {
-  var notificationsEnabled: Bool
   var hasPasscode: Bool
 
   static func fromList(_ pigeonVar_list: [Any?]) -> AccessMessage? {
-    let notificationsEnabled = pigeonVar_list[0] as! Bool
-    let hasPasscode = pigeonVar_list[1] as! Bool
+    let hasPasscode = pigeonVar_list[0] as! Bool
 
     return AccessMessage(
-      notificationsEnabled: notificationsEnabled,
       hasPasscode: hasPasscode
     )
   }
   func toList() -> [Any?] {
     return [
-      notificationsEnabled,
-      hasPasscode,
+      hasPasscode
     ]
   }
   static func == (lhs: AccessMessage, rhs: AccessMessage) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return AccessPigeonInternal.deepEquals(lhs.notificationsEnabled, rhs.notificationsEnabled) && AccessPigeonInternal.deepEquals(lhs.hasPasscode, rhs.hasPasscode)
+    return AccessPigeonInternal.deepEquals(lhs.hasPasscode, rhs.hasPasscode)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("AccessMessage")
-    AccessPigeonInternal.deepHash(value: notificationsEnabled, hasher: &hasher)
     AccessPigeonInternal.deepHash(value: hasPasscode, hasher: &hasher)
   }
 
   public var description: String {
-    return "AccessMessage(notificationsEnabled: \(String(describing: notificationsEnabled)), hasPasscode: \(String(describing: hasPasscode)))"
+    return "AccessMessage(hasPasscode: \(String(describing: hasPasscode)))"
   }
 }
 

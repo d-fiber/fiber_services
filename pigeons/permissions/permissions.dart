@@ -37,16 +37,11 @@ import 'package:pigeon/pigeon.dart';
     kotlinOut: 'android/src/main/kotlin/dev/caleb/permissions/bridge/Permissions.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'dev.caleb.permissions.bridge',
-      errorClassName: 'BridgeError',
-      includeErrorClass: false,
+      errorClassName: 'PermissionsBridgeError',
       fileSpecificClassNameComponent: 'Permissions',
     ),
     swiftOut: 'darwin/fiber_services/Sources/fiber_services/permissions/bridge/Permissions.g.swift',
-    swiftOptions: SwiftOptions(
-      errorClassName: 'BridgeError',
-      includeErrorClass: false,
-      fileSpecificClassNameComponent: 'Permissions',
-    ),
+    swiftOptions: SwiftOptions(errorClassName: 'PermissionsBridgeError', fileSpecificClassNameComponent: 'Permissions'),
   ),
 )
 /// The status of a permission, as the native code maps the one of the

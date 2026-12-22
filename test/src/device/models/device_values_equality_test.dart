@@ -118,8 +118,8 @@ void main() {
     // Arrange
     const keyboard = DevicePeripherals(isKeyboardConnected: true, isMouseConnected: false, isGamepadConnected: false);
     const mouse = DevicePeripherals(isKeyboardConnected: false, isMouseConnected: true, isGamepadConnected: false);
-    const locked = DeviceAccess(isNotificationEnabled: true, isPasscodeSet: true);
-    const open = DeviceAccess(isNotificationEnabled: true, isPasscodeSet: false);
+    const locked = DeviceAccess(isPasscodeSet: true);
+    const open = DeviceAccess(isPasscodeSet: false);
 
     // Act
     final arePeripheralsSame = keyboard == mouse;
@@ -132,6 +132,6 @@ void main() {
       keyboard,
       const DevicePeripherals(isKeyboardConnected: true, isMouseConnected: false, isGamepadConnected: false),
     );
-    expect(locked, const DeviceAccess(isNotificationEnabled: true, isPasscodeSet: true));
+    expect(locked, const DeviceAccess(isPasscodeSet: true));
   });
 }

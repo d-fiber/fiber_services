@@ -53,24 +53,18 @@ import 'package:pigeon/pigeon.dart';
 /// Nothing here shows a dialog: each value is a status read from the
 /// system.
 final class AccessMessage {
-  /// Whether the app may show notifications:
-  /// `NotificationManager.areNotificationsEnabled` on Android, an
-  /// authorization status of authorized, provisional or ephemeral on iOS.
-  bool notificationsEnabled;
-
   /// Whether the phone is protected by a PIN, a pattern, a password or a
   /// passcode: `KeyguardManager.isDeviceSecure` on Android,
   /// `LAContext.canEvaluatePolicy(.deviceOwnerAuthentication)` on iOS.
   bool hasPasscode;
 
-  AccessMessage({required this.notificationsEnabled, required this.hasPasscode});
+  AccessMessage({required this.hasPasscode});
 }
 
 /// Called by Dart.
 @HostApi()
 abstract interface class AccessHostApi {
-  /// The current value. Asynchronous: iOS only gives the notification
-  /// settings through a callback, and the platform thread never waits.
+  /// The current value, read without blocking the platform thread.
   @async
   AccessMessage? read();
 

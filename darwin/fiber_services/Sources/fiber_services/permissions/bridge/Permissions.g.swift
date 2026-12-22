@@ -8,12 +8,29 @@ import Foundation
   #error("Unsupported platform.")
 #endif
 
+final class PermissionsBridgeError: Error {
+  let code: String
+  let message: String?
+  let details: Sendable?
+
+  init(code: String, message: String?, details: Sendable?) {
+    self.code = code
+    self.message = message
+    self.details = details
+  }
+
+  var localizedDescription: String {
+    return
+      "PermissionsBridgeError(code: \(code), message: \(message ?? "<nil>"), details: \(details ?? "<nil>"))"
+  }
+}
+
 private func wrapResult(_ result: Any?) -> [Any?] {
   return [result]
 }
 
 private func wrapError(_ error: Any) -> [Any?] {
-  if let pigeonError = error as? BridgeError {
+  if let pigeonError = error as? PermissionsBridgeError {
     return [
       pigeonError.code,
       pigeonError.message,
@@ -34,8 +51,8 @@ private func wrapError(_ error: Any) -> [Any?] {
   ]
 }
 
-private func createConnectionError(withChannelName channelName: String) -> BridgeError {
-  return BridgeError(code: "channel-error", message: "Unable to establish connection on channel: '\(channelName)'.", details: "")
+private func createConnectionError(withChannelName channelName: String) -> PermissionsBridgeError {
+  return PermissionsBridgeError(code: "channel-error", message: "Unable to establish connection on channel: '\(channelName)'.", details: "")
 }
 
 enum PermissionsPigeonInternal {
@@ -468,7 +485,7 @@ class PermissionsFlutterApi: PermissionsFlutterApiProtocol {
           let code: String = listResponse[0] as! String
           let message: String? = nilOrValue(listResponse[1])
           let details: String? = nilOrValue(listResponse[2])
-          continuation.resume(throwing: BridgeError(code: code, message: message, details: details))
+          continuation.resume(throwing: PermissionsBridgeError(code: code, message: message, details: details))
         } else {
           continuation.resume()
         }

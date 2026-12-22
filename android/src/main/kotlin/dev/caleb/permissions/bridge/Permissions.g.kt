@@ -16,15 +16,15 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 private object PermissionsPigeonUtils {
-  fun createConnectionError(channelName: String): BridgeError {
-    return BridgeError("channel-error",  "Unable to establish connection on channel: '$channelName'.", "")  }
+  fun createConnectionError(channelName: String): PermissionsBridgeError {
+    return PermissionsBridgeError("channel-error",  "Unable to establish connection on channel: '$channelName'.", "")  }
 
   fun wrapResult(result: Any?): List<Any?> {
     return listOf(result)
   }
 
   fun wrapError(exception: Throwable): List<Any?> {
-    return if (exception is BridgeError) {
+    return if (exception is PermissionsBridgeError) {
       listOf(
         exception.code,
         exception.message,
@@ -178,6 +178,12 @@ private object PermissionsPigeonUtils {
     }
   }
 }
+
+class PermissionsBridgeError (
+  val code: String,
+  override val message: String? = null,
+  val details: Any? = null
+) : RuntimeException()
 
 enum class PermissionStatusMessage(val raw: Int) {
   GRANTED(0),
@@ -479,7 +485,7 @@ class PermissionsFlutterApi(private val binaryMessenger: BinaryMessenger, privat
       channel.send(listOf(statesArg)) {
         if (it is List<*>) {
           if (it.size > 1) {
-            continuation.resumeWithException(BridgeError(it[0] as String, it[1] as String, it[2] as String?))
+            continuation.resumeWithException(PermissionsBridgeError(it[0] as String, it[1] as String, it[2] as String?))
           } else {
             continuation.resume(Unit)
           }
