@@ -2,7 +2,7 @@
 
 ### Breaking
 
-* Depends on fiber_services_analytika 2.0.0 and fiber_services_lints 5.0.0, which remove `AnalytikaEvent`, `analytika.track` and `Analytika.events.track`, with the rule `analytics_event_name`. A service declares its events in an `@Analytics` group instead.
+* Depends on fiber_services_analytika 2.0.0 and fiber_services_lints 5.0.1, which remove `AnalytikaEvent`, `analytika.track` and `Analytika.events.track`, with the rule `analytics_event_name`. A service declares its events in an `@Analytics` group instead. Depends on fiber_lint 1.2.10, whose `single_parameter_positional` leaves the named parameters of a `@Track` method alone.
 
 ### New
 
@@ -20,7 +20,7 @@
   * A field is a number, a bool, an enum, an extension type over a number or a bool, or a `@Json` model of them, each nullable or not: a null field is left out, an enum is written by its name, and a model by each key of its `toJson`, after the name of the parameter. The build refuses a `String`, a `Duration`, a name of personal data such as `email` or `userId`, and the rest, as the rules `analytics_field_type` and `analytics_no_personal_data` do in the editor.
   * The build also refuses what the rules of the `@Log` groups refuse: a group that is not `abstract final`, a method without `@Track` or that returns a value, a parameter by position, a tag or a name not in snake_case, a getter `AnalytikaWriter` already has, two groups with one tag and two events with one name in the package.
 * `Services.analytika` reaches the groups of the package, for a test: `expect(Services.analytika.payment.succeeded.sent, [const PaymentSucceededSent(amountCents: 1200, method: PaymentMethod.card)])`. `FiberServicesTestBed.start` keeps what the events are sent with, and `package:fiber_services/testing.dart` exports `sent`.
-* `lints.yaml` turns on fiber_services_lints 5.0.0, with the rules of the `@Analytics` groups.
+* `lints.yaml` turns on fiber_services_lints 5.0.1, with the rules of the `@Analytics` groups.
 * `dart run fiber_services:fix` builds again when an `@Analytics` group changed.
 
 ## 6.1.1
