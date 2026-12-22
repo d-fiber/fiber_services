@@ -47,6 +47,7 @@ import 'package:fiber_services/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
+import '../../support/jobs/jobs_bed.dart';
 import '../../support/jobs/tasks/scripted_task.dart';
 import '../../support/jobs/tasks/scripts.dart';
 import '../../support/jobs/tasks/test_jobs.dart';
@@ -463,6 +464,55 @@ void main() {
       expect(report.toMessage(), {'end': 'unavailable'});
       expect(file.readAsBytesSync(), List<int>.filled(4096, 7));
       expect(folder.listSync().map((entity) => entity.path.split('/').last), [Database.fileName]);
+    });
+  });
+
+  group('the writes of a wake', () {
+    test('a followed read of the app sees them within two seconds', () async {
+      // Arrange
+      final folder = Directory.systemTemp.createTempSync('jobs_foreign');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final path = '${folder.path}/app.sqlite';
+      final clock = JobsTestClock(_start);
+      await _startApp(database: sqlite3.open(path), clock: clock, isPaused: true);
+      final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
+      final seen = <int>[];
+      final subscription = Jobs.pending.count.stream.listen(seen.add);
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+      final other = sqlite3.open(path);
+      addTearDown(other.close);
+      other.execute("UPDATE jobs_jobs SET state = 'cancelled', active_key = NULL WHERE id = ?", [id.value]);
+
+      // Act
+      clock.advance(const Duration(seconds: 2));
+      await pumpEventQueue();
+
+      // Assert
+      expect(seen.last, 0);
+    });
+
+    test('an app the system cannot wake does not look for them', () async {
+      // Arrange
+      final folder = Directory.systemTemp.createTempSync('jobs_foreign');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final path = '${folder.path}/app.sqlite';
+      final bed = await JobsBed.start(database: sqlite3.open(path), isPaused: true);
+      final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
+      final seen = <int>[];
+      final subscription = Jobs.pending.count.stream.listen(seen.add);
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+      final other = sqlite3.open(path);
+      addTearDown(other.close);
+      other.execute("UPDATE jobs_jobs SET state = 'cancelled', active_key = NULL WHERE id = ?", [id.value]);
+
+      // Act
+      bed.clock.advance(const Duration(seconds: 2));
+      await pumpEventQueue();
+
+      // Assert
+      expect(seen.last, 1);
     });
   });
 

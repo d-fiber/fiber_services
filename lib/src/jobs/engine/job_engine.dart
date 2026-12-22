@@ -85,7 +85,8 @@ final class JobEngine {
   static const int _blockedWindow = 32;
 
   /// How often the reads look for the writes of another engine, such as a
-  /// wake run by the system, while something follows them.
+  /// wake run by the system, while something follows them: only when the
+  /// system can wake the app.
   static const Duration foreignCheckInterval = Duration(seconds: 2);
 
   /// How many attempts in a row the system may stop before the next one
@@ -263,7 +264,9 @@ final class JobEngine {
   void start({required bool isPaused}) {
     final now = clock.now();
     _presence.enter(store.owner.engine);
-    store.feed.onWatched = _checkForeignLater;
+    if (_wakes is! NoWakeScheduler) {
+      store.feed.onWatched = _checkForeignLater;
+    }
     _dataVersion = store.dao.dataVersion();
     _recover(now);
     if (wake == null) {

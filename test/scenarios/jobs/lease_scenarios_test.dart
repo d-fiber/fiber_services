@@ -342,27 +342,4 @@ void main() {
     // Assert
     expect(Jobs.byId(id).value?.state, JobState.done);
   });
-
-  test('a followed read sees the writes of another connection within two seconds', () async {
-    // Arrange
-    final folder = Directory.systemTemp.createTempSync('jobs_foreign');
-    addTearDown(() => folder.deleteSync(recursive: true));
-    final path = '${folder.path}/app.sqlite';
-    final bed = await JobsBed.start(database: sqlite3.open(path), isPaused: true);
-    final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
-    final seen = <int>[];
-    final subscription = Jobs.pending.count.stream.listen(seen.add);
-    addTearDown(subscription.cancel);
-    await pumpEventQueue();
-    final other = sqlite3.open(path);
-    addTearDown(other.close);
-    other.execute("UPDATE jobs_jobs SET state = 'cancelled', active_key = NULL WHERE id = ?", [id.value]);
-
-    // Act
-    bed.clock.advance(const Duration(seconds: 2));
-    await pumpEventQueue();
-
-    // Assert
-    expect(seen.last, 0);
-  });
 }
