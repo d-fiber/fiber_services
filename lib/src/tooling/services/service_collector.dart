@@ -37,6 +37,7 @@ import 'package:fiber_services/src/tooling/events/reading/event_reader.dart';
 import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
 import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/job_reader.dart';
+import 'package:fiber_services/src/tooling/permissions/reading/permission_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/initializer_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/preference_key_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/service_reader.dart';
@@ -65,7 +66,7 @@ final class ServiceCollector implements Builder {
 
   @override
   Map<String, List<String>> get buildExtensions => const {
-    '.dart': ['.service.json', '.initialize.json', '.preference.json', '.job.json', '.event.json'],
+    '.dart': ['.service.json', '.initialize.json', '.preference.json', '.job.json', '.event.json', '.permission.json'],
   };
 
   @override
@@ -79,7 +80,13 @@ final class ServiceCollector implements Builder {
         PreferenceKeyReader.mayDeclarePreference(source) || ServiceReader.mayDeclareService(source);
     final mayDeclareJob = JobReader.mayDeclare(source);
     final mayDeclareEvent = EventReader.mayDeclare(source);
-    if ((!mayDeclareService && !mayDeclareInitializer && !mayDeclarePreference && !mayDeclareJob && !mayDeclareEvent) ||
+    final mayUsePermissions = PermissionReader.mayUse(source);
+    if ((!mayDeclareService &&
+            !mayDeclareInitializer &&
+            !mayDeclarePreference &&
+            !mayDeclareJob &&
+            !mayDeclareEvent &&
+            !mayUsePermissions) ||
         !await buildStep.resolver.isLibrary(input)) {
       return;
     }
@@ -143,6 +150,18 @@ final class ServiceCollector implements Builder {
         await buildStep.writeAsString(
           input.changeExtension('.initialize.json'),
           jsonEncode([for (final initializer in initializers) initializer.toJson()]),
+        );
+      }
+    }
+    if (mayUsePermissions) {
+      final uses = [
+        if (await buildStep.resolver.astNodeFor(library.firstFragment, resolve: true) case final CompilationUnit unit)
+          ...PermissionReader.usesOf(unit: unit, file: input.path),
+      ];
+      if (uses.isNotEmpty) {
+        await buildStep.writeAsString(
+          input.changeExtension('.permission.json'),
+          jsonEncode([for (final use in uses) use.toJson()]),
         );
       }
     }

@@ -44,6 +44,7 @@ String fiberServicesSource({
   required Map<TypeReference, String> models,
   required String jobServices,
   String? backgroundLibrary,
+  List<String> permissions = const [],
 }) =>
     '''
 /// Starts everything the app needs before its first frame: the logs, the
@@ -148,7 +149,7 @@ $jobServices  }
     keys: keys,
     logDevice: logDevice,
     analytikaDevice: analytikaDevice,
-    preferences: preferences,
+    preferences: preferences,${_permissionsArgument(permissions)}
   );${models.isEmpty ? '' : '\n  }'}
 
   /// Whether the app is started, now and as it changes: `false` before
@@ -246,3 +247,7 @@ String _registeringModels(Map<TypeReference, String> models) {
   }
   return '{\n$registrations    return ';
 }
+
+String _permissionsArgument(List<String> permissions) => permissions.isEmpty
+    ? ''
+    : '\n    permissions: const [${[for (final kind in permissions) 'PermissionKind.$kind'].join(', ')}],';

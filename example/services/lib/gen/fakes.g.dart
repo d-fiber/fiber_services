@@ -6,7 +6,7 @@
 import 'dart:async' show Future;
 
 import 'package:fiber_services/fiber_services.dart'
-    show AppInfo, DeviceBattery, DeviceHardware, DeviceNetwork, EventName, Observable, ThermalState;
+    show AppInfo, DeviceBattery, DeviceHardware, DeviceNetwork, EventName, Observable, PermissionStatus, ThermalState;
 import 'package:fiber_services/testing.dart' show FakeEventStream, FakeMemberMissingError;
 import 'package:services/models/appearance/app_theme.dart' show AppTheme;
 import 'package:services/models/taps/tap_goal.dart' show TapGoal;
@@ -15,6 +15,7 @@ import 'package:services/src/device_service.dart' show DeviceService;
 import 'package:services/src/greeting_service.dart' show GreetingService;
 import 'package:services/src/preferences_service.dart' show PreferencesService;
 import 'package:services/src/profile_service.dart' show ProfileService;
+import 'package:services/src/scan_service.dart' show ScanService;
 import 'package:services/src/stats/goal_service.dart' show GoalService;
 import 'package:services/src/stats/launch_counter_service.dart' show LaunchCounterService;
 import 'package:services/src/tap_service.dart' show TapGoalReached, TapService;
@@ -197,6 +198,53 @@ final class FakeProfileService implements ProfileService {
   @override
   Future<void> setExcited(bool isNowExcited) =>
       (_setExcited ?? (throw FakeMemberMissingError(fake: 'FakeProfileService', member: 'setExcited')))(isNowExcited);
+}
+
+/// A fake [ScanService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeScanService implements ScanService {
+  final Observable<PermissionStatus>? _camera;
+  final Observable<bool>? _isCameraRationaleNeeded;
+  final Future<PermissionStatus> Function()? _allowCamera;
+  final Future<PermissionStatus> Function()? _allowLocation;
+  final Future<bool> Function()? _openCameraSettings;
+
+  /// A [ScanService] made of the members the test gives.
+  FakeScanService({
+    Observable<PermissionStatus>? camera,
+    Observable<bool>? isCameraRationaleNeeded,
+    Future<PermissionStatus> Function()? allowCamera,
+    Future<PermissionStatus> Function()? allowLocation,
+    Future<bool> Function()? openCameraSettings,
+  }) : _camera = camera,
+       _isCameraRationaleNeeded = isCameraRationaleNeeded,
+       _allowCamera = allowCamera,
+       _allowLocation = allowLocation,
+       _openCameraSettings = openCameraSettings;
+
+  @override
+  Observable<PermissionStatus> get camera =>
+      _camera ?? (throw FakeMemberMissingError(fake: 'FakeScanService', member: 'camera'));
+
+  @override
+  Observable<bool> get isCameraRationaleNeeded =>
+      _isCameraRationaleNeeded ??
+      (throw FakeMemberMissingError(fake: 'FakeScanService', member: 'isCameraRationaleNeeded'));
+
+  @override
+  Future<PermissionStatus> allowCamera() =>
+      (_allowCamera ?? (throw FakeMemberMissingError(fake: 'FakeScanService', member: 'allowCamera')))();
+
+  @override
+  Future<PermissionStatus> allowLocation() =>
+      (_allowLocation ?? (throw FakeMemberMissingError(fake: 'FakeScanService', member: 'allowLocation')))();
+
+  @override
+  Future<bool> openCameraSettings() =>
+      (_openCameraSettings ?? (throw FakeMemberMissingError(fake: 'FakeScanService', member: 'openCameraSettings')))();
 }
 
 /// A fake [TapService] for a test.

@@ -38,18 +38,13 @@ import 'package:flutter/foundation.dart';
 /// user changes these in the settings.
 @immutable
 final class DeviceAccess with Parity {
-  /// Whether the app may show notifications.
-  final bool isNotificationEnabled;
-
   /// Whether the phone is protected by a PIN, a pattern, a password or a
   /// passcode: a condition to store a secret behind the biometrics.
   final bool isPasscodeSet;
 
   /// The access of the app.
-  const DeviceAccess({required this.isNotificationEnabled, required this.isPasscodeSet});
+  const DeviceAccess({required this.isPasscodeSet});
 
   @override
-  void props(ParityProps props) => props
-    ..value('notificationsEnabled', isNotificationEnabled)
-    ..value('hasPasscode', isPasscodeSet);
+  void props(ParityProps props) => props.value('hasPasscode', isPasscodeSet);
 }

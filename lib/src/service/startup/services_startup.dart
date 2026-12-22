@@ -41,6 +41,8 @@ import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
 import 'package:fiber_services/src/jobs/wake/plan/wake_diagnostics.dart';
+import 'package:fiber_services/src/permissions/models/permission_kind.dart';
+import 'package:fiber_services/src/permissions/permissions.dart';
 import 'package:fiber_services/src/preferences/encryption/preference_encryption_issue.dart';
 import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
@@ -92,7 +94,8 @@ abstract final class ServicesStartup {
   /// `Analytika` its device, starts the jobs of [jobRegistry] paused, their
   /// tasks reading their service through [jobServices] and run by the
   /// system through `fiberBackgroundJobs` of [backgroundJobsLibrary], runs
-  /// [createServices], then resumes the jobs.
+  /// [createServices] once the statuses of [permissions] are read, then
+  /// resumes the jobs.
   ///
   /// `Analytika` is not started here: the line `Analytika.initialize()` of
   /// a service of the app starts it, with the device set here, so that
@@ -124,6 +127,7 @@ abstract final class ServicesStartup {
     required PreferencesStorage? preferences,
     JobServiceLookup? jobServices,
     String? backgroundJobsLibrary,
+    List<PermissionKind> permissions = const <PermissionKind>[],
   }) {
     if (_initializing case final running?) return running;
     final plan = StartupPlan(
@@ -140,6 +144,7 @@ abstract final class ServicesStartup {
       preferences: preferences,
       jobServices: jobServices,
       backgroundJobsLibrary: backgroundJobsLibrary,
+      permissions: permissions,
     );
     late final Future<void> started;
     started = _startAfterReset(plan).catchError((Object error, StackTrace stackTrace) async {
@@ -217,6 +222,7 @@ abstract final class ServicesStartup {
       backgroundLibrary: plan.database == null ? plan.backgroundJobsLibrary : null,
       diagnostics: WakeDiagnostics(log: plan.log, chrono: plan.chrono, blackbox: plan.blackbox),
     );
+    await Permissions.instance.start(plan.permissions);
     await Chrono.instance.timeRoot(
       member: _servicesStart,
       origin: CallOrigin.startup,

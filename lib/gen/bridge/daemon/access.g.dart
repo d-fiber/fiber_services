@@ -101,12 +101,7 @@ int _deepHash(Object? value) {
 /// Nothing here shows a dialog: each value is a status read from the
 /// system.
 class AccessMessage {
-  AccessMessage({required this.notificationsEnabled, required this.hasPasscode});
-
-  /// Whether the app may show notifications:
-  /// `NotificationManager.areNotificationsEnabled` on Android, an
-  /// authorization status of authorized, provisional or ephemeral on iOS.
-  bool notificationsEnabled;
+  AccessMessage({required this.hasPasscode});
 
   /// Whether the phone is protected by a PIN, a pattern, a password or a
   /// passcode: `KeyguardManager.isDeviceSecure` on Android,
@@ -114,7 +109,7 @@ class AccessMessage {
   bool hasPasscode;
 
   List<Object?> _toList() {
-    return <Object?>[notificationsEnabled, hasPasscode];
+    return <Object?>[hasPasscode];
   }
 
   Object encode() {
@@ -123,7 +118,7 @@ class AccessMessage {
 
   static AccessMessage decode(Object result) {
     result as List<Object?>;
-    return AccessMessage(notificationsEnabled: result[0]! as bool, hasPasscode: result[1]! as bool);
+    return AccessMessage(hasPasscode: result[0]! as bool);
   }
 
   @override
@@ -135,7 +130,7 @@ class AccessMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(notificationsEnabled, other.notificationsEnabled) && _deepEquals(hasPasscode, other.hasPasscode);
+    return _deepEquals(hasPasscode, other.hasPasscode);
   }
 
   @override
@@ -144,7 +139,7 @@ class AccessMessage {
 
   @override
   String toString() {
-    return 'AccessMessage(notificationsEnabled: $notificationsEnabled, hasPasscode: $hasPasscode)';
+    return 'AccessMessage(hasPasscode: $hasPasscode)';
   }
 }
 
@@ -188,8 +183,7 @@ class AccessHostApi {
 
   final String pigeonVar_messageChannelSuffix;
 
-  /// The current value. Asynchronous: iOS only gives the notification
-  /// settings through a callback, and the platform thread never waits.
+  /// The current value, read without blocking the platform thread.
   Future<AccessMessage?> read() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.daemon.AccessHostApi.read$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(

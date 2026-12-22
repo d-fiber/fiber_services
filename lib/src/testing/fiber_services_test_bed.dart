@@ -30,6 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/src/testing/fiber_services_initialize.dart';
 import 'package:fiber_services/src/testing/in_memory_database.dart';
+import 'package:fiber_services/src/testing/permissions/fake_permissions.dart';
 import 'package:fiber_services_analytika/testing.dart' show captureTracksForTest, stopCapturingTracksForTest;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -59,6 +60,14 @@ final class FiberServicesTestBed {
   /// The storage in memory of the preferences, `null` when they are kept
   /// in [database] as in the app.
   final MemoryPreferencesStorage? preferences;
+
+  /// The permissions the services read and ask, every one
+  /// `PermissionStatus.notDetermined` until the test sets it:
+  ///
+  /// ```dart
+  /// bed.permissions.camera.answers = [PermissionStatus.granted];
+  /// ```
+  final FakePermissions permissions = FakePermissions();
 
   FiberServicesTestBed._(this.preferences);
 
@@ -90,6 +99,8 @@ final class FiberServicesTestBed {
     JobsOptions jobs = const JobsOptions(),
   }) async {
     final bed = FiberServicesTestBed._(preferences);
+    Permissions.instance.debugPlatform(bed.permissions);
+    addTearDown(() => Permissions.instance.debugPlatform(null));
     captureTracksForTest();
     addTearDown(stopCapturingTracksForTest);
     if (tester == null) {

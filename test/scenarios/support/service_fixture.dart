@@ -34,6 +34,10 @@ import 'package:analyzer/dart/analysis/analysis_context.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
+import 'package:fiber_services/src/tooling/permissions/models/permission_use.dart';
+import 'package:fiber_services/src/tooling/permissions/reading/permission_reader.dart';
+import 'package:fiber_services/src/tooling/permissions/reading/permission_use_error.dart';
+import 'package:fiber_services/src/tooling/permissions/writing/permissions_json_writer.dart';
 import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/preference_key_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
@@ -52,8 +56,14 @@ final class _ReadFiles {
   final List<ServiceSpec> services;
   final List<InitializerSpec> initializers;
   final List<PreferenceKeySpec> preferences;
+  final List<PermissionUse> permissions;
 
-  const _ReadFiles({required this.services, required this.initializers, required this.preferences});
+  const _ReadFiles({
+    required this.services,
+    required this.initializers,
+    required this.preferences,
+    required this.permissions,
+  });
 }
 
 /// What the builder made of the files of one scenario.
@@ -79,6 +89,10 @@ final class BuildOutcome {
   /// The compile errors of the generated file and of the usage file.
   final List<String> compileErrors;
 
+  /// The `lib/gen/permissions.json` of the build, `null` when no service
+  /// uses `permissions`.
+  final String? permissions;
+
   /// The outcome of a build that stopped with [error], or wrote [code]
   /// whose compile errors are [compileErrors].
   const BuildOutcome({
@@ -88,6 +102,7 @@ final class BuildOutcome {
     required this.compileErrors,
     this.fakes,
     this.traced,
+    this.permissions,
   });
 
   @override
@@ -165,6 +180,9 @@ final class ServiceFixture {
       final read = await _readFiles(folder: folder, root: root == null ? folder : '$folder/$root');
       checkPreferenceKeys(read.preferences);
       final services = read.services;
+      final permissions = read.permissions.isEmpty
+          ? null
+          : writePermissionsJson(package: 'app', uses: read.permissions);
       if (services.isEmpty && read.initializers.isEmpty) {
         return BuildOutcome(services: services, error: null, code: null, compileErrors: const []);
       }
@@ -175,6 +193,7 @@ final class ServiceFixture {
           for (final preference in read.preferences)
             if (preference.model case final model?) model,
         ],
+        permissions: permissionKindsOf(read.permissions),
       );
       _write(relative: '$folder/gen/services.g.dart', content: code);
       final fakes = writeFakes(services: services);
@@ -203,6 +222,7 @@ final class ServiceFixture {
         code: code,
         fakes: fakes,
         traced: traced,
+        permissions: permissions,
         compileErrors: [
           ...await _errorsOf(generated),
           if (fakes != null) ...await _errorsOf(fakesPath),
@@ -212,6 +232,8 @@ final class ServiceFixture {
       );
     } on InvalidGenerationSourceError catch (error) {
       return BuildOutcome(services: const [], error: error.message, code: null, compileErrors: const []);
+    } on PermissionUseError catch (error) {
+      return BuildOutcome(services: const [], error: '$error', code: null, compileErrors: const []);
     }
   }
 
@@ -226,6 +248,7 @@ final class ServiceFixture {
     final services = <ServiceSpec>[];
     final initializers = <InitializerSpec>[];
     final preferences = <PreferenceKeySpec>[];
+    final permissions = <PermissionUse>[];
     final directory = Directory(p.join(_root, folder));
     final paths = [
       for (final entity in directory.listSync(recursive: true))
@@ -240,12 +263,23 @@ final class ServiceFixture {
       final mayDeclareInitializer = InitializerReader.mayDeclareInitializer(source);
       final mayDeclarePreference =
           PreferenceKeyReader.mayDeclarePreference(source) || ServiceReader.mayDeclareService(source);
-      if (!ServiceReader.mayDeclareService(source) && !mayDeclareInitializer && !mayDeclarePreference) {
+      final mayUsePermissions = PermissionReader.mayUse(source);
+      if (!ServiceReader.mayDeclareService(source) &&
+          !mayDeclareInitializer &&
+          !mayDeclarePreference &&
+          !mayUsePermissions) {
         continue;
       }
       final result = await _context.currentSession.getResolvedLibrary(path);
       if (result is! ResolvedLibraryResult) continue;
       final relative = p.relative(path, from: _root);
+      if (mayUsePermissions) {
+        final found = PermissionReader.usesOf(unit: result.units.first.unit, file: relative);
+        final saved = jsonDecode(jsonEncode([for (final use in found) use.toJson()]));
+        for (final json in saved as List<Object?>) {
+          permissions.add(PermissionUse.fromJson(json! as Map<String, Object?>));
+        }
+      }
       if (mayDeclarePreference) {
         final found = [
           for (final unit in result.units)
@@ -275,7 +309,12 @@ final class ServiceFixture {
     }
     services.sort((a, b) => a.className.compareTo(b.className));
     preferences.sort((a, b) => a.location.compareTo(b.location));
-    return _ReadFiles(services: services, initializers: initializers, preferences: preferences);
+    return _ReadFiles(
+      services: services,
+      initializers: initializers,
+      preferences: preferences,
+      permissions: permissions,
+    );
   }
 
   String _write({required String relative, required String content}) {

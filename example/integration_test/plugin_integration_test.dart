@@ -136,7 +136,7 @@ void main() {
       expect(isDataSaverOn, isNotNull);
       expect(isHdrOn, isNotNull);
       expect(peripherals?.isGamepadConnected, isFalse);
-      expect(access?.isNotificationEnabled, isFalse);
+      expect(access?.isPasscodeSet, isNotNull);
     } else {
       expect(audio, isNull);
       expect(isDataSaverOn, isNull);
