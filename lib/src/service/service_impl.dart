@@ -33,6 +33,8 @@ import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/device/daemon.dart';
 import 'package:fiber_services/src/events/events_writer.dart';
 import 'package:fiber_services/src/jobs/writer/jobs_writer.dart';
+import 'package:fiber_services/src/permissions/parts/permission_part.dart';
+import 'package:fiber_services/src/permissions/permissions.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
 /// The base of every class annotated with `@Service()`.
@@ -205,4 +207,25 @@ abstract base class ServiceImpl {
   /// A test sets what the device reports with
   /// `Daemon.instance.debugOverride`, which this getter reads.
   Daemon get daemon => Daemon.instance;
+
+  /// The permissions of the app: camera, location, photos, notifications
+  /// and the other members of [Permissions].
+  ///
+  /// Using a member here is the whole declaration: the build finds each
+  /// `permissions.<member>` with its options, and `fiber build` writes the
+  /// native files. The reason the system shows is the row
+  /// `permissions;<member>_reason` of the strings of the app, such as
+  /// `permissions;camera_reason`; the screen shows the same row before it
+  /// asks, when [PermissionPart.isRationaleNeeded] is true.
+  ///
+  /// ```dart
+  /// late final Observable<CameraAccess> cameraAccess = permissions.camera.status.map(accessOf);
+  ///
+  /// Future<void> allowCamera() => permissions.camera.request();
+  /// ```
+  ///
+  /// Read it as `permissions.<member>`, never kept in a variable or passed
+  /// along, and give the options of `request` as constants: the build reads
+  /// them. A test sets the answers of the user with `bed.permissions`.
+  Permissions get permissions => Permissions.instance;
 }

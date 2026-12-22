@@ -34,6 +34,7 @@ import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
+import 'package:fiber_services/src/permissions/models/permission_kind.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
 import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
@@ -86,6 +87,10 @@ final class StartupPlan {
   /// Where a test keeps the preferences, `null` for the database.
   final PreferencesStorage? preferences;
 
+  /// The permissions the services use, found by the build, read before the
+  /// first `init()`.
+  final List<PermissionKind> permissions;
+
   /// The plan of one start.
   const StartupPlan({
     required this.createServices,
@@ -100,5 +105,6 @@ final class StartupPlan {
     required this.analytikaDevice,
     required this.preferences,
     this.jobServices,
+    this.permissions = const <PermissionKind>[],
   });
 }

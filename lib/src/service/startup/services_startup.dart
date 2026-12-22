@@ -40,6 +40,8 @@ import 'package:fiber_services/src/jobs/jobs.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
 import 'package:fiber_services/src/jobs/task/job_context.dart';
+import 'package:fiber_services/src/permissions/models/permission_kind.dart';
+import 'package:fiber_services/src/permissions/permissions.dart';
 import 'package:fiber_services/src/preferences/encryption/preference_encryption_issue.dart';
 import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
@@ -90,7 +92,8 @@ abstract final class ServicesStartup {
   /// Opens the database, starts `Logan` and the preferences, gives
   /// `Analytika` its device, starts the jobs of [jobRegistry] paused, their
   /// tasks reading their service through [jobServices], runs
-  /// [createServices], then resumes the jobs.
+  /// [createServices] once the statuses of [permissions] are read, then
+  /// resumes the jobs.
   ///
   /// `Analytika` is not started here: the line `Analytika.initialize()` of
   /// a service of the app starts it, with the device set here, so that
@@ -121,6 +124,7 @@ abstract final class ServicesStartup {
     required AnalytikaDeviceSource? analytikaDevice,
     required PreferencesStorage? preferences,
     JobServiceLookup? jobServices,
+    List<PermissionKind> permissions = const <PermissionKind>[],
   }) {
     if (_initializing case final running?) return running;
     final plan = StartupPlan(
@@ -136,6 +140,7 @@ abstract final class ServicesStartup {
       analytikaDevice: analytikaDevice,
       preferences: preferences,
       jobServices: jobServices,
+      permissions: permissions,
     );
     late final Future<void> started;
     started = _startAfterReset(plan).catchError((Object error, StackTrace stackTrace) async {
@@ -211,6 +216,7 @@ abstract final class ServicesStartup {
       requirements: const DaemonJobRequirements.platform(),
       services: plan.jobServices,
     );
+    await Permissions.instance.start(plan.permissions);
     await Chrono.instance.timeRoot(
       member: _servicesStart,
       origin: CallOrigin.startup,

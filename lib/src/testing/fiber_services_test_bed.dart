@@ -30,6 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/src/testing/fiber_services_initialize.dart';
 import 'package:fiber_services/src/testing/in_memory_database.dart';
+import 'package:fiber_services/src/testing/permissions/fake_permissions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The real services of a package, started in memory for one test.
@@ -59,6 +60,14 @@ final class FiberServicesTestBed {
   /// in [database] as in the app.
   final MemoryPreferencesStorage? preferences;
 
+  /// The permissions the services read and ask, every one
+  /// `PermissionStatus.notDetermined` until the test sets it:
+  ///
+  /// ```dart
+  /// bed.permissions.camera.answers = [PermissionStatus.granted];
+  /// ```
+  final FakePermissions permissions = FakePermissions();
+
   FiberServicesTestBed._(this.preferences);
 
   /// Starts the services with [initialize], the generated
@@ -86,6 +95,8 @@ final class FiberServicesTestBed {
     JobsOptions jobs = const JobsOptions(),
   }) async {
     final bed = FiberServicesTestBed._(preferences);
+    Permissions.instance.debugPlatform(bed.permissions);
+    addTearDown(() => Permissions.instance.debugPlatform(null));
     if (tester == null) {
       addTearDown(reset);
       await bed._initialize(initialize: initialize, log: log, jobs: jobs);
