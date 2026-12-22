@@ -199,6 +199,66 @@ void main() {
     expect(crash.isFatal, isFalse);
   });
 
+  test('the error of a worker that dies is kept with its type, its message and its job', () async {
+    // Arrange
+    await Chrono.instance.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
+    addTearDown(Chrono.instance.dispose);
+    await Blackbox.instance.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
+    addTearDown(Blackbox.instance.dispose);
+    await _start();
+
+    // Act
+    await Jobs.enqueue(task: const ProbeTask(probe: Probe.crash));
+    await Jobs.idle;
+
+    // Assert
+    final crash = Blackbox.instance.latest(1).value.single;
+    expect(crash.type, 'StateError');
+    expect(crash.message, 'Bad state: The worker broke.');
+    expect(crash.stack, isNotNull);
+    expect(crash.service, 'Job');
+    expect(crash.method, 'probe');
+    expect(crash.call, isNotNull);
+  });
+
+  test('a worker that stops without an error during an attempt is kept as a crash', () async {
+    // Arrange
+    await Chrono.instance.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
+    addTearDown(Chrono.instance.dispose);
+    await Blackbox.instance.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
+    addTearDown(Blackbox.instance.dispose);
+    await _start();
+    final id = await Jobs.enqueue(task: const ProbeTask(probe: Probe.exit));
+
+    // Act
+    await Jobs.idle;
+
+    // Assert
+    final crash = Blackbox.instance.latest(1).value.single;
+    expect(Jobs.byId(id).value?.error?.kind, JobErrorKind.crashed);
+    expect(crash.kind, CrashKind.isolate);
+    expect(crash.type, 'IsolateExit');
+    expect(crash.message, 'The worker isolate stopped during the attempt.');
+    expect(crash.service, 'Job');
+    expect(crash.method, 'probe');
+  });
+
+  test('a worker stopped on purpose is not kept as a crash', () async {
+    // Arrange
+    await Blackbox.instance.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
+    addTearDown(Blackbox.instance.dispose);
+    await _start();
+
+    // Act
+    await Jobs.enqueue(
+      task: const ProbeTask(probe: Probe.spinForever, limit: Duration(milliseconds: 200)),
+    );
+    await Jobs.idle;
+
+    // Assert
+    expect(Blackbox.instance.all.value, isEmpty);
+  });
+
   test('a run in a worker is timed as a job from the main isolate', () async {
     // Arrange
     await Chrono.instance.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());

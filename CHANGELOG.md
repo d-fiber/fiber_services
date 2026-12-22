@@ -1,3 +1,13 @@
+## 8.1.1
+
+### Fixes
+
+* Android: a permission dialog closed without an answer, with the back key or a tap outside, no longer makes the permission `permanentlyDenied` for good. The plugin now keeps, for each permission, how the last request ended: closed without an answer, the status stays `notDetermined`; refused once, it is `denied`; refused a second time, or answered by the system at once without a dialog, it is `permanentlyDenied`, also after a restart. When the plugin is unsure, it reports `denied`, which the app may ask again, never `permanentlyDenied`. After `openSettings()`, a permission the user may have changed there can be asked again.
+* iOS: `location.request()` returns once the user answered the alert, no longer one second after it showed, with the status, the precision and "always" the user chose. `request(isAlways: true)` from `notDetermined` asks "while in use" first, then "always", as iOS recommends.
+* iOS and macOS: a permission changed outside the app, in the settings, now updates its `status` when the app comes back to the foreground, as on Android.
+* iOS: a precise location request throws `PermissionSetupError` when `Info.plist` lacks the `FiberPrecise` entry of `NSLocationTemporaryUsageDescriptionDictionary`, which `fiber build` writes, instead of asking for a precision iOS cannot explain.
+* `Blackbox` keeps a background job whose worker isolate stopped without an error, as a crash of type `IsolateExit`. The crash of a worker now keeps the type and the message of the error, such as `StateError` and `Bad state: …`, and the call of its job, `Job.<name>`, as its service and method.
+
 ## 8.1.0
 
 ### New

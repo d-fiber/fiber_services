@@ -10,7 +10,9 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
+import android.view.ViewTreeObserver
 import dev.caleb.permissions.bridge.PermissionRequestMessage
 import dev.caleb.permissions.bridge.PermissionStateMessage
 import dev.caleb.permissions.bridge.PermissionStatusMessage
@@ -30,8 +32,8 @@ internal class PermissionsBridge(
     private val scope: CoroutineScope,
 ) : PermissionsHostApi, PluginRegistry.RequestPermissionsResultListener {
     private val flutter = PermissionsFlutterApi(messenger)
-    private val asked = context.getSharedPreferences("dev.caleb.permissions", Context.MODE_PRIVATE)
-    private val pending = mutableMapOf<Int, CancellableContinuation<Unit>>()
+    private val asked = AskedStore(context.getSharedPreferences("dev.caleb.permissions", Context.MODE_PRIVATE))
+    private val pending = mutableMapOf<Int, CancellableContinuation<Boolean>>()
     private val resumeWaiters = mutableListOf<CancellableContinuation<Unit>>()
     private var nextCode = REQUEST_CODE
     private var followed: List<String> = emptyList()
@@ -94,6 +96,13 @@ internal class PermissionsBridge(
     }
 
     override suspend fun openSettings(kind: String?): Boolean {
+        asked.reopen(
+            if (kind == null) {
+                PermissionNeedsTable.all()
+            } else {
+                PermissionNeedsTable.of(kind)?.permissions.orEmpty()
+            },
+        )
         val intent = when {
             kind == "notifications" && Build.VERSION.SDK_INT >= 26 ->
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -127,7 +136,7 @@ internal class PermissionsBridge(
         grantResults: IntArray,
     ): Boolean {
         val continuation = pending.remove(requestCode) ?: return false
-        if (continuation.isActive) continuation.resume(Unit)
+        if (continuation.isActive) continuation.resume(permissions.isNotEmpty() && grantResults.isNotEmpty())
         return true
     }
 
@@ -137,16 +146,32 @@ internal class PermissionsBridge(
 
     private suspend fun ask(current: Activity, permissions: List<String>) {
         if (permissions.isEmpty()) return
-        val editor = asked.edit()
-        for (permission in permissions) editor.putBoolean(permission, true)
-        editor.apply()
+        val before = permissions.map { current.shouldShowRequestPermissionRationale(it) }
+        val focus = FocusWatch(current)
+        val startedAt = SystemClock.elapsedRealtime()
         val code = nextCode
         nextCode = if (nextCode >= REQUEST_CODE + 999) REQUEST_CODE else nextCode + 1
-        suspendCancellableCoroutine { continuation ->
+        val isAnswered = suspendCancellableCoroutine { continuation ->
             pending[code] = continuation
             continuation.invokeOnCancellation { pending.remove(code) }
             current.requestPermissions(permissions.toTypedArray(), code)
         }
+        val isDialogShown = RefusalRules.isDialogShown(SystemClock.elapsedRealtime() - startedAt, focus.stop())
+        val now = activity ?: current
+        asked.record(
+            permissions.mapIndexed { index, permission ->
+                permission to if (isAnswered) {
+                    RefusalRules.outcome(
+                        isGranted = isGranted(permission),
+                        wasRationaleShown = before[index],
+                        isRationaleShown = now.shouldShowRequestPermissionRationale(permission),
+                        isDialogShown = isDialogShown,
+                    )
+                } else {
+                    AskOutcome.DISMISSED
+                }
+            }.toMap(),
+        )
     }
 
     private suspend fun openAndWait(current: Activity, intent: Intent) {
@@ -179,10 +204,12 @@ internal class PermissionsBridge(
     }
 
     private fun releaseAll() {
-        val continuations = pending.values.toList() + resumeWaiters
-        pending.clear()
+        val waiters = resumeWaiters.toList()
+        val requests = pending.values.toList()
         resumeWaiters.clear()
-        for (continuation in continuations) if (continuation.isActive) continuation.resume(Unit)
+        pending.clear()
+        for (continuation in requests) if (continuation.isActive) continuation.resume(false)
+        for (continuation in waiters) if (continuation.isActive) continuation.resume(Unit)
     }
 
     private fun stateOf(kind: String, isWriteOnly: Boolean = false): PermissionStateMessage {
@@ -239,15 +266,10 @@ internal class PermissionsBridge(
 
     private fun runtimeState(kind: String, permissions: List<String>, isSetUp: Boolean): PermissionStateMessage {
         val missing = permissions.filter { !isGranted(it) }
-        if (missing.none { asked.getBoolean(it, false) }) {
-            return message(kind, PermissionStatusMessage.NOT_DETERMINED, isSetUp = isSetUp)
-        }
-        val current = activity ?: return message(kind, PermissionStatusMessage.DENIED, isSetUp = isSetUp, isRationaleNeeded = true)
-        return if (missing.any { current.shouldShowRequestPermissionRationale(it) }) {
-            message(kind, PermissionStatusMessage.DENIED, isSetUp = isSetUp, isRationaleNeeded = true)
-        } else {
-            message(kind, PermissionStatusMessage.PERMANENTLY_DENIED, isSetUp = isSetUp)
-        }
+        val current = activity
+        val isRationaleShown = current != null && missing.any { current.shouldShowRequestPermissionRationale(it) }
+        val status = RefusalRules.status(missing.map { asked.outcomeOf(it) }, isRationaleShown)
+        return message(kind, status, isSetUp = isSetUp, isRationaleNeeded = status == PermissionStatusMessage.DENIED)
     }
 
     private fun message(
@@ -297,6 +319,24 @@ internal class PermissionsBridge(
 
     private fun exactAlarmIntent() =
         Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", context.packageName, null))
+
+    private class FocusWatch(activity: Activity) : ViewTreeObserver.OnWindowFocusChangeListener {
+        private val observer = activity.window?.decorView?.viewTreeObserver?.takeIf { it.isAlive }
+        private var isLost = false
+
+        init {
+            observer?.addOnWindowFocusChangeListener(this)
+        }
+
+        override fun onWindowFocusChanged(hasFocus: Boolean) {
+            if (!hasFocus) isLost = true
+        }
+
+        fun stop(): Boolean {
+            if (observer?.isAlive == true) observer.removeOnWindowFocusChangeListener(this)
+            return isLost
+        }
+    }
 
     private inner class Callbacks(private val watched: Activity) : Application.ActivityLifecycleCallbacks {
         override fun onActivityResumed(activity: Activity) {

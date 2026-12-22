@@ -28,9 +28,13 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:services/services.dart';
+
+final bool _isAskingNothing =
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.linux || defaultTargetPlatform == TargetPlatform.windows);
 
 /// Runs on a device where the app was never asked anything: the
 /// permissions are read as the services start, and nothing is shown.
@@ -39,7 +43,7 @@ void main() {
 
   setUpAll(FiberServices.initialize);
 
-  testWidgets('the services start with the status of their permissions', (_) async {
+  testWidgets('the services start with the status of their permissions', skip: _isAskingNothing, (_) async {
     // Arrange
     final scan = Services.scan;
 
@@ -51,14 +55,18 @@ void main() {
     expect(scan.isCameraRationaleNeeded.value, isFalse);
   });
 
-  testWidgets('a request of a permission missing from the native files throws before the system is asked', (_) async {
-    // Arrange
-    final contacts = Permissions.instance.contacts;
+  testWidgets(
+    'a request of a permission missing from the native files throws before the system is asked',
+    skip: _isAskingNothing,
+    (_) async {
+      // Arrange
+      final contacts = Permissions.instance.contacts;
 
-    // Act
-    Future<PermissionStatus> act() => contacts.request();
+      // Act
+      Future<PermissionStatus> act() => contacts.request();
 
-    // Assert
-    await expectLater(act(), throwsA(isA<PermissionSetupError>()));
-  });
+      // Assert
+      await expectLater(act(), throwsA(isA<PermissionSetupError>()));
+    },
+  );
 }

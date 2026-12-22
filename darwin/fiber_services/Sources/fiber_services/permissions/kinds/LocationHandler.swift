@@ -1,9 +1,16 @@
 import Foundation
 
 final class LocationHandler: NSObject, PermissionKindHandler {
+  static let alwaysAskedKey = "dev.caleb.permissions.location.alwaysAsked"
+
   private var manager: NSObject?
   private var watcher: PromptWatcher?
   private var onChange: (() -> Void)?
+  private let defaults: UserDefaults
+
+  init(defaults: UserDefaults = .standard) {
+    self.defaults = defaults
+  }
 
   var usageKeys: [String] {
     #if os(macOS)
@@ -17,6 +24,7 @@ final class LocationHandler: NSObject, PermissionKindHandler {
     #if os(iOS)
       var keys = usageKeys
       if request.isAlways { keys.append("NSLocationAlwaysAndWhenInUseUsageDescription") }
+      if request.isPrecise { keys.append("NSLocationTemporaryUsageDescriptionDictionary/FiberPrecise") }
       return keys
     #else
       return usageKeys
@@ -37,15 +45,17 @@ final class LocationHandler: NSObject, PermissionKindHandler {
       completion(.unavailable)
       return
     }
-    let status = status(of: manager)
-    let accuracy = Runtime.int(manager, "accuracyAuthorization") ?? 0
+    completion(Self.reading(status: status(of: manager), accuracy: accuracy(of: manager)))
+  }
+
+  static func reading(status: Int32?, accuracy: Int) -> PermissionReading {
     switch status {
-    case 0: completion(PermissionReading(status: .notDetermined))
-    case 1: completion(PermissionReading(status: .restricted))
-    case 2: completion(PermissionReading(status: .permanentlyDenied))
-    case 3: completion(PermissionReading(status: .granted, isPrecise: accuracy == 0, isAlways: true))
-    case 4: completion(PermissionReading(status: .granted, isPrecise: accuracy == 0))
-    default: completion(.unavailable)
+    case 0: return PermissionReading(status: .notDetermined)
+    case 1: return PermissionReading(status: .restricted)
+    case 2: return PermissionReading(status: .permanentlyDenied)
+    case 3: return PermissionReading(status: .granted, isPrecise: accuracy == 0, isAlways: true)
+    case 4: return PermissionReading(status: .granted, isPrecise: accuracy == 0)
+    default: return .unavailable
     }
   }
 
@@ -54,16 +64,27 @@ final class LocationHandler: NSObject, PermissionKindHandler {
       completion()
       return
     }
-    read { [weak self] reading in
+    let precision = { [weak self] in
       guard let self else { return completion() }
-      if reading.status == .notDetermined || (request.isAlways && reading.status == .granted && !reading.isAlways) {
-        self.ask(request.isAlways ? "requestAlwaysAuthorization" : "requestWhenInUseAuthorization", on: manager) {
-          self.askPrecision(request, on: manager, completion: completion)
-        }
-      } else {
-        self.askPrecision(request, on: manager, completion: completion)
-      }
+      self.askPrecision(request, on: manager, completion: completion)
     }
+    let always = { [weak self] in
+      guard let self else { return completion() }
+      guard request.isAlways, self.status(of: manager) == 4, !self.defaults.bool(forKey: Self.alwaysAskedKey) else {
+        return precision()
+      }
+      self.defaults.set(true, forKey: Self.alwaysAskedKey)
+      self.ask("requestAlwaysAuthorization", on: manager, isAnswerSilent: true, completion: precision)
+    }
+    guard status(of: manager) == 0 else { return always() }
+    defaults.removeObject(forKey: Self.alwaysAskedKey)
+    #if os(iOS)
+      ask("requestWhenInUseAuthorization", on: manager, isAnswerSilent: false, completion: always)
+    #else
+      ask(
+        request.isAlways ? "requestAlwaysAuthorization" : "requestWhenInUseAuthorization", on: manager,
+        isAnswerSilent: false, completion: precision)
+    #endif
   }
 
   private func status(of manager: NSObject) -> Int32? {
@@ -71,12 +92,20 @@ final class LocationHandler: NSObject, PermissionKindHandler {
       ?? Runtime.type("CLLocationManager", in: "CoreLocation").flatMap { Runtime.int32($0, "authorizationStatus") }
   }
 
-  private func ask(_ selector: String, on manager: NSObject, completion: @escaping () -> Void) {
+  private func accuracy(of manager: NSObject) -> Int {
+    Runtime.int(manager, "accuracyAuthorization") ?? 0
+  }
+
+  private func ask(
+    _ selector: String, on manager: NSObject, isAnswerSilent: Bool, completion: @escaping () -> Void
+  ) {
     let watcher = PromptWatcher()
     self.watcher = watcher
     let before = status(of: manager)
+    var isAsked = false
     onChange = { [weak self, weak watcher] in
-      guard let self, self.status(of: manager) != before else { return }
+      guard let self, isAsked else { return }
+      guard isAnswerSilent || self.status(of: manager) != before else { return }
       watcher?.finish()
     }
     watcher.watch { [weak self] in
@@ -85,21 +114,21 @@ final class LocationHandler: NSObject, PermissionKindHandler {
       completion()
     }
     Runtime.send(manager, selector)
+    DispatchQueue.main.async { isAsked = true }
   }
 
   private func askPrecision(
     _ request: PermissionRequestMessage, on manager: NSObject, completion: @escaping () -> Void
   ) {
     #if os(iOS)
-      read { reading in
-        guard request.isPrecise, reading.status == .granted, !reading.isPrecise,
-          Runtime.responds(manager, to: "requestTemporaryFullAccuracyAuthorizationWithPurposeKey:completion:")
-        else { return completion() }
-        let handler: @convention(block) (NSError?) -> Void = { _ in DispatchQueue.main.async(execute: completion) }
-        Runtime.send(
-          manager, "requestTemporaryFullAccuracyAuthorizationWithPurposeKey:completion:", "FiberPrecise" as NSString,
-          Runtime.block(handler))
-      }
+      let reading = Self.reading(status: status(of: manager), accuracy: accuracy(of: manager))
+      guard request.isPrecise, reading.status == .granted, !reading.isPrecise,
+        Runtime.responds(manager, to: "requestTemporaryFullAccuracyAuthorizationWithPurposeKey:completion:")
+      else { return completion() }
+      let handler: @convention(block) (NSError?) -> Void = { _ in DispatchQueue.main.async(execute: completion) }
+      Runtime.send(
+        manager, "requestTemporaryFullAccuracyAuthorizationWithPurposeKey:completion:", "FiberPrecise" as NSString,
+        Runtime.block(handler))
     #else
       completion()
     #endif

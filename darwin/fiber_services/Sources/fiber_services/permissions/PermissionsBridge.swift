@@ -13,9 +13,14 @@ final class PermissionsBridge: PermissionsHostApi {
   private var followed: [String] = []
   private var sent: [String: PermissionStateMessage] = [:]
   private var token: NSObjectProtocol?
+  private let makeHandler: (String) -> PermissionKindHandler?
 
-  init(messenger: FlutterBinaryMessenger) {
+  init(
+    messenger: FlutterBinaryMessenger,
+    makeHandler: @escaping (String) -> PermissionKindHandler? = PermissionsBridge.systemHandler(of:)
+  ) {
     self.messenger = messenger
+    self.makeHandler = makeHandler
     flutter = PermissionsFlutterApi(binaryMessenger: messenger)
   }
 
@@ -39,12 +44,12 @@ final class PermissionsBridge: PermissionsHostApi {
 
   @MainActor
   func read(kind: String) async throws -> PermissionStateMessage {
-    await state(of: kind)
+    remember(await state(of: kind))
   }
 
   @MainActor
   func request(request: PermissionRequestMessage) async throws -> PermissionStateMessage {
-    guard let handler = handler(of: request.kind) else { return await state(of: request.kind) }
+    guard let handler = handler(of: request.kind) else { return remember(await state(of: request.kind)) }
     guard UsageKeys.areDeclared(handler.usageKeys(for: request)) else {
       var current = await state(of: request.kind)
       current.isSetUp = false
@@ -53,7 +58,7 @@ final class PermissionsBridge: PermissionsHostApi {
     await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
       handler.request(request) { continuation.resume() }
     }
-    return await state(of: request.kind)
+    return remember(await state(of: request.kind))
   }
 
   @MainActor
@@ -63,7 +68,7 @@ final class PermissionsBridge: PermissionsHostApi {
         handler.selectMore { continuation.resume() }
       }
     }
-    return await state(of: kind)
+    return remember(await state(of: kind))
   }
 
   @MainActor
@@ -86,9 +91,20 @@ final class PermissionsBridge: PermissionsHostApi {
   }
 
   func follow(kinds: [String]) throws {
-    for kind in kinds where !followed.contains(kind) {
-      followed.append(kind)
+    let added = kinds.filter { !followed.contains($0) }
+    followed.append(contentsOf: added)
+    Task { @MainActor in
+      for kind in added where sent[kind] == nil {
+        let current = await state(of: kind)
+        if sent[kind] == nil { sent[kind] = current }
+      }
     }
+  }
+
+  @MainActor
+  private func remember(_ message: PermissionStateMessage) -> PermissionStateMessage {
+    if followed.contains(message.kind) { sent[message.kind] = message }
+    return message
   }
 
   @MainActor
@@ -118,13 +134,17 @@ final class PermissionsBridge: PermissionsHostApi {
     let reading = await withCheckedContinuation { (continuation: CheckedContinuation<PermissionReading, Never>) in
       handler.read { continuation.resume(returning: $0) }
     }
-    let message = Self.message(kind: kind, reading: reading, isSetUp: isSetUp)
-    if followed.contains(kind) { sent[kind] = message }
-    return message
+    return Self.message(kind: kind, reading: reading, isSetUp: isSetUp)
   }
 
   private func handler(of kind: String) -> PermissionKindHandler? {
     if let handler = handlers[kind] { return handler }
+    let created = makeHandler(kind)
+    handlers[kind] = created
+    return created
+  }
+
+  static func systemHandler(of kind: String) -> PermissionKindHandler? {
     let created: PermissionKindHandler?
     switch kind {
     case "camera": created = MediaCaptureHandler(isCamera: true)
@@ -145,7 +165,6 @@ final class PermissionsBridge: PermissionsHostApi {
     #endif
     default: created = nil
     }
-    handlers[kind] = created
     return created
   }
 

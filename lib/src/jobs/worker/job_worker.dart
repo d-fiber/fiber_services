@@ -33,6 +33,7 @@ import 'dart:ui';
 
 import 'package:fiber_services/src/jobs/engine/attempts/attempt_end.dart';
 import 'package:fiber_services/src/jobs/engine/attempts/error_description.dart';
+import 'package:fiber_services/src/jobs/engine/attempts/worker_crash.dart';
 import 'package:fiber_services/src/jobs/host/attempt_order.dart';
 import 'package:fiber_services/src/jobs/options/job_workers.dart';
 import 'package:fiber_services/src/jobs/registry/job_registry.dart';
@@ -47,8 +48,10 @@ import 'package:flutter/foundation.dart';
 /// One worker isolate, seen from the main isolate: it sends the worker one
 /// task at a time and turns what comes back into the end of the attempt.
 ///
-/// When the worker dies during an attempt, the attempt ends as crashed and
-/// `onExit` lets the pool replace it.
+/// When the worker dies during an attempt, the attempt ends as crashed
+/// with the error that stopped it, kept by `Blackbox` with its job, and
+/// `onExit` lets the pool replace it. A worker that dies idle with an
+/// error is kept by `Blackbox` without a job.
 @internal
 final class JobWorker {
   final ValueChanged<JobWorker> _onExit;
@@ -62,7 +65,7 @@ final class JobWorker {
   WorkerOrder? _waiting;
   bool _isCancelWaiting = false;
   bool _isStopping = false;
-  String? _lastError;
+  WorkerCrash? _crash;
   int _runs = 0;
 
   /// Spawns the worker [name], building its tasks with [registry] after
@@ -144,8 +147,8 @@ final class JobWorker {
       if (_isStopping) {
         isolate.kill(priority: Isolate.immediate);
       }
-    } on Object catch (failure) {
-      _lastError = describeError(failure);
+    } on Object catch (failure, stackTrace) {
+      _crash = WorkerCrash(type: '${failure.runtimeType}', message: describeError(failure), stack: '$stackTrace');
       _exited(null);
     }
   }
@@ -191,19 +194,25 @@ final class JobWorker {
             ),
           );
         }
+      case WorkerCrashed(:final type, :final message, :final stackTrace):
+        _crash = WorkerCrash(type: type, message: message, stack: stackTrace);
     }
   }
 
   void _failed(Object? message) {
     if (message case [final Object? error, final Object? stack]) {
-      _lastError = '$error';
-      Blackbox.instance.recordIsolate(message: '$error', stack: stack is String ? stack : null);
+      _crash ??= WorkerCrash(type: 'RemoteError', message: '$error', stack: stack is String ? stack : null);
     }
   }
 
   void _exited(Object? _) {
     if (_stopped.isCompleted) return;
-    _end(AttemptCrashed(_lastError ?? 'The worker isolate stopped during the attempt.'));
+    final crash = _crash;
+    if (_run != null) {
+      _end(AttemptCrashed(crash?.message ?? _silentExit.message, crash: crash ?? _silentExit));
+    } else if (crash != null) {
+      Blackbox.instance.recordIsolate(message: crash.message, stack: crash.stack, type: crash.type);
+    }
     _isStopping = true;
     _replies.close();
     _errors.close();
@@ -211,6 +220,12 @@ final class JobWorker {
     _stopped.complete();
     _onExit(this);
   }
+
+  static const WorkerCrash _silentExit = WorkerCrash(
+    type: 'IsolateExit',
+    message: 'The worker isolate stopped during the attempt.',
+    stack: null,
+  );
 
   void _end(AttemptEnd end) {
     final run = _run;
