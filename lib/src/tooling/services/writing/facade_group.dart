@@ -178,6 +178,7 @@ final class RootFacadeGroup extends FacadeGroup {
     'initialize': 'Services.initialize()',
     'reset': 'Services.reset()',
     'register': 'Services.register()',
+    'analytika': 'Services.analytika',
   };
 
   /// The facades of [services], each one in the group of its folder.

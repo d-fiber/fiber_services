@@ -70,9 +70,9 @@ final class BuildInputs {
   }
 
   /// The `part` directives and the `@Job` and `@Event` annotations of
-  /// [content], then
-  /// its groups of log messages, each from its `@Log(` to the `}` that
-  /// closes its class at the start of a line.
+  /// [content], then its groups of log messages and of analytics events,
+  /// each from its `@Log(` or `@Analytics(` to the `}` that closes its class
+  /// at the start of a line.
   static String inputsOf(String content) {
     final inputs = <String>[];
     var isInGroup = false;
@@ -80,7 +80,7 @@ final class BuildInputs {
       if (line.startsWith('part ') || line.startsWith('@Job(') || line.startsWith('@Event(')) {
         inputs.add(line.trim());
       }
-      if (line.startsWith('@Log(')) isInGroup = true;
+      if (line.startsWith('@Log(') || line.startsWith('@Analytics(')) isInGroup = true;
       if (isInGroup) inputs.add(line.trimRight());
       if (isInGroup && line.startsWith('}')) isInGroup = false;
     }

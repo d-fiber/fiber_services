@@ -1,3 +1,59 @@
+## 8.0.0
+
+### Breaking
+
+* Removes `DeviceAccess.isNotificationEnabled` and `AccessMessage.notificationsEnabled`. `permissions.notifications.status` replaces them, and also tells when the notifications are provisional or not asked yet.
+* `FiberServicesPlugin` on Android is now `ActivityAware`, so that it can show the dialogs of the permissions.
+
+### New
+
+* A service reads and asks the permissions of the device through the `permissions` getter of `ServiceImpl`. There is no annotation: the use is the declaration.
+
+  ```dart
+  Observable<PermissionStatus> readCamera() => permissions.camera.status;
+
+  Future<PermissionStatus> requestCamera() => permissions.camera.request();
+  ```
+
+  * There are 16 permissions: `camera`, `microphone`, `location`, `photos`, `savePhotos`, `audioFiles`, `notifications`, `contacts`, `calendar`, `reminders`, `bluetooth`, `motion`, `speech`, `tracking`, `biometrics` and `exactAlarm`.
+  * Each permission has a `status` that follows the settings, `isRationaleNeeded`, `request()` and `openSettings()`.
+  * Some requests take options: `location.request(precision:, isAlways:)`, `calendar.request(isWriteOnly:)`, `notifications.request(isProvisional:)` and `bluetooth.request(uses:)`. `photos.selectMore()` shows the picker of limited photos.
+  * Requests run one at a time, and two requests of the same permission share one dialog. `requestAll` asks one permission after the other.
+  * A permission the platform lacks is `PermissionStatus.unavailable`.
+  * A request that the native files of the app do not declare throws `PermissionSetupError` before the system is asked.
+* The build finds each `permissions.<permission>` of the services with its options and writes `lib/gen/permissions.json`. That file holds the permissions, their uses, and what `Info.plist`, `AndroidManifest.xml` and the macOS entitlements need. `fiber build` reads it to write them.
+  * The build stops when `permissions` is kept in a variable, or when an option of `request` is not a constant.
+  * `FiberServices.initialize` reads the status of these permissions before the first `init()`.
+* iOS and macOS never link a framework that needs a usage key. Each one is loaded when a permission of it is first read.
+* Android asks for the background location after the location in use, as the system requires.
+* The web goes through the Permissions API. Windows and Linux grant every permission they support.
+* `bed.permissions` (`FakePermissions`) sets the answers of the user in a test, and records the requests and the openings of the settings.
+
+## 7.0.0
+
+### Breaking
+
+* Depends on fiber_services_analytika 2.0.0 and fiber_services_lints 5.0.1, which remove `AnalytikaEvent`, `analytika.track` and `Analytika.events.track`, with the rule `analytics_event_name`. A service declares its events in an `@Analytics` group instead. Depends on fiber_lint 1.2.10, whose `single_parameter_positional` leaves the named parameters of a `@Track` method alone.
+
+### New
+
+* Writes the events of the services from their `@Analytics` groups. A group is an `abstract final class` in the file of its service, each event a `@Track()` method whose named parameters are its fields:
+
+  ```dart
+  @Analytics(tag: 'payment')
+  abstract final class PaymentAnalytics {
+    @Track()
+    void succeeded({required int amountCents, required PaymentMethod method});
+  }
+  ```
+
+  The builder `analytika` writes its part under `lib/gen/analytika/`, in the tree of the file, which the file declares with `part`. The service sends `analytika.payment.succeeded(amountCents: 1200, method: PaymentMethod.card)`, recorded as `payment_succeeded` with the fields `amount_cents` and `method`, and reads `analytika.payment.succeeded.count`, `countSince`, `lastAt` and `timeToFirst`, `analytika.funnel(steps: [...])` and `analytika.session`.
+  * A field is a number, a bool, an enum, an extension type over a number or a bool, or a `@Json` model of them, each nullable or not: a null field is left out, an enum is written by its name, and a model by each key of its `toJson`, after the name of the parameter. The build refuses a `String`, a `Duration`, a name of personal data such as `email` or `userId`, and the rest, as the rules `analytics_field_type` and `analytics_no_personal_data` do in the editor.
+  * The build also refuses what the rules of the `@Log` groups refuse: a group that is not `abstract final`, a method without `@Track` or that returns a value, a parameter by position, a tag or a name not in snake_case, a getter `AnalytikaWriter` already has, two groups with one tag and two events with one name in the package.
+* `Services.analytika` reaches the groups of the package, for a test: `expect(Services.analytika.payment.succeeded.sent, [const PaymentSucceededSent(amountCents: 1200, method: PaymentMethod.card)])`. `FiberServicesTestBed.start` keeps what the events are sent with, and `package:fiber_services/testing.dart` exports `sent`.
+* `lints.yaml` turns on fiber_services_lints 5.0.1, with the rules of the `@Analytics` groups.
+* `dart run fiber_services:fix` builds again when an `@Analytics` group changed.
+
 ## 6.1.1
 
 ### Fixes

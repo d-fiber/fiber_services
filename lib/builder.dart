@@ -29,17 +29,20 @@
 
 /// The builders of `fiber_services`: `lib/gen/services.g.dart` from the
 /// `@Service` classes of the app, the parts under `lib/gen/jobs/` from its
-/// `@Job` tasks, so that the queue can store and run them, and the parts
+/// `@Job` tasks, so that the queue can store and run them, the parts under
+/// `lib/gen/analytika/` from its `@Analytics` groups, and the parts
 /// under `lib/gen/events/` from its `@Event` classes, with
 /// `lib/gen/events/events.g.dart`, the folders they are reached through.
 library;
 
 import 'package:build/build.dart';
+import 'package:fiber_services/src/tooling/analytika/analytika_builder.dart';
 import 'package:fiber_services/src/tooling/events/events_builder.dart';
 import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
 import 'package:fiber_services/src/tooling/services/service_collector.dart';
 import 'package:fiber_services/src/tooling/services/services_builder.dart';
 
+export 'package:fiber_services/src/tooling/analytika/analytika_builder.dart' show analytikaPartPath;
 export 'package:fiber_services/src/tooling/events/events_builder.dart' show eventPartPath;
 export 'package:fiber_services/src/tooling/jobs/jobs_builder.dart' show jobPartPath;
 
@@ -70,3 +73,7 @@ Builder jobsBuilder(BuilderOptions options) => const JobsBuilder();
 /// Writes the part of each file of `lib/` that holds an `@Event` class
 /// under `lib/gen/events/`, in the tree of the file.
 Builder eventsBuilder(BuilderOptions options) => const EventsBuilder();
+
+/// Writes the part of each file of `lib/` and `test/` that holds an
+/// `@Analytics` group under `gen/analytika/`, in the tree of the file.
+Builder analytikaBuilder(BuilderOptions options) => const AnalytikaBuilder();

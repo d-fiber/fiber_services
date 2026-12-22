@@ -29,6 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+part '../../../gen/analytika/scenarios/support/backup/backup_service.g.dart';
 part '../../../gen/jobs/scenarios/support/backup/backup_service.g.dart';
 
 /// A backup that counts its runs, which the jobs of its file read.
@@ -41,6 +42,18 @@ abstract interface class BackupService {
 
   /// Adds a report of the backups to the queue, and answers its job.
   Future<JobId> report();
+}
+
+/// The events the analytics record about the backups.
+@Analytics(tag: 'backup')
+abstract final class BackupAnalytics {
+  /// The backups so far were reported, [backups] of them.
+  @Track()
+  void reported({required int backups});
+
+  /// A backup could not run, [retries] times in a row.
+  @Track()
+  void failed({required int retries});
 }
 
 /// The backup the app creates.
@@ -72,21 +85,6 @@ final class DailyBackup extends JobTask {
   }
 }
 
-/// What the analytics record once a backup is reported.
-final class BackupReported extends AnalytikaEvent {
-  /// The name of the event.
-  static const AnalytikaEventName eventName = AnalytikaEventName('backup_reported');
-
-  /// The event.
-  const BackupReported();
-
-  @override
-  AnalytikaEventName get name => eventName;
-
-  @override
-  Map<String, Object?> toJson() => const {};
-}
-
 /// Reports the backups so far to the logs and to the analytics.
 @Job('report_backup')
 final class ReportBackup extends JobTask {
@@ -95,8 +93,9 @@ final class ReportBackup extends JobTask {
 
   @override
   Future<JobOutcome> run(JobContext context) async {
-    log.info(message: 'Backups so far: ${context.service<BackupService>().count}.');
-    analytika.track(const BackupReported());
+    final backups = context.service<BackupService>().count;
+    log.info(message: 'Backups so far: $backups.');
+    analytika.backup.reported(backups: backups);
     return const JobOutcome.done();
   }
 }

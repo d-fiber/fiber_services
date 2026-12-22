@@ -34,6 +34,13 @@ builders:
     auto_apply: dependents
     build_to: source
     runs_before: ["fiber_services|services", "fiber_services|locator"]
+  analytika:
+    import: "package:fiber_services/builder.dart"
+    builder_factories: ["analytikaBuilder"]
+    build_extensions: {"^lib/src/features/{{}}.dart": ["lib/gen/analytika/{{}}.g.dart"], "^lib/src/{{}}.dart": ["lib/gen/analytika/{{}}.g.dart"], "^lib/{{}}.dart": ["lib/gen/analytika/{{}}.g.dart"], "^test/src/features/{{}}.dart": ["test/gen/analytika/{{}}.g.dart"], "^test/src/{{}}.dart": ["test/gen/analytika/{{}}.g.dart"], "^test/{{}}.dart": ["test/gen/analytika/{{}}.g.dart"]}
+    auto_apply: dependents
+    build_to: source
+    runs_before: ["fiber_services|services", "fiber_services|locator"]
   events:
     import: "package:fiber_services/builder.dart"
     builder_factories: ["eventsBuilder"]

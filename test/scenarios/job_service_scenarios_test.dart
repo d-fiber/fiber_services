@@ -121,7 +121,8 @@ void main() {
     // Assert
     expect(_stateOf(id), JobState.done);
     expect(Logan.logs.messagesOfCurrentRun, contains('Backups so far: 1.'));
-    expect(Analytika.events.namesOfCurrentSession, contains(BackupReported.eventName));
+    expect(Services.analytika.backup.reported.sent, [const BackupReportedSent(backups: 1)]);
+    expect(Analytika.events.namesOfCurrentSession, contains(const AnalytikaEventName('backup_reported')));
   });
 
   test('a job a service adds through jobs is queued and followed by Jobs.byId', () async {
