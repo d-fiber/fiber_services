@@ -1,3 +1,7 @@
+## 9.0.1
+
+* The example of `FiberServices`, in its documentation and in the `services.g.dart` the build writes, starts the app with `App` of fiber_app 7, in place of `AppRoot`, which fiber_app 7 renamed.
+
 ## 9.0.0
 
 ### Breaking
