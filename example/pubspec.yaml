@@ -3,6 +3,7 @@ description: >-
   Shows fiber_services on a few small services, their preferences, the
   device, a few jobs and a page of preferences.
 publish_to: none
+version: 1.0.0+1
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

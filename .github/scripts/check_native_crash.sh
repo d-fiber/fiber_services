@@ -18,6 +18,7 @@ timeout 180 "$app" check "$type" "$result"
 status=$?
 if [[ -f "$result" ]]; then
   cat "$result"
+  echo
 fi
 if [[ $status -ne 0 ]]; then
   echo "Blackbox did not keep the $type crash: the check ended with $status." >&2
