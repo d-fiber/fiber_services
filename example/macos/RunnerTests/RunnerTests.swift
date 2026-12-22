@@ -1646,3 +1646,109 @@ class MacOSTests: XCTestCase {
     XCTAssertTrue(engine.valuePublished(byPlugin: "FiberServicesPluginTest") is FiberServicesPlugin)
   }
 }
+
+final class FakePermissionHandler: PermissionKindHandler {
+  var reading = PermissionReading(status: .notDetermined)
+
+  var usageKeys: [String] { [] }
+
+  func read(completion: @escaping (PermissionReading) -> Void) {
+    completion(reading)
+  }
+
+  func request(_ request: PermissionRequestMessage, completion: @escaping () -> Void) {
+    completion()
+  }
+}
+
+final class PermissionsTests: XCTestCase {
+  private let changed = "dev.flutter.pigeon.permissions.PermissionsFlutterApi.changed"
+  private let activeNotification = NSApplication.didBecomeActiveNotification
+
+  private func followedCamera(_ handler: FakePermissionHandler, on messenger: FakeMessenger) throws -> PermissionsBridge {
+    let bridge = PermissionsBridge(messenger: messenger, makeHandler: { kind in kind == "camera" ? handler : nil })
+    bridge.setUp()
+    try bridge.follow(kinds: ["camera"])
+    drainMainQueue(self)
+    return bridge
+  }
+
+  private func sentStates(_ messenger: FakeMessenger) -> [PermissionStateMessage] {
+    messenger.sentValues(changed, codec: PermissionsHostApiSetup.codec).compactMap { $0 as? [PermissionStateMessage] }
+      .flatMap { $0 }
+  }
+
+  func testAPermissionChangedOutsideTheAppIsSentWhenTheAppIsActiveAgain() throws {
+    let messenger = FakeMessenger()
+    let handler = FakePermissionHandler()
+    let bridge = try followedCamera(handler, on: messenger)
+    defer { bridge.tearDown() }
+
+    handler.reading = PermissionReading(status: .granted)
+    post(activeNotification)
+    waitUntil { messenger.sentCount(changed) == 1 }
+
+    XCTAssertEqual(sentStates(messenger).map(\.status), [.granted])
+    XCTAssertEqual(sentStates(messenger).map(\.kind), ["camera"])
+  }
+
+  func testNothingIsSentWhenNoPermissionChanged() throws {
+    let messenger = FakeMessenger()
+    let handler = FakePermissionHandler()
+    let bridge = try followedCamera(handler, on: messenger)
+    defer { bridge.tearDown() }
+
+    post(activeNotification)
+    pause(0.3)
+
+    XCTAssertEqual(messenger.sentCount(changed), 0)
+  }
+
+  func testEachChangeIsSentOnce() throws {
+    let messenger = FakeMessenger()
+    let handler = FakePermissionHandler()
+    let bridge = try followedCamera(handler, on: messenger)
+    defer { bridge.tearDown() }
+
+    handler.reading = PermissionReading(status: .permanentlyDenied)
+    post(activeNotification)
+    waitUntil { messenger.sentCount(changed) == 1 }
+    post(activeNotification)
+    pause(0.3)
+    handler.reading = PermissionReading(status: .granted)
+    post(activeNotification)
+    waitUntil { messenger.sentCount(changed) == 2 }
+
+    XCTAssertEqual(sentStates(messenger).map(\.status), [.permanentlyDenied, .granted])
+  }
+
+  func testAStatusTheAppAlreadyReadIsNotSentAgain() throws {
+    let messenger = FakeMessenger()
+    let handler = FakePermissionHandler()
+    let bridge = try followedCamera(handler, on: messenger)
+    defer { bridge.tearDown() }
+    handler.reading = PermissionReading(status: .granted)
+    let read = expectation(description: "read")
+
+    Task { @MainActor in
+      _ = try await bridge.read(kind: "camera")
+      read.fulfill()
+    }
+    wait(for: [read], timeout: 5)
+    post(activeNotification)
+    pause(0.3)
+
+    XCTAssertEqual(messenger.sentCount(changed), 0)
+  }
+
+  func testTheLocationReadingFollowsTheAuthorization() {
+    let always = LocationHandler.reading(status: 3, accuracy: 0)
+    let reduced = LocationHandler.reading(status: 4, accuracy: 1)
+
+    XCTAssertEqual(LocationHandler.reading(status: 0, accuracy: 0).status, .notDetermined)
+    XCTAssertEqual(LocationHandler.reading(status: 2, accuracy: 0).status, .permanentlyDenied)
+    XCTAssertTrue(always.isAlways && always.isPrecise)
+    XCTAssertEqual(reduced.status, .granted)
+    XCTAssertFalse(reduced.isAlways || reduced.isPrecise)
+  }
+}

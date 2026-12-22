@@ -30,7 +30,11 @@
 import 'dart:async';
 import 'dart:isolate';
 
+import 'package:clock/clock.dart';
+import 'package:fiber_blackbox/fiber_blackbox.dart';
+import 'package:fiber_chrono/fiber_chrono.dart';
 import 'package:fiber_services/src/jobs/engine/attempts/attempt_end.dart';
+import 'package:fiber_services/src/jobs/engine/attempts/worker_crash.dart';
 import 'package:fiber_services/src/jobs/host/attempt_run.dart';
 import 'package:fiber_services/src/jobs/models/identity/job_name.dart';
 import 'package:fiber_services_chrono/fiber_services_chrono.dart';
@@ -66,7 +70,8 @@ final class WorkerRun implements AttemptRun {
   }
 
   /// [_ended], timed as a job: a task that threw or a worker that died
-  /// is a failed call.
+  /// is a failed call. The error that stopped a worker is kept by
+  /// `Blackbox`, with its type, its message and the call of the job.
   Future<AttemptEnd> _timed(String name) async {
     try {
       return await Chrono.instance.timeRoot(
@@ -79,10 +84,28 @@ final class WorkerRun implements AttemptRun {
           final end => end,
         },
       );
-    } on Object {
-      return _ended.future;
+    } on Object catch (error) {
+      final end = await _ended.future;
+      if (end case AttemptCrashed(:final crash?)) {
+        _keep(crash: crash, call: FailedCall.of(error));
+      }
+      return end;
     }
   }
+
+  static void _keep({required WorkerCrash crash, required FailedCall? call}) => BlackboxEngine.instance.write(
+    CrashReport(
+      occurredAt: clock.now(),
+      kind: CrashKind.isolate,
+      type: crash.type,
+      message: crash.message,
+      stack: crash.stack,
+      isFatal: false,
+      platform: CrashPlatform.current,
+      call: call,
+      context: DeviceSnapshots.instance.current,
+    ),
+  );
 
   /// Whether the run answered, threw, or its worker stopped.
   bool get isOver => _ended.isCompleted;

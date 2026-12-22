@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/src/jobs/engine/attempts/error_description.dart';
+import 'package:fiber_services/src/jobs/engine/attempts/worker_crash.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_attempt_result.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error.dart';
 import 'package:fiber_services/src/jobs/models/attempt/job_error_kind.dart';
@@ -153,8 +154,13 @@ final class AttemptCrashed extends RetryableEnd {
   /// What the isolate reported when it stopped.
   final String message;
 
-  /// An attempt whose worker stopped, saying [message].
-  const AttemptCrashed(this.message);
+  /// The error that stopped the worker, kept as a crash, `null` when the
+  /// worker was stopped on purpose.
+  final WorkerCrash? crash;
+
+  /// An attempt whose worker stopped, saying [message], because of
+  /// [crash].
+  const AttemptCrashed(this.message, {this.crash});
 
   @override
   JobAttemptResult get result => JobAttemptResult.crashed;

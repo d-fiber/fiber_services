@@ -31,6 +31,7 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:ui';
 
+import 'package:fiber_services/src/jobs/engine/attempts/error_description.dart';
 import 'package:fiber_services/src/jobs/registry/job_index.dart';
 import 'package:fiber_services/src/jobs/worker/isolate/worker_attempt.dart';
 import 'package:fiber_services/src/jobs/worker/messages/from_worker.dart';
@@ -43,9 +44,19 @@ import 'package:meta/meta.dart';
 /// setup of the app, then runs each task it is sent, one at a time.
 ///
 /// An error its tasks do not catch, or a setup that throws, stops the
-/// worker, and the attempt counts as crashed.
+/// worker, and the attempt counts as crashed: the worker sends the type,
+/// the message and the stack of the error before it stops.
 @internal
 Future<void> runWorker(WorkerStart start) async {
+  runZonedGuarded(() => unawaited(_serve(start: start, zone: Zone.current)), (error, stackTrace) {
+    start.replies.send(
+      WorkerCrashed(type: '${error.runtimeType}', message: describeError(error), stackTrace: '$stackTrace'),
+    );
+    Isolate.exit();
+  });
+}
+
+Future<void> _serve({required WorkerStart start, required Zone zone}) async {
   if (start.token case final token?) {
     BackgroundIsolateBinaryMessenger.ensureInitialized(token);
     DartPluginRegistrant.ensureInitialized();
@@ -60,7 +71,7 @@ Future<void> runWorker(WorkerStart start) async {
       case final WorkerOrder order:
         final attempt = WorkerAttempt(order: order, index: index, replies: start.replies);
         current = attempt;
-        unawaited(attempt.run());
+        zone.run(() => unawaited(attempt.run()));
       case WorkerCancel(:final run) when current?.order.run == run:
         current?.cancel();
       case WorkerCancel():

@@ -32,6 +32,15 @@ internal object AndroidNames {
 }
 
 internal object PermissionNeedsTable {
+    private val kinds = listOf(
+        "camera", "microphone", "location", "photos", "savePhotos", "audioFiles", "notifications",
+        "contacts", "calendar", "bluetooth", "motion", "biometrics", "exactAlarm",
+    )
+
+    fun all(sdk: Int = Build.VERSION.SDK_INT): List<String> = kinds.flatMap {
+        of(it, isPrecise = true, uses = listOf("scan", "connect", "advertise"), sdk = sdk)?.permissions.orEmpty()
+    }.distinct()
+
     fun of(
         kind: String,
         isPrecise: Boolean = false,

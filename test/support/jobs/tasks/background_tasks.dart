@@ -51,6 +51,9 @@ enum Probe {
   /// Throws an error it does not catch, which stops its isolate.
   crash,
 
+  /// Kills its isolate without an error.
+  exit,
+
   /// Fails with the folder the path plugin gives, and the messenger of
   /// its isolate.
   plugin,
@@ -89,6 +92,10 @@ final class ProbeTask extends JobTask {
         for (;;) {}
       case Probe.crash:
         scheduleMicrotask(() => throw StateError('The worker broke.'));
+        await Completer<void>().future;
+        return const JobOutcome.done();
+      case Probe.exit:
+        Isolate.current.kill();
         await Completer<void>().future;
         return const JobOutcome.done();
       case Probe.plugin:

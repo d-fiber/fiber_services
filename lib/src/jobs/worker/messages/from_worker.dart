@@ -94,3 +94,20 @@ final class WorkerThrew extends FromWorker {
   /// isolates.
   const WorkerThrew({required this.run, required this.type, required this.message, required this.stackTrace});
 }
+
+/// The worker caught an error of [type] that says [message], at
+/// [stackTrace], that nothing else caught, and stops.
+@internal
+final class WorkerCrashed extends FromWorker {
+  /// The type of the error.
+  final String type;
+
+  /// What it said.
+  final String message;
+
+  /// Where it was thrown.
+  final String stackTrace;
+
+  /// The error that stops a worker, in text.
+  const WorkerCrashed({required this.type, required this.message, required this.stackTrace});
+}
