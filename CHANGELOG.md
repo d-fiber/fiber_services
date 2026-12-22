@@ -1,3 +1,17 @@
+## 9.0.0
+
+### Breaking
+
+* Requires `fiber_services_analytika` 3.0.1, which this package exports, so its breaking changes reach the apps on `fiber_services`: the reads of `Analytika` cover only what the retention keeps.
+* `Analytika.reports.adoption` counts the sessions kept: `uses`, `sessions`, `firstUsedAt` and `lastUsedAt` no longer count the sessions the retention or `Analytika.sessions.clear()` deleted, and `share` is out of the sessions kept instead of every session since the first launch.
+* `Analytika.reports.timeToFirst` and the `timeToFirst` of each tracked event give `null` once the first session is deleted.
+* `RetentionReport.longestStreak` covers the days the retention keeps.
+
+### Fixes
+
+* At each launch, then once a day, Analytika deletes everything dated older than its `retentionDays`, 30 days by default and at most: the sessions with their screens, taps, events and uses of the features, the runs and the days of use. Only the first launch, the first version, the count of sessions and the retention milestones are kept longer.
+* Requires `fiber_blackbox` and `fiber_services_blackbox` 1.0.1: `Blackbox` deletes the crashes older than `keepFor` at each start, also in a background wake, not only when a crash is written.
+
 ## 8.1.1
 
 ### Fixes
