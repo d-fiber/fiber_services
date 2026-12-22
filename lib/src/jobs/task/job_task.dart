@@ -190,13 +190,14 @@ abstract base class JobTask {
   LogWriter get log => const LogWriter();
 
   /// Records to the analytics of the app what only this task knows: its
-  /// custom events, the errors it shows and its retries.
+  /// events of the `@Analytics` group of its file, the errors it shows and
+  /// its retries.
   ///
   /// ```dart
   /// @override
   /// Future<JobOutcome> run(JobContext context) async {
   ///   final report = await context.service<BackupService>().backUp();
-  ///   analytika.track(BackupUploaded(files: report.files));
+  ///   analytika.backup.uploaded(files: report.files);
   ///   return const JobOutcome.done();
   /// }
   /// ```

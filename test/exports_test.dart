@@ -32,24 +32,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 const LogTag _syncTag = LogTag('sync');
 
-final class _CartSynced extends AnalytikaEvent {
-  static const AnalytikaEventName eventName = AnalytikaEventName('cart_synced');
-
-  const _CartSynced();
-
-  @override
-  AnalytikaEventName get name => eventName;
-
-  @override
-  Map<String, Object?> toJson() => const {};
-}
-
 final class _CartService extends ServiceImpl {
   void sync() {
     log.info(message: 'Cart synced.', tag: _syncTag);
-    analytika.track(const _CartSynced());
+    analytika.retried(const AnalytikaId('sync'));
     Logan.debug(message: 'Sync done.');
-    Analytika.events.track(const _CartSynced());
   }
 }
 
@@ -100,6 +87,8 @@ void main() {
     expect(const LogWriter(_syncTag).tag, _syncTag);
     expect(service.analytika, isA<AnalytikaWriter>());
     expect(const AnalytikaId('pay').name, 'pay');
+    expect(const Analytics(tag: 'cart').tag, 'cart');
+    expect(const Track(), isA<Track>());
   });
 
   test('the one import gives the value equality of parity', () {

@@ -9,6 +9,7 @@ import 'backup_service.dart';
 import 'package:fiber_services/fiber_services.dart'
     show
         AnalytikaDeviceSource,
+        AnalytikaWriter,
         BlackboxOptions,
         Chrono,
         ChronoMember,
@@ -28,6 +29,8 @@ import 'package:fiber_services/src/service/scope/service_scope.dart' show Servic
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
 import 'package:fiber_services/testing.dart' show FiberServicesTestBed, MemoryPreferencesStorage, WidgetTester;
 import 'package:flutter/foundation.dart' show visibleForTesting;
+
+import 'backup_service.dart' as $analytika0;
 
 /// Every service of the app, read through one getter each.
 ///
@@ -95,6 +98,17 @@ abstract final class Services {
   /// ```
   static Observable<bool> get isInitialized => _scope.isInitialized;
 
+  /// The `@Analytics` groups of the services, for a test to read what a
+  /// service sent:
+  ///
+  /// ```dart
+  /// expect(Services.analytika.payment.succeeded.sent, [
+  ///   const PaymentSucceededSent(amountCents: 1200),
+  /// ]);
+  /// ```
+  @visibleForTesting
+  static const ServicesAnalytika analytika = ServicesAnalytika._();
+
   /// Puts [service] in place of the service read as [T], so that a test
   /// reads a fake through the same getters as the app.
   ///
@@ -119,6 +133,16 @@ abstract final class Services {
   /// Throws a [ServicesNotInitializedError] when read before
   /// `Services.initialize()`.
   static BackupService get backup => _backup.service;
+}
+
+/// The `@Analytics` groups of the services, read by the tests through
+/// `Services.analytika`, such as
+/// `Services.analytika.payment.succeeded.sent`.
+final class ServicesAnalytika {
+  const ServicesAnalytika._();
+
+  /// The events of `BackupAnalytics`.
+  $analytika0.BackupAnalyticsTracks get backup => const AnalytikaWriter().backup;
 }
 
 /// Starts everything the app needs before its first frame: the logs, the

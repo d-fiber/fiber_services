@@ -28,6 +28,7 @@ Services created from your `@Service` classes, typed preferences, a persistent j
 - **Typed preferences.** Booleans, numbers, texts, dates, enums and objects, each with a nullable variant, encrypted when you ask.
 - **A persistent job queue.** `@Job` tasks with retries, requirements, dependencies, unique keys, periodic runs, background isolates and system wakes, which a service adds through `jobs`: `jobs.backup.uploadBackup.add(UploadBackup(name))`.
 - **Events between services.** An `@Event` class is sent by the service of its file and listened to by any other, in memory and in order: `events.payments.paymentSucceeded.send(PaymentSucceeded(orderId: orderId))`.
+- **Typed analytics.** An `@Analytics` group lists the events of a service, each a `@Track()` method, which the service sends and counts through `analytika`: `analytika.payment.succeeded(amountCents: 1200)`, `analytika.payment.succeeded.count`. A test reads what was sent with `Services.analytika.payment.succeeded.sent`.
 - **The device.** Network, battery, memory, window, storage, thermal state and accessibility settings, read by native code on each platform.
 - **Tests in memory.** `FiberServices.startForTest()` starts everything on an in-memory database and key store in one line, and `Services.register` puts a fake behind a service.
 

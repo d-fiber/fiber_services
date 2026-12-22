@@ -29,6 +29,7 @@
 
 import 'dart:io';
 
+import 'package:fiber_services/src/tooling/analytika/reading/analytics_group_declaration.dart';
 import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
@@ -59,6 +60,15 @@ String writeBackupServices() => writeServices(
       isLazy: false,
       dependencies: [],
       isInitDeclared: false,
+    ),
+  ],
+  analytics: const [
+    AnalyticsGroupDeclaration(
+      className: 'BackupAnalytics',
+      tag: 'backup',
+      getter: 'backup',
+      eventNames: ['backup_reported'],
+      path: _backup,
     ),
   ],
   jobs: const [

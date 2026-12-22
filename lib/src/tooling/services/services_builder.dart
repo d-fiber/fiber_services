@@ -30,6 +30,8 @@
 import 'dart:convert';
 
 import 'package:build/build.dart';
+import 'package:fiber_services/src/tooling/analytika/reading/analytics_group_declaration.dart';
+import 'package:fiber_services/src/tooling/analytika/reading/analytics_group_reader.dart';
 import 'package:fiber_services/src/tooling/events/events_builder.dart';
 import 'package:fiber_services/src/tooling/events/models/event_spec.dart';
 import 'package:fiber_services/src/tooling/events/writing/event_registry_writer.dart';
@@ -91,6 +93,7 @@ final class ServicesBuilder implements Builder {
     final jobs = await _savedJobEntries(buildStep);
     final events = await _savedEventSpecs(buildStep);
     final package = buildStep.inputId.package;
+    final analytics = await _analyticsOf(buildStep);
     if (events.isNotEmpty) {
       checkEventRegistry(
         events: events,
@@ -108,6 +111,7 @@ final class ServicesBuilder implements Builder {
       AssetId(package, _output),
       writeServices(
         services: services,
+        analytics: analytics,
         jobs: jobs,
         initializers: initializers,
         package: package,
@@ -123,6 +127,22 @@ final class ServicesBuilder implements Builder {
     if (writeTraced(services) case final traced?) {
       await buildStep.writeAsString(AssetId(package, _traced), traced);
     }
+  }
+
+  /// The `@Analytics` groups of the files of `lib/`, each one with the
+  /// `package:` URI of its library as its path.
+  static Future<List<AnalyticsGroupDeclaration>> _analyticsOf(BuildStep buildStep) async {
+    final package = buildStep.inputId.package;
+    final groups = <AnalyticsGroupDeclaration>[];
+    await for (final asset in buildStep.findAssets(Glob('lib/**.dart'))) {
+      if (asset.path.endsWith('.g.dart') || asset.path.startsWith('lib/gen/')) continue;
+      final source = await buildStep.readAsString(asset);
+      if (!AnalyticsGroupReader.mayDeclare(source)) continue;
+      groups.addAll(
+        AnalyticsGroupDeclaration.readAll(source: source, path: 'package:$package/${asset.path.substring(4)}'),
+      );
+    }
+    return groups;
   }
 
   /// The keys of every preference the first pass saved, sorted by where
