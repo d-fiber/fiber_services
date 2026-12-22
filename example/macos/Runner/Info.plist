@@ -28,5 +28,11 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera scans the label of a parcel.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your location finds the nearest locker.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>Your location finds the nearest locker.</string>
 </dict>
 </plist>
