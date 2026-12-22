@@ -1,3 +1,14 @@
+## 6.1.1
+
+### Fixes
+
+* The Windows plugin compiles again: the Blackbox files now include `winsock2.h` before `windows.h`, as the device files do, so the two no longer clash.
+* On Windows, a native crash written before the crashes of the last run were read no longer overwrites them: each crash is added at the end of the file.
+
+### Changes
+
+* CI builds the example app for Linux and Windows, makes it crash natively (SIGSEGV and SIGABRT on Linux, an access violation on Windows), starts it again and checks that `Blackbox` kept the crash with the device of that moment.
+
 ## 6.1.0
 
 ### New
