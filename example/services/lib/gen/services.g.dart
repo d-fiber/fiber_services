@@ -33,6 +33,7 @@ import 'package:services/src/device_service.dart';
 import 'package:services/src/greeting_service.dart';
 import 'package:services/src/preferences_service.dart';
 import 'package:services/src/profile_service.dart';
+import 'package:services/src/scan_service.dart';
 import 'package:services/src/stats/goal_service.dart';
 import 'package:services/src/stats/launch_counter_service.dart';
 import 'package:services/src/tap_service.dart';
@@ -49,6 +50,7 @@ import 'traced.g.dart'
         TracedLaunchCounterService,
         TracedPreferencesService,
         TracedProfileService,
+        TracedScanService,
         TracedTapService,
         TracedThemeService,
         TracedWorkService;
@@ -69,6 +71,7 @@ abstract final class Services {
   static final ServiceSlot<GreetingService> _greeting = _scope.slot();
   static final ServiceSlot<LaunchCounterService> _statsLaunchCounter = _scope.slot();
   static final ServiceSlot<PreferencesService> _preferences = _scope.slot();
+  static final ServiceSlot<ScanService> _scan = _scope.slot();
   static final ServiceSlot<TapService> _tap = _scope.slot();
   static final ServiceSlot<ThemeService> _theme = _scope.slot();
   static final ServiceSlot<WorkService> _work = _scope.slot();
@@ -117,11 +120,13 @@ abstract final class Services {
     final $profile = ProfileServiceImpl();
     final $statsLaunchCounter = LaunchCounterServiceImpl();
     final $preferences = PreferencesServiceImpl();
+    final $scan = ScanServiceImpl();
     final $tap = TapServiceImpl();
     final $theme = ThemeServiceImpl();
     _device.set(TracedDeviceService($device));
     _profile.set(TracedProfileService($profile));
     _preferences.set(TracedPreferencesService($preferences));
+    _scan.set(TracedScanService($scan));
     _tap.set(TracedTapService($tap));
     _theme.set(TracedThemeService($theme));
     await Future.wait([
@@ -215,6 +220,10 @@ abstract final class Services {
       _preferences.set(service as PreferencesService);
       return;
     }
+    if (T == ScanService) {
+      _scan.set(service as ScanService);
+      return;
+    }
     if (T == TapService) {
       _tap.set(service as TapService);
       return;
@@ -262,6 +271,12 @@ abstract final class Services {
   /// Throws a [ServicesNotInitializedError] when read before
   /// `Services.initialize()`.
   static ProfileService get profile => _profile.service;
+
+  /// The [ScanService] of the app, a [ScanServiceImpl] created by `Services.initialize()`.
+  ///
+  /// Throws a [ServicesNotInitializedError] when read before
+  /// `Services.initialize()`.
+  static ScanService get scan => _scan.service;
 
   /// The [TapService] of the app, a [TapServiceImpl] created by `Services.initialize()`.
   ///
@@ -409,6 +424,7 @@ abstract final class FiberServices {
       logDevice: logDevice,
       analytikaDevice: analytikaDevice,
       preferences: preferences,
+      permissions: const [PermissionKind.camera, PermissionKind.location],
     );
   }
 

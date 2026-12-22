@@ -1,0 +1,105 @@
+{
+  "package": "services",
+  "permissions": [
+    {
+      "kind": "camera",
+      "variants": [],
+      "uses": [
+        {
+          "service": "ScanServiceImpl",
+          "file": "lib/src/scan_service.dart",
+          "line": 54,
+          "variants": []
+        },
+        {
+          "service": "ScanServiceImpl",
+          "file": "lib/src/scan_service.dart",
+          "line": 57,
+          "variants": []
+        },
+        {
+          "service": "ScanServiceImpl",
+          "file": "lib/src/scan_service.dart",
+          "line": 60,
+          "variants": []
+        },
+        {
+          "service": "ScanServiceImpl",
+          "file": "lib/src/scan_service.dart",
+          "line": 66,
+          "variants": []
+        }
+      ],
+      "android": [
+        {
+          "name": "android.permission.CAMERA"
+        }
+      ],
+      "apple": [
+        {
+          "key": "NSCameraUsageDescription",
+          "text": "camera_reason",
+          "platforms": [
+            "ios",
+            "macos"
+          ]
+        }
+      ],
+      "entitlements": [
+        "com.apple.security.device.camera"
+      ]
+    },
+    {
+      "kind": "location",
+      "variants": [
+        "precise"
+      ],
+      "uses": [
+        {
+          "service": "ScanServiceImpl",
+          "file": "lib/src/scan_service.dart",
+          "line": 63,
+          "variants": [
+            "precise"
+          ]
+        }
+      ],
+      "android": [
+        {
+          "name": "android.permission.ACCESS_COARSE_LOCATION"
+        },
+        {
+          "name": "android.permission.ACCESS_FINE_LOCATION"
+        }
+      ],
+      "apple": [
+        {
+          "key": "NSLocationWhenInUseUsageDescription",
+          "text": "location_reason",
+          "platforms": [
+            "ios",
+            "macos"
+          ]
+        },
+        {
+          "key": "NSLocationUsageDescription",
+          "text": "location_reason",
+          "platforms": [
+            "macos"
+          ]
+        },
+        {
+          "key": "NSLocationTemporaryUsageDescriptionDictionary",
+          "text": "location_precise_reason",
+          "platforms": [
+            "ios"
+          ],
+          "entry": "FiberPrecise"
+        }
+      ],
+      "entitlements": [
+        "com.apple.security.personal-information.location"
+      ]
+    }
+  ]
+}

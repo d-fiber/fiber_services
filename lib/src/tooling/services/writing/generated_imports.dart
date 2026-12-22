@@ -70,6 +70,8 @@ const String initializersPrefix = r'$init';
 const String _generatedCode = 'the generated code';
 
 /// The library of the function that registers the codec of a model.
+const String _permissionKind = 'package:fiber_services/src/permissions/models/permission_kind.dart';
+
 const String _modelCodecs = 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart';
 
 /// The prefix of each library that declares one of [jobs], one per library
@@ -93,7 +95,8 @@ Map<TypeReference, String> modelPrefixesOf(List<TypeReference> models) {
 /// `fiber_services` and Flutter with the names it writes, then every library
 /// that declares a type of [services], then each library of [jobs] behind
 /// its prefix, the library of [initializers] behind [initializersPrefix],
-/// when there are some, and `traced.g.dart` with the [traced] classes.
+/// when there are some, `traced.g.dart` with the [traced] classes, and
+/// `PermissionKind` when [isUsingPermissions].
 ///
 /// [classNames] are the classes the generated file declares, which no type
 /// can be named after either.
@@ -108,6 +111,7 @@ List<String> importDirectivesOf({
   List<InitializerSpec> initializers = const [],
   Map<TypeReference, String> models = const {},
   List<String> traced = const [],
+  bool isUsingPermissions = false,
 }) {
   final owners = <String, String>{
     for (final MapEntry(key: library, value: names) in _ownImports.entries)
@@ -133,6 +137,7 @@ List<String> importDirectivesOf({
     if (initializers.firstOrNull case final initializer?) "import '${initializer.libraryUri}' as $initializersPrefix;",
     if (models.isNotEmpty) "import '$_modelCodecs' show registerPreferenceObjectCodec;",
     if (traced.isNotEmpty) "import 'traced.g.dart' show ${traced.join(', ')};",
+    if (isUsingPermissions) "import '$_permissionKind' show PermissionKind;",
     for (final MapEntry(key: model, value: prefix) in models.entries) "import '${model.libraryUri}' as $prefix;",
   ]..sort();
 }

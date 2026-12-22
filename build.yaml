@@ -44,15 +44,15 @@ builders:
   services:
     import: "package:fiber_services/builder.dart"
     builder_factories: ["serviceCollector"]
-    build_extensions: {".dart": [".service.json", ".initialize.json", ".preference.json", ".job.json", ".event.json"]}
+    build_extensions: {".dart": [".service.json", ".initialize.json", ".preference.json", ".job.json", ".event.json", ".permission.json"]}
     auto_apply: dependents
     build_to: cache
     runs_before: ["fiber_services|locator"]
   locator:
     import: "package:fiber_services/builder.dart"
     builder_factories: ["servicesBuilder"]
-    build_extensions: {"$lib$": ["gen/services.g.dart", "gen/fakes.g.dart", "gen/events/events.g.dart"]}
-    required_inputs: [".service.json", ".initialize.json", ".preference.json", ".job.json", ".event.json"]
+    build_extensions: {"$lib$": ["gen/services.g.dart", "gen/fakes.g.dart", "gen/permissions.json", "gen/events/events.g.dart"]}
+    required_inputs: [".service.json", ".initialize.json", ".preference.json", ".job.json", ".event.json", ".permission.json"]
     auto_apply: dependents
     build_to: source
 

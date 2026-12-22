@@ -34,6 +34,8 @@ import 'package:fiber_services/src/tooling/events/events_builder.dart';
 import 'package:fiber_services/src/tooling/events/models/event_spec.dart';
 import 'package:fiber_services/src/tooling/events/writing/event_registry_writer.dart';
 import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
+import 'package:fiber_services/src/tooling/permissions/models/permission_use.dart';
+import 'package:fiber_services/src/tooling/permissions/writing/permissions_json_writer.dart';
 import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/preference_key_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
@@ -65,6 +67,13 @@ final class ServicesBuilder implements Builder {
   /// The `@Event` classes the first pass saved, one file per library.
   static final Glob _savedEvents = Glob('lib/**.event.json');
 
+  /// The uses of `permissions` the first pass saved, one file per library.
+  static final Glob _savedPermissions = Glob('lib/**.permission.json');
+
+  /// What the native files need for the permissions, relative to the
+  /// package, which `fiber build` reads.
+  static const String _permissions = 'lib/gen/permissions.json';
+
   /// The registry of the folders of the events, relative to the package.
   static const String _eventRegistry = 'lib/$eventRegistryFile';
 
@@ -79,7 +88,13 @@ final class ServicesBuilder implements Builder {
 
   @override
   Map<String, List<String>> get buildExtensions => const {
-    r'$lib$': ['gen/services.g.dart', 'gen/fakes.g.dart', 'gen/traced.g.dart', eventRegistryFile],
+    r'$lib$': [
+      'gen/services.g.dart',
+      'gen/fakes.g.dart',
+      'gen/traced.g.dart',
+      'gen/permissions.json',
+      eventRegistryFile,
+    ],
   };
 
   @override
@@ -91,6 +106,13 @@ final class ServicesBuilder implements Builder {
     final jobs = await _savedJobEntries(buildStep);
     final events = await _savedEventSpecs(buildStep);
     final package = buildStep.inputId.package;
+    final permissions = await _savedPermissionUses(buildStep);
+    if (permissions.isNotEmpty) {
+      await buildStep.writeAsString(
+        AssetId(package, _permissions),
+        writePermissionsJson(package: package, uses: permissions),
+      );
+    }
     if (events.isNotEmpty) {
       checkEventRegistry(
         events: events,
@@ -114,6 +136,7 @@ final class ServicesBuilder implements Builder {
           for (final preference in preferences)
             if (preference.model case final model?) model,
         ],
+        permissions: permissionKindsOf(permissions),
       ),
     );
     if (writeFakes(services: services, events: events) case final fakes?) {
@@ -139,6 +162,19 @@ final class ServicesBuilder implements Builder {
       }
     }
     return preferences..sort((first, second) => first.location.compareTo(second.location));
+  }
+
+  /// Every use of `permissions` the first pass saved.
+  static Future<List<PermissionUse>> _savedPermissionUses(BuildStep buildStep) async {
+    final uses = <PermissionUse>[];
+    await for (final asset in buildStep.findAssets(_savedPermissions)) {
+      if (jsonDecode(await buildStep.readAsString(asset)) case final List<Object?> saved) {
+        for (final use in saved) {
+          if (use case final Map<String, Object?> json) uses.add(PermissionUse.fromJson(json));
+        }
+      }
+    }
+    return uses;
   }
 
   /// The `@Initialize` functions the first pass saved from `lib/init.dart`,

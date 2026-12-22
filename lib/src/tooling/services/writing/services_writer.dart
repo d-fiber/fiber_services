@@ -67,7 +67,8 @@ const String _header = '''
 ///
 /// `FiberServices.initialize()` registers the `fromJson` and the `toJson`
 /// of [preferenceModels], the models the object preferences of the package
-/// keep, before the preferences load.
+/// keep, before the preferences load, and reads the statuses of
+/// [permissions], the kinds the services use, before the first `init()`.
 ///
 /// Throws a [ServiceGraphError] when the services cannot be created, and a
 /// [GeneratedNameError] when two getters of a class share a name, a first
@@ -79,6 +80,7 @@ String writeServices({
   List<JobEntry> jobs = const [],
   List<InitializerSpec> initializers = const [],
   List<TypeReference> preferenceModels = const [],
+  List<String> permissions = const [],
 }) {
   final models = modelPrefixesOf(preferenceModels);
   final jobPrefixes = jobPrefixesOf(jobs);
@@ -98,6 +100,7 @@ String writeServices({
     jobs: jobPrefixes,
     initializers: initializers,
     models: models,
+    isUsingPermissions: permissions.isNotEmpty,
   );
   final slots = ServiceSlots(graph.creationOrder);
   final source = [
@@ -110,6 +113,7 @@ String writeServices({
       registry: jobRegistryOf(jobs: jobs, prefixes: jobPrefixes),
       models: models,
       jobServices: _jobServicesOf(services: services, jobs: jobs, slots: slots),
+      permissions: permissions,
     ),
   ].join();
   return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion, pageWidth: 120).format(source);
