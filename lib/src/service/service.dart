@@ -66,13 +66,15 @@ import 'package:meta/meta_meta.dart';
 /// It goes on a class only, not on an enum, a mixin or an extension type.
 @Target({TargetKind.classType})
 final class Service {
-  /// The name of the getter of the service, in place of the one taken from
-  /// its type.
+  /// The name of the service, whose lowerCamelCase form is its getter, in
+  /// place of the one taken from its type.
   ///
   /// `@Service(name: 'preferences')` on a `SharedPreferencesService` gives
   /// `Services.settings.preferences` rather than
-  /// `Services.settings.sharedPreferences`. It is a lowerCamelCase name, or
-  /// the build stops.
+  /// `Services.settings.sharedPreferences`, and `@Service(name:
+  /// 'user_preferences')` gives `Services.settings.userPreferences`. It is
+  /// written in snake_case, lowercase letters, digits and underscores
+  /// starting with a letter, or the build stops.
   final String? name;
 
   /// Whether the service is created the first time its getter is read,
@@ -132,8 +134,29 @@ final class Service {
   /// would ever create it.
   final bool isInternal;
 
+  /// Whether `Chrono` times each call of the service: on by default.
+  ///
+  /// The generated code wraps the service in a class written from its
+  /// contract, which times each sync and `Future` method, with the call it
+  /// was made from and the device of the moment, and passes the others
+  /// through. Turn it off for a service called so often that even the cost
+  /// of a timing counts, such as one read on every frame.
+  ///
+  /// ```dart
+  /// @Service(isTraced: false)
+  /// final class FrameClockServiceImpl extends ServiceImpl implements FrameClockService {
+  ///   ...
+  /// }
+  /// ```
+  ///
+  /// A service read as its own class, with no contract, is never timed. The
+  /// build stops when a timed service gives a parameter a default value its
+  /// contract does not give, since the call through the contract would take
+  /// the default of the contract.
+  final bool isTraced;
+
   /// Marks a service, created at the start of the app unless [isLazy] is
   /// `true`, and read through a getter of `Services` unless [isInternal] is
   /// `true`.
-  const Service({this.name, this.isLazy = false, this.order, this.isInternal = false});
+  const Service({this.name, this.isLazy = false, this.order, this.isInternal = false, this.isTraced = true});
 }

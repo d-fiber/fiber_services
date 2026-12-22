@@ -6,6 +6,10 @@
 import 'package:fiber_services/fiber_services.dart'
     show
         AnalytikaDeviceSource,
+        BlackboxOptions,
+        Chrono,
+        ChronoMember,
+        ChronoOptions,
         CommonDatabase,
         DatabaseKeyStore,
         JobRegistry,
@@ -30,11 +34,25 @@ import 'package:services/src/device_service.dart';
 import 'package:services/src/greeting_service.dart';
 import 'package:services/src/preferences_service.dart';
 import 'package:services/src/profile_service.dart';
+import 'package:services/src/stats/goal_service.dart';
 import 'package:services/src/stats/launch_counter_service.dart';
 import 'package:services/src/tap_service.dart';
 import 'package:services/src/theme_service.dart';
 import 'package:services/src/work_service.dart' as $jobs0;
 import 'package:services/src/work_service.dart';
+
+import 'traced.g.dart'
+    show
+        TracedClockService,
+        TracedDeviceService,
+        TracedGoalService,
+        TracedGreetingService,
+        TracedLaunchCounterService,
+        TracedPreferencesService,
+        TracedProfileService,
+        TracedTapService,
+        TracedThemeService,
+        TracedWorkService;
 
 /// Every service of the app, read through one getter each.
 ///
@@ -47,6 +65,7 @@ abstract final class Services {
 
   static final ServiceSlot<ClockService> _clock = _scope.slot();
   static final ServiceSlot<DeviceService> _device = _scope.slot();
+  static final ServiceSlot<GoalService> _statsGoal = _scope.slot();
   static final ServiceSlot<ProfileService> _profile = _scope.slot();
   static final ServiceSlot<GreetingService> _greeting = _scope.slot();
   static final ServiceSlot<LaunchCounterService> _statsLaunchCounter = _scope.slot();
@@ -82,27 +101,55 @@ abstract final class Services {
   static Future<void> initialize() => _scope.initialize(_create);
 
   static Future<void> _create() async {
-    $init.logStart();
-    await $init.recordFirstLaunch();
-    _greeting.setLazy(() => GreetingServiceImpl(clock: _clock.service, profile: _profile.service));
+    Chrono.instance.timeCall<void>(
+      member: const ChronoMember(service: 'Initialize', method: 'logStart'),
+      call: $init.logStart,
+    );
+    await Chrono.instance.timeFuture<void>(
+      member: const ChronoMember(service: 'Initialize', method: 'recordFirstLaunch'),
+      call: () async => $init.recordFirstLaunch(),
+    );
+    _greeting.setLazy(
+      () => TracedGreetingService(GreetingServiceImpl(clock: _clock.service, profile: _profile.service)),
+    );
     final $clock = ClockServiceImpl();
     final $device = DeviceServiceImpl();
+    final $statsGoal = GoalServiceImpl();
     final $profile = ProfileServiceImpl();
     final $statsLaunchCounter = LaunchCounterServiceImpl();
     final $preferences = PreferencesServiceImpl();
     final $tap = TapServiceImpl();
     final $theme = ThemeServiceImpl();
-    _device.set($device);
-    _profile.set($profile);
-    _preferences.set($preferences);
-    _tap.set($tap);
-    _theme.set($theme);
+    _device.set(TracedDeviceService($device));
+    _profile.set(TracedProfileService($profile));
+    _preferences.set(TracedPreferencesService($preferences));
+    _tap.set(TracedTapService($tap));
+    _theme.set(TracedThemeService($theme));
     await Future.wait([
-      _clock.start(service: $clock, init: $clock.init),
-      _statsLaunchCounter.start(service: $statsLaunchCounter, init: $statsLaunchCounter.init),
+      _clock.start(
+        service: TracedClockService($clock),
+        init: () => Chrono.instance.timeFuture<void>(
+          member: const ChronoMember(service: 'ClockService', method: 'init'),
+          call: () async => $clock.init(),
+        ),
+      ),
+      _statsGoal.start(
+        service: TracedGoalService($statsGoal),
+        init: () => Chrono.instance.timeFuture<void>(
+          member: const ChronoMember(service: 'GoalService', method: 'init'),
+          call: () async => $statsGoal.init(),
+        ),
+      ),
+      _statsLaunchCounter.start(
+        service: TracedLaunchCounterService($statsLaunchCounter),
+        init: () => Chrono.instance.timeFuture<void>(
+          member: const ChronoMember(service: 'LaunchCounterService', method: 'init'),
+          call: () async => $statsLaunchCounter.init(),
+        ),
+      ),
     ]);
     final $work = WorkServiceImpl(_clock.service);
-    _work.set($work);
+    _work.set(TracedWorkService($work));
   }
 
   /// Forgets every service and every fake of [register], so that the next
@@ -147,6 +194,10 @@ abstract final class Services {
     }
     if (T == DeviceService) {
       _device.set(service as DeviceService);
+      return;
+    }
+    if (T == GoalService) {
+      _statsGoal.set(service as GoalService);
       return;
     }
     if (T == ProfileService) {
@@ -236,6 +287,12 @@ abstract final class Services {
 final class StatsServices {
   const StatsServices._();
 
+  /// The [GoalService] of the app, a [GoalServiceImpl] created by `Services.initialize()`.
+  ///
+  /// Throws a [ServicesNotInitializedError] when read before
+  /// `Services.initialize()`.
+  GoalService get goal => Services._statsGoal.service;
+
   /// The [LaunchCounterService] of the app, a [LaunchCounterServiceImpl] created by `Services.initialize()`.
   ///
   /// Throws a [ServicesNotInitializedError] when read before
@@ -300,12 +357,15 @@ abstract final class FiberServices {
   /// the `init()` of a service, which reads the device given here: they
   /// record from then on, and removing that line turns them off.
   ///
-  /// [log] and [jobs] set how the logs and the jobs behave.
+  /// [log] and [jobs] set how the logs and the jobs behave, [chrono] how
+  /// the timings of the service calls are kept, and [blackbox] how the
+  /// crashes are kept: each 30 days at most.
   ///
   /// Calling it again gives the same future. When it throws, what it started
   /// is stopped and a later call tries again. It throws the
   /// `DatabaseSetupError` of the database, the `LogException`, the
-  /// `AnalytikaException` or the `JobsException` of the part that failed.
+  /// `AnalytikaException`, the `JobsException`, the `ChronoException` or the
+  /// `BlackboxException` of the part that failed.
   ///
   /// A test replaces the stored data and the device with [database], [keys],
   /// [preferences], [logDevice] and [analytikaDevice]:
@@ -324,6 +384,8 @@ abstract final class FiberServices {
   static Future<void> initialize({
     LogOptions log = const LogOptions(),
     JobsOptions jobs = const JobsOptions(),
+    ChronoOptions chrono = const ChronoOptions(),
+    BlackboxOptions blackbox = const BlackboxOptions(),
     @visibleForTesting CommonDatabase? database,
     @visibleForTesting DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
     @visibleForTesting LogDeviceSource? logDevice,
@@ -339,6 +401,8 @@ abstract final class FiberServices {
       resetServices: Services.reset,
       log: log,
       jobs: jobs,
+      chrono: chrono,
+      blackbox: blackbox,
       jobRegistry: jobRegistry,
       jobServices: jobService,
       backgroundJobsLibrary: 'package:services/gen/services.g.dart',

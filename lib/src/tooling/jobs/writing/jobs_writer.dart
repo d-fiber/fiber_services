@@ -97,6 +97,8 @@ void _writeJobOf({required JobSpec job, required StringBuffer buffer}) {
       if (job.isBackground) '  isBackground: true,\n',
       if (job.isPeriodic) '  periodicTask: $className(),\n',
       if (job.serviceType case final service?) '  serviceType: $service,\n',
+      if (job.previousNames.isNotEmpty)
+        '  previousNames: [${[for (final previous in job.previousNames) "${own}JobName('$previous')"].join(', ')}],\n',
     ])
     ..writeln(');')
     ..writeln()

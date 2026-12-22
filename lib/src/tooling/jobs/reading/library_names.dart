@@ -56,14 +56,19 @@ final class LibraryNames {
   /// The prefix the library names `JobType`, `JobName` and `JobParams`
   /// with, such as `jobs.`, or empty, refused with [refuse] when it does not
   /// see them.
-  String ownPrefix(Refusal refuse) {
+  String ownPrefix(Refusal refuse) => prefixOf(names: _ownNames, refuse: refuse);
+
+  /// The prefix the library names [names] of `fiber_services` with, such
+  /// as `services.`, or empty, refused with [refuse] when it does not see
+  /// them.
+  String prefixOf({required List<String> names, required Refusal refuse}) {
     final fragment = library.firstFragment;
-    if (_seesOwnNames(fragment.scope)) return '';
+    if (_seesOwnNames(scope: fragment.scope, names: names)) return '';
     for (final prefix in fragment.prefixes) {
-      if (_seesOwnNames(prefix.scope)) return '${prefix.name}.';
+      if (_seesOwnNames(scope: prefix.scope, names: names)) return '${prefix.name}.';
     }
     refuse(
-      'is in a file that does not see ${_ownNames.join(', ')}, which its part '
+      'is in a file that does not see ${names.join(', ')}, which its part '
       'needs: import package:fiber_services/fiber_services.dart without show '
       'or hide',
     );
@@ -95,7 +100,7 @@ final class LibraryNames {
   static bool _isSeen({required Scope scope, required String name, required Element element}) =>
       scope.lookup(name).getter == element;
 
-  static bool _seesOwnNames(Scope scope) => _ownNames.every((name) {
+  static bool _seesOwnNames({required Scope scope, required List<String> names}) => names.every((name) {
     final element = scope.lookup(name).getter;
     return element != null && '${element.library?.uri}'.startsWith('package:fiber_services/');
   });

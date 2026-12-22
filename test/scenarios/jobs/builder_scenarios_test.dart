@@ -398,7 +398,65 @@ final class ScaledTask extends JobTask {
     final outcome = await fixture.build(scenario: 'duplicate', files: files);
 
     // Assert
-    expect(outcome.error, contains("@Job('same') names both First and Second"));
+    expect(outcome.error, contains("The job name 'same' is taken by both First and Second"));
+  });
+
+  test('a previous name that another job carries is refused', () async {
+    // Arrange
+    final files = {
+      'a.dart': simpleTask(className: 'First', name: 'first', options: ", previousNames: ['second']"),
+      'b.dart': simpleTask(className: 'Second', name: 'second'),
+    };
+
+    // Act
+    final outcome = await fixture.build(scenario: 'previous_clash', files: files);
+
+    // Assert
+    expect(outcome.error, contains("The job name 'second' is taken by both First and Second"));
+  });
+
+  test('a job that keeps its own name or a malformed one among its previous names is refused', () async {
+    // Arrange
+    final options = [", previousNames: ['task']", ", previousNames: ['Old-Task']"];
+
+    // Act
+    final errors = [
+      for (final option in options)
+        await refusalOf(
+          scenario: 'previous_${options.indexOf(option)}',
+          task: simpleTask(className: 'Renamed', options: option),
+        ),
+    ];
+
+    // Assert
+    expect(errors, [contains('keeps its own name'), contains('which is no name of a job')]);
+  });
+
+  test('previous names and default values are written and compile', () async {
+    // Arrange
+    final files = {
+      'a.dart': simpleTask(
+        className: 'Renamed',
+        name: 'renamed',
+        options: ", previousNames: ['old_name']",
+        constructor: 'const Renamed(this.path, {this.copies = 2 * 3, this.tag});',
+        members: 'final String path;\n  final int copies;\n  final String? tag;',
+      ),
+    };
+
+    // Act
+    final outcome = await fixture.build(scenario: 'previous_names', files: files);
+
+    // Assert
+    expect(outcome.error, isNull);
+    expect(outcome.compileErrors, isEmpty, reason: '$outcome');
+    expect(
+      outcome.code,
+      allOf(
+        contains("previousNames: [JobName('old_name')]"),
+        contains("copies: (params.has('copies') ? (params['copies'] as int) : 2 * 3)"),
+      ),
+    );
   });
 
   test('two task classes of one name in two libraries both compile', () async {
@@ -588,7 +646,7 @@ final class LogTask extends JobTask {
     expect(outcome.compileErrors, isEmpty, reason: '$outcome');
   });
 
-  for (final helper in ['log', 'analytika', 'daemon']) {
+  for (final helper in ['log', 'analytika', 'daemon', 'events']) {
     test('a background task that reads $helper is refused', () async {
       // Arrange
       final task = backgroundTask(body: 'final read = $helper;');

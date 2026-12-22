@@ -61,12 +61,26 @@ final class JobIndex {
       _byName[type.name] = type;
       _byClass[type.taskType] = type;
     }
+    for (final type in registry.types) {
+      for (final previous in type.previousNames) {
+        if (_byName.containsKey(previous)) {
+          throw JobsException(
+            code: JobsErrorCode.unknownJob,
+            message:
+                '${previous.value}, a previous name of ${type.name.value}, names '
+                'another job too: keep each name, current or previous, for one job.',
+          );
+        }
+        _byName[previous] = type;
+      }
+    }
   }
 
   /// The kind of [task], `null` when the registry has no `@Job` of its
   /// class.
   JobType<JobTask>? typeOf(JobTask task) => _byClass[task.runtimeType];
 
-  /// The kind named [name], `null` when the registry has none.
+  /// The kind named [name], or that was named [name] before, `null` when
+  /// the registry has none: a job saved under such a name waits.
   JobType<JobTask>? named(JobName name) => _byName[name];
 }

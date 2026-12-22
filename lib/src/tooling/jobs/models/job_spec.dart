@@ -55,6 +55,9 @@ final class JobSpec {
   /// for a file without a service.
   final String? serviceType;
 
+  /// The names of `@Job(previousNames:)`, which the queue reads as [name].
+  final List<String> previousNames;
+
   /// The class [className], stored under [name], run in the background when
   /// [isBackground], scheduled at each start when [isPeriodic], whose
   /// constructor takes [params], whose file names the types of
@@ -68,6 +71,7 @@ final class JobSpec {
     required this.ownPrefix,
     required this.params,
     required this.serviceType,
+    this.previousNames = const [],
   });
 
   /// The name of the `JobType` the part declares for it, which the registry

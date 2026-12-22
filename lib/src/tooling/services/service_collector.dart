@@ -32,6 +32,9 @@ import 'dart:convert';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:build/build.dart';
 
+import 'package:fiber_services/src/tooling/events/models/event_spec.dart';
+import 'package:fiber_services/src/tooling/events/reading/event_reader.dart';
+import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
 import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
 import 'package:fiber_services/src/tooling/jobs/reading/job_reader.dart';
 import 'package:fiber_services/src/tooling/services/reading/initializer_reader.dart';
@@ -43,8 +46,8 @@ import 'package:fiber_services/src/tooling/services/reading/service_reader.dart'
 /// `.service.json`, the `@Initialize` functions of `lib/init.dart` with an
 /// [InitializerReader] in `lib/init.initialize.json`, the keys of its
 /// preferences with a [PreferenceKeyReader] in a `.preference.json`, and
-/// its `@Job` classes in a `.job.json`, all kept in the build cache, never
-/// in the sources.
+/// its `@Job` classes in a `.job.json` and its `@Event` classes in an
+/// `.event.json`, all kept in the build cache, never in the sources.
 final class ServiceCollector implements Builder {
   /// The file of the `@Initialize` functions, relative to the package.
   static const String initFile = 'lib/init.dart';
@@ -62,7 +65,7 @@ final class ServiceCollector implements Builder {
 
   @override
   Map<String, List<String>> get buildExtensions => const {
-    '.dart': ['.service.json', '.initialize.json', '.preference.json', '.job.json'],
+    '.dart': ['.service.json', '.initialize.json', '.preference.json', '.job.json', '.event.json'],
   };
 
   @override
@@ -75,7 +78,8 @@ final class ServiceCollector implements Builder {
     final mayDeclarePreference =
         PreferenceKeyReader.mayDeclarePreference(source) || ServiceReader.mayDeclareService(source);
     final mayDeclareJob = JobReader.mayDeclare(source);
-    if ((!mayDeclareService && !mayDeclareInitializer && !mayDeclarePreference && !mayDeclareJob) ||
+    final mayDeclareEvent = EventReader.mayDeclare(source);
+    if ((!mayDeclareService && !mayDeclareInitializer && !mayDeclarePreference && !mayDeclareJob && !mayDeclareEvent) ||
         !await buildStep.resolver.isLibrary(input)) {
       return;
     }
@@ -83,12 +87,35 @@ final class ServiceCollector implements Builder {
     if (mayDeclareJob) {
       final jobs = [
         for (final element in JobReader.jobClassesOf(library))
-          JobEntry(name: JobReader.nameOf(element) ?? '', className: element.name ?? '', libraryUri: '${library.uri}'),
+          JobEntry(
+            name: JobReader.nameOf(element) ?? '',
+            className: element.name ?? '',
+            libraryUri: '${library.uri}',
+            previousNames: JobReader.previousNamesOf(element),
+          ),
       ];
       if (jobs.isNotEmpty) {
         await buildStep.writeAsString(
           input.changeExtension('.job.json'),
           jsonEncode([for (final job in jobs) job.toJson()]),
+        );
+      }
+    }
+    if (mayDeclareEvent) {
+      final events = [
+        for (final element in EventReader.eventClassesOf(library))
+          EventSpec(
+            name: EventReader.nameOf(element),
+            className: element.name ?? '',
+            libraryUri: '${library.uri}',
+            path: input.path,
+            folders: jobFoldersOf(input.path),
+          ),
+      ];
+      if (events.isNotEmpty) {
+        await buildStep.writeAsString(
+          input.changeExtension('.event.json'),
+          jsonEncode([for (final event in events) event.toJson()]),
         );
       }
     }

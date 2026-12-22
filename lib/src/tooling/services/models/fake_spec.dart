@@ -39,6 +39,10 @@ final class FakeSpec {
   /// The Dart source of the fake class.
   final String source;
 
+  /// The Dart source of the traced class, `Traced` and the name of the
+  /// contract, written into `lib/gen/traced.g.dart` with the same types.
+  final String tracedSource;
+
   /// The named types [source] is written with, each with the library the
   /// generated file imports it from.
   final List<TypeReference> references;
@@ -49,12 +53,23 @@ final class FakeSpec {
 
   /// The fake [className], written as [source] with [references] declared
   /// in [origins].
-  const FakeSpec({required this.className, required this.source, required this.references, required this.origins});
+  const FakeSpec({
+    required this.className,
+    required this.source,
+    required this.references,
+    required this.origins,
+    this.tracedSource = '',
+  });
+
+  /// The name of the traced class: `TracedCounterService` for the fake
+  /// `FakeCounterService`.
+  String get tracedClassName => 'Traced${className.substring('Fake'.length)}';
 
   /// The fake saved as [json] by [toJson].
   factory FakeSpec.fromJson(Map<String, Object?> json) => FakeSpec(
     className: json['className'] as String? ?? '',
     source: json['source'] as String? ?? '',
+    tracedSource: json['tracedSource'] as String? ?? '',
     references: [
       for (final reference in json['references'] as List<Object?>? ?? const [])
         if (reference case final Map<String, Object?> saved) TypeReference.fromJson(saved),
@@ -66,6 +81,7 @@ final class FakeSpec {
   Map<String, Object?> toJson() => {
     'className': className,
     'source': source,
+    'tracedSource': tracedSource,
     'references': [for (final reference in references) reference.toJson()],
     'origins': origins,
   };

@@ -28,15 +28,19 @@
 // in legal action.
 
 /// The builders of `fiber_services`: `lib/gen/services.g.dart` from the
-/// `@Service` classes of the app, and the parts under `lib/gen/jobs/` from
-/// its `@Job` tasks, so that the queue can store and run them.
+/// `@Service` classes of the app, the parts under `lib/gen/jobs/` from its
+/// `@Job` tasks, so that the queue can store and run them, and the parts
+/// under `lib/gen/events/` from its `@Event` classes, with
+/// `lib/gen/events/events.g.dart`, the folders they are reached through.
 library;
 
 import 'package:build/build.dart';
+import 'package:fiber_services/src/tooling/events/events_builder.dart';
 import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
 import 'package:fiber_services/src/tooling/services/service_collector.dart';
 import 'package:fiber_services/src/tooling/services/services_builder.dart';
 
+export 'package:fiber_services/src/tooling/events/events_builder.dart' show eventPartPath;
 export 'package:fiber_services/src/tooling/jobs/jobs_builder.dart' show jobPartPath;
 
 /// The first pass, which reads the `@Service` classes of each library.
@@ -62,3 +66,7 @@ Builder servicesBuilder(BuilderOptions options) => ServicesBuilder();
 /// Writes the part of each file of `lib/` that holds a `@Job` task under
 /// `lib/gen/jobs/`, in the tree of the file.
 Builder jobsBuilder(BuilderOptions options) => const JobsBuilder();
+
+/// Writes the part of each file of `lib/` that holds an `@Event` class
+/// under `lib/gen/events/`, in the tree of the file.
+Builder eventsBuilder(BuilderOptions options) => const EventsBuilder();

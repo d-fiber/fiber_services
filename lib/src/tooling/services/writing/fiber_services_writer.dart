@@ -101,12 +101,15 @@ $jobServices  }
   /// the `init()` of a service, which reads the device given here: they
   /// record from then on, and removing that line turns them off.
   ///
-  /// [log] and [jobs] set how the logs and the jobs behave.
+  /// [log] and [jobs] set how the logs and the jobs behave, [chrono] how
+  /// the timings of the service calls are kept, and [blackbox] how the
+  /// crashes are kept: each 30 days at most.
   ///
   /// Calling it again gives the same future. When it throws, what it started
   /// is stopped and a later call tries again. It throws the
   /// `DatabaseSetupError` of the database, the `LogException`, the
-  /// `AnalytikaException` or the `JobsException` of the part that failed.
+  /// `AnalytikaException`, the `JobsException`, the `ChronoException` or the
+  /// `BlackboxException` of the part that failed.
   ///
   /// A test replaces the stored data and the device with [database], [keys],
   /// [preferences], [logDevice] and [analytikaDevice]:
@@ -125,6 +128,8 @@ $jobServices  }
   static Future<void> initialize({
     LogOptions log = const LogOptions(),
     JobsOptions jobs = const JobsOptions(),
+    ChronoOptions chrono = const ChronoOptions(),
+    BlackboxOptions blackbox = const BlackboxOptions(),
     @visibleForTesting CommonDatabase? database,
     @visibleForTesting DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
     @visibleForTesting LogDeviceSource? logDevice,
@@ -135,6 +140,8 @@ $jobServices  }
     resetServices: Services.reset,
     log: log,
     jobs: jobs,
+    chrono: chrono,
+    blackbox: blackbox,
     jobRegistry: jobRegistry,
     jobServices: jobService,${backgroundLibrary == null ? '' : "\n    backgroundJobsLibrary: '$backgroundLibrary',"}
     database: database,

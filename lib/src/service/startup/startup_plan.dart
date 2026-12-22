@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_blackbox/fiber_blackbox.dart';
+import 'package:fiber_chrono/fiber_chrono.dart';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/jobs/options/jobs_options.dart';
@@ -51,6 +53,12 @@ final class StartupPlan {
 
   /// How the queue of the jobs runs them.
   final JobsOptions jobs;
+
+  /// How the timings of the service calls are kept.
+  final ChronoOptions chrono;
+
+  /// How the crashes are kept.
+  final BlackboxOptions blackbox;
 
   /// The tasks the queue of the jobs can run, written by the builder of
   /// `jobs`.
@@ -87,6 +95,8 @@ final class StartupPlan {
     required this.createServices,
     required this.log,
     required this.jobs,
+    required this.chrono,
+    required this.blackbox,
     required this.jobRegistry,
     required this.database,
     required this.keys,

@@ -34,7 +34,7 @@ import 'package:fiber_services/src/tooling/jobs/reading/task_use_finder.dart';
 
 /// Refuses with [refuse] the background task whose code is [declaration]
 /// when it names what only the main isolate has, or reads its service or
-/// the helpers `log`, `analytika` and `daemon` of `JobTask`.
+/// the helpers `log`, `analytika`, `daemon` and `events` of `JobTask`.
 void checkBackgroundTask({required AstNode declaration, required TaskUseFinder uses, required Refusal refuse}) {
   if (uses.services.isNotEmpty) {
     refuse(

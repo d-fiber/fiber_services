@@ -30,6 +30,9 @@
 import 'dart:convert';
 
 import 'package:build/build.dart';
+import 'package:fiber_services/src/tooling/events/events_builder.dart';
+import 'package:fiber_services/src/tooling/events/models/event_spec.dart';
+import 'package:fiber_services/src/tooling/events/writing/event_registry_writer.dart';
 import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
 import 'package:fiber_services/src/tooling/services/models/initializer_spec.dart';
 import 'package:fiber_services/src/tooling/services/models/preference_key_spec.dart';
@@ -38,6 +41,7 @@ import 'package:fiber_services/src/tooling/services/preference_keys.dart';
 import 'package:fiber_services/src/tooling/services/service_collector.dart';
 import 'package:fiber_services/src/tooling/services/writing/fakes_writer.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
+import 'package:fiber_services/src/tooling/services/writing/traced_writer.dart';
 import 'package:glob/glob.dart';
 
 /// The second pass of the builder: gathers the services every library
@@ -58,15 +62,24 @@ final class ServicesBuilder implements Builder {
   /// The `@Job` classes the first pass saved, one file per library.
   static final Glob _savedJobs = Glob('lib/**.job.json');
 
+  /// The `@Event` classes the first pass saved, one file per library.
+  static final Glob _savedEvents = Glob('lib/**.event.json');
+
+  /// The registry of the folders of the events, relative to the package.
+  static const String _eventRegistry = 'lib/$eventRegistryFile';
+
   /// The file this pass writes, relative to the package.
   static const String _output = 'lib/gen/services.g.dart';
 
   /// The fakes of the contracts, relative to the package.
   static const String _fakes = 'lib/gen/fakes.g.dart';
 
+  /// The traced classes of the timed services, relative to the package.
+  static const String _traced = 'lib/gen/traced.g.dart';
+
   @override
   Map<String, List<String>> get buildExtensions => const {
-    r'$lib$': ['gen/services.g.dart', 'gen/fakes.g.dart'],
+    r'$lib$': ['gen/services.g.dart', 'gen/fakes.g.dart', 'gen/traced.g.dart', eventRegistryFile],
   };
 
   @override
@@ -76,8 +89,21 @@ final class ServicesBuilder implements Builder {
     final services = await _savedServices(buildStep);
     final initializers = await _savedInitializers(buildStep);
     final jobs = await _savedJobEntries(buildStep);
-    if (services.isEmpty && initializers.isEmpty && jobs.isEmpty) return;
+    final events = await _savedEventSpecs(buildStep);
     final package = buildStep.inputId.package;
+    if (events.isNotEmpty) {
+      checkEventRegistry(
+        events: events,
+        classNames: [
+          for (final service in services) ...[service.className, service.typeName],
+          for (final event in events) event.className,
+        ],
+      );
+      if (events.any((event) => event.folders.isNotEmpty)) {
+        await buildStep.writeAsString(AssetId(package, _eventRegistry), writeEventRegistry(events));
+      }
+    }
+    if (services.isEmpty && initializers.isEmpty && jobs.isEmpty && events.isEmpty) return;
     await buildStep.writeAsString(
       AssetId(package, _output),
       writeServices(
@@ -91,8 +117,11 @@ final class ServicesBuilder implements Builder {
         ],
       ),
     );
-    if (writeFakes(services) case final fakes?) {
+    if (writeFakes(services: services, events: events) case final fakes?) {
       await buildStep.writeAsString(AssetId(package, _fakes), fakes);
+    }
+    if (writeTraced(services) case final traced?) {
+      await buildStep.writeAsString(AssetId(package, _traced), traced);
     }
   }
 
@@ -139,6 +168,25 @@ final class ServicesBuilder implements Builder {
       }
     }
     return services..sort((first, second) => first.className.compareTo(second.className));
+  }
+
+  /// Every `@Event` class the first pass saved, sorted by library and
+  /// class, so that the generated files do not depend on the order the
+  /// files are found in.
+  static Future<List<EventSpec>> _savedEventSpecs(BuildStep buildStep) async {
+    final events = <EventSpec>[];
+    await for (final asset in buildStep.findAssets(_savedEvents)) {
+      if (jsonDecode(await buildStep.readAsString(asset)) case final List<Object?> saved) {
+        for (final event in saved) {
+          if (event case final Map<String, Object?> json) {
+            events.add(EventSpec.fromJson(json));
+          }
+        }
+      }
+    }
+    return events..sort(
+      (first, second) => '${first.libraryUri}#${first.className}'.compareTo('${second.libraryUri}#${second.className}'),
+    );
   }
 
   /// Every `@Job` class the first pass saved, sorted by library and class,

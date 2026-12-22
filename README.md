@@ -26,7 +26,8 @@ Services created from your `@Service` classes, typed preferences, a persistent j
 - **Services in order.** Each `@Service` class is created after the services its constructor needs, and reached through one typed getter.
 - **Setup before the services.** The `@Initialize()` functions of `lib/init.dart` run first, in order, once the logs and the preferences are ready.
 - **Typed preferences.** Booleans, numbers, texts, dates, enums and objects, each with a nullable variant, encrypted when you ask.
-- **A persistent job queue.** `@Job` tasks with retries, requirements, dependencies, unique keys, periodic runs and background isolates and system wakes, which a service adds through `jobs`: `jobs.backup.uploadBackup.add(UploadBackup(name))`.
+- **A persistent job queue.** `@Job` tasks with retries, requirements, dependencies, unique keys, periodic runs, background isolates and system wakes, which a service adds through `jobs`: `jobs.backup.uploadBackup.add(UploadBackup(name))`.
+- **Events between services.** An `@Event` class is sent by the service of its file and listened to by any other, in memory and in order: `events.payments.paymentSucceeded.send(PaymentSucceeded(orderId: orderId))`.
 - **The device.** Network, battery, memory, window, storage, thermal state and accessibility settings, read by native code on each platform.
 - **Tests in memory.** `FiberServices.startForTest()` starts everything on an in-memory database and key store in one line, and `Services.register` puts a fake behind a service.
 

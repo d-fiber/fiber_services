@@ -6,8 +6,8 @@
 import 'dart:async' show Future;
 
 import 'package:fiber_services/fiber_services.dart'
-    show AppInfo, DeviceBattery, DeviceHardware, DeviceNetwork, Observable, ThermalState;
-import 'package:fiber_services/testing.dart' show FakeMemberMissingError;
+    show AppInfo, DeviceBattery, DeviceHardware, DeviceNetwork, EventName, Observable, ThermalState;
+import 'package:fiber_services/testing.dart' show FakeEventStream, FakeMemberMissingError;
 import 'package:services/models/appearance/app_theme.dart' show AppTheme;
 import 'package:services/models/taps/tap_goal.dart' show TapGoal;
 import 'package:services/src/clock_service.dart' show ClockService;
@@ -15,8 +15,9 @@ import 'package:services/src/device_service.dart' show DeviceService;
 import 'package:services/src/greeting_service.dart' show GreetingService;
 import 'package:services/src/preferences_service.dart' show PreferencesService;
 import 'package:services/src/profile_service.dart' show ProfileService;
+import 'package:services/src/stats/goal_service.dart' show GoalService;
 import 'package:services/src/stats/launch_counter_service.dart' show LaunchCounterService;
-import 'package:services/src/tap_service.dart' show TapService;
+import 'package:services/src/tap_service.dart' show TapGoalReached, TapService;
 import 'package:services/src/theme_service.dart' show ThemeService;
 import 'package:services/src/work_service.dart' show WorkService;
 
@@ -83,6 +84,21 @@ final class FakeDeviceService implements DeviceService {
   @override
   Future<DeviceHardware?> readHardware() =>
       (_readHardware ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'readHardware')))();
+}
+
+/// A fake [GoalService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeGoalService implements GoalService {
+  final Observable<int>? _reached;
+
+  /// A [GoalService] made of the members the test gives.
+  FakeGoalService({Observable<int>? reached}) : _reached = reached;
+
+  @override
+  Observable<int> get reached => _reached ?? (throw FakeMemberMissingError(fake: 'FakeGoalService', member: 'reached'));
 }
 
 /// A fake [GreetingService] for a test.
@@ -306,4 +322,11 @@ final class FakeWorkService implements WorkService {
   @override
   Future<void> hashLater(int megabytes) =>
       (_hashLater ?? (throw FakeMemberMissingError(fake: 'FakeWorkService', member: 'hashLater')))(megabytes);
+}
+
+/// The events of the services, for a test: `send` plays the service that
+/// sends an event, `record` lists the events the services sent.
+abstract final class FakeEvents {
+  static FakeEventStream<TapGoalReached> get tapGoalReached =>
+      const FakeEventStream<TapGoalReached>(EventName('tap_goal_reached'));
 }

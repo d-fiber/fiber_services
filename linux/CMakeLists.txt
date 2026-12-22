@@ -6,6 +6,9 @@ project(${PROJECT_NAME} LANGUAGES CXX)
 set(PLUGIN_NAME "fiber_services_plugin")
 
 list(APPEND PLUGIN_SOURCES
+  "blackbox/blackbox_plugin.cc"
+  "blackbox/crash_file.cc"
+  "blackbox/bridge/crash.g.cc"
   "daemon/daemon_plugin.cc"
   "daemon/core/dbus_service.cc"
   "daemon/core/file_text.cc"

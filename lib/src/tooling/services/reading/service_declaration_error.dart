@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:analyzer/dart/element/element.dart';
+import 'package:fiber_services/src/tooling/names/dart_names.dart';
 import 'package:source_gen/source_gen.dart';
 
 /// A `@Service` class that the builder cannot create as written, which
@@ -131,14 +132,27 @@ final class ServiceParameterError extends ServiceDeclarationError {
       );
 }
 
-/// The `name` of the annotation is not a lowerCamelCase name.
+/// The `name` of the annotation is not written in snake_case.
+final class InvalidServiceNameError extends ServiceDeclarationError {
+  /// The error of the class [element], whose `@Service` gives [name].
+  InvalidServiceNameError({required Element element, required String name})
+    : super(
+        message:
+            '@Service(name: "$name") must be written in snake_case, in lowercase letters, digits and _, starting '
+            'with a letter, such as "${snakeCaseOf(name)}": its lowerCamelCase form becomes the getter. Run '
+            'dart run fiber_services:fix to rewrite it; the getter stays the same.',
+        element: element,
+      );
+}
+
+/// The getter of a service is not a name of Dart, such as a reserved word.
 final class InvalidGetterNameError extends ServiceDeclarationError {
   /// The error of the class [element], whose getter would be [name].
   InvalidGetterNameError({required Element element, required String name})
     : super(
         message:
-            '@Service(name: "$name") must be a lowerCamelCase name: it becomes '
-            'the getter Services.....$name.',
+            'The getter Services.....$name of ${element.name} is not a name of Dart: give @Service a name in '
+            'snake_case that gives another one.',
         element: element,
       );
 }
@@ -223,4 +237,24 @@ final class ServiceOutsideRootError extends ServiceDeclarationError {
             'build.yaml).',
         element: element,
       );
+}
+
+/// A traced service declares a default value its contract does not, which
+/// the traced class, written from the contract, would replace.
+final class TracedDefaultMismatchError extends ServiceDeclarationError {
+  /// The error of the class [element], whose [method] gives [parameter] the
+  /// default [serviceDefault] while its contract gives [contractDefault].
+  TracedDefaultMismatchError({
+    required ClassElement element,
+    required String method,
+    required String parameter,
+    required String? serviceDefault,
+    required String? contractDefault,
+  }) : super(
+         message:
+             '${element.name}.$method gives $parameter the default ${serviceDefault ?? 'none'}, its contract '
+             '${contractDefault ?? 'none'}: Chrono times the service through its contract, so give both the same '
+             'default, or write @Service(isTraced: false).',
+         element: element,
+       );
 }

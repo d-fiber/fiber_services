@@ -35,6 +35,7 @@ import 'package:fiber_services/src/jobs/engine/current_engine.dart';
 import 'package:fiber_services/src/jobs/worker/worker_pool.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:flutter/services.dart';
+import 'package:sqlite3/sqlite3.dart' hide Database;
 
 import '../../support/jobs/tasks/background_tasks.dart';
 import '../../support/jobs/tasks/path_plugin.dart';
@@ -179,6 +180,23 @@ void main() {
     expect(job.error?.message, contains('The worker broke.'));
     expect(Jobs.attempts(id).value.single.result, JobAttemptResult.crashed);
     expect(next, 'jobs worker 2');
+  });
+
+  test('the error of a worker that dies is kept as an isolate crash', () async {
+    // Arrange
+    await Blackbox.instance.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
+    addTearDown(Blackbox.instance.dispose);
+    await _start();
+
+    // Act
+    await Jobs.enqueue(task: const ProbeTask(probe: Probe.crash));
+    await Jobs.idle;
+
+    // Assert
+    final crash = Blackbox.instance.latest(1).value.single;
+    expect(crash.kind, CrashKind.isolate);
+    expect(crash.message, contains('The worker broke.'));
+    expect(crash.isFatal, isFalse);
   });
 
   test('the workers stop once no background task is ready', () async {

@@ -73,7 +73,6 @@ JobsEnvironment _environment({
   DatabaseKeyStore? keys,
 }) => JobsEnvironment(
   database: database,
-  // ignore: invalid_use_of_visible_for_testing_member
   keys: keys ?? MemoryKeyStore(),
   clock: clock,
   requirements: FakeJobRequirements(),
@@ -95,7 +94,6 @@ Future<_FakeWakes> _startApp({
     Scripts.reset();
   });
   await startLogForTest(database: database);
-  // ignore: invalid_use_of_internal_member
   await Jobs.initializeWith(
     registry: TestJobs.registry,
     options: _inline,
@@ -450,7 +448,6 @@ void main() {
       final report = await drainWake(
         registry: TestJobs.registry,
         wake: _wake(),
-        // ignore: invalid_use_of_visible_for_testing_member
         environment: _environment(database: null, clock: JobsTestClock(_start), keys: MemoryKeyStore()),
         expired: Completer<void>().future,
       );

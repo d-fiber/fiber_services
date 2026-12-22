@@ -43,6 +43,7 @@ import 'package:fiber_services/src/tooling/services/reading/preference_key_reade
 import 'package:fiber_services/src/tooling/services/reading/service_reader.dart';
 import 'package:fiber_services/src/tooling/services/writing/fakes_writer.dart';
 import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
+import 'package:fiber_services/src/tooling/services/writing/traced_writer.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
 
@@ -71,6 +72,10 @@ final class BuildOutcome {
   /// fake.
   final String? fakes;
 
+  /// The source of `lib/gen/traced.g.dart`, `null` when no service is
+  /// timed.
+  final String? traced;
+
   /// The compile errors of the generated file and of the usage file.
   final List<String> compileErrors;
 
@@ -82,10 +87,11 @@ final class BuildOutcome {
     required this.code,
     required this.compileErrors,
     this.fakes,
+    this.traced,
   });
 
   @override
-  String toString() => 'error: $error\ncompile errors: ${compileErrors.join('\n')}\n$code\n$fakes';
+  String toString() => 'error: $error\ncompile errors: ${compileErrors.join('\n')}\n$code\n$fakes\n$traced';
 }
 
 /// A package `app` on disk, resolved by the analyzer with the real
@@ -171,13 +177,21 @@ final class ServiceFixture {
         ],
       );
       _write(relative: '$folder/gen/services.g.dart', content: code);
-      final fakes = writeFakes(services);
+      final fakes = writeFakes(services: services);
       final fakesPath = p.join(_root, folder, 'gen', 'fakes.g.dart');
       if (fakes != null) {
         _write(relative: '$folder/gen/fakes.g.dart', content: fakes);
       } else if (File(fakesPath).existsSync()) {
         File(fakesPath).deleteSync();
         _context.changeFile(fakesPath);
+      }
+      final traced = writeTraced(services);
+      final tracedPath = p.join(_root, folder, 'gen', 'traced.g.dart');
+      if (traced != null) {
+        _write(relative: '$folder/gen/traced.g.dart', content: traced);
+      } else if (File(tracedPath).existsSync()) {
+        File(tracedPath).deleteSync();
+        _context.changeFile(tracedPath);
       }
       if (usage != null) {
         _write(relative: '$folder/usage.dart', content: usage);
@@ -188,9 +202,11 @@ final class ServiceFixture {
         error: null,
         code: code,
         fakes: fakes,
+        traced: traced,
         compileErrors: [
           ...await _errorsOf(generated),
           if (fakes != null) ...await _errorsOf(fakesPath),
+          if (traced != null) ...await _errorsOf(tracedPath),
           if (usage != null) ...await _errorsOf(usagePath),
         ],
       );

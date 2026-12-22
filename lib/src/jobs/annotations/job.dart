@@ -58,8 +58,10 @@ import 'package:meta/meta_meta.dart';
 /// }
 /// ```
 ///
-/// [name] is what is saved: never change it once a version of the app
-/// enqueued such a job. The class itself can be renamed freely.
+/// [name] is what is saved: to change it once a version of the app saved
+/// such a job, keep the old one in [previousNames]. The class itself can be
+/// renamed freely, and a parameter added later has a default value or is
+/// nullable, so that the jobs already saved are read back with it.
 ///
 /// A task that computes rather than waits sets [isBackground], so that the
 /// screens keep drawing while it runs:
@@ -108,10 +110,24 @@ final class Job {
   /// ```
   final bool isBackground;
 
+  /// The names this job was saved under before, newest first, so that the
+  /// jobs a device kept under one of them still run once the class is
+  /// renamed:
+  ///
+  /// ```dart
+  /// @Job('upload_photo', previousNames: ['send_photo'])
+  /// final class UploadPhoto extends JobTask { ... }
+  /// ```
+  ///
+  /// A job kept under a name no `@Job` carries, after a rename without
+  /// [previousNames] or once the app went back to an older version, stays
+  /// queued without running, until a version knows its name again.
+  final List<String> previousNames;
+
   /// A kind of job saved under [name], run in the background when
-  /// [isBackground].
+  /// [isBackground], that also reads the jobs saved under [previousNames].
   ///
   /// [name] is made of lowercase letters, digits and underscores, starts
   /// with a letter, and is unique in the app.
-  const Job(this.name, {this.isBackground = false});
+  const Job(this.name, {this.isBackground = false, this.previousNames = const []});
 }

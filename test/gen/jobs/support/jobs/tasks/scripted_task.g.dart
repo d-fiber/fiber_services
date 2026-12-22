@@ -36,8 +36,8 @@ ScriptedTask _$decodeScriptedTask(JobParams params) => ScriptedTask(
     null => null,
     final Object value => Duration(microseconds: value as int),
   },
-  priority: JobPriority.values.byName(params['priority'] as String),
-  requires: const RequirementListConverter().fromSql((params['requires'] as int)),
+  priority: (params.has('priority') ? JobPriority.values.byName(params['priority'] as String) : JobPriority.normal),
+  requires: (params.has('requires') ? const RequirementListConverter().fromSql((params['requires'] as int)) : const []),
   retry: switch (params['retry']) {
     null => null,
     final Object value => const RetryPolicyConverter().fromSql((value as String)),
@@ -64,8 +64,8 @@ JobParams _$encodeBackgroundScriptedTask(BackgroundScriptedTask task) => JobPara
 
 BackgroundScriptedTask _$decodeBackgroundScriptedTask(JobParams params) => BackgroundScriptedTask(
   label: (params['label'] as String),
-  priority: JobPriority.values.byName(params['priority'] as String),
-  requires: const RequirementListConverter().fromSql((params['requires'] as int)),
+  priority: (params.has('priority') ? JobPriority.values.byName(params['priority'] as String) : JobPriority.normal),
+  requires: (params.has('requires') ? const RequirementListConverter().fromSql((params['requires'] as int)) : const []),
 );
 
 /// The kind of job of [OtherTask], which the queue needs to save and run it.

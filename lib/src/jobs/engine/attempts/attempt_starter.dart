@@ -115,17 +115,11 @@ final class AttemptStarter {
   }
 
   /// The task of [row], built back from its parameters, or `null` when it
-  /// cannot be and the job failed at once.
+  /// cannot be: the job failed at once when its parameters cannot be read,
+  /// and waits, untouched, when no `@Job` has its name.
   JobTask? _taskOf({required JobRow row, required DateTime now}) {
     final type = index.named(row.name);
-    if (type == null) {
-      _failAtOnce(
-        row: row,
-        error: JobError(kind: JobErrorKind.unknownJob, message: 'No @Job is named ${row.name.value}.'),
-        now: now,
-      );
-      return null;
-    }
+    if (type == null) return null;
     try {
       return type.decode(JobParams(jsonDecode(row.params) as Map<String, Object?>));
     } on Object catch (failure) {

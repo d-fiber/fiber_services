@@ -1,3 +1,97 @@
+## 6.1.1
+
+### Fixes
+
+* The Windows plugin compiles again: the Blackbox files now include `winsock2.h` before `windows.h`, as the device files do, so the two no longer clash.
+* On Windows, a native crash written before the crashes of the last run were read no longer overwrites them: each crash is added at the end of the file.
+
+### Changes
+
+* CI builds the example app for Linux and Windows, makes it crash natively (SIGSEGV and SIGABRT on Linux, an access violation on Windows), starts it again and checks that `Blackbox` kept the crash with the device of that moment.
+
+## 6.1.0
+
+### New
+
+* Times every call of a service with `Chrono`, from `fiber_services_chrono`, which `fiber_services` exports. `dart run fiber_services:build` writes `lib/gen/traced.g.dart`: a `Traced` class around each service with a contract, which times each sync and `Future` method. Getters, setters, `Stream` and `Observable` members are passed through. The start of the services, each `init()`, each initializer and each run of a job are timed too, so a call made inside another one is kept as its child.
+  * `@Service(isTraced: false)` leaves a service out. A method whose service gives a default its contract does not give stops the build, since the traced class could not keep it.
+  * `Chrono.instance` reads the calls kept on the device: `between`, `after`, `before`, `ofService`, `ofMethod`, `slowest`, `failures`, `offline`, `where`, `byId`, `tree`, and deletes them with the same filters.
+* Keeps every crash with `Blackbox`, from `fiber_services_blackbox`, which `fiber_services` exports: the uncaught errors Logan sees, a job that fails in its isolate, and the crashes of the native code, read at the next start. On Android, the uncaught exceptions of the JVM; on iOS and macOS, the uncaught `NSException` and the fatal signals; on Linux, the fatal signals; on Windows, the unhandled structured exceptions. A crash keeps the call that failed when there is one.
+  * `Blackbox.instance` reads the crashes: `between`, `after`, `before`, `ofKind`, `ofType`, `ofService`, `ofMethod`, `fatal`, `offline`, `where`, `byId`, and deletes them with the same filters.
+* Every call and every crash keeps the device of that moment: the network and whether it was online, the battery, the heat, the memory, the free storage, the locale, the time zone, the system, the model and the version of the app. It is read from `Daemon`, which `fiber_services` keeps in memory, so a call costs no read of the device.
+* Nothing leaves the device. The calls and the crashes are kept 30 days at most, the default: `FiberServices.initialize(chrono: ChronoOptions(...), blackbox: BlackboxOptions(...))` keeps them less, or turns them off.
+* Requires `fiber_log` 3.3.0, `fiber_observable` 3.0.2, `fiber_services_analytika` 1.2.0 and `fiber_services_lints` 4.4.0 or later, their latest versions. `lib/lints.yaml` asks for `fiber_services_lints` 4.4.0.
+* The library documentation of `fiber_services` names `package:fiber_app/mobile.dart`, `desktop.dart` or `web.dart` as the import of the app.
+
+## 6.0.1
+
+### Changes
+
+* Requires `fiber_analytika` 1.0.6, `fiber_database` 1.2.1, `fiber_log` 3.1.1, `fiber_observable` 3.0.1, `fiber_services_analytika` 1.1.1, `fiber_services_lints` 4.3.1 and `fiber_services_network_media` 1.0.4 or later, their latest versions.
+
+## 6.0.0
+
+### Breaking changes
+
+* Requires `fiber_observable` 3.0.0, which `fiber_services` exports: `ObservableBoolean` and `ObservableBooleanOrNull` set their value with `set(true)` and `set(false)`. `setTrue()` and `setFalse()` are gone.
+
+### Migration
+
+`dart fix --apply` writes `set(true)` for `setTrue()` and `set(false)` for `setFalse()`.
+
+| 5.x | 6.0.0 |
+| --- | --- |
+| `_isBusy.setTrue()` | `_isBusy.set(true)` |
+| `_isBusy.setFalse()` | `_isBusy.set(false)` |
+
+### New
+
+* Adds events between services: a service tells the others that something happened without depending on them. An `@Event('payment_succeeded')` class, with final fields and a const constructor, lives in the file of the service that sends it, above its contract. That service sends it with `events.payments.paymentSucceeded.send(PaymentSucceeded(orderId: orderId))`, and any service listens to it once, from its `init()`, with `events.payments.paymentSucceeded.listen((paymentSucceeded) => ...)`.
+  * `send` returns once every listener has run, in the order they listened. An event sent by a listener is delivered after the one it listens to.
+  * The events sent while the services start are held until every `init()` has run. The listens are closed when the services stop, as between two tests.
+  * A listener that throws is logged under the tag `events`, and the others still run. In a debug build, and so in a test, its error is also thrown where it listened.
+  * Events live in memory only. The app neither sends nor listens to them.
+* `dart run fiber_services:build` writes the part of each file of events under `lib/gen/events/`, and `lib/gen/events/events.g.dart` for the folders. The part gives `send` to the file of the event alone. The build refuses an event it could not write, two events of one name, and `events` in a background job.
+* `FakeEvents`, in `lib/gen/fakes.g.dart`, lets a test send an event without its service, `FakeEvents.payments.paymentSucceeded.send(...)`, and list what the services sent, `FakeEvents.payments.paymentSucceeded.record()`.
+* `dart run fiber_services:fix` adds the part of a file of events and the import of `lib/gen/events/events.g.dart`, and removes the part of a file that no longer declares events.
+* `JobTask.events` sends the events of the file of a job.
+* Requires `fiber_database` 1.2.0, `fiber_log` 3.1.0, `fiber_services_analytika` 1.1.0 and `fiber_lint` 1.2.9, which follow `fiber_observable` 3.0.0.
+* Requires `fiber_services_lints` 4.2.0, also in `lib/lints.yaml`. Its rules on events report an event sent from another file, a listen that does not run once from `init()`, and `EventHub` or `FakeEvents` in a service.
+* The dartdoc of `JobTask.every` reads the service with `context.service<BackupService>()`.
+
+## 5.1.0
+
+* The `name` of `@Service` is written in snake_case, like the name of a `@Job`, and its lowerCamelCase form is the getter: `@Service(name: 'user_preferences')` gives `Services.settings.userPreferences`. The build refuses another form, such as `'userPreferences'`, and its message gives the snake_case form to write.
+* The `tag` and the `name` of `@Log` are written in snake_case: requires `fiber_log` 3.0.0. The getters on `log` stay the same. The entries written before keep their old tag.
+* Requires `fiber_services_lints` 4.1.0, whose `service_name_format`, `log_name_format` and `table_name_format` report these names, and the names of the tables, views and columns, with a quick fix.
+
+Migration: run `dart run fiber_services:fix`. It writes each `name` of `@Service` and each `tag` and `name` of `@Log` in snake_case; no getter changes, so no call changes. Then run `dart run fiber_services:build`.
+
+## 5.0.1
+
+* Requires the latest `fiber_database` (1.1.3), `fiber_log` (2.0.3), `fiber_services_analytika` (1.0.4) and `fiber_services_network_media` (1.0.3), and tests against `fiber_analytika` 1.0.5.
+
+## 5.0.0
+
+### Breaking changes
+
+* `PreferenceBoolean` names its default value `defaultValue:`, like every other preference: `PreferenceBoolean(key: 'k', isOnByDefault: true)` is now `PreferenceBoolean(key: 'k', defaultValue: true)`, still `false` when it is not given. `isOnByDefault:` is gone. The other preferences already take `key:`, `defaultValue:` and `isEncrypted:`, plus `values:` for an enumeration and `min:` and `max:` for a number.
+* A queued job whose name no `@Job` carries is no longer failed with `JobErrorKind.unknownJob`: it waits, untouched, and runs once a version of the app knows its name again. The queue reads past it, so the other jobs still run. A periodic job whose class is gone waits too: to stop a periodic job for good, remove its `every` first, which cancels it at the next start.
+
+### Migration
+
+`dart run fiber_services:fix` does this line, and every line of the table of 4.0.0, so a package of 3.x moves to 5.0.0 in one run.
+
+| 4.0.0 | 5.0.0 |
+| --- | --- |
+| `PreferenceBoolean(key: 'k', isOnByDefault: true)` | `PreferenceBoolean(key: 'k', defaultValue: true)` |
+
+### New
+
+* A job saved before a parameter was added runs again: the build reads a parameter the saved job lacks as the default value of its constructor, or `null` when it is nullable, and ignores a field the task no longer has. A parameter added to a job already shipped needs a default value or a nullable type, as `job_param_needs_default` of `fiber_services_lints` says.
+* `@Job('upload_photo', previousNames: ['send_photo'])` reads the jobs saved under the names a job had before. A previous name taken by another job, or the job's own name among its previous names, stops the build, and a registry where a name is taken twice is refused at start. A periodic job saved under a previous name is cancelled, and scheduled again under its name.
+* `lints.yaml` turns on `fiber_services_lints` 4.0.1, which follows the jobs of 4.0.0 and adds `service_helper_inline`. Requires `fiber_services_lints` 4.0.1.
+
 ## 4.0.0
 
 ### Breaking changes

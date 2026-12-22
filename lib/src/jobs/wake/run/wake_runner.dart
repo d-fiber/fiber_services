@@ -94,8 +94,9 @@ Future<WakeReport> drainWake({
   JobsOptions options = const JobsOptions(),
 }) async {
   try {
-    // ignore: invalid_use_of_visible_for_testing_member
-    await Database.initialize(isRecoveryAllowed: false, database: environment.database, keys: environment.keys);
+    if (environment.database == null) {
+      await Database.initialize(isRecoveryAllowed: false);
+    }
   } on Object catch (failure, stackTrace) {
     JobLog.unavailable(action: 'open their database in a wake', failure: failure, stackTrace: stackTrace);
     return const WakeReport(end: WakeEnd.unavailable);

@@ -48,10 +48,10 @@ List<InterfaceElement> serviceContractsOf(LibraryElement library) => [
 
 /// What the code of a task reads of its job: the types it asks of
 /// `context.service`, and the helpers of `JobTask` it uses (`log`,
-/// `analytika`, `daemon`).
+/// `analytika`, `daemon`, `events`).
 final class TaskUseFinder extends RecursiveAstVisitor<void> {
   /// The helpers of `JobTask` a background task cannot use.
-  static const List<String> _helpers = ['log', 'analytika', 'daemon'];
+  static const List<String> _helpers = ['log', 'analytika', 'daemon', 'events'];
 
   /// The types of `context.service<T>()`, in the order they are written.
   final List<DartType> services = [];

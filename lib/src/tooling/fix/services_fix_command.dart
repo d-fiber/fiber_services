@@ -30,8 +30,10 @@
 import 'dart:io';
 
 import 'package:fiber_services/src/tooling/fix/build_inputs.dart';
+import 'package:fiber_services/src/tooling/fix/event_parts.dart';
 import 'package:fiber_services/src/tooling/fix/ios_background_setup.dart';
 import 'package:fiber_services/src/tooling/fix/job_migration.dart';
+import 'package:fiber_services/src/tooling/fix/preference_migration.dart';
 import 'package:path/path.dart' as p;
 
 /// Runs the quick fixes of a services package until they converge,
@@ -39,10 +41,12 @@ import 'package:path/path.dart' as p;
 /// messages, a job or a `part`.
 ///
 /// It first sets up the iOS app for the background jobs with an
-/// [IosBackgroundSetup], then brings the jobs to the shape of fiber_services 4 with a
+/// [IosBackgroundSetup], names the default value of each
+/// `PreferenceBoolean` `defaultValue:` with a [PreferenceMigration], then
+/// brings the jobs to the shape of fiber_services 4 with a
 /// [JobMigration], `@Job.background` and `every:` included, declares the
-/// part of each file that holds a job, and builds when that changed a
-/// file.
+/// part of each file that holds a job, declares the part and the imports
+/// of the events with [EventParts], and builds when that changed a file.
 ///
 /// The fix of `typed_log_messages_only` writes a group of log messages and
 /// the `part` of its generated file, and the calls it writes, such as
@@ -89,9 +93,16 @@ final class ServicesFixCommand {
     for (final file in IosBackgroundSetup(directory).run()) {
       write('Set up $file for the background jobs on iOS.');
     }
+    if (PreferenceMigration(directory).run()) {
+      write('PreferenceBoolean(isOnByDefault:) is now PreferenceBoolean(defaultValue:).');
+    }
     final migration = JobMigration(directory);
-    if (migration.run()) {
-      write('The jobs moved to the shape of fiber_services 4: building first.');
+    final events = EventParts(directory);
+    final isMigrated = migration.run();
+    if (isMigrated) write('The jobs moved to the shape of fiber_services 4: building first.');
+    final isEventsFixed = events.run();
+    if (isEventsFixed) write('The parts and the imports of the events were declared: building first.');
+    if (isMigrated || isEventsFixed) {
       final built = await build();
       if (built != 0) return built;
     }
@@ -106,12 +117,13 @@ final class ServicesFixCommand {
       final fixed = await fix(arguments);
       if (fixed != 0) return fixed;
       migration.run();
+      events.run();
       if (BuildInputs.of(lib).isSameAs(before)) return 0;
       if (builds == maxBuilds) {
         write('The log messages still change after $maxBuilds builds: run the build, then fix again.');
         return 1;
       }
-      write('The fixes changed the log messages, the jobs or the parts: building, then fixing again.');
+      write('The fixes changed the log messages, the jobs, the events or the parts: building, then fixing again.');
       final built = await build();
       if (built != 0) return built;
     }
