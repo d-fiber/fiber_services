@@ -80,7 +80,8 @@ final PreferenceString _name = PreferenceString(key: 'name');
     final isChangedAgain = PreferenceMigration(root).run();
 
     // Assert
-    expect((isChanged, isChangedAgain), (true, false));
+    expect(isChanged, isTrue);
+    expect(isChangedAgain, isFalse);
     expect(written.readAsStringSync(), contains('defaultValue: true'));
     expect(generated.readAsStringSync(), before);
   });

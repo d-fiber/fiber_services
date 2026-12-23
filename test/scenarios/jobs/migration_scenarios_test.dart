@@ -71,7 +71,9 @@ void main() {
 
     // Assert
     final note = Scripts.received.single as SendNote;
-    expect((note.text, note.copies, note.tag), ('hello', 2, null));
+    expect(note.text, 'hello');
+    expect(note.copies, 2);
+    expect(note.tag, isNull);
     expect(Jobs.byId(const JobId(41)).value?.state, JobState.done);
   });
 
@@ -86,7 +88,8 @@ void main() {
 
     // Assert
     final note = Scripts.received.single as SendNote;
-    expect((note.text, note.copies), ('hello', 5));
+    expect(note.text, 'hello');
+    expect(note.copies, 5);
     expect(Jobs.byId(const JobId(41)).value?.state, JobState.done);
   });
 
@@ -108,7 +111,9 @@ void main() {
     await Jobs.idle;
 
     // Assert
-    expect((waiting?.state, waiting?.attempts, waiting?.error), (JobState.queued, 0, null));
+    expect(waiting?.state, JobState.queued);
+    expect(waiting?.attempts, 0);
+    expect(waiting?.error, isNull);
     expect(otherState, JobState.done);
     expect((Scripts.received.single as SendNote).text, 'hello');
     expect(Jobs.byId(const JobId(41)).value?.state, JobState.done);
