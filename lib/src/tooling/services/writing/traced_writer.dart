@@ -55,7 +55,7 @@ const String _chrono = 'package:fiber_services/fiber_services.dart';
 String? writeTraced(List<ServiceSpec> services) {
   final traced = [
     for (final service in services)
-      if ((service.tracedClassName, service.fake) case (final _?, final fake?)) fake,
+      if (service.tracedClassName != null) ?service.fake,
   ]..sort((first, second) => first.className.compareTo(second.className));
   if (traced.isEmpty) return null;
   final owners = <String, String>{

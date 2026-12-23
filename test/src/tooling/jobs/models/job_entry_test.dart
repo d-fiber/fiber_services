@@ -44,10 +44,10 @@ void main() {
     final read = JobEntry.fromJson(entry.toJson());
 
     // Assert
-    expect(
-      (read.name, read.className, read.libraryUri, read.previousNames.join(',')),
-      ('send_note', 'SendNote', 'package:app/notes.dart', 'post_note'),
-    );
+    expect(read.name, 'send_note');
+    expect(read.className, 'SendNote');
+    expect(read.libraryUri, 'package:app/notes.dart');
+    expect(read.previousNames, <String>['post_note']);
     expect(const JobEntry(name: 'a', className: 'A', libraryUri: 'u').toJson().containsKey('previousNames'), isFalse);
   });
 }

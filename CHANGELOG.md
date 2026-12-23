@@ -1,3 +1,8 @@
+## 9.0.2
+
+* The build that writes `lib/gen/traced.g.dart` picks the timed services without a record pattern: the file it writes is the same.
+* `worker_crash.dart` has a blank line after its Fiber header, and the tests compare fields one by one in place of records.
+
 ## 9.0.1
 
 * The example of `FiberServices`, in its documentation and in the `services.g.dart` the build writes, starts the app with `App` of fiber_app 7, in place of `AppRoot`, which fiber_app 7 renamed.

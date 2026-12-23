@@ -186,7 +186,8 @@ void main() {
     await JobsBed.start(registry: tickingEvery(_hour), database: database, clock: clock);
 
     // Assert
-    expect((waiting?.state, waiting?.attempts), (JobState.queued, before));
+    expect(waiting?.state, JobState.queued);
+    expect(waiting?.attempts, before);
     expect(Jobs.byId(id).value?.state, isIn([JobState.queued, JobState.running]));
     expect(Jobs.pending.count.value, 1);
   });
