@@ -1,3 +1,25 @@
+## 10.0.0
+
+Moves the packages fiber_services exports to their latest major versions, so that the services of an app have one dependency to raise.
+
+### Breaking
+
+* `fiber_services_analytika` 5.0.0, exported (through 4.0.0 and 5.0.0): `AnalytikaSender` is the type of a function, `Future<void> Function(String export)`, instead of an interface with one `send` method. Migration: give `Analytika.initialize(sender:)` a function, or the `send` of the class that sent before: `sender: HttpAnalytikaSender().send`.
+* `fiber_services_analytika` 5.0.0, exported, also refuses inputs and changes what an app reads back:
+  * `Analytika.track` refuses a blank event name with `AnalytikaErrorCode.emptyEventName`, and a name longer than 128 characters or fields larger than 8 KiB of JSON with the new `AnalytikaErrorCode.eventTooLarge`; a `Funnel` whose `within` is zero or negative is refused with `AnalytikaErrorCode.invalidQuery`. Migration: keep the names and fields of an event small, and add an `eventTooLarge` case to an exhaustive `switch` over `AnalytikaErrorCode`.
+  * A NaN or infinite number in the fields of an event is recorded as `null` instead of the text `NaN` or `Infinity`.
+  * The fields of a `RecordedEvent` read back are unmodifiable: copy them, `{...event.fields}`, before changing them.
+  * `Analytika.share` exports only the runs of the sessions its query takes, and a funnel with a `within` window starts again from the latest first step, so its conversion goes up when steps are retried.
+* `fiber_json` 2.0.0, exported: a `BigInt` text of more than 10 000 characters, NaN and the infinities read by `JsonDouble` and `JsonNum`, a value nested deeper than `Json.maxDepth` or not of JSON in an `Object?` field, an `int` key an `int` cannot hold and a date offset past 23:59 are refused when read, and an `Object?` field reads an unmodifiable copy. Migration: none for JSON that `jsonDecode` reads from a well-formed body; copy an `Object?` field before changing it.
+* `fiber_env` 2.0.0, exported: a hexadecimal value past 64 bits in a `.env` file stops the build, and the messages of a refused value no longer quote it.
+* `fiber_database` 2.0.1, exported: `Database`, `SqlValues` and `ValueEquality` are extension types, `like` refuses a pattern holding the NUL character, and `importJson` refuses a backup holding a value the tables cannot read. Migration: none for code that calls their members.
+* `fiber_parity` 2.0.0, exported, with `fiber_log` 4.0.0, `fiber_observable` 3.0.4, `fiber_services_blackbox` 2.0.1, `fiber_services_chrono` 2.0.1 and `fiber_blackbox` 2.0.2 and `fiber_chrono` 2.0.2: their values and the parities of the services compare by the rules of fiber_parity 2.0.0, which differ in three edge cases: a map keyed by NaN compares its values, a set or a map with an equality of its own is compared by its contents, and an `int` equals a `double` only when the `double` holds exactly that `int`. Migration: none for values built from ordinary numbers and typed fields.
+
+### Changes
+
+* Requires `fiber_blackbox` 2.0.2, `fiber_chrono` 2.0.2, `fiber_database` 2.0.1, `fiber_env` 2.0.0, `fiber_json` 2.0.0, `fiber_lint` 1.5.0, `fiber_log` 4.0.0, `fiber_observable` 3.0.4, `fiber_parity` 2.0.0, `fiber_services_analytika` 5.0.0, `fiber_services_blackbox` 2.0.1, `fiber_services_chrono` 2.0.1, `fiber_services_lints` 5.2.1, `fiber_services_network_media` 1.1.1 and `sqlite3` 3.9.4 or later, their latest versions, and is tested with `fiber_analytika` 2.1.2.
+* `lints.yaml` turns on `fiber_services_lints` 5.2.1.
+
 ## 9.0.2
 
 * The build that writes `lib/gen/traced.g.dart` picks the timed services without a record pattern: the file it writes is the same.
