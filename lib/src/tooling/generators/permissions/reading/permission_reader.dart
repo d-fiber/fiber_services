@@ -33,6 +33,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:fiber_services/src/tooling/generators/permissions/models/permission_use.dart';
 import 'package:fiber_services/src/tooling/generators/permissions/reading/permission_use_error.dart';
+import 'package:fiber_services/src/tooling/generators/permissions/reading/request_variants.dart';
 
 /// Finds every use of the `permissions` getter of a service in one file,
 /// with the options of each `request`.
@@ -116,7 +117,7 @@ final class PermissionReader extends RecursiveAstVisitor<void> {
         _variantsOf(kind: kind, request: parent),
       MethodInvocation(:final target) when target == node => const <String>[],
       PropertyAccess(:final target) when target == node => const <String>[],
-      _ => _requestDefaults(kind),
+      _ => RequestVariants.forKind(kind).defaults,
     };
     _uses.add(
       PermissionUse(
@@ -142,35 +143,12 @@ final class PermissionReader extends RecursiveAstVisitor<void> {
     return '';
   }
 
-  /// The variants of `request()` without options, for a part passed along,
-  /// such as to `requestAll`.
-  static List<String> _requestDefaults(String kind) => switch (kind) {
-    'location' => const ['precise'],
-    'calendar' => const ['full'],
-    'bluetooth' => const ['scan', 'connect'],
-    _ => const <String>[],
-  };
-
   List<String> _variantsOf({required String kind, required MethodInvocation request}) {
     final options = {
       for (final argument in request.argumentList.arguments)
         if (argument is NamedArgument) argument.name.lexeme: _constantOf(argument.argumentExpression),
     };
-    return switch (kind) {
-      'location' => [
-        switch (options['precision']) {
-          'approximate' => 'approximate',
-          _ => 'precise',
-        },
-        if (options['isAlways'] == 'true') 'always',
-      ],
-      'calendar' => [if (options['isWriteOnly'] == 'true') 'writeOnly' else 'full'],
-      'bluetooth' => switch (options['uses']) {
-        final String uses => uses.split(','),
-        _ => const ['scan', 'connect'],
-      },
-      _ => const <String>[],
-    };
+    return RequestVariants.forKind(kind).fromOptions(options);
   }
 
   /// The value of the constant [expression]: `true`, `false`, the name of
