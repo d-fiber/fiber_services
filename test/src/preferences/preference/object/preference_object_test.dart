@@ -28,13 +28,13 @@
 // in legal action.
 
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object.dart';
-import 'package:fiber_services/src/preferences/preference/preference_object_or_null.dart';
+import 'package:fiber_services/src/preferences/preference/object/preference_object.dart';
+import 'package:fiber_services/src/preferences/preference/object/preference_object_or_null.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/preferences/object_preferences.dart';
-import '../../../support/preferences/preferences_support.dart';
+import '../../../../support/preferences/object_preferences.dart';
+import '../../../../support/preferences/preferences_support.dart';
 
 final class _Filters {
   static const _Filters none = _Filters(status: 'all', radius: 10);

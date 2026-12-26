@@ -158,8 +158,8 @@ TypeReference? _modelOf({required DartType type, required VariableElement elemen
 /// The object preferences, by name, and the library each one is declared
 /// in.
 const Map<String, String> _objectPreferenceLibraries = {
-  'PreferenceObject': 'package:fiber_services/src/preferences/preference/preference_object.dart',
-  'PreferenceObjectOrNull': 'package:fiber_services/src/preferences/preference/preference_object_or_null.dart',
+  'PreferenceObject': 'package:fiber_services/src/preferences/preference/object/preference_object.dart',
+  'PreferenceObjectOrNull': 'package:fiber_services/src/preferences/preference/object/preference_object_or_null.dart',
 };
 
 final Set<String> _objectPreferences = _objectPreferenceLibraries.keys.toSet();

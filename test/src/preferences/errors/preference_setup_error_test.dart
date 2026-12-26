@@ -28,8 +28,8 @@
 // in legal action.
 
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
-import 'package:fiber_services/src/preferences/preference/preference_boolean.dart';
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
+import 'package:fiber_services/src/preferences/preference/boolean/preference_boolean.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 

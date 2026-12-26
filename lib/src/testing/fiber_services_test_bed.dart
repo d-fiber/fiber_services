@@ -29,8 +29,8 @@
 
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/src/testing/fiber_services_initialize.dart';
-import 'package:fiber_services/src/testing/in_memory_database.dart';
 import 'package:fiber_services/src/testing/permissions/fake_permissions.dart';
+import 'package:fiber_services/src/testing/support/in_memory_database.dart';
 import 'package:fiber_services_analytika/testing.dart' show captureTracksForTest, stopCapturingTracksForTest;
 import 'package:flutter_test/flutter_test.dart';
 

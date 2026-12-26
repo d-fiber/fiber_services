@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
 
 /// A mistake in the declaration or the use of the preferences, which the app
 /// has to fix: each one says what to write.

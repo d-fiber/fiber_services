@@ -28,8 +28,8 @@
 // in legal action.
 
 import 'package:fiber_services/src/preferences/encryption/value_vault.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_int.dart';
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:fiber_services/src/preferences/store/preferences_store.dart';

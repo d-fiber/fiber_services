@@ -29,12 +29,12 @@
 
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_double.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_double_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_int.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_int_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/web_safe_int.dart';
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
 import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

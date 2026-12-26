@@ -32,7 +32,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:fiber_database/fiber_database.dart';
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
 import 'package:meta/meta.dart';
 import 'package:pointycastle/api.dart';
 import 'package:pointycastle/macs/poly1305.dart';
@@ -85,7 +85,7 @@ final class ValueCipher {
   /// [json], the value of the preference of [key], encrypted.
   String encrypt({required PreferenceKey key, required String json}) {
     final nonce = _newNonce();
-    final sealed = _run(isForEncryption: true, key: key, nonce: nonce, input: _padded(utf8.encode(json)));
+    final sealed = _seal(key: key, nonce: nonce, input: _padded(utf8.encode(json)));
     return '$prefix${base64Url.encode([...nonce, ...sealed])}';
   }
 
@@ -96,8 +96,7 @@ final class ValueCipher {
     if (!isEncrypted(stored)) return null;
     try {
       final bytes = base64Url.decode(stored.substring(prefix.length));
-      final opened = _run(
-        isForEncryption: false,
+      final opened = _open(
         key: key,
         nonce: Uint8List.sublistView(bytes, 0, _nonceLength),
         input: Uint8List.sublistView(bytes, _nonceLength),
@@ -108,23 +107,31 @@ final class ValueCipher {
     }
   }
 
-  /// [input] encrypted, or decrypted when [isForEncryption] is `false`,
-  /// bound to the preference of [key].
-  Uint8List _run({
-    required bool isForEncryption,
-    required PreferenceKey key,
-    required Uint8List nonce,
-    required Uint8List input,
-  }) {
-    final cipher = ChaCha20Poly1305(ChaCha7539Engine(), Poly1305())
-      ..init(isForEncryption, AEADParameters(_secret, _tagBits, nonce, utf8.encode(key)));
+  /// [input] encrypted under [key] with [nonce], followed by its tag.
+  Uint8List _seal({required PreferenceKey key, required Uint8List nonce, required Uint8List input}) {
+    final cipher = ChaCha20Poly1305(ChaCha7539Engine(), Poly1305())..init(true, _parameters(key: key, nonce: nonce));
+    return _processed(cipher: cipher, input: input);
+  }
+
+  /// [input], encrypted under [key] with [nonce], decrypted once its tag
+  /// is checked; throws when the tag does not match.
+  Uint8List _open({required PreferenceKey key, required Uint8List nonce, required Uint8List input}) {
+    final cipher = ChaCha20Poly1305(ChaCha7539Engine(), Poly1305())..init(false, _parameters(key: key, nonce: nonce));
+    return _processed(cipher: cipher, input: input);
+  }
+
+  /// The parameters of the cipher for the value of [key] under [nonce]:
+  /// the key is authenticated along with the value.
+  AEADParameters _parameters({required PreferenceKey key, required Uint8List nonce}) =>
+      AEADParameters(_secret, _tagBits, nonce, utf8.encode(key));
+
+  static Uint8List _processed({required ChaCha20Poly1305 cipher, required Uint8List input}) {
     final output = Uint8List(cipher.getOutputSize(input.length));
     final written = cipher.processBytes(input, 0, input.length, output, 0);
     final total = written + cipher.doFinal(output, written);
     return Uint8List.sublistView(output, 0, total);
   }
 
-  /// [bytes] followed by spaces up to [paddedLength].
   static Uint8List _padded(Uint8List bytes) {
     final length = paddedLength(bytes.length);
     return Uint8List(length)

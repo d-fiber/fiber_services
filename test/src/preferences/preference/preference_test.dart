@@ -30,8 +30,8 @@
 import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/preferences/encryption/value_vault.dart';
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
+import 'package:fiber_services/src/preferences/preference/boolean/preference_boolean.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_int.dart';
-import 'package:fiber_services/src/preferences/preference/preference_boolean.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:fiber_services/src/preferences/store/preferences_store.dart';

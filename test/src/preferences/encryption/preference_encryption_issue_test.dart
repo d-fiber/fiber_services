@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/src/preferences/encryption/preference_encryption_issue.dart';
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

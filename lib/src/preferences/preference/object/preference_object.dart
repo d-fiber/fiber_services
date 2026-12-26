@@ -28,8 +28,8 @@
 // in legal action.
 
 import 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
 import 'package:fiber_services/src/preferences/preference/preference.dart';
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
 
 /// A model of the app kept between two launches, as the JSON its
 /// `toJson()` gives, and read back by its `fromJson`, such as the filters
