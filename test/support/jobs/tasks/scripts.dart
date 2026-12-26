@@ -37,8 +37,9 @@ typedef Script = Future<JobOutcome> Function(JobContext context);
 /// A task is const data, so a test cannot give it a callback: it gives
 /// the task a label, and the script of that label here.
 // The scripts are shared by the tasks, which are const, so they are static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class Scripts {
+final class Scripts {
+  const Scripts._();
+
   static final Map<String, Script> _scripts = {};
 
   /// The labels of the attempts that started, in order.

@@ -252,7 +252,7 @@ void main() {
     expect(received.map((state) => state.battery?.level), [30]);
   });
 
-  test('a change of a part nobody watches is not reported', () async {
+  test('a change of a part nobody follows is not reported', () async {
     // Arrange
     final messenger = _nativeWithIdentity();
     _answerBattery(messenger: messenger, reply: _battery(50));
@@ -315,7 +315,7 @@ void main() {
     ]);
   });
 
-  test('a read that never answers does not hold back the next watched '
+  test('a read that never answers does not hold back the next followed '
       'topics', () async {
     // Arrange
     final messenger = _nativeWithIdentity();
@@ -337,15 +337,15 @@ void main() {
     await pumpEventQueue();
     hub.retain(DaemonTopic.network);
     await pumpEventQueue();
-    final watchedWhileStuck = hub.watched;
+    final followedWhileStuck = hub.followed;
 
     // Act
     pending.complete(BatteryHostApi.pigeonChannelCodec.encodeMessage(<Object?>[_battery(70)]));
     await pumpEventQueue();
 
     // Assert
-    expect(watchedWhileStuck, {DaemonTopic.battery, DaemonTopic.network});
-    expect(hub.watched, {DaemonTopic.battery, DaemonTopic.network});
+    expect(followedWhileStuck, {DaemonTopic.battery, DaemonTopic.network});
+    expect(hub.followed, {DaemonTopic.battery, DaemonTopic.network});
     expect(hub.state?.battery?.level, 70);
     expect(hub.state?.network?.kind, NetworkKind.wifi);
   });
@@ -364,7 +364,7 @@ void main() {
     await pumpEventQueue();
 
     // Assert
-    expect(hub.watched, isEmpty);
+    expect(hub.followed, isEmpty);
     expect(hub.state, isNull);
   });
 }

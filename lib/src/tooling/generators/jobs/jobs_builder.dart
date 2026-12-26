@@ -131,6 +131,7 @@ Future<String?> jobsPartOf({
     partOf: p.posix.relative(path, from: p.posix.dirname(partPath)),
     jobs: jobs,
     folders: folders,
+    source: library.firstFragment.source.contents.data,
   );
 }
 

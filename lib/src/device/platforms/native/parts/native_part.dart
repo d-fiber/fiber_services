@@ -34,7 +34,7 @@ import 'package:flutter/services.dart';
 
 /// One part of the device read by the native code, holding its last value.
 ///
-/// A subclass names its bridge in [readOnHost], [listenOnHost] and
+/// A subclass names its bridge in [currentMessage], [listenOnHost] and
 /// [setUpReceiver], turns the message into the model of the part in
 /// [toModel], and forwards each change to [receive]. A failure of the
 /// platform never escapes and keeps the last value.
@@ -95,7 +95,7 @@ abstract base class NativePart<M extends Object, T extends Object> {
   /// Asks the native code for the current message of this part, `null`
   /// when it has none.
   @protected
-  Future<M?> readOnHost();
+  Future<M?> currentMessage();
 
   /// Asks the native code to start or stop the observers of this part,
   /// answering the current message when it starts.
@@ -131,7 +131,7 @@ abstract base class NativePart<M extends Object, T extends Object> {
   }
 
   Future<T?> _read() async {
-    final message = await readOnHost();
+    final message = await currentMessage();
     return message == null ? null : toModel(message);
   }
 }

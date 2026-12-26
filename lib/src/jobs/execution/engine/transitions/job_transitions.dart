@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/src/jobs/execution/engine/transitions/dependency_failure.dart';
-import 'package:fiber_services/src/jobs/execution/requirements/requirement_watch.dart';
+import 'package:fiber_services/src/jobs/execution/requirements/requirement_follower.dart';
 import 'package:fiber_services/src/jobs/model/attempt/job_error.dart';
 import 'package:fiber_services/src/jobs/model/job/job_state.dart';
 import 'package:fiber_services/src/jobs/storage/job_store.dart';
@@ -48,11 +48,11 @@ final class JobTransitions {
   final JobStore store;
 
   /// The requirements followed, which a job queued again needs.
-  final RequirementWatch watch;
+  final RequirementFollower requirements;
 
   /// The moves written to [store], whose queued jobs have their
-  /// requirements followed by [watch].
-  const JobTransitions({required this.store, required this.watch});
+  /// requirements followed by [requirements].
+  const JobTransitions({required this.store, required this.requirements});
 
   /// Queues [row] again, due [at], with [error] as its last error, and its
   /// count of attempts set to [attempts] when given, as for the next run of
@@ -72,7 +72,7 @@ final class JobTransitions {
       attempts: attempts,
       idempotencyKey: attempts == 0 ? randomUuid() : null,
     );
-    watch.follow(row.requirements);
+    requirements.follow(row.requirements);
   }
 
   /// Ends [row] in [state] at [now], with [error] as its last error, and

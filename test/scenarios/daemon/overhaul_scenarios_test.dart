@@ -84,7 +84,7 @@ final class _SilentSource implements DeviceSource {
 
 void main() {
   group('messages', () {
-    test('watching every part of the native code costs one message each, '
+    test('following every part of the native code costs one message each, '
         'plus one reset', () async {
       // Arrange
       final messenger = FakeMessenger();
@@ -356,7 +356,7 @@ void main() {
       final daemon = Daemon.withSource(source: source);
       final changes = <Set<DaemonTopic>>[];
       late final DaemonSubscription subscription;
-      subscription = daemon.watch(
+      subscription = daemon.follow(
         topics: {DaemonTopic.battery, DaemonTopic.network},
         onChange: () => changes.add(subscription.changedTopics),
       );
@@ -374,12 +374,12 @@ void main() {
       subscription.cancel();
     });
 
-    test('a part created after its topic is watched starts with the value '
+    test('a part created after its topic is followed starts with the value '
         'known', () async {
       // Arrange
       final source = ScenarioDeviceSource();
       final daemon = Daemon.withSource(source: source);
-      final subscription = daemon.watch(topics: {DaemonTopic.storage}, onChange: () {});
+      final subscription = daemon.follow(topics: {DaemonTopic.storage}, onChange: () {});
       source.device = DeviceState(
         storage: DeviceStorage.rounded(totalBytes: 1 << 34, freeBytes: 1 << 33),
         app: fakeApp,
@@ -432,7 +432,7 @@ void main() {
       await subscription.cancel();
     });
 
-    test('dispose ends the streams and stops watching', () async {
+    test('dispose ends the streams and stops following', () async {
       // Arrange
       final source = ScenarioDeviceSource();
       final daemon = Daemon.withSource(source: source);

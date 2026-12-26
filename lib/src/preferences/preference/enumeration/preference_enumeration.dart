@@ -56,43 +56,31 @@ final class PreferenceEnumeration<T extends Enum> extends Preference<T> {
   ///
   /// Throws a [PreferenceInvalidValuesError] when `values` does not hold
   /// `defaultValue`.
-  PreferenceEnumeration({
-    required String key,
-    required T defaultValue,
-    required List<T> values,
-  }) : this._(
-         key: key,
-         defaultValue: defaultValue,
-         values: _checked(key: key, values: values, defaultValue: defaultValue),
-       );
+  PreferenceEnumeration({required String key, required T defaultValue, required List<T> values})
+    : this._(
+        key: key,
+        defaultValue: defaultValue,
+        values: _checked(key: key, values: values, defaultValue: defaultValue),
+      );
 
   /// The same preference as [PreferenceEnumeration.new], kept encrypted with a
   /// key of its own, so that it stays unreadable even to whoever can open the
   /// database. On the web it is kept in plain text, like the
   /// rest of the database.
-  PreferenceEnumeration.encrypted({
-    required String key,
-    required T defaultValue,
-    required List<T> values,
-  }) : this._encrypted(
-         key: key,
-         defaultValue: defaultValue,
-         values: _checked(key: key, values: values, defaultValue: defaultValue),
-       );
+  PreferenceEnumeration.encrypted({required String key, required T defaultValue, required List<T> values})
+    : this._encrypted(
+        key: key,
+        defaultValue: defaultValue,
+        values: _checked(key: key, values: values, defaultValue: defaultValue),
+      );
 
-  PreferenceEnumeration._({
-    required String key,
-    required T defaultValue,
-    required List<T> values,
-  }) : _values = values,
-       super(key: key, defaultValue: defaultValue, codec: EnumerationPreferenceCodec(values));
+  PreferenceEnumeration._({required String key, required T defaultValue, required List<T> values})
+    : _values = values,
+      super(key: key, defaultValue: defaultValue, codec: EnumerationPreferenceCodec(values));
 
-  PreferenceEnumeration._encrypted({
-    required String key,
-    required T defaultValue,
-    required List<T> values,
-  }) : _values = values,
-       super.encrypted(key: key, defaultValue: defaultValue, codec: EnumerationPreferenceCodec(values));
+  PreferenceEnumeration._encrypted({required String key, required T defaultValue, required List<T> values})
+    : _values = values,
+      super.encrypted(key: key, defaultValue: defaultValue, codec: EnumerationPreferenceCodec(values));
 
   /// A value left out of the values declared is the default value, as it
   /// would read once kept.

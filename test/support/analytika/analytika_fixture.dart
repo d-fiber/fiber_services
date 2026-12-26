@@ -109,7 +109,7 @@ final class AnalytikaFixture {
       final paths = _pathsOf(folder);
       final declarations = {
         for (final path in paths)
-          path: AnalyticsGroupDeclaration.readAll(
+          path: AnalyticsGroupDeclaration.read(
             source: File(path).readAsStringSync(),
             path: p.posix.joinAll(p.split(p.relative(path, from: _root))),
           ),

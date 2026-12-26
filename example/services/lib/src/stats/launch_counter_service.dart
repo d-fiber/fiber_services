@@ -51,7 +51,7 @@ final class LaunchCounterServiceImpl extends ServiceImpl implements LaunchCounte
   Observable<int> get count => _launchCount.observable();
 
   @override
-  Future<void> init() async {
+  Future<void> initialize() async {
     await saveLaunchCount();
     logLaunched();
   }

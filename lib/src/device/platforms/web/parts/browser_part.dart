@@ -32,15 +32,15 @@ import 'package:flutter/foundation.dart';
 
 /// One part of the device the browser reports, with its own observers.
 ///
-/// [refresh] reads it once, [watch] starts or stops its observers, and each
+/// [refresh] reads it once, [follow] starts or stops its observers, and each
 /// change goes to [onChanged].
 @internal
 abstract base class BrowserPart<T extends Object> {
-  /// Told about each change of this part while it is watched.
+  /// Told about each change of this part while it is followed.
   @protected
   final VoidCallback onChanged;
 
-  /// A part that tells [onChanged] about each change while watched.
+  /// A part that tells [onChanged] about each change while followed.
   BrowserPart(this.onChanged);
 
   /// The topic this part answers.
@@ -53,7 +53,7 @@ abstract base class BrowserPart<T extends Object> {
   /// Reads the part again, for a one time read.
   Future<void> refresh();
 
-  /// Starts the observers of this part when [isWatched] is true, stops them
+  /// Starts the observers of this part when [isFollowed] is true, stops them
   /// otherwise. Does nothing when they already are in that state.
-  void watch(bool isWatched);
+  void follow(bool isFollowed);
 }

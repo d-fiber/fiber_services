@@ -27,7 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/permissions/models/location_precision.dart';
+import 'package:fiber_services/src/permissions/models/calendar_access.dart';
+import 'package:fiber_services/src/permissions/models/location_use.dart';
 import 'package:fiber_services/src/permissions/models/permission_kind.dart';
 import 'package:fiber_services/src/permissions/models/permission_status.dart';
 import 'package:fiber_services/src/permissions/platform/permission_request.dart';
@@ -47,6 +48,15 @@ import 'package:meta/meta.dart';
 ///
 /// expect(bed.permissions.camera.requests, hasLength(1));
 /// ```
+///
+/// What a granted permission reports is the request it was granted for,
+/// [granted]:
+///
+/// ```dart
+/// bed.permissions.location
+///   ..status = PermissionStatus.granted
+///   ..granted = const LocationRequest(precision: LocationPrecision.approximate, use: LocationUse.always);
+/// ```
 final class FakePermission {
   /// The permission.
   final PermissionKind kind;
@@ -65,14 +75,11 @@ final class FakePermission {
   /// The answer to each request, instead of [answers], when set.
   PermissionStatus Function(PermissionRequest request)? onRequest;
 
-  /// The precision a granted location reports, precise by default.
-  LocationPrecision precision = LocationPrecision.precise;
-
-  /// Whether a granted location reports always.
-  bool isAlways = false;
-
-  /// Whether a granted calendar reports writing only.
-  bool isWriteOnly = false;
+  /// The request the permission is granted for, which gives what a
+  /// granted permission reports: the precision and the use of a location,
+  /// the access to the calendar. The default request of the kind at first,
+  /// then each answered request, a location asked always staying always.
+  PermissionRequest granted;
 
   /// Whether the native files of the app hold the permission; false makes
   /// the next request throw a `PermissionSetupError`.
@@ -90,7 +97,7 @@ final class FakePermission {
   /// The fake of [kind], telling [_onChanged] of each change made by the
   /// test.
   @internal
-  FakePermission({required this.kind, required this._onChanged});
+  FakePermission({required this.kind, required this._onChanged}) : granted = PermissionRequest.of(kind);
 
   /// The status the device reports, [PermissionStatus.notDetermined] by
   /// default. Setting it tells the services at once, as a change in the
@@ -110,15 +117,24 @@ final class FakePermission {
 
   /// The state the fake reports now.
   @internal
-  PermissionState get state => PermissionState(
-    kind: kind,
-    status: _status,
-    isRationaleNeeded: isRationaleNeeded,
-    precision: precision,
-    isAlways: isAlways,
-    isWriteOnly: isWriteOnly,
-    isSetUp: isSetUp,
-  );
+  PermissionState get state {
+    final location = switch (granted) {
+      final LocationRequest location => location,
+      _ => const LocationRequest(),
+    };
+    return PermissionState(
+      kind: kind,
+      status: _status,
+      isRationaleNeeded: isRationaleNeeded,
+      precision: location.precision,
+      isAlways: location.use == LocationUse.always,
+      isWriteOnly: switch (granted) {
+        CalendarRequest(:final access) => access == CalendarAccess.writeOnly,
+        _ => false,
+      },
+      isSetUp: isSetUp,
+    );
+  }
 
   /// Records [request] and answers it with [onRequest] or the next of
   /// [answers].
@@ -136,9 +152,11 @@ final class FakePermission {
     } else {
       throw FakeMemberMissingError(fake: 'FakePermissions.${kind.name}', member: 'answers');
     }
-    if (request.precision case final LocationPrecision asked) precision = asked;
-    isAlways = isAlways || request.isAlways;
-    isWriteOnly = request.isWriteOnly;
+    final previous = granted;
+    final isAlwaysKept = previous is LocationRequest && previous.use == LocationUse.always;
+    granted = request is LocationRequest && isAlwaysKept
+        ? LocationRequest(precision: request.precision, use: LocationUse.always)
+        : request;
     isRationaleNeeded = _status == PermissionStatus.denied;
     return state;
   }

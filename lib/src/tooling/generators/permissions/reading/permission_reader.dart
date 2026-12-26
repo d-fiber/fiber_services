@@ -98,7 +98,7 @@ final class PermissionReader extends RecursiveAstVisitor<void> {
       case PropertyAccess(:final propertyName):
         _add(node: access, kind: propertyName.name);
       case MethodInvocation(:final methodName) when _isOnPermissions(access, getter: getter):
-        if (methodName.name != 'requestAll' && methodName.name != 'openSettings') {
+        if (methodName.name != 'request' && methodName.name != 'openSettings') {
           _refuse(access, PermissionUseError.keptMessage);
         }
       case _:

@@ -44,8 +44,9 @@ import '../../support/jobs/tasks/scripts.dart';
 
 /// The tables of [database], held open across two starts of the queue.
 Future<JobsDao> _holdTables(CommonDatabase database) async {
-  final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
-  addTearDown(dao.close);
+  final dao = JobsDao();
+  await dao.initialize(database: database, keys: MemoryKeyStore());
+  addTearDown(dao.dispose);
   return dao;
 }
 

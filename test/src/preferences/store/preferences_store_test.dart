@@ -75,7 +75,7 @@ void main() {
       await pumpEventQueue();
 
       // Act
-      final isCleared = await PreferencesStore.current.clear();
+      final isCleared = await PreferencesStore.current.all.delete();
       await pumpEventQueue();
 
       // Assert
@@ -92,7 +92,7 @@ void main() {
       final name = PreferenceString(key: 'user_name');
 
       // Act
-      final isCleared = await PreferencesStore.current.clear();
+      final isCleared = await PreferencesStore.current.all.delete();
 
       // Assert
       expect(isCleared, isFalse);
@@ -111,8 +111,8 @@ void main() {
 
       // Act
       await Future.wait([
-        PreferencesStore.load(open: open, vault: ValueVault(null)),
-        PreferencesStore.load(open: open, vault: ValueVault(null)),
+        PreferencesStore.load(storage: open, vault: ValueVault(null)),
+        PreferencesStore.load(storage: open, vault: ValueVault(null)),
       ]);
 
       // Assert

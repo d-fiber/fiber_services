@@ -60,7 +60,7 @@ import 'package:flutter/services.dart';
 /// Reads the device from the native code of the plugin, one bridge per
 /// part.
 ///
-/// A part is created the first time its topic is read or watched, so a
+/// A part is created the first time its topic is read or followed, so a
 /// part nobody uses costs nothing. A new part is one more `NativePart`
 /// below, added to [_partOf] and to [_state].
 @internal
@@ -82,8 +82,8 @@ final class PigeonDeviceSource implements DeviceSource, NetworkControl {
   late final NativeAccess _access = NativeAccess(messenger: _messenger, onChanged: _report);
   late final NativeCpu _cpu = NativeCpu(messenger: _messenger, onChanged: _report);
 
-  /// The topics watched now, one bit per topic.
-  int _watchedMask = 0;
+  /// The topics followed now, one bit per topic.
+  int _followedMask = 0;
 
   /// The parts created so far, one bit per topic.
   int _createdMask = 0;
@@ -118,9 +118,9 @@ final class PigeonDeviceSource implements DeviceSource, NetworkControl {
   Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async {
     _onChange = onChange;
     final mask = maskOf(topics);
-    final started = mask & ~_watchedMask;
-    final stopped = _watchedMask & ~mask;
-    _watchedMask = mask;
+    final started = mask & ~_followedMask;
+    final stopped = _followedMask & ~mask;
+    _followedMask = mask;
     if (started != 0) {
       await (_reset ??= guardPlatformCall(_lifecycle.reset));
     }
@@ -144,7 +144,7 @@ final class PigeonDeviceSource implements DeviceSource, NetworkControl {
   Future<void> confirm() => _network.confirm();
 
   void _report() {
-    if (_watchedMask != 0) _onChange?.call(_state(_watchedMask));
+    if (_followedMask != 0) _onChange?.call(_state(_followedMask));
   }
 
   /// The part of [topic], created on first use; `null` for a topic the

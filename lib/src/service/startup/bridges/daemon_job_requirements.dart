@@ -29,6 +29,7 @@
 
 import 'package:fiber_services/src/device/daemon.dart';
 import 'package:fiber_services/src/device/model/power/battery_state.dart';
+import 'package:fiber_services/src/jobs/definition/requirements/job_requirement_at_key.dart';
 import 'package:fiber_services/src/jobs/definition/requirements/job_requirements.dart';
 import 'package:fiber_services/src/jobs/model/job/job_requirement.dart';
 import 'package:flutter/foundation.dart';
@@ -70,7 +71,9 @@ final class DaemonJobRequirements implements JobRequirements {
   bool supports(JobRequirement requirement) => !isWeb || requirement == JobRequirement.network;
 
   @override
-  Stream<bool> watch(JobRequirement requirement) => switch (requirement) {
+  JobRequirementAtKey key(JobRequirement requirement) => JobRequirementAtKey.of(values: () => _met(requirement));
+
+  Stream<bool> _met(JobRequirement requirement) => switch (requirement) {
     JobRequirement.network => daemon.network.stream.map((network) => network.isOnline),
     JobRequirement.unmeteredNetwork => daemon.network.stream.map(
       (network) => network.isOnline && network.isMetered == false,

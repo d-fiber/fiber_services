@@ -101,8 +101,9 @@ import 'package:flutter/foundation.dart';
 /// Jobs run only while the app runs: a job due while the app is closed runs
 /// at the next launch.
 // The app has one queue, used from anywhere, so its members are static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class Jobs {
+final class Jobs {
+  const Jobs._();
+
   static Future<void>? _initializing;
   static Future<void>? _disposing;
   static int _generation = 0;

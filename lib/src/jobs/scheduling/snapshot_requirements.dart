@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/jobs/definition/requirements/job_requirement_at_key.dart';
 import 'package:fiber_services/src/jobs/definition/requirements/job_requirements.dart';
 import 'package:fiber_services/src/jobs/model/job/job_requirement.dart';
 import 'package:meta/meta.dart';
@@ -45,5 +46,6 @@ final class SnapshotRequirements implements JobRequirements {
   bool supports(JobRequirement requirement) => true;
 
   @override
-  Stream<bool> watch(JobRequirement requirement) => Stream<bool>.value(met.contains(requirement));
+  JobRequirementAtKey key(JobRequirement requirement) =>
+      JobRequirementAtKey.of(values: () => Stream<bool>.value(met.contains(requirement)));
 }

@@ -118,7 +118,7 @@ $jobServices  }
   /// ```dart
   /// await FiberServices.initialize(
   ///   log: const LogOptions(isPrintingToConsole: false),
-  ///   database: openInMemoryDatabase(),
+  ///   database: inMemoryDatabase(),
   ///   logDevice: const LogDeviceSource.none(),
   ///   analytikaDevice: const AnalytikaDeviceSource.none(),
   /// );

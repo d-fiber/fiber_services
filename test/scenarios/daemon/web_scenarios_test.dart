@@ -169,16 +169,16 @@ void main() {
     expect(storage.value, isNull);
   });
 
-  test('watching the storage twice and stopping twice does not throw', () {
+  test('following the storage twice and stopping twice does not throw', () {
     // Arrange
     final storage = BrowserStorage(() {});
 
     // Act
     storage
-      ..watch(true)
-      ..watch(true)
-      ..watch(false)
-      ..watch(false);
+      ..follow(true)
+      ..follow(true)
+      ..follow(false)
+      ..follow(false);
 
     // Assert
     expect(storage.value, isNull);
@@ -293,7 +293,7 @@ void main() {
     expect(network.value.reachability, NetworkReachability.online);
   });
 
-  test('the storage and the region are read once watching starts', () async {
+  test('the storage and the region are read once following starts', () async {
     // Arrange
     _useStorageEstimate(
       (() => Future<JSObject>.value(_estimate(quota: 500.0 * _mebibyte, usage: 100.0 * _mebibyte)).toJS).toJS,
@@ -302,25 +302,25 @@ void main() {
     final storage = BrowserStorage(() => changes++);
 
     // Act
-    storage.watch(true);
+    storage.follow(true);
     await pumpEventQueue();
-    storage.watch(false);
+    storage.follow(false);
 
     // Assert
     expect(changes, 1);
     expect(storage.value?.totalBytes, 500 * _mebibyte);
   });
 
-  test('watching the network twice and stopping twice does not throw', () {
+  test('following the network twice and stopping twice does not throw', () {
     // Arrange
     final network = BrowserNetwork(() {});
 
     // Act
     network
-      ..watch(true)
-      ..watch(true)
-      ..watch(false)
-      ..watch(false);
+      ..follow(true)
+      ..follow(true)
+      ..follow(false)
+      ..follow(false);
 
     // Assert
     expect(network.value.kind, isNull);

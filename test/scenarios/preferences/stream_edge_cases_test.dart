@@ -40,6 +40,8 @@ import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/negative_zero.dart';
+
 import '../../support/preferences/object_preferences.dart';
 import '../../support/preferences/preferences_support.dart';
 
@@ -252,8 +254,8 @@ void main() {
       addTearDown(subscription.cancel);
 
       // Act
-      await ratio.set(-0.0); // ignore: prefer_int_literals
-      await ratio.set(-0.0); // ignore: prefer_int_literals
+      await ratio.set(negativeZero);
+      await ratio.set(negativeZero);
       await pumpEventQueue();
 
       // Assert
@@ -456,7 +458,7 @@ void main() {
       await pumpEventQueue();
 
       // Act
-      await Preferences.store.clear();
+      await Preferences.store.all.delete();
       await pumpEventQueue();
 
       // Assert

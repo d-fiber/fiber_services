@@ -29,7 +29,6 @@
 
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
-import 'package:fiber_log/testing.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/device/adapters/daemon_analytika_device.dart';
 import 'package:fiber_services/src/device/adapters/daemon_log_device.dart';
@@ -51,21 +50,20 @@ import 'package:fiber_services/src/service/scope/release.dart';
 import 'package:fiber_services/src/service/startup/bridges/analytika_breadcrumbs_provider.dart';
 import 'package:fiber_services/src/service/startup/bridges/daemon_job_requirements.dart';
 import 'package:fiber_services/src/service/startup/startup_plan.dart';
+import 'package:fiber_services/src/service/startup/testing/forget_for_test.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_blackbox/fiber_services_blackbox.dart';
 import 'package:fiber_services_chrono/fiber_services_chrono.dart';
 import 'package:flutter/widgets.dart';
-import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
 /// What the generated `FiberServices` runs: the start of the database,
 /// `Logan`, the preferences, the jobs and the services, and, for a test, their
 /// reset in the reverse order, `Analytika` included when a service started
 /// it.
-@internal
-// The app starts once, from the generated code, so its members are static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class ServicesStartup {
+final class ServicesStartup {
+  const ServicesStartup._();
+
   /// The [initialize] running or completed, `null` before it and once
   /// [reset] started.
   static Future<void>? _initializing;
@@ -201,19 +199,12 @@ abstract final class ServicesStartup {
   /// Starts what [plan] asks, each step once the ones it needs are ready.
   static Future<void> _start(StartupPlan plan) async {
     WidgetsFlutterBinding.ensureInitialized();
-    // ignore: invalid_use_of_visible_for_testing_member
     await Database.initialize(database: plan.database, keys: plan.keys);
-    await Future.wait([
-      _startLog(plan),
-      // ignore: invalid_use_of_visible_for_testing_member
-      Preferences.initialize(storage: plan.preferences, keys: plan.keys),
-    ]);
-    // ignore: invalid_use_of_internal_member
+    await Future.wait([_startLog(plan), Preferences.initialize(storage: plan.preferences, keys: plan.keys)]);
     Analytika.defaultDevice = plan.analytikaDevice ?? const DaemonAnalytikaDevice();
     Logan.contextProviders.add(const AnalytikaBreadcrumbsProvider());
     Preferences.store.issues.forEach(_report);
     await _startDiagnostics(plan);
-    // ignore: invalid_use_of_internal_member
     await Jobs.initializePaused(
       registry: plan.jobRegistry,
       options: plan.jobs,
@@ -249,17 +240,11 @@ abstract final class ServicesStartup {
   /// Starts `Logan` with the options of [plan], on the device a test
   /// describes when it gives one, and on the device read through `daemon`
   /// otherwise.
-  static Future<void> _startLog(StartupPlan plan) {
-    if (plan.logDevice case final device?) {
-      // ignore: invalid_use_of_visible_for_testing_member
-      return startLogForTest(options: plan.log, device: device);
-    }
-    return Logan.initialize(
-      device: const DaemonLogDevice(),
-      keepFor: plan.log.keepFor,
-      isPrintingToConsole: plan.log.isPrintingToConsole,
-    );
-  }
+  static Future<void> _startLog(StartupPlan plan) => Logan.initialize(
+    device: plan.logDevice ?? const DaemonLogDevice(),
+    keepFor: plan.log.keepFor,
+    isPrintingToConsole: plan.log.isPrintingToConsole,
+  );
 
   /// Writes [issue] to the logs; it names keys of preferences, never their
   /// values.
@@ -275,10 +260,10 @@ abstract final class ServicesStartup {
       try {
         await initializing;
       } on Object {
-        return release([_forgetDevice, _forgetDatabase]);
+        return release([forgetDeviceForTest, forgetDatabaseForTest]);
       }
     }
-    return release([() => _stop(resetServices), _forgetDevice, _forgetDatabase]);
+    return release([() => _stop(resetServices), forgetDeviceForTest, forgetDatabaseForTest]);
   }
 
   /// Stops the jobs, forgets the services with [resetServices], then stops
@@ -300,24 +285,9 @@ abstract final class ServicesStartup {
     ]);
   }
 
-  /// Forgets the overrides and the values of the device, so that what a
-  /// service of a test follows reads nothing of the next test.
-  static Future<void> _forgetDevice() async {
-    // ignore: invalid_use_of_visible_for_testing_member
-    Daemon.instance.debugReset();
-  }
-
-  /// Closes the database with the leases the services still hold, so that
-  /// the next test opens its own.
-  static Future<void> _forgetDatabase() async {
-    // ignore: invalid_use_of_visible_for_testing_member
-    Database.reset();
-  }
-
   /// Gives `Analytika` back the device that reports nothing, so that a
   /// test that started the services leaves no device to the next one.
   static Future<void> _forgetAnalytikaDevice() async {
-    // ignore: invalid_use_of_internal_member
     Analytika.defaultDevice = const AnalytikaDeviceSource.none();
   }
 }

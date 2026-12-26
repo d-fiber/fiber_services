@@ -69,7 +69,7 @@ final class RoutedDeviceSource implements DeviceSource {
     await Future.wait([for (final source in _sources) _listenTo(source: source, topics: topics, onChange: onChange)]);
   }
 
-  /// Watches on [source] the topics of [topics] it answers, reporting a
+  /// Follows on [source] the topics of [topics] it answers, reporting a
   /// failure instead of throwing it.
   Future<void> _listenTo({
     required DeviceSource source,
@@ -89,7 +89,7 @@ final class RoutedDeviceSource implements DeviceSource {
       reportDaemonError(
         error: error,
         stack: stack,
-        context: 'while changing the topics one source of the device watches',
+        context: 'while changing the topics one source of the device follows',
       );
     }
   }

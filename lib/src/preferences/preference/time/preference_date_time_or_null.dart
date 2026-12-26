@@ -47,15 +47,13 @@ final class PreferenceDateTimeOrNull extends PreferenceNullable<DateTime> {
   static const PreferenceCodec<DateTime> _codec = DateTimePreferenceCodec();
 
   /// The date kept under [key], `null` while nothing is.
-  PreferenceDateTimeOrNull({required String key})
-    : super(key: key, codec: _codec);
+  PreferenceDateTimeOrNull({required String key}) : super(key: key, codec: _codec);
 
   /// The same preference as [PreferenceDateTimeOrNull.new], kept encrypted with
   /// a key of its own, so that it stays unreadable even to whoever can open the
   /// database. On the web it is kept in plain text, like the
   /// rest of the database.
-  PreferenceDateTimeOrNull.encrypted({required String key})
-    : super.encrypted(key: key, codec: _codec);
+  PreferenceDateTimeOrNull.encrypted({required String key}) : super.encrypted(key: key, codec: _codec);
 
   @override
   DateTime? normalize(DateTime? value) => value?.toUtc();

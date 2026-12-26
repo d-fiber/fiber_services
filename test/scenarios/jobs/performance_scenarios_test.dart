@@ -69,8 +69,9 @@ void main() {
     final database = sqlite3.openInMemory();
     await JobsBed.start(isPaused: true, database: database);
     await _enqueueMany();
-    final dao = await JobsDao.open(database: database);
-    addTearDown(dao.close);
+    final dao = JobsDao();
+    await dao.initialize(database: database);
+    addTearDown(dao.dispose);
     final stopwatch = Stopwatch()..start();
 
     // Act

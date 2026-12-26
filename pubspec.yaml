@@ -48,10 +48,7 @@ dev_dependencies:
 
 dependency_overrides:
   fiber_database: ^3.1.0
-  fiber_log:
-    git:
-      url: https://github.com/d-fiber/fiber_log.git
-      ref: 2bc287f26cf0f211e9f0e52bfad60da6d1538cc5
+  fiber_log: ^5.0.0
   fiber_observable: ^4.0.1
   fiber_parity: ^3.0.0
   fiber_services_lints:

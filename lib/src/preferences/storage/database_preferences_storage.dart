@@ -95,7 +95,7 @@ final class _DatabaseJsonAtKey implements StoredJsonAtKey {
   final PreferencesDao _dao;
   final String _key;
 
-  const _DatabaseJsonAtKey({required PreferencesDao dao, required String key}) : _dao = dao, _key = key;
+  const _DatabaseJsonAtKey({required this._dao, required this._key});
 
   @override
   Future<String?> get() async => _dao.key(_key).get()?.value;

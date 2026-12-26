@@ -121,7 +121,7 @@ void main() {
       await start();
 
       // Act
-      await Preferences.store.clear();
+      await Preferences.store.all.delete();
 
       // Assert
       expect(storage.values, isEmpty);
@@ -331,7 +331,7 @@ void main() {
       await start();
 
       // Act
-      final isCleared = await Preferences.store.clear();
+      final isCleared = await Preferences.store.all.delete();
 
       // Assert
       expect(isCleared, isTrue);
@@ -544,7 +544,7 @@ void main() {
       await start();
 
       // Act
-      final isCleared = await Preferences.store.clear();
+      final isCleared = await Preferences.store.all.delete();
 
       // Assert
       expect(isCleared, isTrue);

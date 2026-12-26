@@ -33,11 +33,9 @@ import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/service/errors/service_setup_error.dart';
 import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
 import 'package:fiber_services/src/service/service_impl.dart';
-import 'package:meta/meta.dart';
 
 /// The place of one service in a `ServiceScope`: empty, holding what
 /// creates it on its first read, or holding it.
-@internal
 final class ServiceSlot<T extends Object> {
   /// The service, `null` until it is set or created.
   T? _service;

@@ -31,7 +31,6 @@ import 'dart:async';
 
 import 'package:fiber_services/src/events/definition/event_name.dart';
 import 'package:fiber_services/src/events/hub/event_hub.dart';
-import 'package:meta/meta.dart';
 
 /// The events of one `@Event` class [T]: `events.<folders>.<event>`,
 /// written by the builder.
@@ -67,8 +66,8 @@ final class EventStream<T extends Object> extends Stream<T> {
   /// The name of the event, which the logs and the errors give.
   final EventName name;
 
-  /// The events of [T], named [name], which only the builder creates.
-  @internal
+  /// For generated code: the events of [T], named [name], which the
+  /// builder writes in the part of the file of [T].
   const EventStream.internal(this.name);
 
   @override
@@ -82,8 +81,8 @@ final class EventStream<T extends Object> extends Stream<T> {
     bool? cancelOnError,
   }) => EventHub.instance.listen<T>(name: name, onData: onData, onDone: onDone);
 
-  /// Sends [event] to every listener: called by the `send` the builder
+  /// For generated code: sends [event] to every listener, called by the
+  /// `send` the builder
   /// writes for the file of [T] alone.
-  @internal
   void sendInternal(T event) => EventHub.instance.send<T>(name: name, event: event);
 }

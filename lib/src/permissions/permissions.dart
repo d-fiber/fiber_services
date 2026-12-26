@@ -143,10 +143,10 @@ final class Permissions {
   /// and gives their statuses in the same order.
   ///
   /// ```dart
-  /// final statuses = await permissions.requestAll([permissions.camera, permissions.microphone]);
+  /// final statuses = await permissions.request([permissions.camera, permissions.microphone]);
   /// final isCallReady = statuses.every((status) => status.isAllowed);
   /// ```
-  Future<List<PermissionStatus>> requestAll(List<PermissionPart> parts) async => [
+  Future<List<PermissionStatus>> request(List<PermissionPart> parts) async => [
     for (final part in parts) await part.request(),
   ];
 

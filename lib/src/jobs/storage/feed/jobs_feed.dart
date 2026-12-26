@@ -55,14 +55,14 @@ final class JobsFeed {
 
   /// What runs when a first listener comes, so that the queue looks for
   /// the writes of another engine only while something follows the jobs.
-  VoidCallback? onWatched;
+  VoidCallback? onFollowed;
 
   /// Starts telling [listener] of the writes, until [remove] or [close].
   void add(FeedListener listener) {
     final isFirst = _listeners.isEmpty;
     _listeners.add(listener);
     if (isFirst && !_isClosed) {
-      onWatched?.call();
+      onFollowed?.call();
     }
   }
 

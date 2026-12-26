@@ -29,8 +29,10 @@ final class BackupReportedSent extends AnalytikaSent {
 final class BackupReportedTrack extends AnalytikaTrack<BackupReportedSent> {
   const BackupReportedTrack._() : super(const AnalytikaEventName('backup_reported'));
 
-  void call({required int backups}) =>
-      send(BackupReportedSent(backups: backups), fields: <String, Object?>{'backups': backups});
+  void call({required int backups}) => send(
+    sent: BackupReportedSent(backups: backups),
+    fields: <String, Object?>{'backups': backups},
+  );
 }
 
 final class BackupFailedSent extends AnalytikaSent {
@@ -45,6 +47,8 @@ final class BackupFailedSent extends AnalytikaSent {
 final class BackupFailedTrack extends AnalytikaTrack<BackupFailedSent> {
   const BackupFailedTrack._() : super(const AnalytikaEventName('backup_failed'));
 
-  void call({required int retries}) =>
-      send(BackupFailedSent(retries: retries), fields: <String, Object?>{'retries': retries});
+  void call({required int retries}) => send(
+    sent: BackupFailedSent(retries: retries),
+    fields: <String, Object?>{'retries': retries},
+  );
 }

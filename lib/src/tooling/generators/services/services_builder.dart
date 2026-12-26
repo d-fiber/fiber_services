@@ -162,7 +162,7 @@ final class ServicesBuilder implements Builder {
       final source = await buildStep.readAsString(asset);
       if (!AnalyticsGroupReader.mayDeclare(source)) continue;
       groups.addAll(
-        AnalyticsGroupDeclaration.readAll(source: source, path: 'package:$package/${asset.path.substring(4)}'),
+        AnalyticsGroupDeclaration.read(source: source, path: 'package:$package/${asset.path.substring(4)}'),
       );
     }
     return groups;

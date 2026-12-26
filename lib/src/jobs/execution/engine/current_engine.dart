@@ -36,8 +36,9 @@ import 'package:meta/meta.dart';
 /// by its reads.
 @internal
 // The app has one queue, so its engine is static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class CurrentEngine {
+final class CurrentEngine {
+  const CurrentEngine._();
+
   static JobEngine? _value;
   static final ObservableBoolean _isSet = ObservableBoolean();
 

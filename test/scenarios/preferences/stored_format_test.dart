@@ -172,28 +172,22 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceEnumeration',
     json: '"dark"',
     value: _Theme.dark,
-    plain: () =>
-        PreferenceEnumeration(key: 'k', defaultValue: _Theme.system, values: _Theme.values),
-    encrypted: () =>
-        PreferenceEnumeration.encrypted(key: 'k', defaultValue: _Theme.system, values: _Theme.values),
+    plain: () => PreferenceEnumeration(key: 'k', defaultValue: _Theme.system, values: _Theme.values),
+    encrypted: () => PreferenceEnumeration.encrypted(key: 'k', defaultValue: _Theme.system, values: _Theme.values),
   ),
   _Kept<_Theme?>(
     name: 'PreferenceEnumerationOrNull',
     json: '"dark"',
     value: _Theme.dark,
-    plain: () =>
-        PreferenceEnumerationOrNull(key: 'k', values: _Theme.values),
-    encrypted: () =>
-        PreferenceEnumerationOrNull.encrypted(key: 'k', values: _Theme.values),
+    plain: () => PreferenceEnumerationOrNull(key: 'k', values: _Theme.values),
+    encrypted: () => PreferenceEnumerationOrNull.encrypted(key: 'k', values: _Theme.values),
   ),
   _Kept<DateTime>(
     name: 'PreferenceDateTime',
     json: '"2024-02-29T08:30:00.000001Z"',
     value: DateTime.utc(2024, 2, 29, 8, 30, 0, 0, 1),
-    plain: () =>
-        PreferenceDateTime(key: 'k', defaultValue: DateTime.utc(2000)),
-    encrypted: () =>
-        PreferenceDateTime.encrypted(key: 'k', defaultValue: DateTime.utc(2000)),
+    plain: () => PreferenceDateTime(key: 'k', defaultValue: DateTime.utc(2000)),
+    encrypted: () => PreferenceDateTime.encrypted(key: 'k', defaultValue: DateTime.utc(2000)),
   ),
   _Kept<DateTime?>(
     name: 'PreferenceDateTimeOrNull',
@@ -224,29 +218,22 @@ final List<_Kept<Object?>> _kept = [
       key: 'k',
       defaultValue: const _Profile(''),
       toJson: (profile) => profile.toJson(),
-      fromJson: _Profile.fromJson
+      fromJson: _Profile.fromJson,
     ),
     encrypted: () => encryptedObjectPreference(
       key: 'k',
       defaultValue: const _Profile(''),
       toJson: (profile) => profile.toJson(),
-      fromJson: _Profile.fromJson
+      fromJson: _Profile.fromJson,
     ),
   ),
   _Kept<_Profile?>(
     name: 'PreferenceObjectOrNull',
     json: '{"name":"Grace"}',
     value: const _Profile('Grace'),
-    plain: () => objectPreferenceOrNull(
-      key: 'k',
-      toJson: (profile) => profile.toJson(),
-      fromJson: _Profile.fromJson
-    ),
-    encrypted: () => encryptedObjectPreferenceOrNull(
-      key: 'k',
-      toJson: (profile) => profile.toJson(),
-      fromJson: _Profile.fromJson
-    ),
+    plain: () => objectPreferenceOrNull(key: 'k', toJson: (profile) => profile.toJson(), fromJson: _Profile.fromJson),
+    encrypted: () =>
+        encryptedObjectPreferenceOrNull(key: 'k', toJson: (profile) => profile.toJson(), fromJson: _Profile.fromJson),
   ),
 ];
 

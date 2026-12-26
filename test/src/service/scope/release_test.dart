@@ -42,11 +42,7 @@ void main() {
     final released = <String>[];
 
     // Act
-    await release([
-      () async => released.add('jobs'),
-      () => released.add('services'),
-      () async => released.add('logs'),
-    ]);
+    await release([() async => released.add('jobs'), () => released.add('services'), () async => released.add('logs')]);
 
     // Assert
     expect(released, ['jobs', 'services', 'logs']);

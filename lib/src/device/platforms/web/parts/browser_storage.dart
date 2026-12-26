@@ -40,21 +40,21 @@ import 'package:flutter/foundation.dart';
 /// The storage quota of the site, which is not the free space of the disk:
 /// the browser grants each site a share of it.
 ///
-/// While watched, it is read at once, then every [period] while the tab is
+/// While followed, it is read at once, then every [period] while the tab is
 /// shown, and again each time the tab is shown; only a change is reported.
 @internal
 final class BrowserStorage extends BrowserPart<DeviceStorage> {
-  /// How often the storage estimate is read again while watched and shown.
+  /// How often the storage estimate is read again while followed and shown.
   static const Duration period = Duration(seconds: 60);
   late final JSFunction _visibilityListener = _onVisibilityChange.toJS;
-  bool _isWatched = false;
+  bool _isFollowed = false;
 
-  /// The timer that reads the storage again, `null` while not watched or
+  /// The timer that reads the storage again, `null` while not followed or
   /// hidden.
   Timer? _timer;
   DeviceStorage? _value;
 
-  /// The storage, reported to [onChanged] when it changes while watched.
+  /// The storage, reported to [onChanged] when it changes while followed.
   BrowserStorage(super.onChanged);
 
   @override
@@ -69,10 +69,10 @@ final class BrowserStorage extends BrowserPart<DeviceStorage> {
   Future<void> refresh() async => _value = await _readStorage();
 
   @override
-  void watch(bool isWatched) {
-    if (isWatched == _isWatched) return;
-    _isWatched = isWatched;
-    if (!isWatched) {
+  void follow(bool isFollowed) {
+    if (isFollowed == _isFollowed) return;
+    _isFollowed = isFollowed;
+    if (!isFollowed) {
       browserDocument.removeEventListener(event: BrowserEvent.visibilityChange, listener: _visibilityListener);
       _stopTimer();
       return;
@@ -104,7 +104,7 @@ final class BrowserStorage extends BrowserPart<DeviceStorage> {
   Future<void> _refreshAndReport() async {
     final before = _value;
     await refresh();
-    if (_isWatched && _value != before) onChanged();
+    if (_isFollowed && _value != before) onChanged();
   }
 
   /// The storage quota of the site and what is left of it, `null` when the

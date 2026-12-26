@@ -342,21 +342,21 @@ final class AppServiceImpl extends ServiceImpl implements AppService {}
   });
 
   group('options', () {
-    test('a lazy service with an init is refused', () async {
+    test('a lazy service with an initialize is refused', () async {
       // Arrange
       final files = {
         'cache_service.dart': simpleService(
           className: 'CacheService',
           annotation: 'isLazy: true',
-          members: '@override\n  Future<void> init() async {}',
+          members: '@override\n  Future<void> initialize() async {}',
         ),
       };
 
       // Act
-      final outcome = await fixture.build(scenario: 'lazy_init', files: files);
+      final outcome = await fixture.build(scenario: 'lazy_initialize', files: files);
 
       // Assert
-      expect(outcome.error, contains('cannot await its init()'));
+      expect(outcome.error, contains('cannot await its initialize()'));
     });
 
     test('an internal service with a name is refused', () async {

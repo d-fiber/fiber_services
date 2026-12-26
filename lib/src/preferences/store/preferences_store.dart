@@ -135,7 +135,8 @@ final class PreferencesStore {
   PreferenceAtKey key(PreferenceKey key) => PreferenceAtKey._(store: this, key: key);
 
   /// The values kept under [keys], as [all] does for every key.
-  PreferencesSelection keys(List<PreferenceKey> keys) => PreferencesSelection._(store: this, keys: List.unmodifiable(keys));
+  PreferencesSelection keys(List<PreferenceKey> keys) =>
+      PreferencesSelection._(store: this, keys: List.unmodifiable(keys));
 
   /// Reads every value of the storage [storage] gives, decrypted with [vault],
   /// and makes them the [current] store.
@@ -191,25 +192,6 @@ final class PreferencesStore {
     bind(preference);
     return runInOrder(() => _remove(preference.key));
   }
-
-  /// Removes every value saved, in the order of the writes.
-  Future<bool> _removeEvery() => runInOrder(() async {
-    if (_values.isEmpty) return true;
-    if (_isClosed || !await _succeeds(_storage.all.delete)) return false;
-    final removed = _values.keys;
-    _values.reset();
-    removed.forEach(_notify);
-    return true;
-  });
-
-  /// Removes the values of [keys], in the order of the writes, one key
-  /// after the other: it stops at the first the storage did not remove.
-  Future<bool> _removeKeys(List<PreferenceKey> keys) => runInOrder(() async {
-    for (final key in keys) {
-      if (!await _remove(key)) return false;
-    }
-    return true;
-  });
 
   /// Runs [write] after the writes asked for before it.
   @internal
@@ -342,7 +324,6 @@ final class PreferencesStore {
     }
   }
 
-
   /// Completes once [future] does, whether it failed or not.
   static Future<void> _settled(Future<void>? future) async => future?.then<void>((_) {}, onError: (Object _) {});
 
@@ -370,15 +351,18 @@ final class PreferencesSelection {
   /// The keys selected, `null` for every key.
   final List<PreferenceKey>? _keys;
 
-  const PreferencesSelection._({required PreferencesStore store, required List<PreferenceKey>? keys})
-    : _store = store,
-      _keys = keys;
+  const PreferencesSelection._({required this._store, required this._keys});
 
   /// The keys selected that hold a value now, in the order they were kept.
   List<PreferenceKey> get() {
     final kept = _store._values.keys;
     final keys = _keys;
-    return keys == null ? kept : [for (final key in keys) if (kept.contains(key)) key];
+    return keys == null
+        ? kept
+        : [
+            for (final key in keys)
+              if (kept.contains(key)) key,
+          ];
   }
 
   /// How many of the keys selected hold a value now.
@@ -391,10 +375,25 @@ final class PreferencesSelection {
   /// its default value, after the writes asked for before.
   ///
   /// Returns `false` when the storage did not remove them.
-  Future<bool> delete() {
+  ///
+  /// Every key is removed at once; selected keys are removed one after the
+  /// other, stopping at the first the storage did not remove.
+  Future<bool> delete() => _store.runInOrder(() async {
     final keys = _keys;
-    return keys == null ? _store._removeEvery() : _store._removeKeys(keys);
-  }
+    if (keys != null) {
+      for (final key in keys) {
+        if (!await _store._remove(key)) return false;
+      }
+      return true;
+    }
+    final store = _store;
+    if (store._values.isEmpty) return true;
+    if (store._isClosed || !await PreferencesStore._succeeds(store._storage.all.delete)) return false;
+    final removed = store._values.keys;
+    store._values.reset();
+    removed.forEach(store._notify);
+    return true;
+  });
 }
 
 /// The value a [PreferencesStore] keeps under one key, as its `key(k)`
@@ -409,7 +408,7 @@ final class PreferenceAtKey {
   final PreferencesStore _store;
   final PreferenceKey _key;
 
-  const PreferenceAtKey._({required PreferencesStore store, required PreferenceKey key}) : _store = store, _key = key;
+  const PreferenceAtKey._({required this._store, required this._key});
 
   /// The decoded JSON kept under the key, `null` when none is.
   @internal

@@ -30,12 +30,14 @@
 import 'package:fiber_services/src/preferences/encryption/value_vault.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
+import 'package:fiber_services/src/preferences/storage/selection/stored_json_at_key.dart';
+import 'package:fiber_services/src/preferences/storage/selection/stored_json_selection.dart';
 import 'package:fiber_services/src/preferences/store/preferences_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<PreferencesStorage> loadPreferences([PreferencesStorage? storage]) async {
   final used = storage ?? MemoryPreferencesStorage();
-  await PreferencesStore.load(open: () async => used, vault: ValueVault(null));
+  await PreferencesStore.load(storage: () async => used, vault: ValueVault(null));
   addTearDown(PreferencesStore.unload);
   return used;
 }
@@ -46,17 +48,38 @@ final class FailingPreferencesStorage implements PreferencesStorage {
   FailingPreferencesStorage([this.values = const {}]);
 
   @override
-  Future<Map<String, String>> readAll() async => Map.of(values);
+  StoredJsonSelection get all => _FailingSelection(values);
 
   @override
-  Future<void> write({required String key, required String json}) async => throw StateError('The database is full.');
+  StoredJsonAtKey key(String key) => _FailingAtKey(values[key]);
 
   @override
-  Future<void> delete(String key) async => throw StateError('The database is full.');
+  Future<void> dispose() async {}
+}
+
+final class _FailingSelection implements StoredJsonSelection {
+  final Map<String, String> _values;
+
+  const _FailingSelection(this._values);
 
   @override
-  Future<void> clear() async => throw StateError('The database is full.');
+  Future<Map<String, String>> get() async => Map.of(_values);
 
   @override
-  Future<void> close() async {}
+  Future<void> delete() async => throw StateError('The database is full.');
+}
+
+final class _FailingAtKey implements StoredJsonAtKey {
+  final String? _json;
+
+  const _FailingAtKey(this._json);
+
+  @override
+  Future<String?> get() async => _json;
+
+  @override
+  Future<void> save(String json) async => throw StateError('The database is full.');
+
+  @override
+  Future<void> delete() async => throw StateError('The database is full.');
 }

@@ -27,17 +27,29 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_database/testing.dart' show inMemoryDatabase;
-import 'package:sqlite3/common.dart';
-
-/// A new empty database in memory, for a test that starts the services
-/// itself.
-///
-/// Nothing is written to disk, and each call gives a database of its own.
-/// It needs the native SQLite, so it throws an `UnsupportedError` on the
-/// web.
+/// Whether one requirement of the jobs is met, as `JobRequirements.key`
+/// gives it.
 ///
 /// ```dart
-/// await FiberServices.initialize(database: openInMemoryDatabase());
+/// @override
+/// JobRequirementAtKey key(JobRequirement requirement) =>
+///     JobRequirementAtKey.of(values: () => Connectivity().onConnectivityChanged.map(isConnected));
 /// ```
-CommonDatabase openInMemoryDatabase() => inMemoryDatabase();
+abstract interface class JobRequirementAtKey {
+  /// The requirement whose state [values] gives each time [stream] is
+  /// listened to.
+  const factory JobRequirementAtKey.of({required Stream<bool> Function() values}) = _JobRequirementAtKey;
+
+  /// Whether the requirement is met, as it changes, from the first value
+  /// known, while listened to.
+  Stream<bool> stream();
+}
+
+final class _JobRequirementAtKey implements JobRequirementAtKey {
+  final Stream<bool> Function() _values;
+
+  const _JobRequirementAtKey({required this._values});
+
+  @override
+  Stream<bool> stream() => _values();
+}

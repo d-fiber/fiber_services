@@ -48,8 +48,9 @@ import 'package:sqlite3/common.dart';
 /// ```
 // The app has one set of preferences, read from anywhere, so its members
 // are static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class Preferences {
+final class Preferences {
+  const Preferences._();
+
   /// Loads every preference from the database of the app, so that a
   /// preference is then read without waiting.
   ///
@@ -64,9 +65,9 @@ abstract final class Preferences {
   /// encrypted preference giving a `MemoryKeyStore`; [isEncryptingValues] set
   /// to `false` keeps encrypted values in plain text, as on the web.
   static Future<void> initialize({
-    @visibleForTesting PreferencesStorage? storage,
+    PreferencesStorage? storage,
     @visibleForTesting CommonDatabase? database,
-    @visibleForTesting DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
+    DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
     @visibleForTesting bool isEncryptingValues = !kIsWeb,
   }) => PreferencesStore.load(
     storage: () async => storage ?? await _databaseStorage(database: database, keys: keys),

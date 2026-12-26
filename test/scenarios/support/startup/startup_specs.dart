@@ -39,14 +39,14 @@ const String _library = 'startup_services.dart';
 /// builder would read them, from which `startup_services.g.dart` is
 /// generated.
 List<ServiceSpec> startupSpecs() => [
-  _spec(className: 'FirstService', isInitDeclared: true, order: -1),
-  _spec(className: 'SlowService', isInitDeclared: true),
-  _spec(className: 'FlakyService', isInitDeclared: true),
+  _spec(className: 'FirstService', isInitializeDeclared: true, order: -1),
+  _spec(className: 'SlowService', isInitializeDeclared: true),
+  _spec(className: 'FlakyService', isInitializeDeclared: true),
   _spec(className: 'PlainService'),
   _spec(className: 'HiddenService', isInternal: true),
   _spec(
     className: 'DependentService',
-    isInitDeclared: true,
+    isInitializeDeclared: true,
     dependencies: [
       _dependency(name: 'slow', typeName: 'SlowService', isNamed: true),
       _dependency(name: 'flaky', typeName: 'FlakyService', isNamed: true),
@@ -58,12 +58,12 @@ List<ServiceSpec> startupSpecs() => [
     isLazy: true,
     dependencies: [_dependency(name: 'plain', typeName: 'PlainService', isNamed: false)],
   ),
-  _spec(className: 'NotesService', isInitDeclared: true),
+  _spec(className: 'NotesService', isInitializeDeclared: true),
 ];
 
 ServiceSpec _spec({
   required String className,
-  bool isInitDeclared = false,
+  bool isInitializeDeclared = false,
   bool isLazy = false,
   bool isInternal = false,
   int? order,
@@ -78,7 +78,7 @@ ServiceSpec _spec({
   folders: const [],
   isLazy: isLazy,
   dependencies: dependencies,
-  isInitDeclared: isInitDeclared,
+  isInitializeDeclared: isInitializeDeclared,
   order: order,
   isInternal: isInternal,
 );

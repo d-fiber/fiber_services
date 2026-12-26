@@ -27,15 +27,17 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/events/definition/event_name.dart';
 import 'package:fiber_services/src/events/event_stream.dart';
 import 'package:fiber_services/src/service/errors/service_setup_error.dart';
 import 'package:fiber_services/src/service/scope/service_scope.dart';
+import 'package:fiber_services/src/service/service_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 abstract interface class _Clock {}
 
-final class _FakeClock implements _Clock {}
+final class _FakeClock extends ServiceImpl implements _Clock {}
 
 final class _SetupFailure implements Exception {
   const _SetupFailure();
@@ -66,7 +68,7 @@ void main() {
     _Clock read() => slot.service;
 
     // Assert
-    expect(read, throwsA(isA<ServicesNotInitializedError>()));
+    expect(read, throwsA(isA<NotInitializedError>()));
   });
 
   test('setting a filled slot throws', () {
@@ -95,10 +97,12 @@ void main() {
     // Arrange
     var creations = 0;
     final slot = scope.slot<_Clock>()
-      ..setLazy(() {
-        creations++;
-        return _FakeClock();
-      });
+      ..setLazy(
+        create: () {
+          creations++;
+          return _FakeClock();
+        },
+      );
 
     // Act
     final first = slot.service;
@@ -112,7 +116,7 @@ void main() {
   test('a lazy service that needs itself throws instead of looping', () {
     // Arrange
     late final ServiceSlot<_Clock> slot;
-    slot = scope.slot<_Clock>()..setLazy(() => slot.service);
+    slot = scope.slot<_Clock>()..setLazy(create: () => slot.service as _FakeClock);
 
     // Act
     _Clock read() => slot.service;
@@ -124,9 +128,9 @@ void main() {
   test('reset empties every slot, without calling anything on the '
       'services', () async {
     // Arrange
-    final lazy = scope.slot<_Clock>()..setLazy(_FakeClock.new);
+    final lazy = scope.slot<_Clock>()..setLazy(create: _FakeClock.new);
     final ready = scope.slot<_FakeClock>()..set(_FakeClock());
-    final neverRead = scope.slot<Object>()..setLazy(Object.new);
+    final neverRead = scope.slot<Object>()..setLazy(create: _FakeClock.new);
     lazy.service;
 
     // Act

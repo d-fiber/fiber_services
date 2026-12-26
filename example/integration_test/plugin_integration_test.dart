@@ -186,29 +186,29 @@ void main() {
 
     final subscriptions = parts.map((part) => part.stream.listen((_) {})).toList();
     await tester.pump(const Duration(seconds: 1));
-    final whileListened = daemon.watchedTopics;
+    final whileListened = daemon.followedTopics;
     for (final subscription in subscriptions) {
       await subscription.cancel();
     }
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(whileListened, containsAll(DaemonTopic.values));
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
   });
 
   testWidgets('a subscription follows the topics it is given', (tester) async {
-    final subscription = daemon.watch(topics: {DaemonTopic.network, DaemonTopic.battery}, onChange: () {});
+    final subscription = daemon.follow(topics: {DaemonTopic.network, DaemonTopic.battery}, onChange: () {});
     await tester.pump(const Duration(milliseconds: 500));
-    final first = daemon.watchedTopics;
+    final first = daemon.followedTopics;
     subscription.topics = {DaemonTopic.region};
     await tester.pump(const Duration(milliseconds: 500));
-    final second = daemon.watchedTopics;
+    final second = daemon.followedTopics;
     subscription.cancel();
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(first, {DaemonTopic.network, DaemonTopic.battery});
     expect(second, {DaemonTopic.region});
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
   });
 
   testWidgets('the events can be listened and cancelled', (tester) async {
@@ -223,7 +223,7 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
   });
 
   testWidgets('an override replaces the device until removed', (_) async {

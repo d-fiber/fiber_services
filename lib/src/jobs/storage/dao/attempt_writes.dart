@@ -79,11 +79,15 @@ final class AttemptWrites {
   /// Ends the attempt [id] at [now] with [result], and the type and the
   /// message of [error] when there is one.
   void end({required AttemptId id, required JobAttemptResult result, required DateTime now, JobError? error}) {
-    _tables.attempts.key(id).update((o) => o
-        ..result(result)
-        ..endedAt(now)
-        ..errorType(error?.type)
-        ..errorMessage(error?.message));
+    _tables.attempts
+        .key(id)
+        .update(
+          (o) => o
+            ..result(result)
+            ..endedAt(now)
+            ..errorType(error?.type)
+            ..errorMessage(error?.message),
+        );
   }
 
   /// Marks the attempts of the job [id] still running as interrupted at
@@ -112,18 +116,18 @@ final class AttemptWrites {
     _tables.transaction(() {
       _tables.attempts.keys([attempt]).delete();
       _tables.jobs.key(id).update((o) {
-          o
-            ..state(JobState.queued)
-            ..attempts(attempts)
-            ..progress(null)
-            ..leaseOwner(null)
-            ..leaseUntil(null)
-            ..updatedAt(now);
-          if (interruptions != null) {
-            o.interruptions(interruptions);
-          }
-          return o;
-        });
+        o
+          ..state(JobState.queued)
+          ..attempts(attempts)
+          ..progress(null)
+          ..leaseOwner(null)
+          ..leaseUntil(null)
+          ..updatedAt(now);
+        if (interruptions != null) {
+          o.interruptions(interruptions);
+        }
+        return o;
+      });
     });
   }
 }

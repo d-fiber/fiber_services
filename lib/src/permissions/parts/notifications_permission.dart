@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/permissions/models/notifications_access.dart';
 import 'package:fiber_services/src/permissions/models/permission_status.dart';
 import 'package:fiber_services/src/permissions/parts/permission_part.dart';
 import 'package:fiber_services/src/permissions/platform/permission_request.dart';
@@ -38,7 +39,7 @@ import 'package:meta/meta.dart';
 /// ```dart
 /// Future<void> startQuietly() async {
 ///   if (permissions.notifications.status.value != PermissionStatus.notDetermined) return;
-///   await permissions.notifications.request(isProvisional: true);
+///   await permissions.notifications.request(access: NotificationsAccess.provisional);
 /// }
 /// ```
 final class NotificationsPermission extends PermissionPart {
@@ -46,15 +47,17 @@ final class NotificationsPermission extends PermissionPart {
   @internal
   NotificationsPermission({required super.ask, required super.openSettings}) : super(kind: .notifications);
 
-  /// Asks to show notifications, quietly and without a dialog when
-  /// [isProvisional] (iOS; the full dialog elsewhere), and gives the status
-  /// after the answer. Asking without [isProvisional] after a provisional
-  /// access shows the dialog.
+  /// Asks to show notifications with [access], quietly and without a
+  /// dialog for [NotificationsAccess.provisional] (iOS; the full dialog
+  /// elsewhere), and gives the status after the answer. Asking in full
+  /// after a provisional access shows the dialog.
   @override
-  Future<PermissionStatus> request({bool isProvisional = false}) =>
-      ask(PermissionRequest(kind: kind, isProvisional: isProvisional));
+  Future<PermissionStatus> request({NotificationsAccess access = NotificationsAccess.full}) =>
+      ask(NotificationsRequest(access: access));
 
   @override
   bool isEscalation(PermissionRequest request) =>
-      !request.isProvisional && status.value == PermissionStatus.provisional;
+      request is NotificationsRequest &&
+      request.access == NotificationsAccess.full &&
+      status.value == PermissionStatus.provisional;
 }

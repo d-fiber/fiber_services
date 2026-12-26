@@ -275,7 +275,7 @@ void main() {
 
     test('stream ends when the preferences are unloaded', () async {
       // Arrange
-      await PreferencesStore.load(open: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
       final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
       var isDone = false;
       isAccepted.stream.listen(null, onDone: () => isDone = true);
@@ -287,14 +287,14 @@ void main() {
 
       // Assert
       expect(isDone, isTrue);
-      expect(() => isAccepted.value, throwsA(isA<PreferencesNotInitializedError>()));
+      expect(() => isAccepted.value, throwsA(isA<NotInitializedError>()));
     });
 
     test('a value kept survives a restart of the app', () async {
       // Arrange
       final storage = MemoryPreferencesStorage();
       final count = PreferenceInt(key: 'launch_count');
-      await PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(null));
       await count.update((value) => value + 1);
       await PreferencesStore.unload();
 

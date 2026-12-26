@@ -84,7 +84,7 @@ void main() {
       // Act
       values.forget(_count);
       final keysAfterForget = values.keys;
-      values.forgetAll();
+      values.reset();
 
       // Assert
       expect(keysAfterForget, {const PreferenceKey('name')});

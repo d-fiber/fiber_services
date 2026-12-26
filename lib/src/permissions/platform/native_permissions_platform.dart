@@ -31,7 +31,10 @@ import 'dart:async';
 
 import 'package:fiber_services/gen/bridge/permissions/permissions.g.dart';
 import 'package:fiber_services/src/device/platforms/native/channel/platform_call.dart';
+import 'package:fiber_services/src/permissions/models/calendar_access.dart';
 import 'package:fiber_services/src/permissions/models/location_precision.dart';
+import 'package:fiber_services/src/permissions/models/location_use.dart';
+import 'package:fiber_services/src/permissions/models/notifications_access.dart';
 import 'package:fiber_services/src/permissions/models/permission_kind.dart';
 import 'package:fiber_services/src/permissions/models/permission_status.dart';
 import 'package:fiber_services/src/permissions/platform/permission_request.dart';
@@ -66,11 +69,14 @@ final class NativePermissionsPlatform implements PermissionsPlatform, Permission
       call: () => _host.request(
         PermissionRequestMessage(
           kind: request.kind.name,
-          isPrecise: request.precision != LocationPrecision.approximate,
-          isAlways: request.isAlways,
-          isWriteOnly: request.isWriteOnly,
-          isProvisional: request.isProvisional,
-          uses: [for (final use in request.uses) use.name],
+          isPrecise: request is! LocationRequest || request.precision != LocationPrecision.approximate,
+          isAlways: request is LocationRequest && request.use == LocationUse.always,
+          isWriteOnly: request is CalendarRequest && request.access == CalendarAccess.writeOnly,
+          isProvisional: request is NotificationsRequest && request.access == NotificationsAccess.provisional,
+          uses: [
+            if (request is BluetoothRequest)
+              for (final use in request.uses) use.name,
+          ],
         ),
       ),
       timeout: const Duration(days: 1),

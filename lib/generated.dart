@@ -27,23 +27,21 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/fiber_services.dart';
-import 'package:material_ui/material_ui.dart';
+/// For generated code: what `lib/gen/services.g.dart` calls to create the
+/// services, start them and run the background jobs.
+///
+/// An app or a service never imports it: `dart run fiber_services:build`
+/// writes the files that do.
+///
+/// ```dart
+/// import 'package:fiber_services/generated.dart' show ServiceScope, ServiceSlot, ServicesStartup;
+/// ```
+library;
 
-final class WatchedLine<T extends Object> extends StatelessWidget {
-  final Observable<T?> part;
-  final String label;
-  final String Function(T value) describe;
-
-  const WatchedLine({required this.part, required this.label, required this.describe, super.key});
-
-  @override
-  Widget build(BuildContext context) => StreamBuilder<T?>(
-    initialData: part.value,
-    stream: part.stream,
-    builder: (_, snapshot) => Text(switch (snapshot.data) {
-      final value? => '$label: ${describe(value)}',
-      null => '$label: waiting',
-    }),
-  );
-}
+export 'package:fiber_services/src/permissions/models/permission_kind.dart' show PermissionKind;
+export 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart' show registerPreferenceObjectCodec;
+export 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
+export 'package:fiber_services/src/service/scope/service_scope.dart';
+export 'package:fiber_services/src/service/scope/service_slot.dart';
+export 'package:fiber_services/src/service/startup/background_startup.dart' show runBackgroundJobs;
+export 'package:fiber_services/src/service/startup/services_startup.dart';

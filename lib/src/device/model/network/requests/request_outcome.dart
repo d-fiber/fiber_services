@@ -41,12 +41,12 @@ import 'package:flutter/foundation.dart';
 /// anywhere.
 ///
 /// ```dart
-/// final watch = Stopwatch()..start();
+/// final stopwatch = Stopwatch()..start();
 /// final response = await client.get(url);
 /// Daemon.instance.network.report(
 ///   RequestOutcome(
 ///     host: url.host,
-///     duration: watch.elapsed,
+///     duration: stopwatch.elapsed,
 ///     bytesReceived: response.bodyBytes.length,
 ///     failure: response.statusCode >= 500 ? RequestFailure.httpStatus : null,
 ///   ),

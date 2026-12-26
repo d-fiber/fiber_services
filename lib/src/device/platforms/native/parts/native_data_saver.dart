@@ -49,7 +49,7 @@ final class NativeDataSaver extends NativePart<bool, bool> implements DataSaverF
   DaemonTopic get topic => .dataSaver;
 
   @override
-  Future<bool?> readOnHost() => _host.read();
+  Future<bool?> currentMessage() => _host.read();
 
   @override
   Future<bool?> listenOnHost(bool isListening) => _host.listen(isListening);

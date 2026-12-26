@@ -53,7 +53,7 @@ ServiceSpec _service({required int index, required List<int> needs}) => ServiceS
         isNullable: false,
       ),
   ],
-  isInitDeclared: index.isEven,
+  isInitializeDeclared: index.isEven,
 );
 
 void main() {

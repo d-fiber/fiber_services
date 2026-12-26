@@ -119,7 +119,7 @@ void main() {
     expect(calls.where((call) => call == 'BatteryHostApi.listen'), hasLength(2));
   });
 
-  testWidgets('forwards a change of a watched part', (tester) async {
+  testWidgets('forwards a change of a followed part', (tester) async {
     // Arrange
     _fakeNative(tester);
     final source = PigeonDeviceSource();

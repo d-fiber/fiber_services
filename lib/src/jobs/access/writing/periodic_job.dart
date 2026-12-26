@@ -32,7 +32,6 @@ import 'package:fiber_services/src/jobs/access/reading/jobs_observable.dart';
 import 'package:fiber_services/src/jobs/definition/task/job_task.dart';
 import 'package:fiber_services/src/jobs/model/identity/job_key.dart';
 import 'package:fiber_services/src/jobs/model/job/job_info.dart';
-import 'package:meta/meta.dart';
 
 /// The periodic job of the `@Job` class [T], which overrides
 /// `JobTask.every`: the queue adds it alone at start, so a service only
@@ -45,8 +44,8 @@ final class PeriodicJob<T extends JobTask> {
   /// The key the queue keeps the job under: the name of its `@Job`.
   final JobKey key;
 
-  /// The periodic job of [T], which only the builder creates.
-  @internal
+  /// For generated code: the periodic job of [T], which the builder writes
+  /// in the part of the file of [T].
   const PeriodicJob.internal(this.key);
 
   /// The job, queued or running, or else its last run, `null` before the

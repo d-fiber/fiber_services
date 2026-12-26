@@ -68,18 +68,18 @@ void main() {
     daemon.battery.stream.listen((_) => count++);
     await pumpEventQueue();
     count = 0;
-    final watch = Stopwatch()..start();
+    final stopwatch = Stopwatch()..start();
 
     // Act
     for (var step = 0; step < 10000; step++) {
       source.emit(fakeDevice(step.isEven ? 10 : 11));
     }
     await pumpEventQueue();
-    watch.stop();
+    stopwatch.stop();
 
     // Assert
     expect(count, 10000);
-    expect(watch.elapsed, lessThan(_budget));
+    expect(stopwatch.elapsed, lessThan(_budget));
   });
 
   test('10000 native messages reach a part within budget', () async {
@@ -90,7 +90,7 @@ void main() {
     daemon.battery.stream.listen((_) => count++);
     await pumpEventQueue();
     count = 0;
-    final watch = Stopwatch()..start();
+    final stopwatch = Stopwatch()..start();
 
     // Act
     for (var step = 0; step < 10000; step++) {
@@ -103,30 +103,30 @@ void main() {
       );
     }
     await pumpEventQueue();
-    watch.stop();
+    stopwatch.stop();
 
     // Assert
     expect(count, 10000);
-    expect(watch.elapsed, lessThan(_budget));
+    expect(stopwatch.elapsed, lessThan(_budget));
   });
 
   test('2000 listen and cancel cycles end asleep within budget', () async {
     // Arrange
     final source = FakeDeviceSource();
     final daemon = Daemon.withSource(source: source);
-    final watch = Stopwatch()..start();
+    final stopwatch = Stopwatch()..start();
 
     // Act
     for (var step = 0; step < 2000; step++) {
       await daemon.battery.stream.listen((_) {}).cancel();
     }
     await pumpEventQueue();
-    watch.stop();
+    stopwatch.stop();
 
     // Assert
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
     expect(source.listened.length, lessThanOrEqualTo(4000));
-    expect(watch.elapsed, lessThan(_budget));
+    expect(stopwatch.elapsed, lessThan(_budget));
   });
 
   test('10000 subscriptions cancelled leave no listener behind', () async {
@@ -135,20 +135,20 @@ void main() {
     final daemon = Daemon.withSource(source: source);
     var calls = 0;
     for (var step = 0; step < 10000; step++) {
-      daemon.watch(topics: {DaemonTopic.battery}, onChange: () => calls++).cancel();
+      daemon.follow(topics: {DaemonTopic.battery}, onChange: () => calls++).cancel();
     }
-    daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop);
+    daemon.follow(topics: {DaemonTopic.battery}, onChange: _noop);
     await pumpEventQueue();
-    final watch = Stopwatch()..start();
+    final stopwatch = Stopwatch()..start();
 
     // Act
     for (var step = 0; step < 1000; step++) {
       source.emit(fakeDevice(step.isEven ? 10 : 11));
     }
-    watch.stop();
+    stopwatch.stop();
 
     // Assert
     expect(calls, 0);
-    expect(watch.elapsed, lessThan(_budget));
+    expect(stopwatch.elapsed, lessThan(_budget));
   });
 }

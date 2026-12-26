@@ -50,5 +50,5 @@ final class BluetoothPermission extends PermissionPart {
   /// advertises.
   @override
   Future<PermissionStatus> request({List<BluetoothUse> uses = const [BluetoothUse.scan, BluetoothUse.connect]}) =>
-      ask(PermissionRequest(kind: kind, uses: uses));
+      ask(BluetoothRequest(uses: uses));
 }

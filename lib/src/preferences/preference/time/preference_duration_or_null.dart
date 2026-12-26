@@ -45,13 +45,11 @@ final class PreferenceDurationOrNull extends PreferenceNullable<Duration> {
   static const PreferenceCodec<Duration> _codec = DurationPreferenceCodec();
 
   /// The duration kept under [key], `null` while nothing is.
-  PreferenceDurationOrNull({required String key})
-    : super(key: key, codec: _codec);
+  PreferenceDurationOrNull({required String key}) : super(key: key, codec: _codec);
 
   /// The same preference as [PreferenceDurationOrNull.new], kept encrypted with
   /// a key of its own, so that it stays unreadable even to whoever can open the
   /// database. On the web it is kept in plain text, like the
   /// rest of the database.
-  PreferenceDurationOrNull.encrypted({required String key})
-    : super.encrypted(key: key, codec: _codec);
+  PreferenceDurationOrNull.encrypted({required String key}) : super.encrypted(key: key, codec: _codec);
 }

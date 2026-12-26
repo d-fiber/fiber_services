@@ -73,9 +73,9 @@ void main() {
     Daemon.instance.debugOverride(_device(isMetered: true, battery: BatteryState.noBattery));
 
     // Act
-    final isNetworkMet = await requirements.watch(JobRequirement.network).first;
-    final isUnmeteredMet = await requirements.watch(JobRequirement.unmeteredNetwork).first;
-    final isCharging = await requirements.watch(JobRequirement.charging).first;
+    final isNetworkMet = await requirements.key(JobRequirement.network).stream().first;
+    final isUnmeteredMet = await requirements.key(JobRequirement.unmeteredNetwork).stream().first;
+    final isCharging = await requirements.key(JobRequirement.charging).stream().first;
 
     // Assert
     expect(isNetworkMet, isTrue);
@@ -89,8 +89,8 @@ void main() {
     Daemon.instance.debugOverride(_device(isOnline: false));
 
     // Act
-    final isNetworkMet = await requirements.watch(JobRequirement.network).first;
-    final isUnmeteredMet = await requirements.watch(JobRequirement.unmeteredNetwork).first;
+    final isNetworkMet = await requirements.key(JobRequirement.network).stream().first;
+    final isUnmeteredMet = await requirements.key(JobRequirement.unmeteredNetwork).stream().first;
 
     // Assert
     expect(isNetworkMet, isFalse);
@@ -109,7 +109,7 @@ void main() {
       Daemon.instance.debugOverride(_device(battery: state));
 
       // Act
-      final isCharging = await requirements.watch(JobRequirement.charging).first;
+      final isCharging = await requirements.key(JobRequirement.charging).stream().first;
 
       // Assert
       expect(isCharging, isMet);
@@ -122,7 +122,7 @@ void main() {
     Daemon.instance.debugOverride(_device(level: DeviceBattery.lowLevel + 1));
 
     // Act
-    final isMet = await requirements.watch(JobRequirement.batteryNotLow).first;
+    final isMet = await requirements.key(JobRequirement.batteryNotLow).stream().first;
 
     // Assert
     expect(isMet, isTrue);
@@ -134,7 +134,7 @@ void main() {
     Daemon.instance.debugOverride(_device(level: DeviceBattery.lowLevel));
 
     // Act
-    final isMet = await requirements.watch(JobRequirement.batteryNotLow).first;
+    final isMet = await requirements.key(JobRequirement.batteryNotLow).stream().first;
 
     // Assert
     expect(isMet, isFalse);
@@ -146,7 +146,7 @@ void main() {
     Daemon.instance.debugOverride(_device(level: 90, isPowerSaving: true));
 
     // Act
-    final isMet = await requirements.watch(JobRequirement.batteryNotLow).first;
+    final isMet = await requirements.key(JobRequirement.batteryNotLow).stream().first;
 
     // Assert
     expect(isMet, isFalse);
@@ -158,9 +158,9 @@ void main() {
 
     // Act
     Daemon.instance.debugOverride(_device(level: 5, battery: BatteryState.charging));
-    final isChargingMet = await requirements.watch(JobRequirement.batteryNotLow).first;
+    final isChargingMet = await requirements.key(JobRequirement.batteryNotLow).stream().first;
     Daemon.instance.debugOverride(_device(battery: BatteryState.noBattery));
-    final isComputerMet = await requirements.watch(JobRequirement.batteryNotLow).first;
+    final isComputerMet = await requirements.key(JobRequirement.batteryNotLow).stream().first;
 
     // Assert
     expect(isChargingMet, isTrue);
@@ -173,9 +173,9 @@ void main() {
 
     // Act
     Daemon.instance.debugOverride(_device(freeBytes: DeviceStorage.lowFreeBytes));
-    final isEnoughMet = await requirements.watch(JobRequirement.storageNotLow).first;
+    final isEnoughMet = await requirements.key(JobRequirement.storageNotLow).stream().first;
     Daemon.instance.debugOverride(_device(freeBytes: DeviceStorage.lowFreeBytes - 1));
-    final isLowMet = await requirements.watch(JobRequirement.storageNotLow).first;
+    final isLowMet = await requirements.key(JobRequirement.storageNotLow).stream().first;
 
     // Assert
     expect(isEnoughMet, isTrue);

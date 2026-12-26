@@ -162,7 +162,7 @@ sealed class FacadeGroup {
                 : '  /// The [$type] of the app, a [${service.className}] $when.',
           )
           ..writeln('  ///')
-          ..writeln('  /// Throws a [ServicesNotInitializedError] when read before')
+          ..writeln('  /// Throws a `NotInitializedError` when read before')
           ..writeln('  /// `Services.initialize()`.')
           ..writeln(_serviceGetter(service: service, slot: slots.nameOf(service)))
           ..writeln())

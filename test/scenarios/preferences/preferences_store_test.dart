@@ -137,7 +137,7 @@ void main() {
       await name.set('Grace');
 
       // Act
-      await Future.wait([name.set('Ada'), PreferencesStore.current.clear()]);
+      await Future.wait([name.set('Ada'), PreferencesStore.current.all.delete()]);
 
       // Assert
       expect(name.value, '');
@@ -216,7 +216,7 @@ void main() {
     test('a load whose reads fail throws, and a later load tries again', () async {
       // Arrange
       final storage = DelayedPreferencesStorage()..isReadFailing = true;
-      final failed = PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
+      final failed = PreferencesStore.load(storage: () async => storage, vault: ValueVault(null));
       await expectLater(failed, throwsStateError);
       storage.isReadFailing = false;
 
@@ -236,8 +236,8 @@ void main() {
 
       // Act
       await Future.wait([
-        PreferencesStore.load(open: () async => first, vault: ValueVault(null)),
-        PreferencesStore.load(open: () async => second, vault: ValueVault(null)),
+        PreferencesStore.load(storage: () async => first, vault: ValueVault(null)),
+        PreferencesStore.load(storage: () async => second, vault: ValueVault(null)),
       ]);
       addTearDown(PreferencesStore.unload);
 
@@ -249,7 +249,7 @@ void main() {
         'refuses the one waiting behind it', () async {
       // Arrange
       final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 5));
-      await PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(null));
       final name = PreferenceString(key: 'name');
       final running = name.set('Ada');
       final waiting = name.set('Grace');
@@ -288,7 +288,7 @@ void main() {
 
       // Act
       await expectLater(
-        PreferencesStore.load(open: () async => throw StateError('no storage'), vault: ValueVault(null)),
+        PreferencesStore.load(storage: () async => throw StateError('no storage'), vault: ValueVault(null)),
         throwsStateError,
       );
       await Future<void>.delayed(Duration.zero);
@@ -301,7 +301,7 @@ void main() {
 
     test('a release twice in a row releases once', () async {
       // Arrange
-      await PreferencesStore.load(open: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
 
       // Act
       await Future.wait([Preferences.dispose(), Preferences.dispose()]);
@@ -313,7 +313,7 @@ void main() {
     test('a release while the load runs waits for it, then releases', () async {
       // Arrange
       final load = PreferencesStore.load(
-        open: () async {
+        storage: () async {
           await Future<void>.delayed(const Duration(milliseconds: 5));
           return MemoryPreferencesStorage();
         },
@@ -345,7 +345,7 @@ void main() {
         'time of a widget test, completes there and never keeps the release '
         'waiting', () async {
       // Arrange
-      await PreferencesStore.load(open: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
       final queued = <void Function()>[];
       final fakeTime = Zone.current.fork(
         specification: ZoneSpecification(scheduleMicrotask: (self, parent, zone, task) => queued.add(task)),

@@ -54,7 +54,7 @@ Future<void> _start({required WidgetTester tester, required JobsOptions options}
   });
 }
 
-Future<TurnReport> _watch(WidgetTester tester) async {
+Future<TurnReport> _frame(WidgetTester tester) async {
   final report = await tester.runAsync(() async {
     final probe = TurnProbe()..start();
     await Future<void>.delayed(Duration.zero);
@@ -79,7 +79,7 @@ void main() {
     });
 
     // Act
-    final report = await _watch(tester);
+    final report = await _frame(tester);
 
     // Assert
     debugPrint('10k ready jobs: $report');
@@ -102,7 +102,7 @@ void main() {
     });
 
     // Act
-    final report = await _watch(tester);
+    final report = await _frame(tester);
 
     // Assert
     debugPrint('400 jobs of 1.2 ms: $report');
@@ -124,7 +124,7 @@ void main() {
     });
 
     // Act
-    final report = await _watch(tester);
+    final report = await _frame(tester);
 
     // Assert
     debugPrint('40 I/O jobs: $report');
@@ -140,7 +140,7 @@ void main() {
     await tester.runAsync(() => Jobs.enqueue(task: const BackgroundSpinTask(Duration(milliseconds: 200))));
 
     // Act
-    final report = await _watch(tester);
+    final report = await _frame(tester);
 
     // Assert
     debugPrint('200 ms CPU job in a worker: $report');
@@ -155,7 +155,7 @@ void main() {
     await tester.runAsync(() => Jobs.enqueue(task: const SpinTask(spin)));
 
     // Act
-    final report = await _watch(tester);
+    final report = await _frame(tester);
 
     // Assert
     debugPrint('200 ms CPU job on the main isolate: $report');

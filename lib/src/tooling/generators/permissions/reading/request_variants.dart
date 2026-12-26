@@ -32,7 +32,7 @@
 /// must declare.
 ///
 /// ```dart
-/// RequestVariants.forKind('location').fromOptions({'isAlways': 'true'}); // ['precise', 'always']
+/// RequestVariants.forKind('location').fromOptions({'use': 'always'}); // ['precise', 'always']
 /// ```
 sealed class RequestVariants {
   const RequestVariants();
@@ -47,7 +47,7 @@ sealed class RequestVariants {
   };
 
   /// The variants of `request()` without options, for a part passed along,
-  /// such as to `requestAll`.
+  /// such as to `Permissions.request`.
   List<String> get defaults;
 
   /// The variants of a `request` given [options], the constant of each
@@ -69,7 +69,7 @@ final class LocationVariants extends RequestVariants {
       'approximate' => 'approximate',
       _ => 'precise',
     },
-    if (options['isAlways'] == 'true') 'always',
+    if (options['use'] == 'always') 'always',
   ];
 }
 
@@ -83,7 +83,7 @@ final class CalendarVariants extends RequestVariants {
 
   @override
   List<String> fromOptions(Map<String, String?> options) => [
-    if (options['isWriteOnly'] == 'true') 'writeOnly' else 'full',
+    if (options['access'] == 'writeOnly') 'writeOnly' else 'full',
   ];
 }
 

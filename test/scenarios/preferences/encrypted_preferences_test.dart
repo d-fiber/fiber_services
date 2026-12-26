@@ -126,11 +126,7 @@ final List<_RoundTrip<Object?>> _roundTrips = [
   ),
   _RoundTrip<_Shade>(
     name: 'PreferenceEnumeration',
-    preference: PreferenceEnumeration.encrypted(
-      key: 'shade',
-      defaultValue: _Shade.white,
-      values: _Shade.values
-    ),
+    preference: PreferenceEnumeration.encrypted(key: 'shade', defaultValue: _Shade.white, values: _Shade.values),
     value: _Shade.midnightBlue,
     secret: 'midnightBlue',
   ),

@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
 import 'package:fiber_services/src/preferences/key/preference_key.dart';
 import 'package:fiber_services/src/preferences/preference/boolean/preference_boolean.dart';
@@ -43,15 +44,15 @@ void main() {
       bool read() => isAccepted.value;
 
       // Assert
-      expect(read, throwsA(isA<PreferencesNotInitializedError>()));
+      expect(read, throwsA(isA<NotInitializedError>()));
     });
 
     test('the error names FiberServices.initialize()', () {
       // Arrange
-      final error = PreferencesNotInitializedError();
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
 
       // Act
-      final message = error.toString();
+      final message = '${_errorOf(() => isAccepted.value)}';
 
       // Assert
       expect(message, contains('FiberServices.initialize()'));
@@ -102,7 +103,6 @@ void main() {
     test('is the name of its class, kept through minification', () {
       // Arrange
       final errors = <PreferenceSetupError>[
-        PreferencesNotInitializedError(),
         PreferenceInvalidKeyError(' '),
         PreferenceKeyConflictError(key: const PreferenceKey('theme'), first: int, second: String),
         PreferenceEncryptionConflictError(const PreferenceKey('theme')),
@@ -114,7 +114,7 @@ void main() {
 
       // Assert
       expect(names, [
-        'PreferencesNotInitializedError',
+        'NotInitializedError',
         'PreferenceInvalidKeyError',
         'PreferenceKeyConflictError',
         'PreferenceEncryptionConflictError',
@@ -150,4 +150,14 @@ void main() {
       expect(messages[4], contains('the default value Axis.vertical, which is not among its values'));
     });
   });
+}
+
+/// What [read] throws.
+Object? _errorOf(Object? Function() read) {
+  try {
+    read();
+  } on Object catch (error) {
+    return error;
+  }
+  return null;
 }

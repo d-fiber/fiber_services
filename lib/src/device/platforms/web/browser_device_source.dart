@@ -46,7 +46,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// It only uses what every major browser offers without a permission
 /// prompt, so the web reports no battery and no hardware. A part is
-/// created the first time its topic is read or watched.
+/// created the first time its topic is read or followed.
 @internal
 final class BrowserDeviceSource implements DeviceSource, NetworkControl {
   late final BrowserNetwork _network = BrowserNetwork(_report);
@@ -79,7 +79,7 @@ final class BrowserDeviceSource implements DeviceSource, NetworkControl {
     _topics = topics;
     _onChange = onChange;
     for (final topic in {...topics, ..._created}) {
-      _partOf(topic)?.watch(topics.contains(topic));
+      _partOf(topic)?.follow(topics.contains(topic));
     }
     await _fetchApp();
   }
