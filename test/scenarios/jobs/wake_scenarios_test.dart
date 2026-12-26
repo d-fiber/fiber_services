@@ -33,16 +33,19 @@ import 'dart:math';
 
 import 'package:fiber_log/testing.dart';
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/jobs/engine/jobs_environment.dart';
-import 'package:fiber_services/src/jobs/store/jobs_dao.dart';
-import 'package:fiber_services/src/jobs/wake/plan/jobs_wake_scheduler.dart';
-import 'package:fiber_services/src/jobs/wake/plan/system_wake.dart';
-import 'package:fiber_services/src/jobs/wake/plan/wake_diagnostics.dart';
-import 'package:fiber_services/src/jobs/wake/plan/wake_plan.dart';
-import 'package:fiber_services/src/jobs/wake/run/channel_wake_scheduler.dart';
-import 'package:fiber_services/src/jobs/wake/run/wake_channel.dart';
-import 'package:fiber_services/src/jobs/wake/run/wake_listener.dart';
-import 'package:fiber_services/src/jobs/wake/run/wake_runner.dart';
+import 'package:fiber_services/src/jobs/background/channel_wake_scheduler.dart';
+import 'package:fiber_services/src/jobs/background/wake_channel.dart';
+import 'package:fiber_services/src/jobs/background/wake_listener.dart';
+import 'package:fiber_services/src/jobs/background/wake_report.dart';
+import 'package:fiber_services/src/jobs/background/wake_runner.dart';
+import 'package:fiber_services/src/jobs/execution/engine/jobs_environment.dart';
+import 'package:fiber_services/src/jobs/scheduling/job_wake.dart';
+import 'package:fiber_services/src/jobs/scheduling/jobs_wake_scheduler.dart';
+import 'package:fiber_services/src/jobs/scheduling/no_wake_scheduler.dart';
+import 'package:fiber_services/src/jobs/scheduling/system_wake.dart';
+import 'package:fiber_services/src/jobs/scheduling/wake_diagnostics.dart';
+import 'package:fiber_services/src/jobs/scheduling/wake_plan.dart';
+import 'package:fiber_services/src/jobs/storage/jobs_dao.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
@@ -121,19 +124,26 @@ SystemWake _wake({List<JobRequirement> met = const [], DateTime? startUntil}) {
   );
 }
 
-/// Drains [wake] on [database], with the clock at [clock].
-Future<WakeReport> _drain({
+/// Drains [wake] on [database], with the clock at [clock], and answers the
+/// report of a wake that ran.
+Future<WakeDrained> _drain({
   required CommonDatabase database,
   required JobsTestClock clock,
   SystemWake? wake,
   Future<void>? expired,
-}) => drainWake(
-  registry: TestJobs.registry,
-  wake: wake ?? _wake(),
-  environment: _environment(database: database, clock: clock),
-  expired: expired ?? Completer<void>().future,
-  options: _inline,
-);
+}) async {
+  final report = await drainWake(
+    registry: TestJobs.registry,
+    wake: wake ?? _wake(),
+    environment: _environment(database: database, clock: clock),
+    expired: expired ?? Completer<void>().future,
+    options: _inline,
+  );
+  return switch (report) {
+    final WakeDrained drained => drained,
+    WakePaused() || WakeUnavailable() => throw StateError('The wake ended as ${report.end}.'),
+  };
+}
 
 /// The calls the queue made to the system side.
 List<MethodCall> _systemSide() {
@@ -328,7 +338,6 @@ void main() {
       final report = await _drain(database: database, clock: JobsTestClock(_start));
 
       // Assert
-      expect(report.end, WakeEnd.drained);
       expect(Scripts.started, ['background']);
       expect(dao.find(background)?.state, JobState.done);
       expect(dao.find(app)?.state, JobState.queued);
@@ -353,7 +362,7 @@ void main() {
 
       // Assert
       expect(Scripts.started, isEmpty);
-      expect(report.plan?.wakes.single.requires, [JobRequirement.network]);
+      expect(report.plan.wakes.single.requires, [JobRequirement.network]);
     });
 
     test('runs a job whose requirements the device offered', () async {
@@ -428,11 +437,10 @@ void main() {
 
       // Assert
       final row = dao.find(id);
-      expect(report.end, WakeEnd.drained);
       expect(row?.state, JobState.queued);
       expect(row?.attempts, 0);
       expect(row?.interruptions, 1);
-      expect(report.plan?.wakes.single.at, _start);
+      expect(report.plan.wakes.single.at, _start);
     });
 
     test('that cannot read the key of the database ends as unavailable and leaves the file', () async {
@@ -459,8 +467,7 @@ void main() {
       );
 
       // Assert
-      expect(report.end, WakeEnd.unavailable);
-      expect(report.plan, isNull);
+      expect(report, isA<WakeUnavailable>());
       expect(report.toMessage(), {'end': 'unavailable'});
       expect(file.readAsBytesSync(), List<int>.filled(4096, 7));
       expect(folder.listSync().map((entity) => entity.path.split('/').last), [Database.fileName]);

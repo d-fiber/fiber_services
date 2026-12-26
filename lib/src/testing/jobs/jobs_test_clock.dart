@@ -29,7 +29,7 @@
 
 import 'dart:async';
 
-import 'package:fiber_services/src/jobs/clock/jobs_clock.dart';
+import 'package:fiber_services/src/jobs/support/clock/jobs_clock.dart';
 import 'package:flutter/foundation.dart';
 
 /// A clock a test moves by hand, so that retries, jobs due later, timeouts
