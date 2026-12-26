@@ -29,7 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/gen/database/jobs.tables.g.dart';
-import 'package:fiber_services/src/jobs/store/jobs_dao.dart';
+import 'package:fiber_services/src/jobs/storage/jobs_dao.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:sqlite3/sqlite3.dart';
 

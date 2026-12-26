@@ -32,7 +32,7 @@ import 'dart:async';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/device/daemon.dart';
 import 'package:fiber_services/src/events/events_writer.dart';
-import 'package:fiber_services/src/jobs/writer/jobs_writer.dart';
+import 'package:fiber_services/src/jobs/access/writing/jobs_writer.dart';
 import 'package:fiber_services/src/permissions/parts/permission_part.dart';
 import 'package:fiber_services/src/permissions/permissions.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
