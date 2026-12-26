@@ -37,4 +37,4 @@ import 'package:meta/meta.dart';
 /// isolate: on the main isolate, as with `JobWorkers.none()`.
 @internal
 AttemptHost backgroundHost({required JobRegistry registry, required JobsOptions options}) =>
-    MainHost(options.concurrency);
+    MainHost(room: options.concurrency);

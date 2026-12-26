@@ -11,8 +11,6 @@ import 'package:fiber_services/fiber_services.dart'
         AnalytikaDeviceSource,
         AnalytikaWriter,
         BlackboxOptions,
-        Chrono,
-        ChronoMember,
         ChronoOptions,
         CommonDatabase,
         DatabaseKeyStore,
@@ -22,7 +20,6 @@ import 'package:fiber_services/fiber_services.dart'
         LogOptions,
         Observable,
         PreferencesStorage,
-        ServiceAlreadyRegisteredError,
         ServiceNotRegistrableError;
 import 'package:fiber_services/generated.dart' show ServiceScope, ServiceSlot, ServicesStartup;
 import 'package:fiber_services/testing.dart' show FiberServicesTestBed, MemoryPreferencesStorage, WidgetTester;
@@ -313,7 +310,15 @@ abstract final class FiberServices {
     LogOptions log = const LogOptions(isPrintingToConsole: false),
     JobsOptions jobs = const JobsOptions(),
   }) => FiberServicesTestBed.start(
-    initialize: initialize,
+    initialize: (bed) => initialize(
+      log: bed.log,
+      jobs: bed.jobs,
+      database: bed.database,
+      keys: bed.keys,
+      logDevice: bed.logDevice,
+      analytikaDevice: bed.analytikaDevice,
+      preferences: bed.preferences,
+    ),
     reset: reset,
     tester: tester,
     preferences: preferences,

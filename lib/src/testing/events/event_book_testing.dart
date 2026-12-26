@@ -30,7 +30,7 @@
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
 /// What the code under test tracked, for its assertions.
-extension EventBookTesting on EventBook {
+extension EventBookTestingExtension on EventBook {
   /// The names of the events of the current session, in the order they
   /// were tracked; empty before `Analytika.initialize()`.
   ///

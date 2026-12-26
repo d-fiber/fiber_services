@@ -63,7 +63,7 @@ void main() {
     final database = sqlite3.openInMemory();
 
     // Act
-    await openJobsDao(database);
+    await initializedJobsDao(database);
 
     // Assert
     expect(_columnsOf(database: database, table: 'jobs_jobs'), [
@@ -110,7 +110,7 @@ void main() {
       'requirements as a mask and times in microseconds', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    final dao = await openJobsDao(database);
+    final dao = await initializedJobsDao(database);
 
     // Act
     final id = dao.writes.insert(
@@ -138,7 +138,7 @@ void main() {
       'picked', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    final dao = await openJobsDao(database);
+    final dao = await initializedJobsDao(database);
     final at = enqueuedAt.microsecondsSinceEpoch;
 
     // Act

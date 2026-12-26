@@ -34,8 +34,6 @@ import 'package:fiber_services/fiber_services.dart';
 // The functions and the service of a scenario write to the same journal, so
 // its members are static.
 final class InitializeJournal {
-  const InitializeJournal._();
-
   /// What ran, in order: each function by its name, `created:ready` and
   /// `init:ready` for the service.
   static final List<String> events = [];
@@ -48,6 +46,8 @@ final class InitializeJournal {
 
   /// The encrypted token the async function read back after it stored it.
   static String? token;
+
+  const InitializeJournal._();
 
   /// Forgets what the last scenario did.
   static void reset() {

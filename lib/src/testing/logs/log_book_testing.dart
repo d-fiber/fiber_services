@@ -30,7 +30,7 @@
 import 'package:fiber_log/fiber_log.dart';
 
 /// What the code under test logged, for its assertions.
-extension LogBookTesting on LogBook {
+extension LogBookTestingExtension on LogBook {
   /// The messages logged since the services started, oldest first.
   ///
   /// ```dart

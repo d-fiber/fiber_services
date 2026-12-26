@@ -98,7 +98,7 @@ void main() {
 
       // Act
       try {
-        await startJobsForTest(registry: TestJobs.registry, database: closed);
+        await startJobsForTest(registry: testJobRegistry, database: closed);
       } on JobsException {
         await pumpEventQueue();
       }

@@ -37,7 +37,7 @@ import '../../support/jobs/tasks/scripted_task.dart';
 
 const int _count = 10000;
 
-Future<void> _enqueueMany() async {
+Future<void> _enqueue() async {
   for (var index = 0; index < _count; index++) {
     await Jobs.enqueue(
       task: ScriptedTask(label: 'job $index', priority: JobPriority.values[index % 3]),
@@ -52,7 +52,7 @@ void main() {
     final stopwatch = Stopwatch()..start();
 
     // Act
-    await _enqueueMany();
+    await _enqueue();
     final enqueued = stopwatch.elapsed;
     final count = Jobs.pending.count.value;
     final counted = stopwatch.elapsed - enqueued;
@@ -68,7 +68,7 @@ void main() {
     // Arrange
     final database = sqlite3.openInMemory();
     await JobsBed.start(isPaused: true, database: database);
-    await _enqueueMany();
+    await _enqueue();
     final dao = JobsDao();
     await dao.initialize(database: database);
     addTearDown(dao.dispose);
@@ -88,7 +88,7 @@ void main() {
   test('ten thousand queued jobs all run, by priority', () async {
     // Arrange
     await JobsBed.start(isPaused: true, options: const JobsOptions(concurrency: 4, timeout: null));
-    await _enqueueMany();
+    await _enqueue();
     final stopwatch = Stopwatch()..start();
 
     // Act

@@ -48,7 +48,7 @@ final class MainHost implements AttemptHost {
 
   /// A host that starts up to [room] attempts at a time, the concurrency
   /// of the queue, whose tasks read their service through [services].
-  const MainHost(this.room, {this.services});
+  const MainHost({required this.room, this.services});
 
   @override
   AttemptRun launch({required AttemptOrder order, required ValueChanged<double> onProgress}) =>

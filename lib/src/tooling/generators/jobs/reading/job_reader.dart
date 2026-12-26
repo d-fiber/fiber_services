@@ -215,7 +215,7 @@ final class JobReader {
       refuse(
         "is named '$name', which is no name of a job: write lowercase "
         'letters, digits and underscores, starting with a letter, up to 64 '
-        "characters, such as @Job('upload_photo')",
+        "characters, such as @Job(name: 'upload_photo')",
       );
     }
     return name;

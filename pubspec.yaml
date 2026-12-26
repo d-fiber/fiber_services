@@ -17,7 +17,7 @@ dependencies:
   dart_style: ^3.1.14
   fiber_blackbox: ^2.0.2
   fiber_chrono: ^3.0.0
-  fiber_database: ^3.1.0
+  fiber_database: ^3.2.0
   fiber_env: ^3.0.1
   fiber_json: ^3.0.1
   fiber_lint: ^1.6.5
@@ -48,7 +48,10 @@ dev_dependencies:
 
 dependency_overrides:
   fiber_chrono: ^3.0.0
-  fiber_database: ^3.1.0
+  fiber_database:
+    git:
+      url: https://github.com/d-fiber/fiber_database.git
+      ref: 3b5404fd2fdb810ad2f42fbcd39593687fc47135
   fiber_log: ^5.0.0
   fiber_observable: ^4.0.1
   fiber_parity: ^3.0.0

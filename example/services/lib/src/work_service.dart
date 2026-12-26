@@ -38,7 +38,7 @@ part '../gen/jobs/work_service.g.dart';
 const Duration _countDelay = Duration(seconds: 10);
 const Duration _hashDelay = Duration(seconds: 30);
 
-@Job('count')
+@Job(name: 'count')
 final class CountJob extends JobTask {
   final int target;
   final bool isFailingOnce;
@@ -66,7 +66,7 @@ final class CountJob extends JobTask {
   }
 }
 
-@Job('hash', isBackground: true)
+@Job(name: 'hash', isBackground: true)
 final class HashJob extends JobTask {
   final int megabytes;
   static const int _fnvPrime = 0x01000193;
@@ -120,7 +120,7 @@ abstract interface class WorkService {
 final class WorkServiceImpl extends ServiceImpl implements WorkService {
   final ClockService _clock;
 
-  const WorkServiceImpl(this._clock);
+  WorkServiceImpl(this._clock);
 
   @override
   Observable<int> get pending => readPending();
@@ -153,13 +153,13 @@ extension on WorkServiceImpl {
   Observable<int> readDone() => jobs.done.count;
 
   Future<JobId> enqueueCountJob({required int target, bool isUnique = false, bool isFailingOnce = false}) =>
-      jobs.countJob.add(CountJob(target: target, isFailingOnce: isFailingOnce, isUnique: isUnique));
+      jobs.countJob.add(task: CountJob(target: target, isFailingOnce: isFailingOnce, isUnique: isUnique));
 
   Future<JobId> enqueueLaterCountJob(int target) =>
-      jobs.countJob.add(CountJob(target: target), runAt: _clock.now().add(_countDelay));
+      jobs.countJob.add(task: CountJob(target: target), runAt: _clock.now().add(_countDelay));
 
-  Future<JobId> enqueueHashJob(int megabytes) => jobs.hashJob.add(HashJob(megabytes));
+  Future<JobId> enqueueHashJob(int megabytes) => jobs.hashJob.add(task: HashJob(megabytes));
 
   Future<JobId> enqueueLaterHashJob(int megabytes) =>
-      jobs.hashJob.add(HashJob(megabytes), runAt: _clock.now().add(_hashDelay));
+      jobs.hashJob.add(task: HashJob(megabytes), runAt: _clock.now().add(_hashDelay));
 }

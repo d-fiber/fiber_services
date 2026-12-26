@@ -46,7 +46,7 @@ void main() {
   String backgroundTask({required String body, List<String> imports = const []}) => taskFile(
     body:
         '''
-@Job('resize', isBackground: true)
+@Job(name: 'resize', isBackground: true)
 final class Resize extends JobTask {
   const Resize(this.width);
 
@@ -70,7 +70,7 @@ enum Kind { a, b }
 
 extension type const ItemId(int value) implements Object {}
 
-@Job('upload')
+@Job(name: 'upload')
 final class Upload extends JobTask {
   const Upload(this.id, this.kind, {this.note, required this.at});
 
@@ -138,7 +138,7 @@ final class Upload extends JobTask {
     // Arrange
     final task = taskFile(
       body: '''
-@Job('plain')
+@Job(name: 'plain')
 final class Plain {
   const Plain();
 }
@@ -172,7 +172,7 @@ final class Plain {
     final private = simpleTask(className: '_Hidden', constructor: 'const _Hidden();');
     final generic = taskFile(
       body: '''
-@Job('generic')
+@Job(name: 'generic')
 final class Box<T> extends JobTask {
   const Box();
 
@@ -261,7 +261,7 @@ final class Box<T> extends JobTask {
       body: '''
 extension type const Maybe(int? value) {}
 
-@Job('maybe')
+@Job(name: 'maybe')
 final class Holder extends JobTask {
   const Holder(this.value);
 
@@ -294,7 +294,7 @@ final class Twice extends ColumnConverter<int, int> {
   int fromSql(int value) => value ~/ 2;
 }
 
-@Job('converted')
+@Job(name: 'converted')
 final class Converted extends JobTask {
   const Converted(this.value);
 
@@ -329,7 +329,7 @@ final class Flag extends ColumnConverter<String, bool> {
   String fromSql(bool value) => value ? 'x' : '';
 }
 
-@Job('flagged')
+@Job(name: 'flagged')
 final class Flagged extends JobTask {
   const Flagged(this.value);
 
@@ -366,7 +366,7 @@ final class Scaled extends ColumnConverter<int, int> {
   int fromSql(int value) => value ~/ factor;
 }
 
-@Job('scaled')
+@Job(name: 'scaled')
 final class ScaledTask extends JobTask {
   const ScaledTask(this.value);
 
@@ -498,7 +498,7 @@ final class ScaledTask extends JobTask {
     // Arrange
     final task = taskFile(
       body: '''
-@Job('sync_tasks')
+@Job(name: 'sync_tasks')
 final class SyncTasks extends JobTask {
   const SyncTasks();
 
@@ -519,7 +519,7 @@ abstract base class Hourly extends JobTask {
   Duration? get every => const Duration(hours: 1);
 }
 
-@Job('tidy', isBackground: true)
+@Job(name: 'tidy', isBackground: true)
 final class Tidy extends Hourly {
   const Tidy();
 
@@ -562,7 +562,7 @@ final class Tidy extends Hourly {
     // Arrange
     final task = taskFile(
       body: '''
-@Job('sync_list')
+@Job(name: 'sync_list')
 final class SyncList extends JobTask {
   const SyncList(this.listId);
 
@@ -623,7 +623,7 @@ final class SyncList extends JobTask {
     // Arrange
     final task = taskFile(
       body: '''
-@Job('log')
+@Job(name: 'log')
 final class LogTask extends JobTask {
   const LogTask();
 
@@ -682,7 +682,7 @@ $job
     // Arrange
     final file = serviceFile(
       job: '''
-@Job('daily_backup')
+@Job(name: 'daily_backup')
 final class DailyBackup extends JobTask {
   const DailyBackup();
 
@@ -715,7 +715,7 @@ final class DailyBackup extends JobTask {
     // Arrange
     final file = serviceFile(
       job: '''
-@Job('other')
+@Job(name: 'other')
 final class Other extends JobTask {
   const Other();
 
@@ -757,7 +757,7 @@ final class Other extends JobTask {
     // Arrange
     final file = serviceFile(
       job: '''
-@Job('heavy', isBackground: true)
+@Job(name: 'heavy', isBackground: true)
 final class Heavy extends JobTask {
   const Heavy();
 
@@ -777,7 +777,7 @@ final class Heavy extends JobTask {
     expect(error, contains('(isBackground: true) but reads context.service'));
   });
 
-  String queueFile({required String use}) => taskFile(
+  String queueFile(String use) => taskFile(
     body:
         '''
 @Service()
@@ -785,7 +785,7 @@ final class BackupServiceImpl extends ServiceImpl {
   Future<Object?> use() async => $use;
 }
 
-@Job('upload_backup')
+@Job(name: 'upload_backup')
 final class UploadBackup extends JobTask {
   const UploadBackup(this.name);
 
@@ -795,7 +795,7 @@ final class UploadBackup extends JobTask {
   Future<JobOutcome> run(JobContext context) async => const JobOutcome.done();
 }
 
-@Job('daily_backup')
+@Job(name: 'daily_backup')
 final class DailyBackup extends JobTask {
   const DailyBackup();
 
@@ -810,7 +810,7 @@ final class DailyBackup extends JobTask {
 
   test('a service adds the jobs of its file through jobs, under its folder', () async {
     // Arrange
-    final file = queueFile(use: "jobs.queue.uploadBackup.add(const UploadBackup('a'), after: const [])");
+    final file = queueFile("jobs.queue.uploadBackup.add(const UploadBackup('a'), after: const [])");
 
     // Act
     final outcome = await fixture.build(scenario: 'queue', files: {'backup_service.dart': file});
@@ -829,8 +829,8 @@ final class DailyBackup extends JobTask {
 
   test('the member of a periodic job reads it, and has no add', () async {
     // Arrange
-    final reads = queueFile(use: 'jobs.periodicRead.dailyBackup.info.value');
-    final adds = queueFile(use: 'jobs.periodicAdd.dailyBackup.add(const DailyBackup())');
+    final reads = queueFile('jobs.periodicRead.dailyBackup.info.value');
+    final adds = queueFile('jobs.periodicAdd.dailyBackup.add(const DailyBackup())');
 
     // Act
     final read = await fixture.build(scenario: 'periodic_read', files: {'backup_service.dart': reads});
@@ -846,7 +846,7 @@ final class DailyBackup extends JobTask {
 
   test('another file does not see the jobs of a file', () async {
     // Arrange
-    final file = queueFile(use: 'null');
+    final file = queueFile('null');
 
     // Act
     final outcome = await fixture.build(
@@ -861,7 +861,7 @@ final class DailyBackup extends JobTask {
 
   test('a folder named like a member of JobsWriter is refused', () async {
     // Arrange
-    final file = queueFile(use: 'null');
+    final file = queueFile('null');
 
     // Act
     final error = (await fixture.build(scenario: 'pending', files: {'backup_service.dart': file})).error;
@@ -894,7 +894,7 @@ import 'package:fiber_services/fiber_services.dart' as fs;
 
 enum Size { small, large }
 
-@fs.Job('prefixed', isBackground: true)
+@fs.Job(name: 'prefixed', isBackground: true)
 final class Prefixed extends fs.JobTask {
   const Prefixed(this.size, this.bytes);
 

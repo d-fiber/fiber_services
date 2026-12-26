@@ -73,5 +73,5 @@ final class DeviceHardware with Parity {
     ..value(name: 'model', value: model)
     ..value(name: 'osName', value: osName)
     ..value(name: 'osVersion', value: osVersion)
-    ..value(name: 'hasHaptics', value: isHapticsSupported);
+    ..value(name: 'isHapticsSupported', value: isHapticsSupported);
 }

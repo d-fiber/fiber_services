@@ -71,7 +71,7 @@ final class DaemonJobRequirements implements JobRequirements {
   bool supports(JobRequirement requirement) => !isWeb || requirement == JobRequirement.network;
 
   @override
-  JobRequirementAtKey key(JobRequirement requirement) => JobRequirementAtKey.of(values: () => _met(requirement));
+  JobRequirementAtKey key(JobRequirement requirement) => JobRequirementAtKey.of(() => _met(requirement));
 
   Stream<bool> _met(JobRequirement requirement) => switch (requirement) {
     JobRequirement.network => daemon.network.stream.map((network) => network.isOnline),

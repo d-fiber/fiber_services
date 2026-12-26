@@ -54,7 +54,7 @@ final class _FakeFiberServices {
   final List<_Initialization> initializations = [];
   int resets = 0;
 
-  Future<void> initialize({
+  Future<void> record({
     LogOptions log = const LogOptions(),
     JobsOptions jobs = const JobsOptions(),
     CommonDatabase? database,
@@ -62,19 +62,27 @@ final class _FakeFiberServices {
     LogDeviceSource? logDevice,
     AnalytikaDeviceSource? analytikaDevice,
     PreferencesStorage? preferences,
-  }) async {
-    initializations.add(
-      _Initialization(
-        log: log,
-        jobs: jobs,
-        database: database,
-        keys: keys,
-        logDevice: logDevice,
-        analytikaDevice: analytikaDevice,
-        preferences: preferences,
-      ),
-    );
-  }
+  }) async => initializations.add(
+    _Initialization(
+      log: log,
+      jobs: jobs,
+      database: database,
+      keys: keys,
+      logDevice: logDevice,
+      analytikaDevice: analytikaDevice,
+      preferences: preferences,
+    ),
+  );
+
+  Future<void> start(FiberServicesTestBed bed) => record(
+    log: bed.log,
+    jobs: bed.jobs,
+    database: bed.database,
+    keys: bed.keys,
+    logDevice: bed.logDevice,
+    analytikaDevice: bed.analytikaDevice,
+    preferences: bed.preferences,
+  );
 
   Future<void> reset() async => resets++;
 }
@@ -85,7 +93,7 @@ void main() {
     final fake = _FakeFiberServices();
 
     // Act
-    final bed = await FiberServicesTestBed.start(initialize: fake.initialize, reset: fake.reset);
+    final bed = await FiberServicesTestBed.start(initialize: fake.start, reset: fake.reset);
 
     // Assert
     final initialization = fake.initializations.single;
@@ -107,7 +115,7 @@ void main() {
 
     // Act
     final bed = await FiberServicesTestBed.start(
-      initialize: fake.initialize,
+      initialize: fake.start,
       reset: fake.reset,
       preferences: preferences,
       log: log,
@@ -125,10 +133,10 @@ void main() {
   test('each start gives a new database', () async {
     // Arrange
     final fake = _FakeFiberServices();
-    final first = await FiberServicesTestBed.start(initialize: fake.initialize, reset: fake.reset);
+    final first = await FiberServicesTestBed.start(initialize: fake.start, reset: fake.reset);
 
     // Act
-    final second = await FiberServicesTestBed.start(initialize: fake.initialize, reset: fake.reset);
+    final second = await FiberServicesTestBed.start(initialize: fake.start, reset: fake.reset);
 
     // Assert
     expect(second.database, isNot(same(first.database)));
@@ -140,7 +148,7 @@ void main() {
 
     test('does not run while the test runs', () async {
       // Act
-      await FiberServicesTestBed.start(initialize: fake.initialize, reset: fake.reset);
+      await FiberServicesTestBed.start(initialize: fake.start, reset: fake.reset);
 
       // Assert
       expect(fake.resets, 0);

@@ -77,7 +77,7 @@ final class BuildInputs {
     final inputs = <String>[];
     var isInGroup = false;
     for (final line in content.split('\n')) {
-      if (line.startsWith('part ') || line.startsWith('@Job(') || line.startsWith('@Event(')) {
+      if (line.startsWith('part ') || line.startsWith('@Job(name: ') || line.startsWith('@Event(')) {
         inputs.add(line.trim());
       }
       if (line.startsWith('@Log(') || line.startsWith('@Analytics(')) isInGroup = true;

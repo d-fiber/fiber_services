@@ -57,7 +57,7 @@ void main() {
     final setbacks = <RetryableEnd>[
       const AttemptRetried(null),
       AttemptThrew.of(error: const FormatException('bad'), stackTrace: StackTrace.empty),
-      const AttemptCrashed('out of memory'),
+      const AttemptCrashed(message: 'out of memory'),
       const AttemptTimedOut(Duration(seconds: 2)),
     ];
 
@@ -83,7 +83,7 @@ void main() {
   test('only a thrown error is logged with what was thrown', () {
     // Arrange
     final threw = AttemptThrew.of(error: const FormatException('bad'), stackTrace: StackTrace.empty);
-    const crashed = AttemptCrashed('out of memory');
+    const crashed = AttemptCrashed(message: 'out of memory');
 
     // Act
     final logged = [threw.thrown, crashed.thrown];

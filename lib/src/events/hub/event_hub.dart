@@ -53,8 +53,6 @@ final class EventHub {
   /// The hub of the app.
   static final EventHub instance = EventHub._();
 
-  EventHub._();
-
   /// Whether a listener that throws is also handed to the zone it listened
   /// in, once logged, so that a test where a listener throws fails: true in
   /// a debug build.
@@ -76,6 +74,8 @@ final class EventHub {
 
   /// Whether the queue is being delivered.
   bool _isDelivering = false;
+
+  EventHub._();
 
   /// Calls [onData] with each event [name] from now on, and [onDone] once
   /// [reset] closed it.

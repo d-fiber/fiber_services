@@ -38,8 +38,6 @@ typedef Script = Future<JobOutcome> Function(JobContext context);
 /// the task a label, and the script of that label here.
 // The scripts are shared by the tasks, which are const, so they are static.
 final class Scripts {
-  const Scripts._();
-
   static final Map<String, Script> _scripts = {};
 
   /// The labels of the attempts that started, in order.
@@ -50,6 +48,8 @@ final class Scripts {
 
   /// The typed tasks that ran, in order.
   static final List<JobTask> received = [];
+
+  const Scripts._();
 
   /// Runs [script] for each attempt of the tasks labelled [label].
   static void on({required String label, required Script script}) => _scripts[label] = script;

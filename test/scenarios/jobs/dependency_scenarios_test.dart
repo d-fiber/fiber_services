@@ -144,9 +144,7 @@ void main() {
     final bed = await JobsBed.start();
     Scripts.on(
       label: 'first',
-      script: (context) async {
-        return context.attempt == 1 ? throw StateError('Once.') : const JobOutcome.done();
-      },
+      script: (context) async => context.attempt == 1 ? throw StateError('Once.') : const JobOutcome.done(),
     );
     final first = await Jobs.enqueue(
       task: const ScriptedTask(

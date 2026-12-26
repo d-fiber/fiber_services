@@ -33,7 +33,7 @@ import 'initialize_services.dart';
 
 final PreferenceInt _launchCount = PreferenceInt(key: 'init.launch_count');
 
-final PreferenceStringOrNull _token = PreferenceStringOrNull.encrypted(key: 'init.token');
+final PreferenceStringOrNull _token = PreferenceStringOrNull.encrypted('init.token');
 
 @Initialize()
 void recordFirst() => InitializeJournal.events.add('recordFirst');

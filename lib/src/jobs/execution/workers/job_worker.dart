@@ -67,6 +67,11 @@ final class JobWorker {
   bool _isStopping = false;
   WorkerCrash? _crash;
   int _runs = 0;
+  static const WorkerCrash _silentExit = WorkerCrash(
+    type: 'IsolateExit',
+    message: 'The worker isolate stopped during the attempt.',
+    stack: null,
+  );
 
   /// Spawns the worker [name], building its tasks with [registry] after
   /// [setup], reaching the plugins with [token], and calling `onExit` once
@@ -128,7 +133,7 @@ final class JobWorker {
   Future<void> stop() {
     if (!_isStopping) {
       _isStopping = true;
-      _end(const AttemptCrashed('The worker was stopped.'));
+      _end(const AttemptCrashed(message: 'The worker was stopped.'));
       _isolate?.kill(priority: Isolate.immediate);
     }
     return _stopped.future;
@@ -209,7 +214,7 @@ final class JobWorker {
     if (_stopped.isCompleted) return;
     final crash = _crash;
     if (_run != null) {
-      _end(AttemptCrashed(crash?.message ?? _silentExit.message, crash: crash ?? _silentExit));
+      _end(AttemptCrashed(message: crash?.message ?? _silentExit.message, crash: crash ?? _silentExit));
     } else if (crash != null) {
       Blackbox.instance.recordIsolate(message: crash.message, stack: crash.stack, type: crash.type);
     }
@@ -220,12 +225,6 @@ final class JobWorker {
     _stopped.complete();
     _onExit(this);
   }
-
-  static const WorkerCrash _silentExit = WorkerCrash(
-    type: 'IsolateExit',
-    message: 'The worker isolate stopped during the attempt.',
-    stack: null,
-  );
 
   void _end(AttemptEnd end) {
     final run = _run;

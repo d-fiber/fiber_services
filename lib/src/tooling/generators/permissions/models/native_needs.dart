@@ -36,6 +36,133 @@
 final class NativeNeeds {
   /// The `<uses-permission>` of `AndroidManifest.xml`.
   final List<Map<String, Object?>> android;
+  static final Map<String, NativeNeeds> _base = {
+    'camera': NativeNeeds(
+      android: [_android(name: 'CAMERA')],
+      apple: [_apple(key: 'NSCameraUsageDescription', text: 'camera_reason')],
+      entitlements: [_entitlement('device.camera')],
+    ),
+    'microphone': NativeNeeds(
+      android: [_android(name: 'RECORD_AUDIO')],
+      apple: [_apple(key: 'NSMicrophoneUsageDescription', text: 'microphone_reason')],
+      entitlements: [_entitlement('device.audio-input')],
+    ),
+    'location': NativeNeeds(
+      android: [_android(name: 'ACCESS_COARSE_LOCATION')],
+      apple: [
+        _apple(key: 'NSLocationWhenInUseUsageDescription', text: 'location_reason'),
+        _apple(key: 'NSLocationUsageDescription', text: 'location_reason', platforms: const ['macos']),
+      ],
+      entitlements: [_entitlement('personal-information.location')],
+    ),
+    'photos': NativeNeeds(
+      android: [
+        _android(name: 'READ_MEDIA_IMAGES'),
+        _android(name: 'READ_MEDIA_VIDEO'),
+        _android(name: 'READ_MEDIA_VISUAL_USER_SELECTED'),
+        _android(name: 'READ_EXTERNAL_STORAGE', maxSdkVersion: 32),
+      ],
+      apple: [_apple(key: 'NSPhotoLibraryUsageDescription', text: 'photos_reason')],
+      entitlements: [_entitlement('personal-information.photos-library')],
+    ),
+    'savePhotos': NativeNeeds(
+      android: [_android(name: 'WRITE_EXTERNAL_STORAGE', maxSdkVersion: 28)],
+      apple: [_apple(key: 'NSPhotoLibraryAddUsageDescription', text: 'save_photos_reason')],
+      entitlements: [_entitlement('personal-information.photos-library')],
+    ),
+    'audioFiles': NativeNeeds(
+      android: [
+        _android(name: 'READ_MEDIA_AUDIO'),
+        _android(name: 'READ_EXTERNAL_STORAGE', maxSdkVersion: 32),
+      ],
+    ),
+    'notifications': NativeNeeds(android: [_android(name: 'POST_NOTIFICATIONS')]),
+    'contacts': NativeNeeds(
+      android: [_android(name: 'READ_CONTACTS')],
+      apple: [_apple(key: 'NSContactsUsageDescription', text: 'contacts_reason')],
+      entitlements: [_entitlement('personal-information.addressbook')],
+    ),
+    'calendar': NativeNeeds(entitlements: [_entitlement('personal-information.calendars')]),
+    'reminders': NativeNeeds(
+      apple: [
+        _apple(key: 'NSRemindersFullAccessUsageDescription', text: 'reminders_reason'),
+        _apple(key: 'NSRemindersUsageDescription', text: 'reminders_reason'),
+      ],
+      entitlements: [_entitlement('personal-information.calendars')],
+    ),
+    'bluetooth': NativeNeeds(
+      android: [
+        _android(name: 'BLUETOOTH', maxSdkVersion: 30),
+        _android(name: 'BLUETOOTH_ADMIN', maxSdkVersion: 30),
+        _android(name: 'ACCESS_FINE_LOCATION', maxSdkVersion: 30),
+      ],
+      apple: [_apple(key: 'NSBluetoothAlwaysUsageDescription', text: 'bluetooth_reason')],
+      entitlements: [_entitlement('device.bluetooth')],
+    ),
+    'motion': NativeNeeds(
+      android: [_android(name: 'ACTIVITY_RECOGNITION')],
+      apple: [
+        _apple(key: 'NSMotionUsageDescription', text: 'motion_reason', platforms: const ['ios']),
+      ],
+    ),
+    'speech': NativeNeeds(
+      apple: [_apple(key: 'NSSpeechRecognitionUsageDescription', text: 'speech_reason')],
+    ),
+    'tracking': NativeNeeds(
+      apple: [
+        _apple(key: 'NSUserTrackingUsageDescription', text: 'tracking_reason', platforms: const ['ios']),
+      ],
+    ),
+    'biometrics': NativeNeeds(
+      android: [_android(name: 'USE_BIOMETRIC')],
+      apple: [
+        _apple(key: 'NSFaceIDUsageDescription', text: 'biometrics_reason', platforms: const ['ios']),
+      ],
+    ),
+    'exactAlarm': NativeNeeds(android: [_android(name: 'SCHEDULE_EXACT_ALARM')]),
+  };
+  static final Map<String, NativeNeeds> _variants = {
+    'location/precise': NativeNeeds(
+      android: [_android(name: 'ACCESS_FINE_LOCATION')],
+      apple: [
+        _apple(
+          key: 'NSLocationTemporaryUsageDescriptionDictionary',
+          text: 'location_precise_reason',
+          platforms: const ['ios'],
+          entry: 'FiberPrecise',
+        ),
+      ],
+    ),
+    'location/always': NativeNeeds(
+      android: [_android(name: 'ACCESS_BACKGROUND_LOCATION')],
+      apple: [
+        _apple(
+          key: 'NSLocationAlwaysAndWhenInUseUsageDescription',
+          text: 'location_always_reason',
+          platforms: const ['ios'],
+        ),
+      ],
+    ),
+    'calendar/full': NativeNeeds(
+      android: [
+        _android(name: 'READ_CALENDAR'),
+        _android(name: 'WRITE_CALENDAR'),
+      ],
+      apple: [
+        _apple(key: 'NSCalendarsFullAccessUsageDescription', text: 'calendar_reason'),
+        _apple(key: 'NSCalendarsUsageDescription', text: 'calendar_reason'),
+      ],
+    ),
+    'calendar/writeOnly': NativeNeeds(
+      android: [_android(name: 'WRITE_CALENDAR')],
+      apple: [_apple(key: 'NSCalendarsWriteOnlyAccessUsageDescription', text: 'calendar_reason')],
+    ),
+    'bluetooth/scan': NativeNeeds(
+      android: [_android(name: 'BLUETOOTH_SCAN', usesPermissionFlags: 'neverForLocation')],
+    ),
+    'bluetooth/connect': NativeNeeds(android: [_android(name: 'BLUETOOTH_CONNECT')]),
+    'bluetooth/advertise': NativeNeeds(android: [_android(name: 'BLUETOOTH_ADVERTISE')]),
+  };
 
   /// The usage keys of the `Info.plist` of iOS and macOS.
   final List<Map<String, Object?>> apple;
@@ -61,136 +188,18 @@ final class NativeNeeds {
     );
   }
 
-  static Map<String, Object?> _android(String name, {int? maxSdkVersion, String? usesPermissionFlags}) => {
+  static Map<String, Object?> _android({required String name, int? maxSdkVersion, String? usesPermissionFlags}) => {
     'name': 'android.permission.$name',
     'maxSdkVersion': ?maxSdkVersion,
     'usesPermissionFlags': ?usesPermissionFlags,
   };
 
-  static Map<String, Object?> _apple(
-    String key, {
+  static Map<String, Object?> _apple({
+    required String key,
     required String text,
     List<String> platforms = const ['ios', 'macos'],
     String? entry,
   }) => {'key': key, 'text': text, 'platforms': platforms, 'entry': ?entry};
 
   static String _entitlement(String name) => 'com.apple.security.$name';
-
-  static final Map<String, NativeNeeds> _base = {
-    'camera': NativeNeeds(
-      android: [_android('CAMERA')],
-      apple: [_apple('NSCameraUsageDescription', text: 'camera_reason')],
-      entitlements: [_entitlement('device.camera')],
-    ),
-    'microphone': NativeNeeds(
-      android: [_android('RECORD_AUDIO')],
-      apple: [_apple('NSMicrophoneUsageDescription', text: 'microphone_reason')],
-      entitlements: [_entitlement('device.audio-input')],
-    ),
-    'location': NativeNeeds(
-      android: [_android('ACCESS_COARSE_LOCATION')],
-      apple: [
-        _apple('NSLocationWhenInUseUsageDescription', text: 'location_reason'),
-        _apple('NSLocationUsageDescription', text: 'location_reason', platforms: const ['macos']),
-      ],
-      entitlements: [_entitlement('personal-information.location')],
-    ),
-    'photos': NativeNeeds(
-      android: [
-        _android('READ_MEDIA_IMAGES'),
-        _android('READ_MEDIA_VIDEO'),
-        _android('READ_MEDIA_VISUAL_USER_SELECTED'),
-        _android('READ_EXTERNAL_STORAGE', maxSdkVersion: 32),
-      ],
-      apple: [_apple('NSPhotoLibraryUsageDescription', text: 'photos_reason')],
-      entitlements: [_entitlement('personal-information.photos-library')],
-    ),
-    'savePhotos': NativeNeeds(
-      android: [_android('WRITE_EXTERNAL_STORAGE', maxSdkVersion: 28)],
-      apple: [_apple('NSPhotoLibraryAddUsageDescription', text: 'save_photos_reason')],
-      entitlements: [_entitlement('personal-information.photos-library')],
-    ),
-    'audioFiles': NativeNeeds(
-      android: [_android('READ_MEDIA_AUDIO'), _android('READ_EXTERNAL_STORAGE', maxSdkVersion: 32)],
-    ),
-    'notifications': NativeNeeds(android: [_android('POST_NOTIFICATIONS')]),
-    'contacts': NativeNeeds(
-      android: [_android('READ_CONTACTS')],
-      apple: [_apple('NSContactsUsageDescription', text: 'contacts_reason')],
-      entitlements: [_entitlement('personal-information.addressbook')],
-    ),
-    'calendar': NativeNeeds(entitlements: [_entitlement('personal-information.calendars')]),
-    'reminders': NativeNeeds(
-      apple: [
-        _apple('NSRemindersFullAccessUsageDescription', text: 'reminders_reason'),
-        _apple('NSRemindersUsageDescription', text: 'reminders_reason'),
-      ],
-      entitlements: [_entitlement('personal-information.calendars')],
-    ),
-    'bluetooth': NativeNeeds(
-      android: [
-        _android('BLUETOOTH', maxSdkVersion: 30),
-        _android('BLUETOOTH_ADMIN', maxSdkVersion: 30),
-        _android('ACCESS_FINE_LOCATION', maxSdkVersion: 30),
-      ],
-      apple: [_apple('NSBluetoothAlwaysUsageDescription', text: 'bluetooth_reason')],
-      entitlements: [_entitlement('device.bluetooth')],
-    ),
-    'motion': NativeNeeds(
-      android: [_android('ACTIVITY_RECOGNITION')],
-      apple: [
-        _apple('NSMotionUsageDescription', text: 'motion_reason', platforms: const ['ios']),
-      ],
-    ),
-    'speech': NativeNeeds(apple: [_apple('NSSpeechRecognitionUsageDescription', text: 'speech_reason')]),
-    'tracking': NativeNeeds(
-      apple: [
-        _apple('NSUserTrackingUsageDescription', text: 'tracking_reason', platforms: const ['ios']),
-      ],
-    ),
-    'biometrics': NativeNeeds(
-      android: [_android('USE_BIOMETRIC')],
-      apple: [
-        _apple('NSFaceIDUsageDescription', text: 'biometrics_reason', platforms: const ['ios']),
-      ],
-    ),
-    'exactAlarm': NativeNeeds(android: [_android('SCHEDULE_EXACT_ALARM')]),
-  };
-  static final Map<String, NativeNeeds> _variants = {
-    'location/precise': NativeNeeds(
-      android: [_android('ACCESS_FINE_LOCATION')],
-      apple: [
-        _apple(
-          'NSLocationTemporaryUsageDescriptionDictionary',
-          text: 'location_precise_reason',
-          platforms: const ['ios'],
-          entry: 'FiberPrecise',
-        ),
-      ],
-    ),
-    'location/always': NativeNeeds(
-      android: [_android('ACCESS_BACKGROUND_LOCATION')],
-      apple: [
-        _apple(
-          'NSLocationAlwaysAndWhenInUseUsageDescription',
-          text: 'location_always_reason',
-          platforms: const ['ios'],
-        ),
-      ],
-    ),
-    'calendar/full': NativeNeeds(
-      android: [_android('READ_CALENDAR'), _android('WRITE_CALENDAR')],
-      apple: [
-        _apple('NSCalendarsFullAccessUsageDescription', text: 'calendar_reason'),
-        _apple('NSCalendarsUsageDescription', text: 'calendar_reason'),
-      ],
-    ),
-    'calendar/writeOnly': NativeNeeds(
-      android: [_android('WRITE_CALENDAR')],
-      apple: [_apple('NSCalendarsWriteOnlyAccessUsageDescription', text: 'calendar_reason')],
-    ),
-    'bluetooth/scan': NativeNeeds(android: [_android('BLUETOOTH_SCAN', usesPermissionFlags: 'neverForLocation')]),
-    'bluetooth/connect': NativeNeeds(android: [_android('BLUETOOTH_CONNECT')]),
-    'bluetooth/advertise': NativeNeeds(android: [_android('BLUETOOTH_ADVERTISE')]),
-  };
 }

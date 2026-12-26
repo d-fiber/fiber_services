@@ -64,23 +64,25 @@ final class WakeDiagnostics {
     final blackbox = json['blackbox'];
     return WakeDiagnostics(
       log: log is Map<String, Object?>
-          ? LogOptions(keepFor: _duration(log['keepFor'], LogOptions.defaultKeepFor))
+          ? LogOptions(
+              keepFor: _duration(milliseconds: log['keepFor'], fallback: LogOptions.defaultKeepFor),
+            )
           : const LogOptions(),
       chrono: chrono is Map<String, Object?>
           ? ChronoOptions(
               isEnabled: chrono['isEnabled'] != false,
-              keepFor: _duration(chrono['keepFor'], ChronoOptions.maxKeepFor),
-              maxCalls: _int(chrono['maxCalls'], const ChronoOptions().maxCalls),
-              slowSync: _duration(chrono['slowSync'], const ChronoOptions().slowSync),
-              slowAsync: _duration(chrono['slowAsync'], const ChronoOptions().slowAsync),
+              keepFor: _duration(milliseconds: chrono['keepFor'], fallback: ChronoOptions.maxKeepFor),
+              maxCalls: _int(value: chrono['maxCalls'], fallback: const ChronoOptions().maxCalls),
+              slowSync: _duration(milliseconds: chrono['slowSync'], fallback: const ChronoOptions().slowSync),
+              slowAsync: _duration(milliseconds: chrono['slowAsync'], fallback: const ChronoOptions().slowAsync),
             )
           : const ChronoOptions(),
       blackbox: blackbox is Map<String, Object?>
           ? BlackboxOptions(
               isEnabled: blackbox['isEnabled'] != false,
-              keepFor: _duration(blackbox['keepFor'], BlackboxOptions.maxKeepFor),
-              maxCrashes: _int(blackbox['maxCrashes'], const BlackboxOptions().maxCrashes),
-              maxPerMinute: _int(blackbox['maxPerMinute'], const BlackboxOptions().maxPerMinute),
+              keepFor: _duration(milliseconds: blackbox['keepFor'], fallback: BlackboxOptions.maxKeepFor),
+              maxCrashes: _int(value: blackbox['maxCrashes'], fallback: const BlackboxOptions().maxCrashes),
+              maxPerMinute: _int(value: blackbox['maxPerMinute'], fallback: const BlackboxOptions().maxPerMinute),
             )
           : const BlackboxOptions(),
     );
@@ -104,10 +106,10 @@ final class WakeDiagnostics {
     },
   });
 
-  static Duration _duration(Object? milliseconds, Duration fallback) =>
+  static Duration _duration({required Object? milliseconds, required Duration fallback}) =>
       milliseconds is int ? Duration(milliseconds: milliseconds) : fallback;
 
-  static int _int(Object? value, int fallback) => value is int ? value : fallback;
+  static int _int({required Object? value, required int fallback}) => value is int ? value : fallback;
 
   @override
   bool operator ==(Object other) =>

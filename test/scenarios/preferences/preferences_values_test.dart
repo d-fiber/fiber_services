@@ -54,8 +54,6 @@ import '../../support/preferences/preferences_support.dart';
 
 enum _Theme { system, light, dark }
 
-enum _Single { only }
-
 final class _Filters {
   final String query;
 
@@ -78,7 +76,7 @@ void main() {
         PreferenceEnumeration(key: 'e', defaultValue: _Theme.dark, values: _Theme.values).value,
         PreferenceDateTime(key: 't', defaultValue: DateTime.utc(2020)).value,
         PreferenceDuration(key: 'u', defaultValue: const Duration(seconds: 3)).value,
-        PreferenceStringOrNull(key: 'n').value,
+        PreferenceStringOrNull('n').value,
       ];
 
       // Assert
@@ -98,14 +96,14 @@ void main() {
     test('keeps what was set across a restart on the same storage', () async {
       // Arrange
       final storage = MemoryPreferencesStorage();
-      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(keys: null));
       await PreferenceBoolean(key: 'b').set(true);
       await PreferenceInt(key: 'i').set(-42);
       await PreferenceDouble(key: 'd').set(0.1);
       await PreferenceString(key: 's').set('text');
       await PreferenceStringList(key: 'l').set(['a', 'b']);
       await PreferenceEnumeration(key: 'e', defaultValue: _Theme.system, values: _Theme.values).set(_Theme.light);
-      await PreferenceDateTimeOrNull(key: 't').set(DateTime.utc(2024, 2, 29));
+      await PreferenceDateTimeOrNull('t').set(DateTime.utc(2024, 2, 29));
       await PreferenceDuration(key: 'u').set(const Duration(microseconds: -5));
       await Preferences.dispose();
 
@@ -119,7 +117,7 @@ void main() {
       expect(PreferenceString(key: 's').value, 'text');
       expect(PreferenceStringList(key: 'l').value, ['a', 'b']);
       expect(PreferenceEnumeration(key: 'e', defaultValue: _Theme.system, values: _Theme.values).value, _Theme.light);
-      expect(PreferenceDateTimeOrNull(key: 't').value, DateTime.utc(2024, 2, 29));
+      expect(PreferenceDateTimeOrNull('t').value, DateTime.utc(2024, 2, 29));
       expect(PreferenceDuration(key: 'u').value, const Duration(microseconds: -5));
     });
 
@@ -127,7 +125,7 @@ void main() {
       // Arrange
       final storage = MemoryPreferencesStorage();
       await loadPreferences(storage);
-      final url = PreferenceStringOrNull(key: 'url');
+      final url = PreferenceStringOrNull('url');
       await url.set('/jobs/42');
 
       // Act
@@ -221,7 +219,7 @@ void main() {
       await loadPreferences(MemoryPreferencesStorage({'name': 'null'}));
 
       // Act
-      final name = PreferenceStringOrNull(key: 'name');
+      final name = PreferenceStringOrNull('name');
 
       // Assert
       expect(name.value, isNull);
@@ -348,7 +346,7 @@ void main() {
     test('a double that is not a number or infinite is kept and read back', () async {
       // Arrange
       final storage = MemoryPreferencesStorage();
-      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(keys: null));
       await PreferenceDouble(key: 'nan').set(double.nan);
       await PreferenceDouble(key: 'up').set(double.infinity);
       await PreferenceDouble(key: 'down').set(double.negativeInfinity);
@@ -394,7 +392,7 @@ void main() {
     test('a date set in local time reads back in UTC, the same moment', () async {
       // Arrange
       await loadPreferences();
-      final at = PreferenceDateTimeOrNull(key: 'at');
+      final at = PreferenceDateTimeOrNull('at');
       final local = DateTime(2024, 6, 1, 12, 30);
 
       // Act
@@ -563,7 +561,7 @@ void main() {
       PreferenceInt(key: 'count').value;
 
       // Act
-      int? read() => PreferenceIntOrNull(key: 'count').value;
+      int? read() => PreferenceIntOrNull('count').value;
 
       // Assert
       expect(read, throwsA(isA<PreferenceKeyConflictError>()));
@@ -602,20 +600,20 @@ void main() {
       expect(theme.value, _Theme.light);
     });
 
-    test('a single value enum set to its value writes and emits nothing more', () async {
+    test('an enum of a single value set to its value writes and emits nothing more', () async {
       // Arrange
-      final values = <_Single>[];
+      final values = <_Theme>[];
       final storage = MemoryPreferencesStorage();
       await loadPreferences(storage);
-      final single = PreferenceEnumeration(key: 'single', defaultValue: _Single.only, values: _Single.values);
+      final single = PreferenceEnumeration(key: 'single', defaultValue: _Theme.dark, values: const [_Theme.dark]);
       final subscription = single.stream.listen(values.add);
 
       // Act
-      await single.set(_Single.only);
+      await single.set(_Theme.dark);
 
       // Assert
       await subscription.cancel();
-      expect(values, [_Single.only]);
+      expect(values, [_Theme.dark]);
       expect(storage.values, isEmpty);
     });
   });
@@ -658,7 +656,7 @@ void main() {
       // Arrange
       final values = <DateTime?>[];
       await loadPreferences();
-      final at = PreferenceDateTimeOrNull(key: 'at');
+      final at = PreferenceDateTimeOrNull('at');
       final subscription = at.stream.listen(values.add);
       await at.set(DateTime.utc(2024, 1, 1, 12));
 
@@ -689,7 +687,7 @@ void main() {
 
     test('the stream ends when the preferences are released', () async {
       // Arrange
-      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(keys: null));
       final done = PreferenceBoolean(key: 'flag').stream.toList();
 
       // Act

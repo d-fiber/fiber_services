@@ -53,7 +53,7 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 /// they may read the fields of the task:
 ///
 /// ```dart
-/// @Job('upload_photo')
+/// @Job(name: 'upload_photo')
 /// final class UploadPhoto extends JobTask {
 ///   final PhotoId photoId;
 ///
@@ -139,7 +139,7 @@ abstract base class JobTask {
   /// builds the task on its own:
   ///
   /// ```dart
-  /// @Job('daily_backup')
+  /// @Job(name: 'daily_backup')
   /// final class DailyBackup extends JobTask {
   ///   const DailyBackup();
   ///

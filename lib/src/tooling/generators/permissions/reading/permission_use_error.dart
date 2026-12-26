@@ -33,15 +33,6 @@ final class PermissionUseError implements Exception {
   /// The file, from the package folder.
   final String file;
 
-  /// The line, from 1.
-  final int line;
-
-  /// What is wrong and what to write instead.
-  final String message;
-
-  /// The error at [line] of [file].
-  const PermissionUseError({required this.file, required this.line, required this.message});
-
   /// `permissions` kept or passed as a value.
   static const String keptMessage =
       '`permissions` must be read as `permissions.<permission>`, so that the build knows which permission the app '
@@ -53,6 +44,15 @@ final class PermissionUseError implements Exception {
 
   /// A `request` with options on a part that is not `permissions.<x>`.
   static const String partMessage = 'Call `request` with options on `permissions.<permission>` itself.';
+
+  /// The line, from 1.
+  final int line;
+
+  /// What is wrong and what to write instead.
+  final String message;
+
+  /// The error at [line] of [file].
+  const PermissionUseError({required this.file, required this.line, required this.message});
 
   @override
   String toString() => '$file:$line: $message';

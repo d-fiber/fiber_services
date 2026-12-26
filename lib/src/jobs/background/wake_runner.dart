@@ -93,12 +93,12 @@ Future<WakeReport> drainWake({
   var isExpired = false;
   final expiring = expired.then((_) async {
     isExpired = true;
-    await engine.interrupt(grace: wakeExpirationGrace);
+    await engine.interrupt(wakeExpirationGrace);
   });
   try {
     while (!isExpired) {
       await Future.any([engine.settle(), expiring]);
-      if (isExpired || (engine.runningCount == 0 && !engine.hasWakeWork)) break;
+      if (isExpired || (engine.runningCount == 0 && !engine.isWakeWorkReady)) break;
       await Future<void>.delayed(Duration.zero);
     }
     if (isExpired) {

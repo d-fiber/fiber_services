@@ -66,11 +66,11 @@ final class BackupServiceImpl extends ServiceImpl implements BackupService {
   Future<void> backUp() async => count++;
 
   @override
-  Future<JobId> report() => jobs.scenarios.support.backup.reportBackup.add(const ReportBackup());
+  Future<JobId> report() => jobs.scenarios.support.backup.reportBackup.add(task: const ReportBackup());
 }
 
 /// The backup of each day, which the queue schedules on its own.
-@Job('daily_backup')
+@Job(name: 'daily_backup')
 final class DailyBackup extends JobTask {
   /// The task.
   const DailyBackup();
@@ -86,7 +86,7 @@ final class DailyBackup extends JobTask {
 }
 
 /// Reports the backups so far to the logs and to the analytics.
-@Job('report_backup')
+@Job(name: 'report_backup')
 final class ReportBackup extends JobTask {
   /// The task.
   const ReportBackup();
@@ -101,7 +101,7 @@ final class ReportBackup extends JobTask {
 }
 
 /// Runs a backup only while the device is online, as the device says.
-@Job('backup_when_online')
+@Job(name: 'backup_when_online')
 final class BackupWhenOnline extends JobTask {
   /// The task.
   const BackupWhenOnline();

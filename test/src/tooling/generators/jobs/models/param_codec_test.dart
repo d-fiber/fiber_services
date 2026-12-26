@@ -34,8 +34,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('a plain value is written in the JSON shape of its kind', () {
     // Arrange
-    const dateTime = ValueCodec(ValueKind.dateTime, ownPrefix: '');
-    const bytes = ValueCodec(ValueKind.bytes, ownPrefix: '');
+    const dateTime = ValueCodec(kind: ValueKind.dateTime, ownPrefix: '');
+    const bytes = ValueCodec(kind: ValueKind.bytes, ownPrefix: '');
 
     // Act
     final written = [dateTime.encode('task.at'), bytes.encode('task.data'), bytes.decode("params['data']")];
@@ -50,7 +50,7 @@ void main() {
 
   test('bytes are written with the prefix the file imports fiber_services with', () {
     // Arrange
-    const bytes = ValueCodec(ValueKind.bytes, ownPrefix: 'jobs.');
+    const bytes = ValueCodec(kind: ValueKind.bytes, ownPrefix: 'jobs.');
 
     // Act
     final written = bytes.encode('task.data');

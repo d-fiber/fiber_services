@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/fiber_services.dart' show NotInitializedError;
 import 'package:fiber_services/testing.dart';
 import 'package:services/services.dart';
 
@@ -46,6 +47,6 @@ void main() {
 
     await Services.reset();
 
-    expect(() => Services.clock, throwsA(isA<ServicesNotInitializedError>()));
+    expect(() => Services.clock, throwsA(isA<NotInitializedError>()));
   });
 }

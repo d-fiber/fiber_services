@@ -74,24 +74,24 @@ final class ServiceCollector implements Builder {
     final input = buildStep.inputId;
     if (!input.path.startsWith('lib/') || input.path.endsWith('.g.dart')) return;
     final source = await buildStep.readAsString(input);
-    final mayDeclareService = ServiceReader.mayDeclareService(source);
-    final mayDeclareInitializer = InitializerReader.mayDeclareInitializer(source);
-    final mayDeclarePreference =
-        PreferenceKeyReader.mayDeclarePreference(source) || ServiceReader.mayDeclareService(source);
-    final mayDeclareJob = JobReader.mayDeclare(source);
-    final mayDeclareEvent = EventReader.mayDeclare(source);
-    final mayUsePermissions = PermissionReader.mayUse(source);
-    if ((!mayDeclareService &&
-            !mayDeclareInitializer &&
-            !mayDeclarePreference &&
-            !mayDeclareJob &&
-            !mayDeclareEvent &&
-            !mayUsePermissions) ||
+    final isServicePossible = ServiceReader.isServicePossible(source);
+    final isInitializerPossible = InitializerReader.isInitializerPossible(source);
+    final isPreferencePossible =
+        PreferenceKeyReader.isPreferencePossible(source) || ServiceReader.isServicePossible(source);
+    final isJobPossible = JobReader.mayDeclare(source);
+    final isEventPossible = EventReader.mayDeclare(source);
+    final isPermissionUsePossible = PermissionReader.mayUse(source);
+    if ((!isServicePossible &&
+            !isInitializerPossible &&
+            !isPreferencePossible &&
+            !isJobPossible &&
+            !isEventPossible &&
+            !isPermissionUsePossible) ||
         !await buildStep.resolver.isLibrary(input)) {
       return;
     }
     final library = await buildStep.inputLibrary;
-    if (mayDeclareJob) {
+    if (isJobPossible) {
       final jobs = JobReader.jobClassesOf(library)
           .map(
             (element) => JobEntry(
@@ -109,7 +109,7 @@ final class ServiceCollector implements Builder {
         );
       }
     }
-    if (mayDeclareEvent) {
+    if (isEventPossible) {
       final events = EventReader.eventClassesOf(library)
           .map(
             (element) => EventSpec(
@@ -128,7 +128,7 @@ final class ServiceCollector implements Builder {
         );
       }
     }
-    if (mayDeclarePreference) {
+    if (isPreferencePossible) {
       final unit = await buildStep.resolver.compilationUnitFor(input);
       final preferences = [
         ...PreferenceKeyReader.keysOf(library: library, unit: unit, path: input.path),
@@ -146,7 +146,7 @@ final class ServiceCollector implements Builder {
         );
       }
     }
-    if (mayDeclareInitializer) {
+    if (isInitializerPossible) {
       final initializers = _initializers.initializersOf(library: library, path: input.path);
       if (initializers.isNotEmpty) {
         await buildStep.writeAsString(
@@ -155,7 +155,7 @@ final class ServiceCollector implements Builder {
         );
       }
     }
-    if (mayUsePermissions) {
+    if (isPermissionUsePossible) {
       final uses = [
         if (await buildStep.resolver.astNodeFor(library.firstFragment, resolve: true) case final CompilationUnit unit)
           ...PermissionReader.usesOf(unit: unit, file: input.path),
@@ -167,7 +167,7 @@ final class ServiceCollector implements Builder {
         );
       }
     }
-    if (!mayDeclareService) return;
+    if (!isServicePossible) return;
     final services = _reader.servicesOf(library: library, path: input.path);
     if (services.isEmpty) return;
     await buildStep.writeAsString(

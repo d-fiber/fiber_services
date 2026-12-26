@@ -61,7 +61,8 @@ final class TaskUseFinder extends RecursiveAstVisitor<void> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (node.methodName.name == 'service' && _isOfFiber(node.realTarget?.staticType?.element, 'JobContext')) {
+    if (node.methodName.name == 'service' &&
+        _isOfFiber(element: node.realTarget?.staticType?.element, name: 'JobContext')) {
       final arguments = node.typeArguments?.arguments;
       final type = arguments != null && arguments.length == 1 ? arguments.single.type : node.staticType;
       if (type != null) services.add(type);
@@ -74,12 +75,12 @@ final class TaskUseFinder extends RecursiveAstVisitor<void> {
     final element = node.element;
     if (element is GetterElement &&
         _helpers.contains(element.name) &&
-        _isOfFiber(element.enclosingElement, 'JobTask') &&
+        _isOfFiber(element: element.enclosingElement, name: 'JobTask') &&
         !helpers.contains(element.name)) {
       helpers.add(element.name ?? '');
     }
   }
 
-  static bool _isOfFiber(Element? element, String name) =>
+  static bool _isOfFiber({required Element? element, required String name}) =>
       element != null && element.name == name && '${element.library?.uri}'.startsWith('package:fiber_services/');
 }

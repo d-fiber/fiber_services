@@ -61,7 +61,7 @@ enum Probe {
 
 /// A background task that tells the test what its worker sees, through
 /// the reason it fails with.
-@Job('probe', isBackground: true)
+@Job(name: 'probe', isBackground: true)
 final class ProbeTask extends JobTask {
   /// What it does.
   final Probe probe;
@@ -117,7 +117,7 @@ void markTestIsolate() => _isTestIsolate = true;
 
 /// Keeps the processor busy for [spin] in a worker isolate, and fails when
 /// it runs on the isolate of the test.
-@Job('background_spin', isBackground: true)
+@Job(name: 'background_spin', isBackground: true)
 final class BackgroundSpinTask extends JobTask {
   /// How long it keeps the processor busy.
   final Duration spin;
@@ -128,8 +128,8 @@ final class BackgroundSpinTask extends JobTask {
   @override
   Future<JobOutcome> run(JobContext context) async {
     if (_isTestIsolate) return const JobOutcome.fail('Ran on the isolate of the test.');
-    final watch = Stopwatch()..start();
-    while (watch.elapsed < spin) {}
+    final stopwatch = Stopwatch()..start();
+    while (stopwatch.elapsed < spin) {}
     return const JobOutcome.done();
   }
 }

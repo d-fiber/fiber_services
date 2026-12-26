@@ -85,7 +85,7 @@ final class AttemptStarter {
   });
 
   /// Where the next attempt of [row] runs.
-  AttemptHost hostOf(JobRow row) => hosts.of(isBackground: index.named(row.name)?.isBackground ?? false);
+  AttemptHost hostOf(JobRow row) => hosts.of(index.named(row.name)?.isBackground ?? false);
 
   /// Writes the start of the next attempt of [row] on [host] at [now], and
   /// answers it, or `null` when the job failed at once instead, or another

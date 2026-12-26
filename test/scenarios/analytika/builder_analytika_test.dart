@@ -68,7 +68,7 @@ abstract final class PaymentAnalytics {
 }
 ''';
 
-String _group(String members, {String annotation = "@Analytics(tag: 'payment')"}) =>
+String _group({required String members, String annotation = "@Analytics(tag: 'payment')"}) =>
     '''
 enum PaymentMethod { card, wallet }
 
@@ -137,7 +137,7 @@ void main() {
   test('a group reached by its name is written under that getter', () async {
     // Arrange
     final body = _group(
-      '  @Track()\n  void paid({required int items});',
+      members: '  @Track()\n  void paid({required int items});',
       annotation: "@Analytics(tag: 'payment', name: 'checkout_payment')",
     );
     final file = analyticsFile(scenario: 'named', file: 'payment_service.dart', body: body);
@@ -159,7 +159,7 @@ void main() {
     final file = analyticsFile(
       scenario: 'nopart',
       file: 'payment_service.dart',
-      body: _group('  @Track()\n  void paid();'),
+      body: _group(members: '  @Track()\n  void paid();'),
       isPartDeclared: false,
     );
 
@@ -185,7 +185,7 @@ void main() {
     // Act
     final error = await refusalOf(
       scenario: 'camel',
-      body: _group('  @Track()\n  void paid();', annotation: "@Analytics(tag: 'checkoutPayment')"),
+      body: _group(members: '  @Track()\n  void paid();', annotation: "@Analytics(tag: 'checkoutPayment')"),
     );
 
     // Assert
@@ -196,7 +196,7 @@ void main() {
     // Act
     final error = await refusalOf(
       scenario: 'taken',
-      body: _group('  @Track()\n  void paid();', annotation: "@Analytics(tag: 'session')"),
+      body: _group(members: '  @Track()\n  void paid();', annotation: "@Analytics(tag: 'session')"),
     );
 
     // Assert
@@ -205,7 +205,10 @@ void main() {
 
   test('a method without @Track is refused', () async {
     // Act
-    final error = await refusalOf(scenario: 'notrack', body: _group('  void paid();'));
+    final error = await refusalOf(
+      scenario: 'notrack',
+      body: _group(members: '  void paid();'),
+    );
 
     // Assert
     expect(error, contains('is not annotated with @Track'));
@@ -213,7 +216,10 @@ void main() {
 
   test('a method that returns a value is refused', () async {
     // Act
-    final error = await refusalOf(scenario: 'returns', body: _group('  @Track()\n  int paid();'));
+    final error = await refusalOf(
+      scenario: 'returns',
+      body: _group(members: '  @Track()\n  int paid();'),
+    );
 
     // Assert
     expect(error, contains('returns int'));
@@ -221,7 +227,10 @@ void main() {
 
   test('a positional parameter is refused', () async {
     // Act
-    final error = await refusalOf(scenario: 'positional', body: _group('  @Track()\n  void paid(int items);'));
+    final error = await refusalOf(
+      scenario: 'positional',
+      body: _group(members: '  @Track()\n  void paid(int items);'),
+    );
 
     // Assert
     expect(error, contains('takes items by position'));
@@ -231,7 +240,7 @@ void main() {
     // Act
     final error = await refusalOf(
       scenario: 'text',
-      body: _group('  @Track()\n  void paid({required String currency});'),
+      body: _group(members: '  @Track()\n  void paid({required String currency});'),
     );
 
     // Assert
@@ -242,7 +251,7 @@ void main() {
     // Act
     final error = await refusalOf(
       scenario: 'personal',
-      body: _group('  @Track()\n  void paid({required int userAge});'),
+      body: _group(members: '  @Track()\n  void paid({required int userAge});'),
     );
 
     // Assert
@@ -253,7 +262,7 @@ void main() {
     // Act
     final error = await refusalOf(
       scenario: 'duration',
-      body: _group('  @Track()\n  void paid({required Duration waited});'),
+      body: _group(members: '  @Track()\n  void paid({required Duration waited});'),
     );
 
     // Assert
@@ -264,7 +273,7 @@ void main() {
     // Act
     final error = await refusalOf(
       scenario: 'member',
-      body: _group('  @Track()\n  void paid();\n\n  int get total => 0;'),
+      body: _group(members: '  @Track()\n  void paid();\n\n  int get total => 0;'),
     );
 
     // Assert
@@ -276,7 +285,7 @@ void main() {
     final first = analyticsFile(
       scenario: 'twice',
       file: 'payment_service.dart',
-      body: _group('  @Track()\n  void paid();'),
+      body: _group(members: '  @Track()\n  void paid();'),
     );
     final second = analyticsFile(
       scenario: 'twice',
@@ -326,7 +335,7 @@ abstract final class PaymentAnalytics {
 
   test('a part declared elsewhere under gen/analytika is refused with the line to write', () async {
     // Arrange
-    final body = _group('  @Track()\n  void paid();');
+    final body = _group(members: '  @Track()\n  void paid();');
     final file = [
       "import 'package:fiber_services/fiber_services.dart';",
       '',
@@ -369,7 +378,7 @@ abstract final class PaymentAnalytics {
     // Act
     final error = await refusalOf(
       scenario: 'twicegroup',
-      body: _group('  @Track()\n  void cardPaid();\n\n  @Track()\n  void card_paid();'),
+      body: _group(members: '  @Track()\n  void cardPaid();\n\n  @Track()\n  void card_paid();'),
     );
 
     // Assert
@@ -380,7 +389,7 @@ abstract final class PaymentAnalytics {
     // Act
     final error = await refusalOf(
       scenario: 'clash',
-      body: '${_group('  @Track()\n  void paid();')}\nfinal class PaymentPaidTrack {}\n',
+      body: '${_group(members: '  @Track()\n  void paid();')}\nfinal class PaymentPaidTrack {}\n',
     );
 
     // Assert
@@ -391,7 +400,7 @@ abstract final class PaymentAnalytics {
     // Act
     final error = await refusalOf(
       scenario: 'badname',
-      body: _group('  @Track()\n  void paid();', annotation: "@Analytics(tag: 'payment', name: 'Checkout')"),
+      body: _group(members: '  @Track()\n  void paid();', annotation: "@Analytics(tag: 'payment', name: 'Checkout')"),
     );
 
     // Assert
@@ -402,7 +411,7 @@ abstract final class PaymentAnalytics {
     // Act
     final error = await refusalOf(
       scenario: 'reserved',
-      body: _group('  @Track()\n  void paid();', annotation: "@Analytics(tag: 'switch')"),
+      body: _group(members: '  @Track()\n  void paid();', annotation: "@Analytics(tag: 'switch')"),
     );
 
     // Assert
@@ -411,7 +420,10 @@ abstract final class PaymentAnalytics {
 
   test('an event named after a member of AnalytikaTrack is refused', () async {
     // Act
-    final error = await refusalOf(scenario: 'member', body: _group('  @Track()\n  void count();'));
+    final error = await refusalOf(
+      scenario: 'member',
+      body: _group(members: '  @Track()\n  void count();'),
+    );
 
     // Assert
     expect(error, contains('has the name of a member of AnalytikaTrack'));
@@ -422,7 +434,7 @@ abstract final class PaymentAnalytics {
     final error = await refusalOf(
       scenario: 'overenum',
       body:
-          '${_group('  @Track()\n  void paid({required Method method});')}\nextension type const Method(PaymentMethod value) {}\n',
+          '${_group(members: '  @Track()\n  void paid({required Method method});')}\nextension type const Method(PaymentMethod value) {}\n',
     );
 
     // Assert
@@ -434,7 +446,7 @@ abstract final class PaymentAnalytics {
     final error = await refusalOf(
       scenario: 'modelpersonal',
       body:
-          '${_group('  @Track()\n  void paid({required Basket basket});')}\n'
+          '${_group(members: '  @Track()\n  void paid({required Basket basket});')}\n'
           '@Json()\nfinal class Basket {\n  final int userAge;\n\n  const Basket({required this.userAge});\n}\n',
     );
 
@@ -447,7 +459,7 @@ abstract final class PaymentAnalytics {
     final error = await refusalOf(
       scenario: 'modelfield',
       body:
-          '${_group('  @Track()\n  void paid({required Basket basket});')}\n'
+          '${_group(members: '  @Track()\n  void paid({required Basket basket});')}\n'
           '@Json()\nfinal class Basket {\n  final List<int> items;\n\n  const Basket({required this.items});\n}\n',
     );
 

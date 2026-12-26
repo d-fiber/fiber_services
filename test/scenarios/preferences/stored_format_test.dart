@@ -76,7 +76,7 @@ final class _Profile {
 
 /// A declaration and the [json] text that the same declaration in the API
 /// of 1.0.0, such as `PreferenceString.nullable('k')` for
-/// `PreferenceStringOrNull(key: 'k')`, kept for [value].
+/// `PreferenceStringOrNull('k')`, kept for [value].
 final class _Kept<T> {
   final String name;
   final String json;
@@ -109,8 +109,8 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceBooleanOrNull',
     json: 'false',
     value: false,
-    plain: () => PreferenceBooleanOrNull(key: 'k'),
-    encrypted: () => PreferenceBooleanOrNull.encrypted(key: 'k'),
+    plain: () => PreferenceBooleanOrNull('k'),
+    encrypted: () => PreferenceBooleanOrNull.encrypted('k'),
   ),
   _Kept<int>(
     name: 'PreferenceInt',
@@ -123,8 +123,8 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceIntOrNull',
     json: '1234',
     value: 1234,
-    plain: () => PreferenceIntOrNull(key: 'k'),
-    encrypted: () => PreferenceIntOrNull.encrypted(key: 'k'),
+    plain: () => PreferenceIntOrNull('k'),
+    encrypted: () => PreferenceIntOrNull.encrypted('k'),
   ),
   _Kept<double>(
     name: 'PreferenceDouble',
@@ -137,8 +137,8 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceDoubleOrNull',
     json: '"Infinity"',
     value: double.infinity,
-    plain: () => PreferenceDoubleOrNull(key: 'k'),
-    encrypted: () => PreferenceDoubleOrNull.encrypted(key: 'k'),
+    plain: () => PreferenceDoubleOrNull('k'),
+    encrypted: () => PreferenceDoubleOrNull.encrypted('k'),
   ),
   _Kept<String>(
     name: 'PreferenceString',
@@ -151,8 +151,8 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceStringOrNull',
     json: '"/jobs/42"',
     value: '/jobs/42',
-    plain: () => PreferenceStringOrNull(key: 'k'),
-    encrypted: () => PreferenceStringOrNull.encrypted(key: 'k'),
+    plain: () => PreferenceStringOrNull('k'),
+    encrypted: () => PreferenceStringOrNull.encrypted('k'),
   ),
   _Kept<List<String>>(
     name: 'PreferenceStringList',
@@ -165,8 +165,8 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceStringListOrNull',
     json: '[]',
     value: const [],
-    plain: () => PreferenceStringListOrNull(key: 'k'),
-    encrypted: () => PreferenceStringListOrNull.encrypted(key: 'k'),
+    plain: () => PreferenceStringListOrNull('k'),
+    encrypted: () => PreferenceStringListOrNull.encrypted('k'),
   ),
   _Kept<_Theme>(
     name: 'PreferenceEnumeration',
@@ -193,8 +193,8 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceDateTimeOrNull',
     json: '"2024-02-29T08:30:00.000Z"',
     value: DateTime.utc(2024, 2, 29, 8, 30),
-    plain: () => PreferenceDateTimeOrNull(key: 'k'),
-    encrypted: () => PreferenceDateTimeOrNull.encrypted(key: 'k'),
+    plain: () => PreferenceDateTimeOrNull('k'),
+    encrypted: () => PreferenceDateTimeOrNull.encrypted('k'),
   ),
   _Kept<Duration>(
     name: 'PreferenceDuration',
@@ -207,8 +207,8 @@ final List<_Kept<Object?>> _kept = [
     name: 'PreferenceDurationOrNull',
     json: '-5',
     value: const Duration(microseconds: -5),
-    plain: () => PreferenceDurationOrNull(key: 'k'),
-    encrypted: () => PreferenceDurationOrNull.encrypted(key: 'k'),
+    plain: () => PreferenceDurationOrNull('k'),
+    encrypted: () => PreferenceDurationOrNull.encrypted('k'),
   ),
   _Kept<_Profile>(
     name: 'PreferenceObject',

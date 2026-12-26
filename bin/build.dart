@@ -34,6 +34,4 @@ import 'package:fiber_services/src/tooling/commands/build/services_build_command
 /// Writes `lib/gen/services.g.dart` of the current package once.
 ///
 /// Extra [arguments], such as `--verbose`, are passed on.
-Future<void> main(List<String> arguments) async {
-  exitCode = await ServicesBuildCommand.build.run(arguments);
-}
+Future<void> main(List<String> arguments) async => exitCode = await ServicesBuildCommand.build.run(arguments);

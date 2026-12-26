@@ -79,7 +79,7 @@ final class PermissionReader extends RecursiveAstVisitor<void> {
         node.argumentList.arguments.isNotEmpty &&
         _isPart(node.realTarget?.staticType?.element) &&
         _kindOf(node.realTarget) == null) {
-      _refuse(node, PermissionUseError.partMessage);
+      _refuse(node: node, message: PermissionUseError.partMessage);
     }
     super.visitMethodInvocation(node);
   }
@@ -96,16 +96,16 @@ final class PermissionReader extends RecursiveAstVisitor<void> {
         _add(node: access, kind: identifier.name);
       case PropertyAccess(:final propertyName):
         _add(node: access, kind: propertyName.name);
-      case MethodInvocation(:final methodName) when _isOnPermissions(access, getter: getter):
+      case MethodInvocation(:final methodName) when _isOnPermissions(invocation: access, getter: getter):
         if (methodName.name != 'request' && methodName.name != 'openSettings') {
-          _refuse(access, PermissionUseError.keptMessage);
+          _refuse(node: access, message: PermissionUseError.keptMessage);
         }
       case _:
-        _refuse(getter, PermissionUseError.keptMessage);
+        _refuse(node: getter, message: PermissionUseError.keptMessage);
     }
   }
 
-  static bool _isOnPermissions(MethodInvocation invocation, {required SimpleIdentifier getter}) =>
+  static bool _isOnPermissions({required MethodInvocation invocation, required SimpleIdentifier getter}) =>
       invocation.target == getter ||
       (invocation.target is PropertyAccess && (invocation.target! as PropertyAccess).propertyName == getter);
 
@@ -166,7 +166,7 @@ final class PermissionReader extends RecursiveAstVisitor<void> {
       case final Expression value:
         if (_enumNameOf(value) case final String name) return name;
     }
-    _refuse(expression, PermissionUseError.optionMessage);
+    _refuse(node: expression, message: PermissionUseError.optionMessage);
     return null;
   }
 
@@ -198,7 +198,7 @@ final class PermissionReader extends RecursiveAstVisitor<void> {
     _ => false,
   };
 
-  void _refuse(AstNode node, String message) =>
+  void _refuse({required AstNode node, required String message}) =>
       _errors.add(PermissionUseError(file: file, line: _lines.getLocation(node.offset).lineNumber, message: message));
 
   static bool _isPermissionsGetter(Element? element) =>

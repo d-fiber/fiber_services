@@ -155,31 +155,31 @@ final List<_RoundTrip<Object?>> _roundTrips = [
   ),
   _RoundTrip<bool?>(
     name: 'PreferenceBooleanOrNull',
-    preference: PreferenceBooleanOrNull.encrypted(key: 'agreed_nullable'),
+    preference: PreferenceBooleanOrNull.encrypted('agreed_nullable'),
     value: false,
     secret: 'false',
   ),
   _RoundTrip<int?>(
     name: 'PreferenceIntOrNull',
-    preference: PreferenceIntOrNull.encrypted(key: 'pin_nullable'),
+    preference: PreferenceIntOrNull.encrypted('pin_nullable'),
     value: 123456789,
     secret: '123456789',
   ),
   _RoundTrip<double?>(
     name: 'PreferenceDoubleOrNull',
-    preference: PreferenceDoubleOrNull.encrypted(key: 'balance_nullable'),
+    preference: PreferenceDoubleOrNull.encrypted('balance_nullable'),
     value: 2.71828,
     secret: '2.71828',
   ),
   _RoundTrip<String?>(
     name: 'PreferenceStringOrNull',
-    preference: PreferenceStringOrNull.encrypted(key: 'name'),
+    preference: PreferenceStringOrNull.encrypted('name'),
     value: 'Ada Lovelace',
     secret: 'Ada Lovelace',
   ),
   _RoundTrip<List<String>?>(
     name: 'PreferenceStringListOrNull',
-    preference: PreferenceStringListOrNull.encrypted(key: 'codes_nullable'),
+    preference: PreferenceStringListOrNull.encrypted('codes_nullable'),
     value: const ['alpha beta'],
     secret: 'alpha beta',
   ),
@@ -191,13 +191,13 @@ final List<_RoundTrip<Object?>> _roundTrips = [
   ),
   _RoundTrip<DateTime?>(
     name: 'PreferenceDateTimeOrNull',
-    preference: PreferenceDateTimeOrNull.encrypted(key: 'born_nullable'),
+    preference: PreferenceDateTimeOrNull.encrypted('born_nullable'),
     value: DateTime.utc(2031, 5, 6, 7, 8),
     secret: '2031-05-06',
   ),
   _RoundTrip<Duration?>(
     name: 'PreferenceDurationOrNull',
-    preference: PreferenceDurationOrNull.encrypted(key: 'lock_nullable'),
+    preference: PreferenceDurationOrNull.encrypted('lock_nullable'),
     value: const Duration(minutes: 7, seconds: 13),
     secret: '433000000',
   ),
@@ -260,7 +260,7 @@ void main() {
       // Arrange
       final preferences = [
         PreferenceBoolean(key: 'a'),
-        PreferenceStringOrNull(key: 'b'),
+        PreferenceStringOrNull('b'),
         PreferenceEnumeration(key: 'c', defaultValue: _Shade.white, values: _Shade.values),
       ];
 
@@ -294,7 +294,7 @@ void main() {
       // Arrange
       await start();
       final token = PreferenceString.encrypted(key: 'token');
-      final name = PreferenceStringOrNull.encrypted(key: 'name');
+      final name = PreferenceStringOrNull.encrypted('name');
       await token.set('secret');
       await name.set('Ada Lovelace');
 
@@ -553,7 +553,7 @@ void main() {
       // Arrange
       storage = MemoryPreferencesStorage({'name': '"Ada Lovelace"'});
       await start();
-      final name = PreferenceStringOrNull.encrypted(key: 'name');
+      final name = PreferenceStringOrNull.encrypted('name');
 
       // Act
       final read = name.value;
@@ -569,9 +569,9 @@ void main() {
     test('an encrypted value is written plain again at the first read', () async {
       // Arrange
       await start();
-      await PreferenceStringOrNull.encrypted(key: 'name').set('Ada Lovelace');
+      await PreferenceStringOrNull.encrypted('name').set('Ada Lovelace');
       await restart();
-      final name = PreferenceStringOrNull(key: 'name');
+      final name = PreferenceStringOrNull('name');
 
       // Act
       final read = name.value;
@@ -670,7 +670,7 @@ void main() {
       // Arrange
       await start();
       final count = PreferenceInt.encrypted(key: 'count');
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       for (var index = 0; index < 1000; index++) {
@@ -678,9 +678,9 @@ void main() {
       }
 
       // Assert
-      watch.stop();
+      stopwatch.stop();
       expect(count.value, 1000);
-      expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 10)));
     });
 
     test('a thousand encrypted values load within a generous budget', () async {
@@ -690,15 +690,15 @@ void main() {
         await PreferenceString.encrypted(key: 'token_$index').set('secret $index');
       }
       await Preferences.dispose();
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       await start();
 
       // Assert
-      watch.stop();
+      stopwatch.stop();
       expect(PreferenceString.encrypted(key: 'token_999').value, 'secret 999');
-      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 5)));
     });
   });
 }

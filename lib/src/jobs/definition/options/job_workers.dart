@@ -40,7 +40,7 @@ import 'package:flutter/foundation.dart';
 /// It must be a top-level or static function.
 typedef JobWorkerSetup = FutureOr<void> Function();
 
-/// How many background tasks, `@Job('name', isBackground: true)`, may run
+/// How many background tasks, `@Job(name: 'name', isBackground: true)`, may run
 /// at the same time, as `JobsOptions.workers` takes it.
 ///
 /// The default suits most apps. Raise it for an app that processes many

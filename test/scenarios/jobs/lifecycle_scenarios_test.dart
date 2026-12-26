@@ -81,8 +81,8 @@ void main() {
     addTearDown(Jobs.dispose);
 
     // Act
-    final first = startJobsForTest(registry: TestJobs.registry);
-    final second = startJobsForTest(registry: TestJobs.registry);
+    final first = startJobsForTest(registry: testJobRegistry);
+    final second = startJobsForTest(registry: testJobRegistry);
     await first;
 
     // Assert
@@ -94,7 +94,7 @@ void main() {
     // Arrange
     TestWidgetsFlutterBinding.ensureInitialized();
     addTearDown(Jobs.dispose);
-    final starting = startJobsForTest(registry: TestJobs.registry);
+    final starting = startJobsForTest(registry: testJobRegistry);
 
     // Act
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
@@ -120,12 +120,12 @@ void main() {
     final codes = <JobsErrorCode>[];
     for (final options in invalid) {
       try {
-        await startJobsForTest(registry: TestJobs.registry, options: options);
+        await startJobsForTest(registry: testJobRegistry, options: options);
       } on JobsException catch (failure) {
         codes.add(failure.code);
       }
     }
-    await startJobsForTest(registry: TestJobs.registry);
+    await startJobsForTest(registry: testJobRegistry);
 
     // Assert
     expect(codes, List.filled(4, JobsErrorCode.invalidOptions));
@@ -136,7 +136,7 @@ void main() {
     // Arrange
     TestWidgetsFlutterBinding.ensureInitialized();
     addTearDown(Jobs.dispose);
-    final doubled = JobRegistry([...TestJobs.registry.types, ...TestJobs.registry.types]);
+    final doubled = JobRegistry([...testJobRegistry.types, ...testJobRegistry.types]);
 
     // Act
     final start = startJobsForTest(registry: doubled);
@@ -152,7 +152,7 @@ void main() {
     final closed = sqlite3.openInMemory()..close();
 
     // Act
-    final start = startJobsForTest(registry: TestJobs.registry, database: closed);
+    final start = startJobsForTest(registry: testJobRegistry, database: closed);
 
     // Assert
     await expectLater(start, _throwsCode(JobsErrorCode.unavailable));

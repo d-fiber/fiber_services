@@ -51,7 +51,7 @@ final class FakeBackupService implements BackupService {
   Future<JobId> report() => throw UnsupportedError('The fake reports nothing.');
 }
 
-DeviceState _device({required bool isOnline}) => DeviceState(
+DeviceState _device(bool isOnline) => DeviceState(
   app: _app,
   hardware: DeviceHardware.unknown,
   network: DeviceNetwork(kind: null, isOnline: isOnline, isMetered: false),
@@ -159,12 +159,12 @@ void main() {
     // Arrange
     await FiberServices.startForTest();
     await Jobs.idle;
-    Daemon.instance.debugOverride(_device(isOnline: false));
+    Daemon.instance.debugOverride(_device(false));
 
     // Act
     final offline = await Jobs.enqueue(task: const BackupWhenOnline());
     await Jobs.idle;
-    Daemon.instance.debugOverride(_device(isOnline: true));
+    Daemon.instance.debugOverride(_device(true));
     final online = await Jobs.enqueue(task: const BackupWhenOnline());
     await Jobs.idle;
 

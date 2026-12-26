@@ -216,7 +216,7 @@ void main() {
     test('a load whose reads fail throws, and a later load tries again', () async {
       // Arrange
       final storage = DelayedPreferencesStorage()..isReadFailing = true;
-      final failed = PreferencesStore.load(storage: () async => storage, vault: ValueVault(null));
+      final failed = PreferencesStore.load(storage: () async => storage, vault: ValueVault(keys: null));
       await expectLater(failed, throwsStateError);
       storage.isReadFailing = false;
 
@@ -236,8 +236,8 @@ void main() {
 
       // Act
       await Future.wait([
-        PreferencesStore.load(storage: () async => first, vault: ValueVault(null)),
-        PreferencesStore.load(storage: () async => second, vault: ValueVault(null)),
+        PreferencesStore.load(storage: () async => first, vault: ValueVault(keys: null)),
+        PreferencesStore.load(storage: () async => second, vault: ValueVault(keys: null)),
       ]);
       addTearDown(PreferencesStore.unload);
 
@@ -249,7 +249,7 @@ void main() {
         'refuses the one waiting behind it', () async {
       // Arrange
       final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 5));
-      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(keys: null));
       final name = PreferenceString(key: 'name');
       final running = name.set('Ada');
       final waiting = name.set('Grace');
@@ -288,7 +288,7 @@ void main() {
 
       // Act
       await expectLater(
-        PreferencesStore.load(storage: () async => throw StateError('no storage'), vault: ValueVault(null)),
+        PreferencesStore.load(storage: () async => throw StateError('no storage'), vault: ValueVault(keys: null)),
         throwsStateError,
       );
       await Future<void>.delayed(Duration.zero);
@@ -301,7 +301,7 @@ void main() {
 
     test('a release twice in a row releases once', () async {
       // Arrange
-      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(keys: null));
 
       // Act
       await Future.wait([Preferences.dispose(), Preferences.dispose()]);
@@ -317,7 +317,7 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 5));
           return MemoryPreferencesStorage();
         },
-        vault: ValueVault(null),
+        vault: ValueVault(keys: null),
       );
 
       // Act
@@ -345,7 +345,7 @@ void main() {
         'time of a widget test, completes there and never keeps the release '
         'waiting', () async {
       // Arrange
-      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(keys: null));
       final queued = <void Function()>[];
       final fakeTime = Zone.current.fork(
         specification: ZoneSpecification(scheduleMicrotask: (_, _, _, task) => queued.add(task)),
@@ -389,7 +389,7 @@ void main() {
       // Arrange
       await loadPreferences();
       final count = PreferenceInt(key: 'count');
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       for (var i = 0; i < 10000; i++) {
@@ -397,10 +397,10 @@ void main() {
       }
 
       // Assert
-      watch.stop();
+      stopwatch.stop();
       expect(count.value, 10000);
-      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
-      printOnFailure('10k writes: ${watch.elapsedMilliseconds} ms');
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 5)));
+      printOnFailure('10k writes: ${stopwatch.elapsedMilliseconds} ms');
     });
 
     test('ten thousand writes started together complete within a generous '
@@ -408,22 +408,22 @@ void main() {
       // Arrange
       await loadPreferences();
       final count = PreferenceInt(key: 'count');
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       await Future.wait([for (var i = 0; i < 10000; i++) count.update((value) => value + 1)]);
 
       // Assert
-      watch.stop();
+      stopwatch.stop();
       expect(count.value, 10000);
-      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 5)));
     });
 
     test('a hundred thousand reads complete within a generous budget', () async {
       // Arrange
       await loadPreferences(MemoryPreferencesStorage({'name': '"Ada"'}));
       final name = PreferenceString(key: 'name');
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       var length = 0;
@@ -432,9 +432,9 @@ void main() {
       }
 
       // Assert
-      watch.stop();
+      stopwatch.stop();
       expect(length, 300000);
-      expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)));
     });
   });
 }

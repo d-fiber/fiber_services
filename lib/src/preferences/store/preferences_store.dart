@@ -430,7 +430,7 @@ final class PreferenceAtKey {
   /// Returns `false`, and changes nothing, when the storage did not keep
   /// it or the store was unloaded.
   @internal
-  Future<bool> save(String json, {Object? decoded}) => _store._save(key: _key, json: json, decoded: decoded);
+  Future<bool> save({required String json, Object? decoded}) => _store._save(key: _key, json: json, decoded: decoded);
 
   /// Removes the value of the key, then tells the preferences of the key.
   ///

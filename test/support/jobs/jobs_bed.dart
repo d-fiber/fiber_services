@@ -53,7 +53,7 @@ final class JobsBed {
   /// [database] or a new database in memory, paused when [isPaused], with
   /// [requirements], every one met by default, and the jitter of [seed].
   static Future<JobsBed> start({
-    JobRegistry registry = TestJobs.registry,
+    JobRegistry registry = testJobRegistry,
     JobsOptions options = const JobsOptions(timeout: null),
     FakeJobRequirements? requirements,
     CommonDatabase? database,

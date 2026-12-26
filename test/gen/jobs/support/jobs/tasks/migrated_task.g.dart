@@ -16,7 +16,7 @@ const JobType<SendNote> sendNoteJobType = JobType<SendNote>(
 JobParams _$encodeSendNote(SendNote task) => JobParams({'text': task.text, 'copies': task.copies, 'tag': task.tag});
 
 SendNote _$decodeSendNote(JobParams params) => SendNote(
-  (params['text'] as String),
+  text: (params['text'] as String),
   copies: (params.has('copies') ? (params['copies'] as int) : 2),
   tag: switch (params['tag']) {
     null => null,

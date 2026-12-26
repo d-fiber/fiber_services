@@ -49,6 +49,7 @@ final class FakePermissions implements PermissionsPlatform {
   late final Map<PermissionKind, FakePermission> _fakes = {
     for (final kind in PermissionKind.values) kind: FakePermission(kind: kind, onChanged: _changes.add),
   };
+  int _appSettingsOpenings = 0;
 
   /// The fake of [kind].
   FakePermission of(PermissionKind kind) => _fakes[kind]!;
@@ -104,8 +105,6 @@ final class FakePermissions implements PermissionsPlatform {
   /// How many times the services opened the page of the app in the
   /// settings.
   int get appSettingsOpenings => _appSettingsOpenings;
-
-  int _appSettingsOpenings = 0;
 
   @override
   Stream<PermissionState> get changes => _changes.stream;

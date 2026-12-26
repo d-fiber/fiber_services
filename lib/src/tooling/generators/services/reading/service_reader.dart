@@ -66,7 +66,7 @@ final class ServiceReader {
   ///
   /// A library with a `part` is always resolved, since the service may be
   /// declared in the part.
-  static bool mayDeclareService(String source) => _mayDeclare.hasMatch(source);
+  static bool isServicePossible(String source) => _mayDeclare.hasMatch(source);
 
   /// The services declared in [library], whose file is at [path], relative
   /// to the package.

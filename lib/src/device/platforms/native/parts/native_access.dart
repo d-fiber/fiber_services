@@ -59,7 +59,7 @@ final class NativeAccess extends NativePart<AccessMessage, DeviceAccess> impleme
   void setUpReceiver(bool isListening) => AccessFlutterApi.setUp(isListening ? this : null, binaryMessenger: messenger);
 
   @override
-  DeviceAccess toModel(AccessMessage message) => DeviceAccess(isPasscodeSet: message.hasPasscode);
+  DeviceAccess toModel(AccessMessage message) => DeviceAccess(message.hasPasscode);
 
   @override
   void changed(AccessMessage value) => receive(value);

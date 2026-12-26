@@ -35,7 +35,7 @@ part '../../../gen/jobs/support/jobs/tasks/migrated_task.g.dart';
 
 /// A job that was named `post_note` and took only [text] in an earlier
 /// version of the app, as the jobs saved by that version hold it.
-@Job('send_note', previousNames: ['post_note'])
+@Job(name: 'send_note', previousNames: ['post_note'])
 final class SendNote extends JobTask {
   /// The text of the note.
   final String text;
@@ -47,7 +47,7 @@ final class SendNote extends JobTask {
   final String? tag;
 
   /// A note of [text], sent [copies] times, tagged [tag].
-  const SendNote(this.text, {this.copies = 2, this.tag});
+  const SendNote({required this.text, this.copies = 2, this.tag});
 
   @override
   Future<JobOutcome> run(JobContext context) async {

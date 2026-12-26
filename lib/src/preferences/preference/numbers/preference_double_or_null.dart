@@ -40,7 +40,7 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// `PreferenceDouble` keeps a number with a default value and bounds instead.
 ///
 /// ```dart
-/// final PreferenceDoubleOrNull _targetWeight = PreferenceDoubleOrNull(key: 'target_weight');
+/// final PreferenceDoubleOrNull _targetWeight = PreferenceDoubleOrNull('target_weight');
 ///
 /// await _targetWeight.set(72.5);
 /// await _targetWeight.update((value) => (value ?? 0) + 1);
@@ -52,11 +52,11 @@ final class PreferenceDoubleOrNull extends PreferenceNullable<double> {
   static const PreferenceCodec<double> _codec = DoublePreferenceCodec();
 
   /// The `double` kept under [key], `null` while nothing is.
-  PreferenceDoubleOrNull({required String key}) : super(key: key, codec: _codec);
+  PreferenceDoubleOrNull(String key) : super(key: key, codec: _codec);
 
   /// The same preference as [PreferenceDoubleOrNull.new], kept encrypted with a
   /// key of its own, so that it stays unreadable even to whoever can open the
   /// database. On the web it is kept in plain text, like the
   /// rest of the database.
-  PreferenceDoubleOrNull.encrypted({required String key}) : super.encrypted(key: key, codec: _codec);
+  PreferenceDoubleOrNull.encrypted(String key) : super.encrypted(key: key, codec: _codec);
 }

@@ -86,7 +86,7 @@ final class PointConverter extends ColumnConverter<Point, String> {
 }
 
 /// A task with a field of each type a job keeps.
-@Job('typed')
+@Job(name: 'typed')
 final class TypedTask extends JobTask {
   /// An int.
   final int count;

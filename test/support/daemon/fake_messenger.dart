@@ -135,9 +135,8 @@ final class FakeMessenger implements BinaryMessenger {
   }
 
   @override
-  Future<void> handlePlatformMessage(String channel, ByteData? data, PlatformMessageResponseCallback? callback) async {
-    callback?.call(await deliverRaw(channel: channel, message: data));
-  }
+  Future<void> handlePlatformMessage(String channel, ByteData? data, PlatformMessageResponseCallback? callback) async =>
+      callback?.call(await deliverRaw(channel: channel, message: data));
 }
 
 /// Collects every error reported to `FlutterError.onError` until the end

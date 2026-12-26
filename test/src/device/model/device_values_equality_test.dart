@@ -118,20 +118,20 @@ void main() {
     // Arrange
     const keyboard = DevicePeripherals(isKeyboardConnected: true, isMouseConnected: false, isGamepadConnected: false);
     const mouse = DevicePeripherals(isKeyboardConnected: false, isMouseConnected: true, isGamepadConnected: false);
-    const locked = DeviceAccess(isPasscodeSet: true);
-    const open = DeviceAccess(isPasscodeSet: false);
+    const locked = DeviceAccess(true);
+    const open = DeviceAccess(false);
 
     // Act
-    final arePeripheralsSame = keyboard == mouse;
-    final areAccessesSame = locked == open;
+    final isSamePeripherals = keyboard == mouse;
+    final isSameAccess = locked == open;
 
     // Assert
-    expect(arePeripheralsSame, isFalse);
-    expect(areAccessesSame, isFalse);
+    expect(isSamePeripherals, isFalse);
+    expect(isSameAccess, isFalse);
     expect(
       keyboard,
       const DevicePeripherals(isKeyboardConnected: true, isMouseConnected: false, isGamepadConnected: false),
     );
-    expect(locked, const DeviceAccess(isPasscodeSet: true));
+    expect(locked, const DeviceAccess(true));
   });
 }

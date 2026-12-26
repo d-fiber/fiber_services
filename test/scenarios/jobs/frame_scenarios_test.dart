@@ -47,7 +47,7 @@ const Duration _slice = Duration(milliseconds: 4);
 
 Future<void> _start({required WidgetTester tester, required JobsOptions options}) async {
   resetStarts();
-  await tester.runAsync(() => startJobsForTest(registry: TestJobs.registry, options: options, isPaused: true));
+  await tester.runAsync(() => startJobsForTest(registry: testJobRegistry, options: options, isPaused: true));
   addTearDown(() async {
     await tester.runAsync(Jobs.dispose);
     Scripts.reset();

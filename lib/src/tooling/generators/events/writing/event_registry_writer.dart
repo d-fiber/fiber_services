@@ -47,7 +47,7 @@ final class EventRegistryError extends InvalidGenerationSourceError {
 void checkEventRegistry({required List<EventSpec> events, required List<String> classNames}) {
   final names = <String, EventSpec>{};
   final members = <String, EventSpec>{};
-  final folders = <String>{for (final event in events) _keyOf(event.folders)};
+  final folders = events.map((event) => _keyOf(event.folders)).toSet();
   for (final event in events) {
     if (names[event.name] case final other?) {
       throw EventRegistryError(

@@ -57,7 +57,7 @@ void main() {
   group('insert and the reads by id and key', () {
     test('insert answers the id find reads the job back with', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
 
       // Act
       final id = dao.writes.insert(
@@ -76,7 +76,7 @@ void main() {
 
     test('a key held by a queued job refuses a second job', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       dao.writes.insert(
         draft: jobDraft(key: const JobKey('sync')),
         after: const [],
@@ -96,7 +96,7 @@ void main() {
     test('activeWithKey finds the job holding a key, latestWithKey the last '
         'job given it', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final first = dao.writes.insert(
         draft: jobDraft(key: const JobKey('sync')),
         after: const [],
@@ -120,7 +120,7 @@ void main() {
 
     test('an ended job frees its key but keeps it for latestWithKey', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(
         draft: jobDraft(key: const JobKey('sync')),
         after: const [],
@@ -139,7 +139,7 @@ void main() {
     test('ready gives the most urgent first, then the one due first, then '
         'the one inserted first', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final lowEarly = dao.writes.insert(
         draft: jobDraft(priority: JobPriority.low),
         after: const [],
@@ -165,7 +165,7 @@ void main() {
 
     test('ready stops at its limit', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       for (var index = 0; index < 5; index++) {
         dao.writes.insert(draft: jobDraft(), after: const []);
       }
@@ -180,7 +180,7 @@ void main() {
     test('ready leaves out the jobs not due, those whose requirement is '
         'unmet, and those waiting for a job not done', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       dao.writes.insert(
         draft: jobDraft(nextRunAt: _later.add(const Duration(hours: 1))),
         after: const [],
@@ -204,7 +204,7 @@ void main() {
 
     test('nextDue gives the first time a queued job is due after now', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final soon = _later.add(const Duration(minutes: 5));
       dao.writes
         ..insert(draft: jobDraft(), after: const [])
@@ -229,7 +229,7 @@ void main() {
     test('anyQueuedRequiring tells whether a queued job needs a '
         'requirement', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(
         draft: jobDraft(requirements: [JobRequirement.network]),
         after: const [],
@@ -250,7 +250,7 @@ void main() {
   group('the dependencies', () {
     test('reaches follows a chain of jobs one way only', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final first = dao.writes.insert(draft: jobDraft(), after: const []);
       final second = dao.writes.insert(draft: jobDraft(), after: [first]);
       final third = dao.writes.insert(draft: jobDraft(), after: [second]);
@@ -267,7 +267,7 @@ void main() {
 
     test('addDependencies keeps a dependency listed twice once', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final first = dao.writes.insert(draft: jobDraft(), after: const []);
       final waiting = dao.writes.insert(draft: jobDraft(), after: [first]);
 
@@ -282,7 +282,7 @@ void main() {
     test('stoppedDependencies gives the jobs waited for that failed or were '
         'cancelled', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final failed = dao.writes.insert(draft: jobDraft(), after: const []);
       final cancelled = dao.writes.insert(draft: jobDraft(), after: const []);
       final done = dao.writes.insert(draft: jobDraft(), after: const []);
@@ -301,7 +301,7 @@ void main() {
     test('cancelWaiting cancels the queued jobs of the whole chain and '
         'leaves a running one', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final root = dao.writes.insert(draft: jobDraft(), after: const []);
       final child = dao.writes.insert(
         draft: jobDraft(key: const JobKey('child')),
@@ -329,7 +329,7 @@ void main() {
 
     test('cancelWaiting answers nothing when no job waits', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
 
       // Act
@@ -343,7 +343,7 @@ void main() {
   group('the attempts', () {
     test('startAttempt marks the job running and records the attempt', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
 
       // Act
@@ -367,7 +367,7 @@ void main() {
     test('endAttempt keeps how the attempt ended and the error it '
         'threw', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
       final attempt = dao.attempts.start(
         row: requireJob(dao: dao, id: id),
@@ -387,7 +387,7 @@ void main() {
 
     test('attemptsOf gives the attempts of one job, the first first', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
       final other = dao.writes.insert(draft: jobDraft(), after: const []);
       dao.attempts.start(
@@ -413,7 +413,7 @@ void main() {
     test('interruptAttempts ends the attempts still running as '
         'interrupted', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
       dao.attempts.start(
         row: requireJob(dao: dao, id: id),
@@ -431,7 +431,7 @@ void main() {
 
     test('putBack queues the job as if the attempt never started', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
       final attempt = dao.attempts.start(
         row: requireJob(dao: dao, id: id),
@@ -450,7 +450,7 @@ void main() {
 
     test('startAttempt leases the job, and a second start of it writes nothing', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
       final row = requireJob(dao: dao, id: id);
       final until = _later.add(const Duration(minutes: 1));
@@ -470,7 +470,7 @@ void main() {
 
     test('renewLease pushes back the lease of its owner only', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
       dao.attempts.start(
         row: requireJob(dao: dao, id: id),
@@ -494,7 +494,7 @@ void main() {
 
     test('putBack drops the lease and keeps the count of interruptions given', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
       final attempt = dao.attempts.start(
         row: requireJob(dao: dao, id: id),
@@ -515,7 +515,7 @@ void main() {
 
     test('setProgress of another owner than the one leased writes nothing', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
       dao.attempts.start(
         row: requireJob(dao: dao, id: id),
@@ -537,7 +537,7 @@ void main() {
   group('the moves of a job', () {
     test('requeue and finish drop the lease and the interruptions, and requeue sets a new key', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final first = dao.writes.insert(draft: jobDraft(), after: const []);
       final second = dao.writes.insert(draft: jobDraft(), after: const []);
       for (final id in [first, second]) {
@@ -577,7 +577,7 @@ void main() {
       final folder = Directory.systemTemp.createTempSync('jobs_version');
       addTearDown(() => folder.deleteSync(recursive: true));
       final path = '${folder.path}/jobs.sqlite';
-      final dao = await openJobsDao(sqlite3.open(path));
+      final dao = await initializedJobsDao(sqlite3.open(path));
       final other = sqlite3.open(path);
       addTearDown(other.close);
       final start = dao.dataVersion();
@@ -594,7 +594,7 @@ void main() {
 
     test('requeue queues the job again, due later, with its error', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
       dao.attempts.start(
         row: requireJob(dao: dao, id: id),
@@ -617,7 +617,7 @@ void main() {
 
     test('requeue without attempts keeps the count of attempts', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
       dao.attempts.start(
         row: requireJob(dao: dao, id: id),
@@ -635,7 +635,7 @@ void main() {
 
     test('finish ends the job with its error and frees its key', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(
         draft: jobDraft(key: const JobKey('sync')),
         after: const [],
@@ -655,7 +655,7 @@ void main() {
 
     test('retry queues an ended job again as new, its key held again', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(
         draft: jobDraft(key: const JobKey('sync')),
         after: const [],
@@ -684,7 +684,7 @@ void main() {
 
     test('setProgress keeps how far the attempt went', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(draft: jobDraft(), after: const []);
 
       // Act
@@ -696,7 +696,7 @@ void main() {
 
     test('setPeriodic gives a periodic job its options of now', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final id = dao.writes.insert(
         draft: jobDraft(key: const JobKey('tick'), interval: const Duration(hours: 1)),
         after: const [],
@@ -728,7 +728,7 @@ void main() {
     test('activePeriodic gives the periodic jobs that still hold their '
         'key', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final periodic = dao.writes.insert(
         draft: jobDraft(key: const JobKey('tick'), interval: const Duration(hours: 1)),
         after: const [],
@@ -756,7 +756,7 @@ void main() {
     test('inState gives the ended jobs the latest ended first, and '
         'countInState counts them', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final first = dao.writes.insert(draft: jobDraft(), after: const []);
       final second = dao.writes.insert(draft: jobDraft(), after: const []);
       dao.writes
@@ -777,7 +777,7 @@ void main() {
     test('inState gives the running jobs in the order they were '
         'inserted', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final first = dao.writes.insert(draft: jobDraft(), after: const []);
       final second = dao.writes.insert(draft: jobDraft(), after: const []);
 
@@ -801,7 +801,7 @@ void main() {
     test('purge deletes the jobs ended before the cutoff with their attempts, '
         'and keeps the others', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       final old = dao.writes.insert(draft: jobDraft(), after: const []);
       dao.attempts.start(
         row: requireJob(dao: dao, id: old),
@@ -827,7 +827,7 @@ void main() {
 
     test('purge deletes nothing when no job ended before the cutoff', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
       dao.writes.insert(draft: jobDraft(), after: const []);
 
       // Act
@@ -842,7 +842,7 @@ void main() {
   group('the transactions and the lease', () {
     test('a transaction that throws keeps none of its writes', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
 
       // Act
       void failing() => dao.transaction<void>(() {
@@ -857,7 +857,7 @@ void main() {
 
     test('a transaction answers what its action answers', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
 
       // Act
       final id = dao.transaction(() => dao.writes.insert(draft: jobDraft(), after: const []));
@@ -868,7 +868,7 @@ void main() {
 
     test('a call after close throws, and a second close does nothing', () async {
       // Arrange
-      final dao = await openJobsDao();
+      final dao = await initializedJobsDao();
 
       // Act
       await dao.dispose();

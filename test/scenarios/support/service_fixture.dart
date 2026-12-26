@@ -260,27 +260,27 @@ final class ServiceFixture {
     ]..sort();
     for (final path in paths) {
       final source = File(path).readAsStringSync();
-      final mayDeclareInitializer = InitializerReader.mayDeclareInitializer(source);
-      final mayDeclarePreference =
-          PreferenceKeyReader.mayDeclarePreference(source) || ServiceReader.mayDeclareService(source);
-      final mayUsePermissions = PermissionReader.mayUse(source);
-      if (!ServiceReader.mayDeclareService(source) &&
-          !mayDeclareInitializer &&
-          !mayDeclarePreference &&
-          !mayUsePermissions) {
+      final isInitializerPossible = InitializerReader.isInitializerPossible(source);
+      final isPreferencePossible =
+          PreferenceKeyReader.isPreferencePossible(source) || ServiceReader.isServicePossible(source);
+      final isPermissionUsePossible = PermissionReader.mayUse(source);
+      if (!ServiceReader.isServicePossible(source) &&
+          !isInitializerPossible &&
+          !isPreferencePossible &&
+          !isPermissionUsePossible) {
         continue;
       }
       final result = await _context.currentSession.getResolvedLibrary(path);
       if (result is! ResolvedLibraryResult) continue;
       final relative = p.relative(path, from: _root);
-      if (mayUsePermissions) {
+      if (isPermissionUsePossible) {
         final found = PermissionReader.usesOf(unit: result.units.first.unit, file: relative);
         final saved = jsonDecode(jsonEncode(found.map((use) => use.toJson()).toList()));
         for (final json in saved as List<Object?>) {
           permissions.add(PermissionUse.fromJson(json! as Map<String, Object?>));
         }
       }
-      if (mayDeclarePreference) {
+      if (isPreferencePossible) {
         final found = [
           for (final unit in result.units)
             ...PreferenceKeyReader.keysOf(
@@ -294,7 +294,7 @@ final class ServiceFixture {
           preferences.add(PreferenceKeySpec.fromJson(json! as Map<String, Object?>));
         }
       }
-      if (mayDeclareInitializer) {
+      if (isInitializerPossible) {
         final found = initializerReader.initializersOf(library: result.element, path: relative);
         final saved = jsonDecode(jsonEncode(found.map((initializer) => initializer.toJson()).toList()));
         for (final json in saved as List<Object?>) {

@@ -41,8 +41,9 @@ import 'package:path/path.dart' as p;
 /// Brings the jobs of a services package to the shape of fiber_services 4,
 /// as `dart run fiber_services:fix` does before its quick fixes:
 ///
-/// * `@Job.background('x')` becomes `@Job('x', isBackground: true)`;
-/// * `@Job('x', every: d)` becomes `@Job('x')`, and the class gets
+/// * `@Job('x')` becomes `@Job(name: 'x')`;
+/// * `@Job.background('x')` becomes `@Job(name: 'x', isBackground: true)`;
+/// * `@Job('x', every: d)` becomes `@Job(name: 'x')`, and the class gets
 ///   `@override Duration? get every => d;`;
 /// * a file of `lib/` or `test/` that holds a `@Job` class declares its
 ///   part under `gen/jobs/`, below its imports;
@@ -156,7 +157,8 @@ final class JobMigration {
     );
   }
 
-  /// [source] with `@Job.background` and `every:` in their new shape.
+  /// [source] with `@Job('x')`, `@Job.background` and `every:` in their
+  /// new shape.
   static String _migrateAnnotations(String source) {
     if (!source.contains('Job')) return source;
     final unit = parseString(content: source, throwIfDiagnostics: false).unit;
@@ -164,7 +166,7 @@ final class JobMigration {
     for (final declaration in unit.declarations.whereType<ClassDeclaration>()) {
       for (final annotation in declaration.metadata) {
         final shape = _JobAnnotation.of(annotation);
-        if (shape == null || (!shape.isBackground && shape.every == null)) continue;
+        if (shape == null || (!shape.isBackground && !shape.isNamePositional && shape.every == null)) continue;
         edits.add(_Edit(offset: annotation.offset, length: annotation.length, text: shape.text));
         if (shape.every case final every?) {
           edits.add(_everyGetter(declaration: declaration, every: every));
@@ -197,10 +199,10 @@ final class JobMigration {
     final partPath = jobPartPath(path);
     if (partPath == null || !source.contains('Job')) return source;
     final unit = parseString(content: source, throwIfDiagnostics: false).unit;
-    final hasJob = unit.declarations.whereType<ClassDeclaration>().any(
+    final isJobFound = unit.declarations.whereType<ClassDeclaration>().any(
       (declaration) => declaration.metadata.any((annotation) => _JobAnnotation.of(annotation) != null),
     );
-    if (!hasJob) return source;
+    if (!isJobFound) return source;
     final uri = p.posix.relative(partPath, from: p.posix.dirname(path));
     final parts = unit.directives.whereType<PartDirective>();
     final expected = p.posix.normalize(p.posix.join(p.posix.dirname(path), uri));
@@ -405,11 +407,15 @@ final class _JobAnnotation {
   /// The interval of `every:`, `null` without one.
   final Expression? every;
 
+  /// Whether the name was given without `name:`.
+  final bool isNamePositional;
+
   const _JobAnnotation({
     required this.prefix,
     required this.arguments,
     required this.isBackground,
     required this.every,
+    required this.isNamePositional,
   });
 
   /// The shape of [annotation], `null` when it is no `@Job`.
@@ -437,11 +443,15 @@ final class _JobAnnotation {
     }
     Expression? every;
     final arguments = <String>[];
+    var isNamePositional = false;
     for (final argument in args.arguments) {
       if (argument is NamedArgument && argument.name.lexeme == 'every') {
         every = argument.argumentExpression;
-      } else {
+      } else if (argument is NamedArgument) {
         arguments.add(argument.toSource());
+      } else {
+        isNamePositional = true;
+        arguments.add('name: ${argument.toSource()}');
       }
     }
     final isAlreadyBackground = arguments.any((argument) => argument.startsWith('isBackground'));
@@ -450,10 +460,11 @@ final class _JobAnnotation {
       arguments: [...arguments, if (isBackground && !isAlreadyBackground) 'isBackground: true'],
       isBackground: isBackground,
       every: every,
+      isNamePositional: isNamePositional,
     );
   }
 
-  /// The annotation in the shape of fiber_services 4.
+  /// The annotation in the shape of fiber_services 11.
   String get text => '@${prefix}Job(${arguments.join(', ')})';
 }
 

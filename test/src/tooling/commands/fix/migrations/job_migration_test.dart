@@ -35,7 +35,7 @@ import 'package:path/path.dart' as p;
 
 const String _path = 'lib/src/backup/backup_service.dart';
 
-String _migrate(String source, {String path = _path}) =>
+String _migrate({required String source, String path = _path}) =>
     JobMigration.migrate(source: source, path: path, registryClass: 'ServicesJobs');
 
 void main() {
@@ -53,7 +53,7 @@ final class Hash extends JobTask {
 """;
 
     // Act
-    final migrated = _migrate(source);
+    final migrated = _migrate(source: source);
 
     // Assert
     expect(migrated, """
@@ -92,7 +92,7 @@ final class Sync extends JobTask {
 """;
 
     // Act
-    final migrated = _migrate(source);
+    final migrated = _migrate(source: source);
 
     // Assert
     expect(migrated, """
@@ -136,7 +136,7 @@ final class Hash extends fs.JobTask {
 """;
 
     // Act
-    final migrated = _migrate(source);
+    final migrated = _migrate(source: source);
 
     // Assert
     expect(migrated, contains("@fs.Job('hash', isBackground: true)"));
@@ -158,7 +158,7 @@ final class UploadBackup extends JobTask {
 """;
 
     // Act
-    final migrated = _migrate(source);
+    final migrated = _migrate(source: source);
 
     // Assert
     expect(migrated, source);
@@ -169,7 +169,7 @@ final class UploadBackup extends JobTask {
     const source = "import 'package:fiber_services/fiber_services.dart';\n\nfinal class Job2 {}\n";
 
     // Act
-    final migrated = _migrate(source);
+    final migrated = _migrate(source: source);
 
     // Assert
     expect(migrated, source);
@@ -185,7 +185,7 @@ void main() => setUp(() => startJobsForTest(registry: ServicesJobs.registry));
 """;
 
     // Act
-    final migrated = _migrate(source, path: 'test/jobs_test.dart');
+    final migrated = _migrate(source: source, path: 'test/jobs_test.dart');
 
     // Assert
     expect(migrated, """
@@ -249,7 +249,7 @@ final class DailyBackup extends JobTask {
 """;
 
     // Act
-    final migrated = _migrate(source);
+    final migrated = _migrate(source: source);
 
     // Assert
     expect(migrated, contains('final compress = await jobs.backup.compressBackup.add(CompressBackup(name));'));
@@ -283,7 +283,7 @@ final class HashJob extends JobTask {
 """;
 
     // Act
-    final migrated = _migrate(source, path: 'lib/src/work_service.dart');
+    final migrated = _migrate(source: source, path: 'lib/src/work_service.dart');
 
     // Assert
     expect(migrated, contains('Future<JobId> hash(int size) => jobs.hashJob.add(HashJob(size));'));

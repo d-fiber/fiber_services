@@ -37,7 +37,7 @@ import 'support/initialize/generate_initialize_services.dart';
 import 'support/initialize/initialize_services.dart';
 import 'support/initialize/initialize_services.g.dart';
 
-Future<void> _startFiber(PreferencesStorage preferences, {DatabaseKeyStore? keys}) => FiberServices.initialize(
+Future<void> _startFiber({required PreferencesStorage preferences, DatabaseKeyStore? keys}) => FiberServices.initialize(
   log: const LogOptions(isPrintingToConsole: false),
   database: sqlite3.openInMemory(),
   keys: keys ?? MemoryKeyStore(),
@@ -73,7 +73,7 @@ void main() {
     final events = InitializeJournal.events;
 
     // Act
-    await _startFiber(MemoryPreferencesStorage());
+    await _startFiber(preferences: MemoryPreferencesStorage());
 
     // Assert
     expect(events, ['recordFirst', 'countLaunch', 'recordLast', 'created:ready', 'init:ready']);
@@ -83,12 +83,12 @@ void main() {
     // Arrange
     final storage = MemoryPreferencesStorage();
     final keys = MemoryKeyStore();
-    await _startFiber(storage, keys: keys);
+    await _startFiber(preferences: storage, keys: keys);
     await FiberServices.reset();
     InitializeJournal.reset();
 
     // Act
-    await _startFiber(storage, keys: keys);
+    await _startFiber(preferences: storage, keys: keys);
 
     // Assert
     expect(InitializeJournal.launchCount, 2);
@@ -101,7 +101,7 @@ void main() {
     InitializeJournal.isLastFailing = true;
 
     // Act
-    final start = _startFiber(MemoryPreferencesStorage());
+    final start = _startFiber(preferences: MemoryPreferencesStorage());
 
     // Assert
     await expectLater(start, throwsA(isA<StateError>()));
@@ -109,7 +109,7 @@ void main() {
     expect(FiberServices.isInitialized.value, isFalse);
     expect(Services.isInitialized.value, isFalse);
     InitializeJournal.reset();
-    await _startFiber(MemoryPreferencesStorage());
+    await _startFiber(preferences: MemoryPreferencesStorage());
     expect(InitializeJournal.events.last, 'init:ready');
     expect(FiberServices.isInitialized.value, isTrue);
   });
