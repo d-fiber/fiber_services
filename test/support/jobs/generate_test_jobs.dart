@@ -31,7 +31,7 @@ import 'dart:io';
 
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
-import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
+import 'package:fiber_services/src/tooling/generators/jobs/jobs_builder.dart';
 import 'package:path/path.dart' as p;
 
 import 'builder/resolved_declaration.dart';

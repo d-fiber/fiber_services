@@ -29,7 +29,7 @@
 
 import 'dart:io';
 
-import 'package:fiber_services/src/tooling/build/services_build_command.dart';
+import 'package:fiber_services/src/tooling/commands/build/services_build_command.dart';
 
 /// Writes `lib/gen/services.g.dart` of the current package once.
 ///

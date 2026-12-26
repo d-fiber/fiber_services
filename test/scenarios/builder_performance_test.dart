@@ -27,10 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/tooling/services/models/dependency_spec.dart';
-import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
-import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
-import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
+import 'package:fiber_services/src/tooling/generators/services/models/dependency_spec.dart';
+import 'package:fiber_services/src/tooling/generators/services/models/service_spec.dart';
+import 'package:fiber_services/src/tooling/generators/services/models/type_reference.dart';
+import 'package:fiber_services/src/tooling/generators/services/writing/services_writer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 ServiceSpec _service({required int index, required List<int> needs}) => ServiceSpec(

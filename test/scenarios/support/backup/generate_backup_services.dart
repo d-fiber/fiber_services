@@ -29,11 +29,11 @@
 
 import 'dart:io';
 
-import 'package:fiber_services/src/tooling/analytika/reading/analytics_group_declaration.dart';
-import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
-import 'package:fiber_services/src/tooling/services/models/service_spec.dart';
-import 'package:fiber_services/src/tooling/services/models/type_reference.dart';
-import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
+import 'package:fiber_services/src/tooling/generators/analytika/reading/analytics_group_declaration.dart';
+import 'package:fiber_services/src/tooling/generators/jobs/models/job_entry.dart';
+import 'package:fiber_services/src/tooling/generators/services/models/service_spec.dart';
+import 'package:fiber_services/src/tooling/generators/services/models/type_reference.dart';
+import 'package:fiber_services/src/tooling/generators/services/writing/services_writer.dart';
 
 /// The library of the service and of its job, imported by the generated
 /// file next to it.

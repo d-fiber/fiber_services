@@ -34,7 +34,7 @@ library;
 
 import 'dart:io';
 
-import 'package:fiber_services/src/tooling/analytika/analytika_builder.dart';
+import 'package:fiber_services/src/tooling/generators/analytika/analytika_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/analytika/analytika_fixture.dart';
