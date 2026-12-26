@@ -84,4 +84,4 @@ JobRowDraft jobDraft({
 
 /// The row of the job [id], which the test inserted before.
 JobRow requireJob({required JobsDao dao, required JobId id}) =>
-    dao.find(id) ?? (throw StateError('No job ${id.value} in the tables.'));
+    dao.reads.find(id) ?? (throw StateError('No job ${id.value} in the tables.'));

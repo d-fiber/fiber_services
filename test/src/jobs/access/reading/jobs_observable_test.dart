@@ -45,7 +45,7 @@ final class _CountingRead {
   late final JobsObservable<int> observable = JobsObservable<int>.internal(
     read: (store) {
       reads++;
-      return store.dao.countInState(JobState.queued);
+      return store.dao.reads.countInState(JobState.queued);
     },
   );
 }

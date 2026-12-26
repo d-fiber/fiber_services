@@ -278,10 +278,10 @@ final class JobEngine {
       store.purge(now.subtract(options.keepFinishedFor));
       _periodic.schedule(now);
     }
-    _unknownQueued = store.dao.inState(JobState.queued).where((row) => index.named(row.name) == null).length;
+    _unknownQueued = store.dao.reads.inState(JobState.queued).where((row) => index.named(row.name) == null).length;
     _watch.follow([
       for (final requirement in JobRequirement.values)
-        if (store.dao.anyQueuedRequiring(requirement)) requirement,
+        if (store.dao.reads.anyQueuedRequiring(requirement)) requirement,
     ]);
     _isPaused = isPaused;
     _picks.schedule();
@@ -405,14 +405,16 @@ final class JobEngine {
   bool get hasWakeWork {
     final now = clock.now();
     if (wake case final wake? when !now.isBefore(wake.startUntil)) return false;
-    return store.dao.readyAmong(names: _backgroundNames, now: now, unmetMask: _watch.unmetMask, limit: 1).isNotEmpty;
+    return store.dao.reads
+        .readyAmong(names: _backgroundNames, now: now, unmetMask: _watch.unmetMask, limit: 1)
+        .isNotEmpty;
   }
 
   /// How many attempts run now.
   int get runningCount => _running.count;
 
   /// The wakes the system should keep now for the background jobs.
-  WakePlan wakePlan() => WakePlan(store.dao.wakesAmong(names: _backgroundNames, now: clock.now()));
+  WakePlan wakePlan() => WakePlan(store.dao.reads.wakesAmong(names: _backgroundNames, now: clock.now()));
 
   /// Gives the system the wakes of [wakePlan] when they changed since the
   /// last time.
@@ -488,7 +490,7 @@ final class JobEngine {
     tryWrite(
       action: 'pick the next jobs',
       write: () {
-        _watch.release(store.dao.anyQueuedRequiring);
+        _watch.release(store.dao.reads.anyQueuedRequiring);
         if (_foreignLeaseEnd case final end? when !end.isAfter(clock.now())) {
           _recover(clock.now());
         }
@@ -526,12 +528,12 @@ final class JobEngine {
     final window = free + _running.abandonedCount + _unknownQueued + (workerRoom > 0 ? 0 : _blockedWindow);
     final started = <RunningJob>[];
     final ready = wake == null
-        ? store.dao.ready(now: now, unmetMask: _watch.unmetMask, limit: window)
-        : store.dao.readyAmong(names: _backgroundNames, now: now, unmetMask: _watch.unmetMask, limit: window);
+        ? store.dao.reads.ready(now: now, unmetMask: _watch.unmetMask, limit: window)
+        : store.dao.reads.readyAmong(names: _backgroundNames, now: now, unmetMask: _watch.unmetMask, limit: window);
     for (final id in ready) {
       if (started.length == free) break;
       if (_running.isAbandoned(id)) continue;
-      final row = store.dao.find(id);
+      final row = store.dao.reads.find(id);
       if (row == null || index.named(row.name) == null) continue;
       final host = _starter.hostOf(row);
       final isBackground = host == _hosts.background;
@@ -645,7 +647,7 @@ final class JobEngine {
     }
     if (_isPaused) return;
     final now = clock.now();
-    final dueAt = store.dao.nextDue(now);
+    final dueAt = store.dao.reads.nextDue(now);
     final foreignEnd = _foreignLeaseEnd?.add(const Duration(milliseconds: 1));
     final at = dueAt == null || (foreignEnd != null && foreignEnd.isBefore(dueAt)) ? foreignEnd : dueAt;
     if (at != null) {

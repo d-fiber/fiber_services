@@ -114,7 +114,7 @@ void main() {
     final dao = await openJobsDao(database);
 
     // Act
-    final id = dao.insert(
+    final id = dao.writes.insert(
       draft: jobDraft(
         priority: JobPriority.low,
         requirements: [JobRequirement.network, JobRequirement.charging],
@@ -166,6 +166,6 @@ void main() {
     expect(row.key, const JobKey('photo:7'));
     expect(row.errorKind, JobErrorKind.thrown);
     expect(row.errorMessage, 'Connection reset');
-    expect(dao.ready(now: enqueuedAt, unmetMask: JobRequirement.charging.bit, limit: 4), [const JobId(41)]);
+    expect(dao.reads.ready(now: enqueuedAt, unmetMask: JobRequirement.charging.bit, limit: 4), [const JobId(41)]);
   });
 }

@@ -52,8 +52,8 @@ Future<JobsDao> _holdTables(CommonDatabase database) async {
 /// Starts the job [id] in [dao] as the engine [owner] would, leased until
 /// [until].
 void _runElsewhere({required JobsDao dao, required JobId id, required String owner, DateTime? until}) {
-  final row = dao.find(id) ?? (throw StateError('No job ${id.value}.'));
-  dao.startAttempt(row: row, now: row.createdAt, owner: owner, leaseUntil: until ?? row.createdAt);
+  final row = dao.reads.find(id) ?? (throw StateError('No job ${id.value}.'));
+  dao.attempts.start(row: row, now: row.createdAt, owner: owner, leaseUntil: until ?? row.createdAt);
 }
 
 /// Inserts a job of [label] through a queue started and stopped on
@@ -140,10 +140,10 @@ void main() {
     await Jobs.idle;
 
     // Assert
-    final row = dao.find(id);
+    final row = dao.reads.find(id);
     expect(row?.state, JobState.running);
     expect(row?.leaseOwner, 'other:engine');
-    expect(dao.attemptsOf(id).single.result, JobAttemptResult.running);
+    expect(dao.reads.attemptsOf(id).single.result, JobAttemptResult.running);
   });
 
   test('a running attempt keeps its lease while it runs', () async {
@@ -156,14 +156,14 @@ void main() {
     Scripts.on(label: 'a', script: (context) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await pumpEventQueue();
-    final first = dao.find(id)?.leaseUntil;
+    final first = dao.reads.find(id)?.leaseUntil;
 
     // Act
     bed.clock.advance(const Duration(seconds: 15));
     await pumpEventQueue();
 
     // Assert
-    expect(dao.find(id)?.leaseUntil, first?.add(const Duration(seconds: 15)));
+    expect(dao.reads.find(id)?.leaseUntil, first?.add(const Duration(seconds: 15)));
     expect(Scripts.contexts.single.isCancelled, isFalse);
   });
 
@@ -199,12 +199,12 @@ void main() {
     await CurrentEngine.require().interrupt(grace: Duration.zero);
 
     // Assert
-    final row = dao.find(id);
+    final row = dao.reads.find(id);
     expect(row?.state, JobState.queued);
     expect(row?.attempts, 0);
     expect(row?.interruptions, 1);
     expect(row?.leaseOwner, isNull);
-    expect(dao.attemptsOf(id), isEmpty);
+    expect(dao.reads.attemptsOf(id), isEmpty);
   });
 
   test('an attempt that answers within the grace is recorded as it answered', () async {
@@ -221,8 +221,8 @@ void main() {
     await Jobs.idle;
 
     // Assert
-    expect(dao.find(id)?.state, JobState.done);
-    expect(dao.find(id)?.interruptions, 0);
+    expect(dao.reads.find(id)?.state, JobState.done);
+    expect(dao.reads.find(id)?.interruptions, 0);
   });
 
   test('the fourth stop in a row by the system counts as a failed attempt', () async {
@@ -239,12 +239,12 @@ void main() {
     await CurrentEngine.require().interrupt(grace: Duration.zero);
 
     // Assert
-    final row = dao.find(id);
+    final row = dao.reads.find(id);
     expect(row?.state, JobState.queued);
     expect(row?.attempts, 1);
     expect(row?.interruptions, 0);
     expect(row?.errorKind, JobErrorKind.interrupted);
-    expect(dao.attemptsOf(id).single.result, JobAttemptResult.interrupted);
+    expect(dao.reads.attemptsOf(id).single.result, JobAttemptResult.interrupted);
   });
 
   test('every attempt of a job gets the same idempotency key', () async {

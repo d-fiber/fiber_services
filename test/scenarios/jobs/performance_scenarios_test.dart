@@ -75,7 +75,7 @@ void main() {
 
     // Act
     for (var round = 0; round < 100; round++) {
-      dao.ready(now: DateTime.utc(2100), unmetMask: 0, limit: 4);
+      dao.reads.ready(now: DateTime.utc(2100), unmetMask: 0, limit: 4);
     }
     final picked = stopwatch.elapsed;
 
