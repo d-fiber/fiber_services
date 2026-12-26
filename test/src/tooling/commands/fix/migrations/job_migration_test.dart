@@ -59,7 +59,7 @@ final class Hash extends JobTask {
     expect(migrated, """
 import 'package:fiber_services/fiber_services.dart';
 
-part '../../../../gen/jobs/backup/backup_service.g.dart';
+part '../../gen/jobs/backup/backup_service.g.dart';
 
 @Job('hash', isBackground: true)
 final class Hash extends JobTask {
@@ -75,7 +75,7 @@ final class Hash extends JobTask {
     const source = """
 import 'package:fiber_services/fiber_services.dart';
 
-part '../../../../gen/log/backup/backup_service.g.dart';
+part '../../gen/log/backup/backup_service.g.dart';
 
 @Job.background('daily_backup', every: Duration(days: 1))
 final class DailyBackup extends JobTask {
@@ -98,8 +98,8 @@ final class Sync extends JobTask {
     expect(migrated, """
 import 'package:fiber_services/fiber_services.dart';
 
-part '../../../../gen/log/backup/backup_service.g.dart';
-part '../../../../gen/jobs/backup/backup_service.g.dart';
+part '../../gen/log/backup/backup_service.g.dart';
+part '../../gen/jobs/backup/backup_service.g.dart';
 
 @Job('daily_backup', isBackground: true)
 final class DailyBackup extends JobTask {
@@ -127,7 +127,7 @@ final class Sync extends JobTask {
     const source = """
 import 'package:fiber_services/fiber_services.dart' as fs;
 
-part '../../../../gen/jobs/backup/backup_service.g.dart';
+part '../../gen/jobs/backup/backup_service.g.dart';
 
 @fs.Job.background('hash', every: Duration(hours: 1))
 final class Hash extends fs.JobTask {
@@ -149,7 +149,7 @@ final class Hash extends fs.JobTask {
     const source = """
 import 'package:fiber_services/fiber_services.dart';
 
-part '../../../../gen/jobs/backup/backup_service.g.dart';
+part '../../gen/jobs/backup/backup_service.g.dart';
 
 @Job('upload_backup')
 final class UploadBackup extends JobTask {
@@ -201,7 +201,7 @@ void main() => setUp(() => startJobsForTest(registry: FiberServices.jobRegistry)
     const source = r"""
 import 'package:fiber_services/fiber_services.dart';
 
-part '../../../../gen/jobs/backup/backup_service.g.dart';
+part '../../gen/jobs/backup/backup_service.g.dart';
 
 @Service()
 final class BackupServiceImpl extends ServiceImpl implements BackupService {
