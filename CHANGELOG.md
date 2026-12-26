@@ -1,9 +1,60 @@
-## Unreleased
+## 11.0.0
+
+Names every part of the services as the naming guide does: a service sets itself up with `initialize()` and says so with `isInitialized`, what it reads is reached through `all`, `key(k)` or `keys(ks)`, a stream is named `stream` and a callback subscription `follow`, and a function takes one positional parameter, or named ones from two on.
+
+### Breaking
+
+* A service sets itself up in `Future<void> initialize()` instead of `init()`, run once by the services, and `ServiceImpl` mixes in `Initializable`: `isInitialized` tells when it is ready, and its constructor is no longer `const`. Migration: rename each `init()` override to `Future<void> initialize() async`, and drop `const` from the constructors of the implementations.
+* A service, a preference or the jobs read before they are set up throw the `NotInitializedError` of fiber_observable, which fiber_services exports, instead of `ServicesNotInitializedError` or `PreferencesNotInitializedError`.
+* The files that `dart run fiber_services:build` writes import what they need from `package:fiber_services/generated.dart` instead of `package:fiber_services/src/...`, and hold only the members their sources use, under one `// ignore_for_file: type=lint` line. Migration: run `dart run fiber_services:build` again.
+* `@Job` takes its name as `name:`, `JobQueue.add` its task as `task:`, `PreferenceBoolean` its default value as `isOnByDefault:`, and every nullable preference but `PreferenceEnumerationOrNull` its key as its only positional parameter: `@Job(name: 'upload')`, `jobs.backup.upload.add(task: Upload(name))`, `PreferenceBoolean(key: 'k', isOnByDefault: true)`, `PreferenceStringOrNull('k')`. An encrypted preference is built with `.encrypted(...)` instead of `isEncrypted: true`. `dart run fiber_services:fix` moves `@Job('x')` and `PreferenceBoolean(defaultValue:)` to their new shape.
+* The device is followed with `follow` instead of `watch`, the permissions are asked with typed options instead of booleans, and the storage of the preferences reads and writes through selections; the table below lists every name.
+* The parity of `DeviceState`, `DeviceHardware`, `DevicePeripherals` and `DeviceAccess` gives each field under its own name, such as `isDataSaverOn` instead of `dataSaver`, so their `toString()` reads differently.
+* `FiberServicesTestBed.start` hands the bed to `initialize`, a `Future<void> Function(FiberServicesTestBed bed)`, which reads its doubles from `bed.database`, `bed.keys`, `bed.log`, `bed.jobs`, `bed.logDevice`, `bed.analytikaDevice` and `bed.preferences`. Migration: run `dart run fiber_services:build` again; the generated `FiberServices.startForTest` does it.
+
+| Before | Now | Kind |
+| --- | --- | --- |
+| `void init()` of a `ServiceImpl` | `Future<void> initialize()` | override |
+| `ServicesNotInitializedError`, `PreferencesNotInitializedError` | `NotInitializedError` | type |
+| `import 'package:fiber_services/src/...'` in generated files | `import 'package:fiber_services/generated.dart'` | import |
+| `@Job('x', ...)` | `@Job(name: 'x', ...)` | parameter |
+| `JobQueue.add(task, ...)` | `JobQueue.add(task: task, ...)` | parameter |
+| `JobRequirements.watch(requirement)` | `JobRequirements.key(requirement).stream()`, returning a `JobRequirementAtKey` | method |
+| `PreferenceBoolean(defaultValue: true)` | `PreferenceBoolean(isOnByDefault: true)` | parameter |
+| `PreferenceX(key: 'k', isEncrypted: true)` | `PreferenceX.encrypted(key: 'k')` | parameter |
+| `PreferenceXOrNull(key: 'k')`, `PreferenceXOrNull(key: 'k', isEncrypted: true)` | `PreferenceXOrNull('k')`, `PreferenceXOrNull.encrypted('k')` | parameter |
+| `PreferenceEnumerationOrNull(key:, values:, isEncrypted: true)` | `PreferenceEnumerationOrNull.encrypted(key:, values:)` | parameter |
+| `PreferencesStorage.readAll()`, `clear()` | `PreferencesStorage.all.get()`, `all.delete()` | method |
+| `PreferencesStorage.write(key: k, json: j)`, `delete(k)` | `PreferencesStorage.key(k).save(j)`, `key(k).delete()` | method |
+| `PreferencesStorage.close()` | `PreferencesStorage.dispose()` | method |
+| `PreferencesStore.clear()` | `PreferencesStore.all.delete()` | method |
+| `PreferencesStore.jsonOf(k)`, `hasRow(k)`, `changesOf(k)` | `PreferencesStore.key(k).get()`, `key(k).exists()`, `key(k).stream()` | method |
+| `PreferencesStore.save(key: k, json: j)`, `remove(k)` | `PreferencesStore.key(k).save(json: j)`, `key(k).delete()` | method |
+| `Daemon.watch(topics:, onChange:)` | `Daemon.follow(topics:, onChange:)` | method |
+| `Daemon.watchedTopics` | `Daemon.followedTopics`, a `List` | method |
+| `DeviceAccess(isPasscodeSet: true)` | `DeviceAccess(true)` | parameter |
+| `Permissions.requestAll([...])` | `Permissions.request([...])` | method |
+| `LocationPermission.request(isAlways: true)` | `LocationPermission.request(use: LocationUse.always)` | parameter |
+| `CalendarPermission.request(isWriteOnly: true)` | `CalendarPermission.request(access: CalendarAccess.writeOnly)` | parameter |
+| `NotificationsPermission.request(isProvisional: true)` | `NotificationsPermission.request(access: NotificationsAccess.provisional)` | parameter |
+| `PermissionRequest(kind:, precision:, isAlways:, isWriteOnly:, ...)` | `PermissionRequest.of(kind)`, `LocationRequest`, `CalendarRequest`, `NotificationsRequest`, `BluetoothRequest`, `BasicRequest` | type |
+| `FakePermission.precision`, `isAlways`, `isWriteOnly` | `FakePermission.granted`, a `PermissionRequest` | method |
+| `FiberServicesInitialize`, a function of named options | `Future<void> Function(FiberServicesTestBed bed)` | type |
+| `openInMemoryDatabase()` of `testing.dart` | `inMemoryDatabase()` | method |
+| `startLogForTest()` | removed: `FiberServicesTestBed` starts the logs | method |
+| `runBackgroundJobs(registry: r)` | `runBackgroundJobs(r)` | parameter |
+| `EventBookTesting`, `LogBookTesting` | `EventBookTestingExtension`, `LogBookTestingExtension` | type |
+| `ServiceScope`, `ServiceSlot`, `ServicesStartup`, `runBackgroundJobs` and `registerPreferenceObjectCodec`, internal | public in `package:fiber_services/generated.dart`, for generated code | import |
+
+### Changes
 
 * The sources of the jobs are grouped by what they do: the values of a job, what an app declares, the storage, the scheduling of the wakes, the execution, the background wakes and the access of the services. No public type changes name or behaviour, and the files generated by `dart run fiber_services:build` keep their imports.
 * The sources of the device are grouped the same way: its values, its sources, its topics, and the native and web platforms that read it; the events keep their declaration apart from their hub.
 * The preferences keep their key apart from the preferences built on it, one folder per family of value, and their database with their storage; the startup of the services keeps its bridges to the device and the analytics apart; the helpers of `testing.dart` are grouped by what they fake.
 * The build keeps its generators apart from its commands and the helpers they share: the parts of the jobs, the events and the analytics are placed by one layout, and `jobPartPath`, `eventPartPath` and `analytikaPartPath` give the same paths.
+* Requires `fiber_blackbox` 3.0.0, `fiber_chrono` 3.0.0, `fiber_database` 3.2.0, `fiber_lint` 1.6.5, `fiber_log` 5.0.0, `fiber_observable` 4.0.1, `fiber_parity` 3.0.0, `fiber_services_analytika` 6.1.0, `fiber_services_blackbox` 3.0.0, `fiber_services_chrono` 3.0.0 and `fiber_services_lints` 6.0.0 or later, their latest versions.
+* `analysis_options.yaml` turns on the naming rules of `fiber_lint` 1.6.5, and the code holds no `ignore` comment.
+* `Analytika.defaultDevice` is set and reset by the services startup, as services_analytika 6.1.0 makes it public.
 
 ## 10.0.0
 
