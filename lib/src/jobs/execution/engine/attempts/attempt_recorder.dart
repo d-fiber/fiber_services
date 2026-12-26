@@ -87,16 +87,16 @@ final class AttemptRecorder {
   }
 
   /// Puts back in the queue each job left running by an engine that is
-  /// gone, as [canTake] tells, its attempt counted as interrupted, after
+  /// gone, as [isTakeable] tells, its attempt counted as interrupted, after
   /// the wait of its policy, or fails it once its attempts are used up.
   ///
   /// A job another engine still runs, such as a wake of the system while
   /// the app starts, is left to it.
-  void recover({required DateTime now, required bool Function(JobRow row) canTake}) {
-    for (final row in store.dao.reads.running()) {
-      if (!canTake(row)) continue;
+  void recover({required DateTime now, required bool Function(JobRow row) isTakeable}) {
+    for (final row in store.dao.reads.running.get()) {
+      if (!isTakeable(row)) continue;
       store.dao.transaction(() {
-        if (store.dao.reads.find(row.id) case final current?
+        if (store.dao.reads.key(row.id).get() case final current?
             when current.state != JobState.running || current.leaseOwner != row.leaseOwner) {
           return;
         }

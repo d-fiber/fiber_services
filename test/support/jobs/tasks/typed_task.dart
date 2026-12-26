@@ -66,8 +66,8 @@ final class Point with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('x', x)
-    ..value('y', y);
+    ..value(name: 'x', value: x)
+    ..value(name: 'y', value: y);
 }
 
 /// Keeps a [Point] as `x,y`.
@@ -86,7 +86,7 @@ final class PointConverter extends ColumnConverter<Point, String> {
 }
 
 /// A task with a field of each type a job keeps.
-@Job('typed')
+@Job(name: 'typed')
 final class TypedTask extends JobTask {
   /// An int.
   final int count;

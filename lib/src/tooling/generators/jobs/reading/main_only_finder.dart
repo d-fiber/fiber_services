@@ -62,9 +62,7 @@ final class MainOnlyFinder extends RecursiveAstVisitor<void> {
   String? found;
 
   @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
-    found ??= _mainOnly(name: node.name, element: node.element);
-  }
+  void visitSimpleIdentifier(SimpleIdentifier node) => found ??= _mainOnly(name: node.name, element: node.element);
 
   @override
   void visitNamedType(NamedType node) {
@@ -79,9 +77,7 @@ final class MainOnlyFinder extends RecursiveAstVisitor<void> {
     if (name == _services && (element == null || library.endsWith('/gen/services.g.dart'))) {
       return 'Services, the services of the app';
     }
-    if (element is! InterfaceElement && element is! TopLevelFunctionElement) {
-      return null;
-    }
+    if (element is! InterfaceElement && element is! TopLevelFunctionElement) return null;
     if (_singletons[name] case final package? when library.startsWith(package)) {
       return '$name, a singleton the app starts on the main isolate';
     }

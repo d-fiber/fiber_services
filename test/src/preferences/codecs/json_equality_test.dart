@@ -32,6 +32,8 @@ import 'dart:convert';
 import 'package:fiber_services/src/preferences/codecs/json_equality.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/negative_zero.dart';
+
 /// An object `jsonEncode` turns into JSON through its `toJson`.
 final class _Tag {
   final String name;
@@ -101,7 +103,7 @@ void main() {
         final b = pair.value[1];
 
         // Act
-        final isSame = isSameJson(a, b);
+        final isSame = isSameJson(a: a, b: b);
 
         // Assert
         expect(isSame, jsonEncode(a) == jsonEncode(b));
@@ -114,14 +116,14 @@ void main() {
 
       // Act
       final isSameInside = isSameJson(
-        {'tag': tag},
-        {
+        a: {'tag': tag},
+        b: {
           'tag': {'name': 'a'},
         },
       );
-      final isSameAlone = isSameJson(tag, tag);
-      final isSameWhenInfinite = isSameJson(double.infinity, double.infinity);
-      final isSameWithIntKeys = isSameJson({1: 'a'}, {1: 'a'});
+      final isSameAlone = isSameJson(a: tag, b: tag);
+      final isSameWhenInfinite = isSameJson(a: double.infinity, b: double.infinity);
+      final isSameWithIntKeys = isSameJson(a: {1: 'a'}, b: {1: 'a'});
 
       // Assert
       expect(isSameInside, isNull);
@@ -136,9 +138,9 @@ void main() {
       final b = [...a];
 
       // Act
-      final isSame = isSameJson(a, b);
+      final isSame = isSameJson(a: a, b: b);
       b[99999] = 'changed';
-      final isChanged = isSameJson(a, b);
+      final isChanged = isSameJson(a: a, b: b);
 
       // Assert
       expect(isSame, isTrue);
@@ -149,13 +151,13 @@ void main() {
   group('the sign of zero', () {
     test('-0.0 differs from 0.0, alone and inside JSON', () {
       // Arrange
-      const negative = -0.0; // ignore: prefer_int_literals
-      const positive = 0.0; // ignore: prefer_int_literals
+      final negative = negativeZero;
+      const double positive = 0;
 
       // Act
-      final isSameAlone = isSameJson(negative, positive);
-      final isSameInside = isSameJson([negative], [positive]);
-      final isSame = isSameJson({'a': negative}, {'a': negative});
+      final isSameAlone = isSameJson(a: negative, b: positive);
+      final isSameInside = isSameJson(a: [negative], b: [positive]);
+      final isSame = isSameJson(a: {'a': negative}, b: {'a': negative});
 
       // Assert
       expect(isSameAlone, isFalse);
@@ -165,14 +167,14 @@ void main() {
 
     test('isSameValue tells -0.0 from 0.0 and keeps the rest of ==', () {
       // Arrange
-      const negative = -0.0; // ignore: prefer_int_literals
+      final negative = negativeZero;
 
       // Act
-      final isZero = isSameValue(negative, 0.0);
-      final isSameWhenNegative = isSameValue(negative, negative);
-      final isSameWhenMixed = isSameValue(1, 1.0);
-      final isSameWhenText = isSameValue('a', 'a');
-      final isSameWhenNan = isSameValue(double.nan, double.nan);
+      final isZero = isSameValue(a: negative, b: 0.0);
+      final isSameWhenNegative = isSameValue(a: negative, b: negative);
+      final isSameWhenMixed = isSameValue(a: 1, b: 1.0);
+      final isSameWhenText = isSameValue(a: 'a', b: 'a');
+      final isSameWhenNan = isSameValue(a: double.nan, b: double.nan);
 
       // Assert
       expect(isZero, isFalse);

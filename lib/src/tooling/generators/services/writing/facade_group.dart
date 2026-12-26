@@ -138,7 +138,7 @@ sealed class FacadeGroup {
 
   /// The class of each sub-folder, each followed by the classes below it,
   /// each getter reading its field of [slots].
-  String folderClasses(ServiceSlots slots) => [for (final child in _children.values) child._class(slots)].join();
+  String folderClasses(ServiceSlots slots) => _children.values.map((child) => child._class(slots)).toList().join();
 
   /// Throws a [GeneratedNameError] when [folder], a sub-folder of this
   /// one, would give a name the generated code cannot take.
@@ -162,7 +162,7 @@ sealed class FacadeGroup {
                 : '  /// The [$type] of the app, a [${service.className}] $when.',
           )
           ..writeln('  ///')
-          ..writeln('  /// Throws a [ServicesNotInitializedError] when read before')
+          ..writeln('  /// Throws a `NotInitializedError` when read before')
           ..writeln('  /// `Services.initialize()`.')
           ..writeln(_serviceGetter(service: service, slot: slots.nameOf(service)))
           ..writeln())

@@ -56,10 +56,10 @@ final class DeviceCpu with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('cores', cores)
-    ..value('model', model)
-    ..value('architecture', architecture)
-    ..value('load', load);
+    ..value(name: 'cores', value: cores)
+    ..value(name: 'model', value: model)
+    ..value(name: 'architecture', value: architecture)
+    ..value(name: 'load', value: load);
 
   @override
   String toString() =>

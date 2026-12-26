@@ -63,7 +63,7 @@ void main() {
     Chrono.instance.flush();
 
     // Assert
-    final start = Chrono.instance.ofMethod(service: 'Services', method: 'initialize').value.single;
+    final start = Chrono.instance.method(service: 'Services', method: 'initialize').value.single;
     expect(start.origin, CallOrigin.startup);
     expect(start.parent, isNull);
     expect(Chrono.instance.isRecording.value, isTrue);

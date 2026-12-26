@@ -54,7 +54,7 @@ String fiberServicesSource({
 /// Flutter exists, which the plugins of the services need. Once it
 /// completes, `Logan`, `Jobs`, every preference and every getter of
 /// `Services` can be read from anywhere, and `Analytika` too when a
-/// service called `Analytika.initialize()` in its `init()`.
+/// service called `Analytika.initialize()` in its `initialize()`.
 ///
 /// ```dart
 /// Future<void> main() async {
@@ -93,13 +93,13 @@ $jobServices  }
   /// Starts the logs, the preferences and the jobs, then creates the
   /// services.
   ///
-  /// Every preference is loaded before the first `init()` of a service, and
-  /// a service can enqueue jobs from its `init()`: they run once every
+  /// Every preference is loaded before the first `initialize()` of a service, and
+  /// a service can enqueue jobs from its `initialize()`: they run once every
   /// service is created. What is logged or captured before the start
   /// completes is not lost.
   ///
   /// The analytics start with the line `await Analytika.initialize();` in
-  /// the `init()` of a service, which reads the device given here: they
+  /// the `initialize()` of a service, which reads the device given here: they
   /// record from then on, and removing that line turns them off.
   ///
   /// [log] and [jobs] set how the logs and the jobs behave, [chrono] how
@@ -118,7 +118,7 @@ $jobServices  }
   /// ```dart
   /// await FiberServices.initialize(
   ///   log: const LogOptions(isPrintingToConsole: false),
-  ///   database: openInMemoryDatabase(),
+  ///   database: inMemoryDatabase(),
   ///   logDevice: const LogDeviceSource.none(),
   ///   analytikaDevice: const AnalytikaDeviceSource.none(),
   /// );
@@ -212,7 +212,15 @@ $jobServices  }
     LogOptions log = const LogOptions(isPrintingToConsole: false),
     JobsOptions jobs = const JobsOptions(),
   }) => FiberServicesTestBed.start(
-    initialize: initialize,
+    initialize: (bed) => initialize(
+      log: bed.log,
+      jobs: bed.jobs,
+      database: bed.database,
+      keys: bed.keys,
+      logDevice: bed.logDevice,
+      analytikaDevice: bed.analytikaDevice,
+      preferences: bed.preferences,
+    ),
     reset: reset,
     tester: tester,
     preferences: preferences,
@@ -229,7 +237,7 @@ const String _backgroundEntry = '''
 /// wakes the app for them, without a screen: the plugin starts this
 /// function in an engine of its own. Nothing calls it from the app.
 @pragma('vm:entry-point')
-Future<void> fiberBackgroundJobs() => runBackgroundJobs(registry: FiberServices.jobRegistry);
+Future<void> fiberBackgroundJobs() => runBackgroundJobs(FiberServices.jobRegistry);
 ''';
 
 /// The start of the body of `FiberServices.initialize()`: an arrow without
@@ -250,4 +258,4 @@ String _registeringModels(Map<TypeReference, String> models) {
 
 String _permissionsArgument(List<String> permissions) => permissions.isEmpty
     ? ''
-    : '\n    permissions: const [${[for (final kind in permissions) 'PermissionKind.$kind'].join(', ')}],';
+    : '\n    permissions: const [${permissions.map((kind) => 'PermissionKind.$kind').toList().join(', ')}],';

@@ -105,7 +105,7 @@ void main() {
   test('a listener that throws leaves the others running', () {
     // Arrange
     final heard = <String>[];
-    _paid.listen((paid) => throw StateError('broken'));
+    _paid.listen((_) => throw StateError('broken'));
     _paid.listen((paid) => heard.add(paid.orderId));
 
     // Act
@@ -119,9 +119,7 @@ void main() {
     // Arrange
     EventHub.instance.isReportingToZone = true;
     final errors = <Object>[];
-    runZonedGuarded(() => _paid.listen((paid) => throw StateError(paid.orderId)), (error, stackTrace) {
-      errors.add(error);
-    });
+    runZonedGuarded(() => _paid.listen((paid) => throw StateError(paid.orderId)), (error, _) => errors.add(error));
 
     // Act
     _paid.sendInternal(const _Paid('o1'));
@@ -136,7 +134,7 @@ void main() {
     final failed = Completer<Object>();
     runZonedGuarded(
       () => _paid.listen((paid) async => throw StateError(paid.orderId)),
-      (error, stackTrace) => failed.complete(error),
+      (error, _) => failed.complete(error),
     );
 
     // Act

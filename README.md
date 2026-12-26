@@ -26,7 +26,7 @@ Services created from your `@Service` classes, typed preferences, a persistent j
 - **Services in order.** Each `@Service` class is created after the services its constructor needs, and reached through one typed getter.
 - **Setup before the services.** The `@Initialize()` functions of `lib/init.dart` run first, in order, once the logs and the preferences are ready.
 - **Typed preferences.** Booleans, numbers, texts, dates, enums and objects, each with a nullable variant, encrypted when you ask.
-- **A persistent job queue.** `@Job` tasks with retries, requirements, dependencies, unique keys, periodic runs, background isolates and system wakes, which a service adds through `jobs`: `jobs.backup.uploadBackup.add(UploadBackup(name))`.
+- **A persistent job queue.** `@Job` tasks with retries, requirements, dependencies, unique keys, periodic runs, background isolates and system wakes, which a service adds through `jobs`: `jobs.backup.uploadBackup.add(task: UploadBackup(name))`.
 - **Events between services.** An `@Event` class is sent by the service of its file and listened to by any other, in memory and in order: `events.payments.paymentSucceeded.send(PaymentSucceeded(orderId: orderId))`.
 - **Typed analytics.** An `@Analytics` group lists the events of a service, each a `@Track()` method, which the service sends and counts through `analytika`: `analytika.payment.succeeded(amountCents: 1200)`, `analytika.payment.succeeded.count`. A test reads what was sent with `Services.analytika.payment.succeeded.sent`.
 - **The device.** Network, battery, memory, window, storage, thermal state and accessibility settings, read by native code on each platform.
@@ -57,12 +57,19 @@ abstract interface class GreetingService {
 
 @Service()
 final class GreetingServiceImpl extends ServiceImpl implements GreetingService {
+  final PreferenceStringOrNull _lastName = PreferenceStringOrNull('last_name');
+
+  @override
+  Future<void> initialize() async => _lastName.set(_lastName.value ?? 'world');
+
   @override
   String greet(String name) => 'Hello, $name';
 }
 ```
 
-`dart run fiber_services:build` writes `FiberServices` and `Services`, through which the app reads the service. On Android and iOS, the system wakes the app for its background jobs, `@Job('x', isBackground: true)`, even closed; elsewhere the jobs run while the app is open. iOS needs one line in `AppDelegate` and two keys in `Info.plist`, which `dart run fiber_services:fix` adds. On the web the database and the encrypted preferences are kept unencrypted.
+A service sets itself up in `initialize()`, which the services run once, in order, and reads `isInitialized` to know it is ready. A service that is read before it is set up throws a `NotInitializedError`.
+
+`dart run fiber_services:build` writes `FiberServices` and `Services`, through which the app reads the service. On Android and iOS, the system wakes the app for its background jobs, `@Job(name: 'x', isBackground: true)`, even closed; elsewhere the jobs run while the app is open. iOS needs one line in `AppDelegate` and two keys in `Info.plist`, which `dart run fiber_services:fix` adds. On the web the database and the encrypted preferences are kept unencrypted.
 
 ## Documentation
 

@@ -40,6 +40,8 @@ import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/negative_zero.dart';
+
 import '../../support/preferences/object_preferences.dart';
 import '../../support/preferences/preferences_support.dart';
 
@@ -132,8 +134,8 @@ void main() {
       await loadPreferences();
       final count = PreferenceInt(key: 'count');
       final seen = List<List<int>>.generate(1000, (_) => []);
-      final subscriptions = [for (final values in seen) count.stream.listen(values.add)];
-      addTearDown(() => Future.wait([for (final s in subscriptions) s.cancel()]));
+      final subscriptions = seen.map((values) => count.stream.listen(values.add)).toList();
+      addTearDown(() => Future.wait(subscriptions.map((s) => s.cancel()).toList()));
 
       // Act
       await count.set(1);
@@ -252,8 +254,8 @@ void main() {
       addTearDown(subscription.cancel);
 
       // Act
-      await ratio.set(-0.0); // ignore: prefer_int_literals
-      await ratio.set(-0.0); // ignore: prefer_int_literals
+      await ratio.set(negativeZero);
+      await ratio.set(negativeZero);
       await pumpEventQueue();
 
       // Assert
@@ -331,7 +333,7 @@ void main() {
     test('goes from a value to null and back', () async {
       // Arrange
       await loadPreferences();
-      final url = PreferenceStringOrNull(key: 'url');
+      final url = PreferenceStringOrNull('url');
       final emitted = <String?>[];
       final subscription = url.stream.listen(emitted.add);
       addTearDown(subscription.cancel);
@@ -357,7 +359,7 @@ void main() {
       final smalls = <int>[];
       final larges = <int>[];
       final subscriptions = [small.stream.listen(smalls.add), large.stream.listen(larges.add)];
-      addTearDown(() => Future.wait([for (final s in subscriptions) s.cancel()]));
+      addTearDown(() => Future.wait(subscriptions.map((s) => s.cancel()).toList()));
 
       // Act
       await small.set(50);
@@ -398,7 +400,7 @@ void main() {
       // Arrange
       await loadPreferences();
       PreferenceString(key: 'shared').value;
-      final other = PreferenceStringOrNull(key: 'shared');
+      final other = PreferenceStringOrNull('shared');
 
       // Act
       final events = other.stream.toList();
@@ -452,11 +454,11 @@ void main() {
       final b = PreferenceInt(key: 'b', defaultValue: 9);
       final seen = <int>[];
       final subscriptions = [a.stream.listen(seen.add), b.stream.listen(seen.add)];
-      addTearDown(() => Future.wait([for (final s in subscriptions) s.cancel()]));
+      addTearDown(() => Future.wait(subscriptions.map((s) => s.cancel()).toList()));
       await pumpEventQueue();
 
       // Act
-      await Preferences.store.clear();
+      await Preferences.store.all.delete();
       await pumpEventQueue();
 
       // Assert
@@ -471,9 +473,9 @@ void main() {
         key: 'points',
         defaultValue: const [],
         toJson: (points) => {'points': points},
-        fromJson: (json) => [
-          for (final point in (json as Map<String, Object?>)['points']! as List<Object?>) _Point.fromJson(point!),
-        ],
+        fromJson: (json) => ((json as Map<String, Object?>)['points']! as List<Object?>)
+            .map((point) => _Point.fromJson(point!))
+            .toList(),
       );
       final emitted = <int>[];
       final subscription = points.stream.listen((value) => emitted.add(value.length));
@@ -498,9 +500,9 @@ void main() {
       // Arrange
       await loadPreferences();
       final others = [for (var i = 0; i < 20000; i++) PreferenceInt(key: 'other_$i').stream.listen((_) {})];
-      addTearDown(() => Future.wait([for (final s in others) s.cancel()]));
+      addTearDown(() => Future.wait(others.map((s) => s.cancel()).toList()));
       final count = PreferenceInt(key: 'count');
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       for (var i = 1; i <= 2000; i++) {
@@ -508,7 +510,7 @@ void main() {
       }
 
       // Assert
-      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
     });
 
     test('a hundred writes of a list of ten thousand texts followed by a '
@@ -519,7 +521,7 @@ void main() {
       final subscription = ids.stream.listen((_) {});
       addTearDown(subscription.cancel);
       final items = [for (var i = 0; i < 10000; i++) 'id_$i'];
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       for (var i = 0; i < 100; i++) {
@@ -527,7 +529,7 @@ void main() {
       }
 
       // Assert
-      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 5)));
     });
   });
 }

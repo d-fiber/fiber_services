@@ -112,12 +112,12 @@ final class IosBackgroundSetup {
   /// dictionary.
   static String? withBackgroundKeys(String source) {
     var updated = source;
-    updated = _withStrings(updated, key: 'UIBackgroundModes', values: modes) ?? updated;
-    updated = _withStrings(updated, key: 'BGTaskSchedulerPermittedIdentifiers', values: identifiers) ?? updated;
+    updated = _withStrings(source: updated, key: 'UIBackgroundModes', values: modes) ?? updated;
+    updated = _withStrings(source: updated, key: 'BGTaskSchedulerPermittedIdentifiers', values: identifiers) ?? updated;
     return updated == source ? null : updated;
   }
 
-  static String? _withStrings(String source, {required String key, required List<String> values}) {
+  static String? _withStrings({required String source, required String key, required List<String> values}) {
     final array = RegExp('<key>$key</key>\\s*<array>([\\s\\S]*?)</array>').firstMatch(source);
     if (array != null) {
       final missing = [
@@ -126,7 +126,7 @@ final class IosBackgroundSetup {
       ];
       if (missing.isEmpty) return null;
       final end = source.lastIndexOf('\n', array.end - '</array>'.length) + 1;
-      return source.replaceRange(end, end, [for (final value in missing) '\t\t<string>$value</string>\n'].join());
+      return source.replaceRange(end, end, missing.map((value) => '\t\t<string>$value</string>\n').toList().join());
     }
     final close = source.lastIndexOf('</dict>');
     if (close < 0) return null;

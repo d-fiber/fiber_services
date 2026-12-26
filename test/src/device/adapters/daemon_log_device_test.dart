@@ -62,10 +62,10 @@ void main() {
     const kinds = NetworkKind.values;
 
     // Act
-    final mapped = [for (final kind in kinds) logNetworkKindOf(kind).name];
+    final mapped = kinds.map((kind) => logNetworkKindOf(kind).name).toList();
 
     // Assert
-    expect(mapped, [for (final kind in kinds) kind.name]);
+    expect(mapped, kinds.map((kind) => kind.name).toList());
   });
 
   test('each thermal state maps to the one of log with its name', () {
@@ -73,10 +73,10 @@ void main() {
     const states = ThermalState.values;
 
     // Act
-    final mapped = [for (final state in states) logThermalStateOf(state).name];
+    final mapped = states.map((state) => logThermalStateOf(state).name).toList();
 
     // Assert
-    expect(mapped, [for (final state in states) state.name]);
+    expect(mapped, states.map((state) => state.name).toList());
   });
 
   test('each architecture maps to the one of log with its name', () {
@@ -84,10 +84,10 @@ void main() {
     const architectures = CpuArchitecture.values;
 
     // Act
-    final mapped = [for (final architecture in architectures) logCpuArchitectureOf(architecture).name];
+    final mapped = architectures.map((architecture) => logCpuArchitectureOf(architecture).name).toList();
 
     // Assert
-    expect(mapped, [for (final architecture in architectures) architecture.name]);
+    expect(mapped, architectures.map((architecture) => architecture.name).toList());
   });
 
   test('the description of a run is read field by field', () async {

@@ -62,7 +62,7 @@ void _answerBattery({required FakeMessenger messenger, required Object? reply}) 
     messenger.answer(channel: 'BatteryHostApi.read', value: reply, codec: BatteryHostApi.pigeonChannelCodec);
 
 void _answerRaw({required FakeMessenger messenger, required String channel, required Object? reply}) =>
-    messenger.answerWith(channel: channel, answer: (message) async => const RawCodec().encodeMessage(<Object?>[reply]));
+    messenger.answerWith(channel: channel, answer: (_) async => const RawCodec().encodeMessage(<Object?>[reply]));
 
 Future<ByteData?> _sendBattery({required FakeMessenger messenger, required Object? message}) => messenger.deliver(
   channel: 'BatteryFlutterApi.changed',
@@ -213,7 +213,7 @@ void main() {
     final whole = BatteryHostApi.pigeonChannelCodec.encodeMessage(<Object?>[_battery(50)]);
     messenger.answerWith(
       channel: 'BatteryHostApi.read',
-      answer: (message) async => switch (whole) {
+      answer: (_) async => switch (whole) {
         final bytes? => ByteData.sublistView(bytes.buffer.asUint8List(), 0, bytes.lengthInBytes ~/ 2),
         null => null,
       },
@@ -252,7 +252,7 @@ void main() {
     expect(received.map((state) => state.battery?.level), [30]);
   });
 
-  test('a change of a part nobody watches is not reported', () async {
+  test('a change of a part nobody follows is not reported', () async {
     // Arrange
     final messenger = _nativeWithIdentity();
     _answerBattery(messenger: messenger, reply: _battery(50));
@@ -315,13 +315,13 @@ void main() {
     ]);
   });
 
-  test('a read that never answers does not hold back the next watched '
+  test('a read that never answers does not hold back the next followed '
       'topics', () async {
     // Arrange
     final messenger = _nativeWithIdentity();
     final pending = Completer<ByteData?>();
     messenger
-      ..answerWith(channel: 'BatteryHostApi.read', answer: (message) => pending.future)
+      ..answerWith(channel: 'BatteryHostApi.read', answer: (_) => pending.future)
       ..answer(
         channel: 'NetworkHostApi.read',
         value: NetworkMessage(
@@ -337,15 +337,15 @@ void main() {
     await pumpEventQueue();
     hub.retain(DaemonTopic.network);
     await pumpEventQueue();
-    final watchedWhileStuck = hub.watched;
+    final followedWhileStuck = hub.followed;
 
     // Act
     pending.complete(BatteryHostApi.pigeonChannelCodec.encodeMessage(<Object?>[_battery(70)]));
     await pumpEventQueue();
 
     // Assert
-    expect(watchedWhileStuck, {DaemonTopic.battery, DaemonTopic.network});
-    expect(hub.watched, {DaemonTopic.battery, DaemonTopic.network});
+    expect(followedWhileStuck, {DaemonTopic.battery, DaemonTopic.network});
+    expect(hub.followed, {DaemonTopic.battery, DaemonTopic.network});
     expect(hub.state?.battery?.level, 70);
     expect(hub.state?.network?.kind, NetworkKind.wifi);
   });
@@ -354,7 +354,7 @@ void main() {
     // Arrange
     final messenger = _nativeWithIdentity();
     final pending = Completer<ByteData?>();
-    messenger.answerWith(channel: 'BatteryHostApi.read', answer: (message) => pending.future);
+    messenger.answerWith(channel: 'BatteryHostApi.read', answer: (_) => pending.future);
     final hub = TopicHub(PigeonDeviceSource(messenger))..retain(DaemonTopic.battery);
     await pumpEventQueue();
     hub.release(DaemonTopic.battery);
@@ -364,7 +364,7 @@ void main() {
     await pumpEventQueue();
 
     // Assert
-    expect(hub.watched, isEmpty);
+    expect(hub.followed, isEmpty);
     expect(hub.state, isNull);
   });
 }

@@ -40,7 +40,7 @@ void main() {
       // Arrange
       final storage = MemoryPreferencesStorage();
       await loadPreferences(storage);
-      final lastSyncAt = PreferenceDateTimeOrNull(key: 'last_sync_at');
+      final lastSyncAt = PreferenceDateTimeOrNull('last_sync_at');
       final time = DateTime.utc(2026, 11, 28, 9, 30, 0, 0, 5);
 
       // Act

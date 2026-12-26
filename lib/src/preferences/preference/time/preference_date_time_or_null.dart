@@ -38,7 +38,7 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// sync:
 ///
 /// ```dart
-/// final PreferenceDateTimeOrNull _lastSyncAt = PreferenceDateTimeOrNull(key: 'last_sync_at');
+/// final PreferenceDateTimeOrNull _lastSyncAt = PreferenceDateTimeOrNull('last_sync_at');
 ///
 /// await _lastSyncAt.set(_clock.now());
 /// _lastSyncAt.value; // in UTC
@@ -46,10 +46,14 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 final class PreferenceDateTimeOrNull extends PreferenceNullable<DateTime> {
   static const PreferenceCodec<DateTime> _codec = DateTimePreferenceCodec();
 
-  /// The date kept under [key], `null` while nothing is, and kept
-  /// encrypted when [isEncrypted] is `true`.
-  PreferenceDateTimeOrNull({required String key, bool isEncrypted = false})
-    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
+  /// The date kept under [key], `null` while nothing is.
+  PreferenceDateTimeOrNull(String key) : super(key: key, codec: _codec);
+
+  /// The same preference as [PreferenceDateTimeOrNull.new], kept encrypted with
+  /// a key of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceDateTimeOrNull.encrypted(String key) : super.encrypted(key: key, codec: _codec);
 
   @override
   DateTime? normalize(DateTime? value) => value?.toUtc();

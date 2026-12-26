@@ -47,10 +47,16 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 final class PreferenceStringList extends Preference<List<String>> {
   static const PreferenceCodec<List<String>> _codec = StringListPreferenceCodec();
 
-  /// The list kept under [key], [defaultValue] while nothing is, and kept
-  /// encrypted when [isEncrypted] is `true`.
-  PreferenceStringList({required String key, List<String> defaultValue = const [], bool isEncrypted = false})
-    : super(key: key, defaultValue: List<String>.unmodifiable(defaultValue), codec: _codec, isEncrypted: isEncrypted);
+  /// The list kept under [key], [defaultValue] while nothing is.
+  PreferenceStringList({required String key, List<String> defaultValue = const []})
+    : super(key: key, defaultValue: List<String>.unmodifiable(defaultValue), codec: _codec);
+
+  /// The same preference as [PreferenceStringList.new], kept encrypted with a
+  /// key of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceStringList.encrypted({required String key, List<String> defaultValue = const []})
+    : super.encrypted(key: key, defaultValue: List<String>.unmodifiable(defaultValue), codec: _codec);
 
   @override
   List<String> normalize(List<String> value) => List<String>.unmodifiable(value);

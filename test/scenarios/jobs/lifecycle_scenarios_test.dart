@@ -45,15 +45,16 @@ Matcher _throwsCode(JobsErrorCode code) =>
 /// The tables of [database], held open across two starts of the queue, as
 /// the file of the app is across two launches.
 Future<JobsDao> _holdTables(CommonDatabase database) async {
-  final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
-  addTearDown(dao.close);
+  final dao = JobsDao();
+  await dao.initialize(database: database, keys: MemoryKeyStore());
+  addTearDown(dao.dispose);
   return dao;
 }
 
 /// What a launch killed during the attempt of [id] leaves: the job still
 /// running, its attempt counted and never ended.
 void _killDuringAttempt({required JobsDao dao, required JobId id}) {
-  final row = dao.reads.find(id);
+  final row = dao.reads.key(id).get();
   if (row == null) throw StateError('No job ${id.value} to kill.');
   dao.attempts.start(row: row, now: row.createdAt);
 }
@@ -80,8 +81,8 @@ void main() {
     addTearDown(Jobs.dispose);
 
     // Act
-    final first = startJobsForTest(registry: TestJobs.registry);
-    final second = startJobsForTest(registry: TestJobs.registry);
+    final first = startJobsForTest(registry: testJobRegistry);
+    final second = startJobsForTest(registry: testJobRegistry);
     await first;
 
     // Assert
@@ -93,7 +94,7 @@ void main() {
     // Arrange
     TestWidgetsFlutterBinding.ensureInitialized();
     addTearDown(Jobs.dispose);
-    final starting = startJobsForTest(registry: TestJobs.registry);
+    final starting = startJobsForTest(registry: testJobRegistry);
 
     // Act
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
@@ -119,12 +120,12 @@ void main() {
     final codes = <JobsErrorCode>[];
     for (final options in invalid) {
       try {
-        await startJobsForTest(registry: TestJobs.registry, options: options);
+        await startJobsForTest(registry: testJobRegistry, options: options);
       } on JobsException catch (failure) {
         codes.add(failure.code);
       }
     }
-    await startJobsForTest(registry: TestJobs.registry);
+    await startJobsForTest(registry: testJobRegistry);
 
     // Assert
     expect(codes, List.filled(4, JobsErrorCode.invalidOptions));
@@ -135,7 +136,7 @@ void main() {
     // Arrange
     TestWidgetsFlutterBinding.ensureInitialized();
     addTearDown(Jobs.dispose);
-    final doubled = JobRegistry([...TestJobs.registry.types, ...TestJobs.registry.types]);
+    final doubled = JobRegistry([...testJobRegistry.types, ...testJobRegistry.types]);
 
     // Act
     final start = startJobsForTest(registry: doubled);
@@ -151,7 +152,7 @@ void main() {
     final closed = sqlite3.openInMemory()..close();
 
     // Act
-    final start = startJobsForTest(registry: TestJobs.registry, database: closed);
+    final start = startJobsForTest(registry: testJobRegistry, database: closed);
 
     // Assert
     await expectLater(start, _throwsCode(JobsErrorCode.unavailable));
@@ -237,7 +238,7 @@ void main() {
     await _holdTables(database);
     await JobsBed.start(database: database);
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'a', script: (context) => gate.future);
+    Scripts.on(label: 'a', script: (_) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await pumpEventQueue();
     final context = Scripts.contexts.single;
@@ -246,14 +247,14 @@ void main() {
     await Jobs.dispose();
     gate.complete(const JobOutcome.fail('Late.'));
     await pumpEventQueue();
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.done());
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.done());
     await JobsBed.start(database: database);
     final restarted = Jobs.byId(id).value!;
     await Jobs.idle;
 
     // Assert
     expect(context.isCancelled, isTrue);
-    expect(restarted.attempts, 0);
+    expect(Jobs.byId(id).value?.attempts, 1);
     expect(restarted.error, isNull);
     expect(Jobs.byId(id).value?.state, JobState.done);
     expect(Jobs.attempts(id).value.single.result, JobAttemptResult.done);

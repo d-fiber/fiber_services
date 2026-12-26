@@ -44,14 +44,21 @@ import 'package:fiber_services/src/preferences/preference/numbers/web_safe_int.d
 final class PreferenceInt extends PreferenceNumber<int> {
   static const PreferenceCodec<int> _codec = PrimitivePreferenceCodec<int>();
 
-  /// The `int` kept under [key], [defaultValue] while nothing is, kept
-  /// between [min] and [max]: a value set or read out of them becomes the
-  /// nearest bound. It is kept encrypted when [isEncrypted] is `true`.
+  /// The `int` kept under [key], [defaultValue] while nothing is, kept between
+  /// [min] and [max]: a value set or read out of them becomes the nearest
+  /// bound.
   ///
-  /// Throws a [PreferenceInvalidBoundsError] when [min] is greater than
-  /// [max], or [defaultValue] is out of them.
-  PreferenceInt({required String key, int defaultValue = 0, int? min, int? max, bool isEncrypted = false})
-    : super(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec, isEncrypted: isEncrypted);
+  /// Throws a [PreferenceInvalidBoundsError] when [min] is greater than [max],
+  /// or [defaultValue] is out of them.
+  PreferenceInt({required String key, int defaultValue = 0, int? min, int? max})
+    : super(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec);
+
+  /// The same preference as [PreferenceInt.new], kept encrypted with a key of
+  /// its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceInt.encrypted({required String key, int defaultValue = 0, int? min, int? max})
+    : super.encrypted(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec);
 
   /// [value] kept between `min` and `max`.
   ///

@@ -55,10 +55,10 @@ void main() {
     const kinds = NetworkKind.values;
 
     // Act
-    final names = [for (final kind in kinds) analytikaNetworkKindOf(kind).name];
+    final names = kinds.map((kind) => analytikaNetworkKindOf(kind).name).toList();
 
     // Assert
-    expect(names, [for (final kind in kinds) kind.name]);
+    expect(names, kinds.map((kind) => kind.name).toList());
   });
 
   test('each heat keeps its name', () {
@@ -66,10 +66,10 @@ void main() {
     const states = ThermalState.values;
 
     // Act
-    final names = [for (final state in states) analytikaThermalStateOf(state).name];
+    final names = states.map((state) => analytikaThermalStateOf(state).name).toList();
 
     // Assert
-    expect(names, [for (final state in states) state.name]);
+    expect(names, states.map((state) => state.name).toList());
   });
 
   test('each processor architecture keeps its name', () {
@@ -77,10 +77,10 @@ void main() {
     const architectures = CpuArchitecture.values;
 
     // Act
-    final names = [for (final architecture in architectures) analytikaCpuArchitectureOf(architecture).name];
+    final names = architectures.map((architecture) => analytikaCpuArchitectureOf(architecture).name).toList();
 
     // Assert
-    expect(names, [for (final architecture in architectures) architecture.name]);
+    expect(names, architectures.map((architecture) => architecture.name).toList());
   });
 
   test('a battery in each state is plugged in and low as daemon says', () {

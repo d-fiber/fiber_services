@@ -41,7 +41,7 @@ import '../../support/jobs/tasks/test_jobs.dart';
 /// Writes in [database] the job 41, named [name] with [params], as an
 /// earlier version of the app left it in the queue.
 Future<void> _saveOldJob({required CommonDatabase database, required String name, required String params}) async {
-  await openJobsDao(database);
+  await initializedJobsDao(database);
   final at = enqueuedAt.microsecondsSinceEpoch;
   database.execute(
     'INSERT INTO jobs_jobs (id, name, params, state, priority, attempts, '
@@ -55,7 +55,7 @@ Future<void> _saveOldJob({required CommonDatabase database, required String name
 /// The registry of the tests without [SendNote], as a version of the app
 /// that knows neither `send_note` nor `post_note`.
 final JobRegistry _withoutSendNote = JobRegistry([
-  for (final type in TestJobs.registry.types)
+  for (final type in testJobRegistry.types)
     if (type != sendNoteJobType) type,
 ]);
 
@@ -107,7 +107,7 @@ void main() {
     await Jobs.dispose();
 
     // Act
-    await startJobsForTest(registry: TestJobs.registry, database: database, clock: clock);
+    await startJobsForTest(registry: testJobRegistry, database: database, clock: clock);
     await Jobs.idle;
 
     // Assert
@@ -131,7 +131,7 @@ void main() {
     );
 
     // Act
-    final start = startJobsForTest(registry: JobRegistry([...TestJobs.registry.types, clash]));
+    final start = startJobsForTest(registry: JobRegistry([...testJobRegistry.types, clash]));
 
     // Assert
     await expectLater(
@@ -143,4 +143,4 @@ void main() {
 
 JobParams _unused(SendNote task) => const JobParams({});
 
-SendNote _unusedDecode(JobParams params) => const SendNote('');
+SendNote _unusedDecode(JobParams params) => const SendNote(text: '');

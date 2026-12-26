@@ -83,7 +83,6 @@ Future<void> startJobsForTest({
   options: options,
   environment: JobsEnvironment(
     database: database ?? inMemoryDatabase(),
-    // ignore: invalid_use_of_visible_for_testing_member
     keys: MemoryKeyStore(),
     clock: clock ?? const SystemJobsClock(),
     requirements: requirements ?? FakeJobRequirements(),

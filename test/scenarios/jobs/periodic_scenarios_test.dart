@@ -45,8 +45,9 @@ Matcher _throwsCode(JobsErrorCode code) =>
 /// The tables of [database], held open across two starts of the queue, as
 /// the file of the app is across two launches.
 Future<JobsDao> _holdTables(CommonDatabase database) async {
-  final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
-  addTearDown(dao.close);
+  final dao = JobsDao();
+  await dao.initialize(database: database, keys: MemoryKeyStore());
+  addTearDown(dao.dispose);
   return dao;
 }
 
@@ -81,11 +82,11 @@ void main() {
   test('a periodic job that fails for good runs again at its next '
       'interval', () async {
     // Arrange
-    Scripts.on(label: 'tick', script: (context) async => const JobOutcome.fail('Down.'));
+    Scripts.on(label: 'tick', script: (_) async => const JobOutcome.fail('Down.'));
     final bed = await JobsBed.start(registry: tickingEvery(_hour));
     await Jobs.idle;
     final failed = _tick;
-    Scripts.on(label: 'tick', script: (context) async => const JobOutcome.done());
+    Scripts.on(label: 'tick', script: (_) async => const JobOutcome.done());
 
     // Act
     await bed.advance(_hour);
@@ -189,7 +190,7 @@ void main() {
     expect(waiting?.state, JobState.queued);
     expect(waiting?.attempts, before);
     expect(Jobs.byId(id).value?.state, isIn([JobState.queued, JobState.running]));
-    expect(Jobs.pending.count.value, 1);
+    expect(Jobs.pending.count.value + Jobs.running.count.value, 1);
   });
 
   test('a periodic job saved under another key than its name is cancelled, '

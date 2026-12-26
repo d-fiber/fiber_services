@@ -55,7 +55,7 @@ import 'package:meta/meta.dart';
 ///
 /// ```dart
 /// final PreferenceBoolean _isLegalAccepted = PreferenceBoolean(key: 'legal_accepted');
-/// final PreferenceStringOrNull _originalUrl = PreferenceStringOrNull(key: 'original_url');
+/// final PreferenceStringOrNull _originalUrl = PreferenceStringOrNull('original_url');
 /// final PreferenceEnumeration<ThemeMode> _theme = PreferenceEnumeration(
 ///   key: 'theme',
 ///   defaultValue: ThemeMode.system,
@@ -75,17 +75,17 @@ import 'package:meta/meta.dart';
 /// await _launchCount.update((count) => count + 1);
 /// ```
 ///
-/// `FiberServices.initialize()` loads every preference before the `init()`
+/// `FiberServices.initialize()` loads every preference before the `initialize()`
 /// of the services, so a service can read its preferences there. Reading a
-/// preference before that throws a [PreferencesNotInitializedError]. Two
+/// preference before that throws a `NotInitializedError`. Two
 /// preferences of different types declared with the same key throw a
 /// [PreferenceKeyConflictError].
 ///
-/// For a secret such as a token, every typed preference takes
-/// `isEncrypted: true`:
+/// For a secret such as a token, every typed preference has an `encrypted`
+/// constructor:
 ///
 /// ```dart
-/// final PreferenceStringOrNull _refreshToken = PreferenceStringOrNull(key: 'refresh_token', isEncrypted: true);
+/// final PreferenceStringOrNull _refreshToken = PreferenceStringOrNull.encrypted('refresh_token');
 /// ```
 abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// The key the value is kept under. It never changes once the app was
@@ -98,7 +98,8 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   final T defaultValue;
 
   /// Whether the value is encrypted with a key of its own, so that it stays
-  /// unreadable even to whoever can open the database. On the web it is
+  /// unreadable even to whoever can open the database: `true` for a
+  /// preference built with its `encrypted` constructor. On the web it is
   /// kept in plain text, like the rest of the database.
   ///
   /// [value] and [stream] behave the same either way.
@@ -112,13 +113,16 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// The value last read, so that a read does not decode it again.
   _CachedValue<T>? _cache;
 
+  /// The read-only view [observable] gives, one per preference.
+  late final Observable<T> _view = _PreferenceView(this);
+
   /// The value now, then each new value once it is saved. A value equal to
   /// the previous one is not sent again, and the stream ends on
   /// `Preferences.dispose()`.
   ///
   /// It can be listened to any number of times. Listened while the
   /// preferences are not loaded, it sends a
-  /// [PreferencesNotInitializedError] and ends.
+  /// `NotInitializedError` and ends.
   ///
   /// ```dart
   /// isDarkMode.stream.listen(applyTheme);
@@ -126,18 +130,25 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   @override
   late final Stream<T> stream = Stream<T>.multi(_follow);
 
-  /// The preference kept under [key], [defaultValue] while nothing is,
-  /// turned into JSON by `codec`, and kept encrypted when [isEncrypted] is
-  /// `true`.
+  /// The preference kept under [key], [defaultValue] while nothing is, turned
+  /// into JSON by `codec`.
   ///
   /// Throws a [PreferenceInvalidKeyError] when [key] is empty or only white
   /// space.
-  Preference({required String key, required this.defaultValue, required this._codec, this.isEncrypted = false})
-    : key = _checked(key);
+  Preference({required String key, required this.defaultValue, required this._codec})
+    : key = _checked(key),
+      isEncrypted = false;
+
+  /// The same preference as [Preference.new], kept encrypted with a key of its
+  /// own, so that it stays unreadable even to whoever can open the database. On the web it is kept in plain text, like the rest of the
+  /// database.
+  Preference.encrypted({required String key, required this.defaultValue, required this._codec})
+    : key = _checked(key),
+      isEncrypted = true;
 
   /// The value now: the one kept under [key], or [defaultValue].
   ///
-  /// Throws a [PreferencesNotInitializedError] before
+  /// Throws a `NotInitializedError` before
   /// `Preferences.initialize()`.
   @override
   T get value => _read(_store());
@@ -187,9 +198,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// @override
   /// Observable<bool> get isDoneShown => _isDoneShown.observable();
   /// ```
-  // Named like `MutableObservable.observable()` of fiber_observable.
-  // ignore: use_to_and_as_if_applicable
-  Observable<T> observable() => _PreferenceView(this);
+  Observable<T> observable() => _view;
 
   /// Removes the saved value, so the preference reads [defaultValue] again.
   ///
@@ -210,33 +219,30 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// as [next], so that the choice of the user outlives a later version
   /// that reads the row again.
   Future<bool> _write({required PreferencesStore store, required T next}) {
-    if (next == null) return store.remove(key);
-    final stored = store.jsonOf(key);
+    if (next == null) return store.key(key).delete();
+    final stored = store.key(key).get();
     final encoded = _codec.encode(next);
-    final isSame = stored == null ? false : isSameJson(encoded, stored);
+    final isSame = stored == null ? false : isSameJson(a: encoded, b: stored);
     if (isSame ?? false) return Future.value(true);
     final json = _jsonOf(value: next, encoded: encoded);
     if (stored == null) {
-      if (!store.hasRow(key) && _isDefault(next: next, encoded: encoded)) {
-        return Future.value(true);
-      }
+      if (!store.key(key).exists() && _isDefault(next: next, encoded: encoded)) return Future.value(true);
     } else if (isSame == null && json == jsonEncode(stored)) {
       return Future.value(true);
     }
-    return store.save(
-      key: key,
-      json: json,
-      decoded: encoded is String || encoded is num || encoded is bool ? encoded : null,
-    );
+    return store
+        .key(key)
+        .save(json: json, decoded: encoded is String || encoded is num || encoded is bool ? encoded : null);
   }
 
   /// Whether [next], which the codec turned into [encoded], is the
   /// [defaultValue].
   bool _isDefault({required T next, required Object? encoded}) {
     final initial = defaultValue;
-    if (isSameValue(next, initial)) return true;
+    if (isSameValue(a: next, b: initial)) return true;
     if (initial == null) return false;
-    return isSameJson(encoded, _codec.encode(initial)) ?? _jsonOf(value: next, encoded: encoded) == _encode(initial);
+    return isSameJson(a: encoded, b: _codec.encode(initial)) ??
+        _jsonOf(value: next, encoded: encoded) == _encode(initial);
   }
 
   /// The loaded store, once it checked that [key] is not used by another
@@ -256,9 +262,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     try {
       store = _store();
     }
-    // A mistake of declaration is sent to the listener rather than lost.
-    // ignore: avoid_catching_errors
-    on PreferenceSetupError catch (error, stackTrace) {
+    // A mistake of declaration, or preferences not initialized, is sent to
+    // the listener rather than lost.
+    on Object catch (error, stackTrace) {
       controller
         ..addErrorSync(error, stackTrace)
         ..closeSync();
@@ -266,7 +272,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     }
     var last = _read(store);
     controller.add(last);
-    final subscription = store.changesOf(key).listen((_) {
+    final subscription = store.key(key).stream().listen((_) {
       final next = _read(store);
       if (_isSame(next: next, last: last)) return;
       last = next;
@@ -277,11 +283,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
 
   /// The value [store] keeps under [key], or [defaultValue].
   T _read(PreferencesStore store) {
-    final json = store.jsonOf(key);
+    final json = store.key(key).get();
     final cache = _cache;
-    if (cache != null && cache.holds(store: store, json: json)) {
-      return cache.value;
-    }
+    if (cache != null && cache.holds(store: store, json: json)) return cache.value;
     final value = json == null ? defaultValue : _decode(json);
     _cache = _CachedValue(store: store, json: json, value: value);
     return value;
@@ -292,12 +296,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   T _decode(Object json) {
     try {
       return normalize(_codec.decode(json));
-    }
-    // A missing codec is a mistake of the app, not a value to forget.
-    // ignore: avoid_catching_errors
-    on PreferenceCodecMissingError {
-      rethrow;
-    } on Object {
+    } on Object catch (error) {
+      // A missing codec is a mistake of the app, not a value to forget.
+      if (error is PreferenceCodecMissingError) rethrow;
       return defaultValue;
     }
   }
@@ -318,10 +319,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     }
     try {
       return jsonEncode(encoded);
-    }
-    // A value that is not JSON is only reported with this error.
-    // ignore: avoid_catching_errors
-    on JsonUnsupportedObjectError catch (error) {
+    } on Object catch (error) {
+      // A value that is not JSON is only reported with this error.
+      if (error is! JsonUnsupportedObjectError) rethrow;
       throw _notEncodable(value: value, unsupported: error.unsupportedObject);
     }
   }
@@ -339,9 +339,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// Whether [next] and [last] are equal or give the same JSON, so that two
   /// lists of the same items count as the same value.
   bool _isSame({required T next, required T last}) {
-    if (isSameValue(next, last)) return true;
+    if (isSameValue(a: next, b: last)) return true;
     if (next == null || last == null) return false;
-    return isSameJson(_codec.encode(next), _codec.encode(last)) ?? _encode(next) == _encode(last);
+    return isSameJson(a: _codec.encode(next), b: _codec.encode(last)) ?? _encode(next) == _encode(last);
   }
 
   static PreferenceKey _checked(String key) {

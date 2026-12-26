@@ -104,7 +104,7 @@ Future<_FakeWakes> _startApp({
   });
   await startLogForTest(database: database);
   await Jobs.initializeWith(
-    registry: TestJobs.registry,
+    registry: testJobRegistry,
     options: _inline,
     environment: _environment(database: database, clock: clock, wakes: wakes),
     isPaused: isPaused,
@@ -133,7 +133,7 @@ Future<WakeDrained> _drain({
   Future<void>? expired,
 }) async {
   final report = await drainWake(
-    registry: TestJobs.registry,
+    registry: testJobRegistry,
     wake: wake ?? _wake(),
     environment: _environment(database: database, clock: clock),
     expired: expired ?? Completer<void>().future,
@@ -159,7 +159,7 @@ List<MethodCall> _systemSide() {
 }
 
 /// Sends [method] with [arguments] from the system side, and gives the answer.
-Future<Object?> _fromSystem(String method, [Object? arguments]) async {
+Future<Object?> _fromSystem({required String method, Object? arguments}) async {
   const codec = StandardMethodCodec();
   final answer = Completer<Object?>();
   await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
@@ -331,17 +331,18 @@ void main() {
           runAt: _start.add(const Duration(hours: 1)),
         );
       });
-      final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
-      addTearDown(dao.close);
+      final dao = JobsDao();
+      await dao.initialize(database: database, keys: MemoryKeyStore());
+      addTearDown(dao.dispose);
 
       // Act
       final report = await _drain(database: database, clock: JobsTestClock(_start));
 
       // Assert
       expect(Scripts.started, ['background']);
-      expect(dao.reads.find(background)?.state, JobState.done);
-      expect(dao.reads.find(app)?.state, JobState.queued);
-      expect(dao.reads.find(later)?.state, JobState.queued);
+      expect(dao.reads.key(background).get()?.state, JobState.done);
+      expect(dao.reads.key(app).get()?.state, JobState.queued);
+      expect(dao.reads.key(later).get()?.state, JobState.queued);
       expect(
         report.plan,
         WakePlan([JobWake(requires: const [], at: _start.add(const Duration(hours: 1)), isExpedited: false)]),
@@ -418,15 +419,16 @@ void main() {
     test('the system ends puts its attempt back without counting it', () async {
       // Arrange
       late final JobId id;
-      final database = await savedQueue(() async {
-        id = await Jobs.enqueue(task: const BackgroundScriptedTask(label: 'a'));
-      });
-      final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
-      addTearDown(dao.close);
+      final database = await savedQueue(
+        () async => id = await Jobs.enqueue(task: const BackgroundScriptedTask(label: 'a')),
+      );
+      final dao = JobsDao();
+      await dao.initialize(database: database, keys: MemoryKeyStore());
+      addTearDown(dao.dispose);
       final expired = Completer<void>();
       Scripts.on(
         label: 'a',
-        script: (context) {
+        script: (_) {
           expired.complete();
           return Completer<JobOutcome>().future;
         },
@@ -436,7 +438,7 @@ void main() {
       final report = await _drain(database: database, clock: JobsTestClock(_start), expired: expired.future);
 
       // Assert
-      final row = dao.reads.find(id);
+      final row = dao.reads.key(id).get();
       expect(row?.state, JobState.queued);
       expect(row?.attempts, 0);
       expect(row?.interruptions, 1);
@@ -452,7 +454,7 @@ void main() {
       const channel = MethodChannel('plugins.flutter.io/path_provider');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
         channel,
-        (call) async => folder.path,
+        (_) async => folder.path,
       );
       addTearDown(
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null),
@@ -460,7 +462,7 @@ void main() {
 
       // Act
       final report = await drainWake(
-        registry: TestJobs.registry,
+        registry: testJobRegistry,
         wake: _wake(),
         environment: _environment(database: null, clock: JobsTestClock(_start), keys: MemoryKeyStore()),
         expired: Completer<void>().future,
@@ -533,7 +535,7 @@ void main() {
       await const ChannelWakeScheduler().connect(library: 'package:app/gen/services.g.dart', name: 'run');
 
       // Assert
-      expect([for (final call in calls) call.method], ['setEntryPoint', 'ready']);
+      expect(calls.map((call) => call.method).toList(), ['setEntryPoint', 'ready']);
       expect(calls.first.arguments, {
         'library': 'package:app/gen/services.g.dart',
         'name': 'run',
@@ -607,7 +609,7 @@ void main() {
       Jobs.resume();
 
       // Act
-      final answer = await _fromSystem('runWake', _wakeMessage());
+      final answer = await _fromSystem(method: 'runWake', arguments: _wakeMessage());
 
       // Assert
       expect(Scripts.started, ['due']);
@@ -633,7 +635,7 @@ void main() {
       await listenForWakesInApp();
 
       // Act
-      final answer = await _fromSystem('runWake', _wakeMessage());
+      final answer = await _fromSystem(method: 'runWake', arguments: _wakeMessage());
       Jobs.resume();
       await Jobs.idle;
 
@@ -650,7 +652,7 @@ void main() {
       await listenForWakesInApp();
 
       // Act
-      final answer = await _fromSystem('runWake', _wakeMessage());
+      final answer = await _fromSystem(method: 'runWake', arguments: _wakeMessage());
 
       // Assert
       expect(answer, {'end': 'unavailable'});
@@ -664,7 +666,7 @@ void main() {
       final started = Completer<void>();
       Scripts.on(
         label: 'a',
-        script: (context) {
+        script: (_) {
           started.complete();
           return Completer<JobOutcome>().future;
         },
@@ -672,12 +674,15 @@ void main() {
       _systemSide();
       await listenForWakesInApp();
       Jobs.resume();
-      final answer = _fromSystem('runWake', _wakeMessage(id: 'w1'));
+      final answer = _fromSystem(
+        method: 'runWake',
+        arguments: _wakeMessage(id: 'w1'),
+      );
       await started.future;
 
       // Act
-      await _fromSystem('expireWake', 'w1');
-      await _fromSystem('expireWake', 'unknown');
+      await _fromSystem(method: 'expireWake', arguments: 'w1');
+      await _fromSystem(method: 'expireWake', arguments: 'unknown');
 
       // Assert
       expect(await answer, containsPair('end', 'drained'));
@@ -691,7 +696,7 @@ void main() {
       await listenForWakesInApp();
 
       // Act
-      final answer = await _fromSystem('other');
+      final answer = await _fromSystem(method: 'other');
 
       // Assert
       expect(answer, isNull);

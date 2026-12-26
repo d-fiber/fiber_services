@@ -49,7 +49,7 @@ void main() {
 
   tearDown(() => root.deleteSync(recursive: true));
 
-  void write(String path, String content) => File(p.join(root.path, 'lib', path))
+  void write({required String path, required String content}) => File(p.join(root.path, 'lib', path))
     ..createSync(recursive: true)
     ..writeAsStringSync(content);
 
@@ -80,8 +80,8 @@ void main() {
 
     test('leaves the generated files out', () {
       // Arrange
-      write('gen/log/tasks.g.dart', _group);
-      write('src/tasks/tasks.g.dart', _group);
+      write(path: 'gen/log/tasks.g.dart', content: _group);
+      write(path: 'src/tasks/tasks.g.dart', content: _group);
 
       // Act
       final inputs = BuildInputs.of(Directory(p.join(root.path, 'lib')));
@@ -92,14 +92,14 @@ void main() {
 
     test('differs once a message is added to a group', () {
       // Arrange
-      write('src/tasks/task_service.dart', _group);
+      write(path: 'src/tasks/task_service.dart', content: _group);
       final lib = Directory(p.join(root.path, 'lib'));
       final before = BuildInputs.of(lib);
 
       // Act
       write(
-        'src/tasks/task_service.dart',
-        _group.replaceFirst('}', "  @InfoLog('Task removed.')\n  void removed();\n}"),
+        path: 'src/tasks/task_service.dart',
+        content: _group.replaceFirst('}', "  @InfoLog('Task removed.')\n  void removed();\n}"),
       );
 
       // Assert
@@ -109,9 +109,9 @@ void main() {
 
     test('lists the parts whose file the build has not written', () {
       // Arrange
-      write('src/tasks/task_service.dart', "part '../../gen/log/tasks/task_service.g.dart';\n");
-      write('src/clock/clock_service.dart', "part '../../gen/log/clock/clock_service.g.dart';\n");
-      write('gen/log/clock/clock_service.g.dart', '');
+      write(path: 'src/tasks/task_service.dart', content: "part '../../gen/log/tasks/task_service.g.dart';\n");
+      write(path: 'src/clock/clock_service.dart', content: "part '../../gen/log/clock/clock_service.g.dart';\n");
+      write(path: 'gen/log/clock/clock_service.g.dart', content: '');
 
       // Act
       final missing = BuildInputs.missingPartsOf(Directory(p.join(root.path, 'lib')));
@@ -135,7 +135,7 @@ void main() {
           calls.add('build');
           return 0;
         },
-        write: (message) {},
+        write: (_) {},
       );
 
       // Act
@@ -151,19 +151,22 @@ void main() {
       final calls = <String>[];
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async {
+        fix: (_) async {
           calls.add('fix');
           if (calls.length == 1) {
-            write('src/tasks/task_service.dart', "part '../../gen/log/tasks/task_service.g.dart';\n\n$_group");
+            write(
+              path: 'src/tasks/task_service.dart',
+              content: "part '../../gen/log/tasks/task_service.g.dart';\n\n$_group",
+            );
           }
           return 0;
         },
         build: () async {
           calls.add('build');
-          write('gen/log/tasks/task_service.g.dart', '');
+          write(path: 'gen/log/tasks/task_service.g.dart', content: '');
           return 0;
         },
-        write: (message) {},
+        write: (_) {},
       );
 
       // Act
@@ -176,12 +179,12 @@ void main() {
 
     test('builds first when a part has no file yet', () async {
       // Arrange
-      write('src/tasks/task_service.dart', "part '../../gen/log/tasks/task_service.g.dart';\n");
+      write(path: 'src/tasks/task_service.dart', content: "part '../../gen/log/tasks/task_service.g.dart';\n");
       final calls = <String>[];
       final messages = <String>[];
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async {
+        fix: (_) async {
           calls.add('fix');
           return 0;
         },
@@ -202,18 +205,21 @@ void main() {
 
     test('moves the jobs to the shape of fiber_services 4, then builds before it fixes', () async {
       // Arrange
-      write('src/backup/backup_service.dart', "@Job.background('hash')\nfinal class Hash extends JobTask {}\n");
+      write(
+        path: 'src/backup/backup_service.dart',
+        content: "@Job.background('hash')\nfinal class Hash extends JobTask {}\n",
+      );
       final calls = <String>[];
       final messages = <String>[];
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async {
+        fix: (_) async {
           calls.add('fix');
           return 0;
         },
         build: () async {
           calls.add('build');
-          write('gen/jobs/backup/backup_service.g.dart', '');
+          write(path: 'gen/jobs/backup/backup_service.g.dart', content: '');
           return 0;
         },
         write: messages.add,
@@ -228,7 +234,7 @@ void main() {
       expect(messages.first, contains('fiber_services 4'));
       expect(
         File(p.join(root.path, 'lib', 'src', 'backup', 'backup_service.dart')).readAsStringSync(),
-        "part '../../gen/jobs/backup/backup_service.g.dart';\n\n@Job('hash', isBackground: true)\n"
+        "part '../../gen/jobs/backup/backup_service.g.dart';\n\n@Job(name: 'hash', isBackground: true)\n"
         'final class Hash extends JobTask {}\n',
       );
     });
@@ -238,13 +244,13 @@ void main() {
       var fixes = 0;
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async {
+        fix: (_) async {
           fixes++;
-          write('src/tasks/task_service.dart', '$_group// $fixes\n');
+          write(path: 'src/tasks/task_service.dart', content: '$_group// $fixes\n');
           return 0;
         },
         build: () async => 2,
-        write: (message) {},
+        write: (_) {},
       );
 
       // Act
@@ -261,9 +267,9 @@ void main() {
       final messages = <String>[];
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async {
+        fix: (_) async {
           fixes++;
-          write('src/tasks/task_service.dart', _group.replaceFirst('Task added.', 'Task added $fixes.'));
+          write(path: 'src/tasks/task_service.dart', content: _group.replaceFirst('Task added.', 'Task added $fixes.'));
           return 0;
         },
         build: () async => 0,
@@ -281,12 +287,7 @@ void main() {
 
     test('returns the code of a fix that fails', () async {
       // Arrange
-      final command = ServicesFixCommand(
-        directory: root,
-        fix: (arguments) async => 1,
-        build: () async => 0,
-        write: (message) {},
-      );
+      final command = ServicesFixCommand(directory: root, fix: (_) async => 1, build: () async => 0, write: (_) {});
 
       // Act
       final code = await command.run(const []);
@@ -297,16 +298,16 @@ void main() {
 
     test('passes the help on without building', () async {
       // Arrange
-      write('src/tasks/task_service.dart', "part '../../gen/log/tasks/task_service.g.dart';\n");
+      write(path: 'src/tasks/task_service.dart', content: "part '../../gen/log/tasks/task_service.g.dart';\n");
       var builds = 0;
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async => 0,
+        fix: (_) async => 0,
         build: () async {
           builds++;
           return 0;
         },
-        write: (message) {},
+        write: (_) {},
       );
 
       // Act

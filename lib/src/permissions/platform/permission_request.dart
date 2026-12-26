@@ -28,38 +28,91 @@
 // in legal action.
 
 import 'package:fiber_services/src/permissions/models/bluetooth_use.dart';
+import 'package:fiber_services/src/permissions/models/calendar_access.dart';
 import 'package:fiber_services/src/permissions/models/location_precision.dart';
+import 'package:fiber_services/src/permissions/models/location_use.dart';
+import 'package:fiber_services/src/permissions/models/notifications_access.dart';
 import 'package:fiber_services/src/permissions/models/permission_kind.dart';
 
-/// One request of a permission, with its options, as a test reads it back
-/// from `FakePermission.requests`.
-final class PermissionRequest {
+/// One request of a permission, with the options of its kind, as a test
+/// reads it back from `FakePermission.requests`.
+///
+/// ```dart
+/// expect(bed.permissions.location.requests.single, isA<LocationRequest>().having((r) => r.use, 'use', LocationUse.always));
+/// ```
+sealed class PermissionRequest {
+  const PermissionRequest();
+
+  /// The request of [kind] with the default options of its kind.
+  factory PermissionRequest.of(PermissionKind kind) => switch (kind) {
+    PermissionKind.location => const LocationRequest(),
+    PermissionKind.calendar => const CalendarRequest(),
+    PermissionKind.notifications => const NotificationsRequest(),
+    PermissionKind.bluetooth => const BluetoothRequest(),
+    _ => BasicRequest(kind),
+  };
+
   /// The permission asked for.
+  PermissionKind get kind;
+}
+
+/// The request of a permission without options, such as the camera.
+final class BasicRequest extends PermissionRequest {
+  @override
   final PermissionKind kind;
 
-  /// The precision asked for a location, null for another kind.
-  final LocationPrecision? precision;
+  /// The request of [kind].
+  const BasicRequest(this.kind);
+}
 
-  /// Whether a location is asked always, and not only while the app is
-  /// used.
-  final bool isAlways;
+/// The request of the location.
+final class LocationRequest extends PermissionRequest {
+  /// The precision asked for.
+  final LocationPrecision precision;
 
-  /// Whether the calendar is asked for writing only.
-  final bool isWriteOnly;
+  /// When the location is asked for.
+  final LocationUse use;
 
-  /// Whether notifications are asked quietly, without a dialog (iOS).
-  final bool isProvisional;
+  /// The request of the location with [precision], for [use].
+  const LocationRequest({this.precision = LocationPrecision.precise, this.use = LocationUse.whileInUse});
 
-  /// What Bluetooth is asked for, empty for another kind.
+  @override
+  PermissionKind get kind => PermissionKind.location;
+}
+
+/// The request of the calendar.
+final class CalendarRequest extends PermissionRequest {
+  /// How much of the calendar is asked for.
+  final CalendarAccess access;
+
+  /// The request of the calendar with [access].
+  const CalendarRequest({this.access = CalendarAccess.full});
+
+  @override
+  PermissionKind get kind => PermissionKind.calendar;
+}
+
+/// The request of the notifications.
+final class NotificationsRequest extends PermissionRequest {
+  /// How the notifications are asked for.
+  final NotificationsAccess access;
+
+  /// The request of the notifications with [access].
+  const NotificationsRequest({this.access = NotificationsAccess.full});
+
+  @override
+  PermissionKind get kind => PermissionKind.notifications;
+}
+
+/// The request of Bluetooth.
+final class BluetoothRequest extends PermissionRequest {
+  /// What Bluetooth is asked for.
   final List<BluetoothUse> uses;
 
-  /// A request of [kind] with its options.
-  const PermissionRequest({
-    required this.kind,
-    this.precision,
-    this.isAlways = false,
-    this.isWriteOnly = false,
-    this.isProvisional = false,
-    this.uses = const <BluetoothUse>[],
-  });
+  /// The request of Bluetooth for [uses], scanning and connecting by
+  /// default.
+  const BluetoothRequest({this.uses = const [BluetoothUse.scan, BluetoothUse.connect]});
+
+  @override
+  PermissionKind get kind => PermissionKind.bluetooth;
 }

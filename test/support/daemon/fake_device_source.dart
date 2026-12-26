@@ -45,7 +45,7 @@ DeviceBattery fakeBattery(int level) =>
 DeviceState fakeDevice(int level) =>
     DeviceState(network: fakeEthernet, battery: fakeBattery(level), app: fakeApp, hardware: DeviceHardware.unknown);
 
-/// A device source the test drives: it records what is watched, answers
+/// A device source the test drives: it records what is followed, answers
 /// reads from [device] and sends changes with [emit].
 final class FakeDeviceSource implements DeviceSource {
   /// Every set of topics asked to [listen], in order.

@@ -54,7 +54,7 @@ final class LoadedValues {
   /// The values of [opened], decoded.
   factory LoadedValues(OpenedValues opened) {
     final json = <PreferenceKey, Object>{};
-    final unread = <PreferenceKey>{for (final key in opened.unread) PreferenceKey(key)};
+    final unread = opened.unread.map(PreferenceKey.new).toSet();
     for (final row in opened.json.entries) {
       final decoded = _decode(row.value);
       if (decoded == null) {
@@ -63,17 +63,13 @@ final class LoadedValues {
         json[PreferenceKey(row.key)] = decoded;
       }
     }
-    return LoadedValues._(
-      json: json,
-      encrypted: {for (final key in opened.encrypted) PreferenceKey(key)},
-      unread: unread,
-    );
+    return LoadedValues._(json: json, encrypted: opened.encrypted.map(PreferenceKey.new).toSet(), unread: unread);
   }
 
   LoadedValues._({required this._json, required this._encrypted, required this._unread});
 
-  /// The keys kept now.
-  Set<PreferenceKey> get keys => Set.unmodifiable(_json.keys);
+  /// The keys kept now, in the order they were kept.
+  List<PreferenceKey> get keys => List.unmodifiable(_json.keys);
 
   /// Whether the storage keeps no row at all, read or not.
   bool get isEmpty => _json.isEmpty && _unread.isEmpty;
@@ -113,8 +109,8 @@ final class LoadedValues {
     _unread.remove(key);
   }
 
-  /// Forgets every value, which the storage cleared.
-  void forgetAll() {
+  /// Forgets every value, which the storage deleted.
+  void reset() {
     _json.clear();
     _encrypted.clear();
     _unread.clear();

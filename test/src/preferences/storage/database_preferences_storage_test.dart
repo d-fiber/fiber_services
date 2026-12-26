@@ -36,81 +36,80 @@ import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import '../../../support/preferences/legacy_preferences_module.dart';
 
-Future<DatabasePreferencesStorage> _openStorage([CommonDatabase? database]) async {
-  final storage = await DatabasePreferencesStorage.open(
-    database: database ?? sqlite3.openInMemory(),
-    keys: MemoryKeyStore(),
-  );
-  addTearDown(storage.close);
+Future<DatabasePreferencesStorage> _initializeStorage([CommonDatabase? database]) async {
+  final storage = DatabasePreferencesStorage();
+  await storage.initialize(database: database ?? sqlite3.openInMemory(), keys: MemoryKeyStore());
+  addTearDown(storage.dispose);
   return storage;
 }
 
-List<String> _columnsOf(CommonDatabase database) => [
-  for (final row in database.select(
-    'SELECT name, type, "notnull", pk '
-    "FROM pragma_table_info('preferences_values') ORDER BY cid",
-  ))
-    '${row['name']} ${row['type']} ${row['notnull']} ${row['pk']}',
-];
+List<String> _columnsOf(CommonDatabase database) => database
+    .select(
+      'SELECT name, type, "notnull", pk '
+      "FROM pragma_table_info('preferences_values') ORDER BY cid",
+    )
+    .map((row) => '${row['name']} ${row['type']} ${row['notnull']} ${row['pk']}')
+    .toList();
 
 void main() {
   group('DatabasePreferencesStorage', () {
     test('reads back what it kept and forgets a deleted key', () async {
       // Arrange
-      final storage = await _openStorage();
-      await storage.write(key: 'theme', json: '"dark"');
+      final storage = await _initializeStorage();
+      await storage.key('theme').save('"dark"');
 
       // Act
-      await storage.write(key: 'launch_count', json: '2');
-      await storage.delete('theme');
+      await storage.key('launch_count').save('2');
+      await storage.key('theme').delete();
 
       // Assert
-      expect(await storage.readAll(), {'launch_count': '2'});
+      expect(await storage.all.get(), {'launch_count': '2'});
     });
 
     test('a second write of a key replaces the first', () async {
       // Arrange
-      final storage = await _openStorage();
-      await storage.write(key: 'launch_count', json: '1');
+      final storage = await _initializeStorage();
+      await storage.key('launch_count').save('1');
 
       // Act
-      await storage.write(key: 'launch_count', json: '2');
+      await storage.key('launch_count').save('2');
 
       // Assert
-      expect(await storage.readAll(), {'launch_count': '2'});
+      expect(await storage.all.get(), {'launch_count': '2'});
     });
 
     test('a delete of a key never kept changes nothing', () async {
       // Arrange
-      final storage = await _openStorage();
-      await storage.write(key: 'a', json: '1');
+      final storage = await _initializeStorage();
+      await storage.key('a').save('1');
 
       // Act
-      await storage.delete('b');
+      await storage.key('b').delete();
 
       // Assert
-      expect(await storage.readAll(), {'a': '1'});
+      expect(await storage.all.get(), {'a': '1'});
     });
 
-    test('clear forgets every key', () async {
+    test('all.delete forgets every key', () async {
       // Arrange
-      final storage = await _openStorage();
-      await storage.write(key: 'a', json: '1');
-      await storage.write(key: 'b', json: '2');
+      final storage = await _initializeStorage();
+      await storage.key('a').save('1');
+      await storage.key('b').save('2');
 
       // Act
-      await storage.clear();
+      await storage.all.delete();
 
       // Assert
-      expect(await storage.readAll(), isEmpty);
+      expect(await storage.all.get(), isEmpty);
     });
 
-    test('close gives back its lease of the database', () async {
+    test('dispose gives back its lease of the database', () async {
       // Arrange
-      final storage = await DatabasePreferencesStorage.open(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
+      final storage = DatabasePreferencesStorage();
+      await storage.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
 
       // Act
-      await storage.close();
+      await storage.dispose();
 
       // Assert
       expect(Database.leaseCount, 0);
@@ -124,8 +123,9 @@ void main() {
       addTearDown(legacy.close);
 
       // Act
-      final tables = await PreferencesTables.inMemory();
-      addTearDown(tables.close);
+      final tables = PreferencesTables();
+      await tables.initialize(isInMemory: true);
+      addTearDown(tables.dispose);
 
       // Assert
       expect(_columnsOf(tables.database), _columnsOf(legacy));
@@ -156,10 +156,10 @@ void main() {
       lease.database.execute('INSERT INTO preferences_values (key, value) VALUES (?, ?)', ['launch_count', '3']);
 
       // Act
-      final storage = await _openStorage(database);
+      final storage = await _initializeStorage(database);
 
       // Assert
-      expect(await storage.readAll(), {'launch_count': '3'});
+      expect(await storage.all.get(), {'launch_count': '3'});
       expect(Database.versionOf(PreferencesTables.module.name), 1);
     });
   });

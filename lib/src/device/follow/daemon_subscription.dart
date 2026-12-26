@@ -34,7 +34,7 @@ import 'package:fiber_services/src/device/topics/topic_listener.dart';
 import 'package:fiber_services/src/device/topics/topic_mask.dart';
 import 'package:flutter/foundation.dart';
 
-/// A follower of several topics at once, returned by `Daemon.watch`.
+/// A follower of several topics at once, returned by `Daemon.follow`.
 ///
 /// Use it when the parts you need change over time: set [topics] again
 /// instead of juggling one stream per part. [onChange] is called only when
@@ -43,7 +43,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// ```dart
 /// late final DaemonSubscription subscription;
-/// subscription = Daemon.instance.watch(
+/// subscription = Daemon.instance.follow(
 ///   topics: {DaemonTopic.network, DaemonTopic.battery},
 ///   onChange: () => refresh(subscription.changedTopics),
 /// );

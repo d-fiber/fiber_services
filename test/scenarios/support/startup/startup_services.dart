@@ -33,30 +33,31 @@ import 'package:fiber_services/fiber_services.dart';
 /// next scenario wants them to behave.
 // Every service of a scenario writes to the same journal, so its members are
 // static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class StartupJournal {
+final class StartupJournal {
   /// Each `init:<name>`, in the order they ran.
   static final List<String> events = [];
 
-  /// Whether the `init()` of [FlakyService] throws.
+  /// Whether the `initialize()` of [FlakyService] throws.
   static bool isFlakyInitFailing = false;
 
   /// Whether the constructor of [PlainService] throws.
   static bool isPlainConstructorFailing = false;
 
-  /// How long the `init()` of [SlowService] takes.
+  /// How long the `initialize()` of [SlowService] takes.
   static Duration slowDelay = Duration.zero;
 
   /// How many times each service was created.
   static final Map<String, int> created = {};
 
   /// Whether the jobs were started and paused when [FirstService] ran its
-  /// `init()`, `null` before it ran it or without the jobs.
+  /// `initialize()`, `null` before it ran it or without the jobs.
   static bool? isJobsPausedAtInit;
 
-  /// The notes [NotesService] read in its `init()`, from the database the
+  /// The notes [NotesService] read in its `initialize()`, from the database the
   /// start opened.
   static List<String> notesAtInit = [];
+
+  const StartupJournal._();
 
   /// Forgets every event and gives every switch its default back.
   static void reset() {
@@ -92,7 +93,7 @@ final class FirstService extends ServiceImpl {
   }
 
   @override
-  Future<void> init() async {
+  Future<void> initialize() async {
     StartupJournal.events.add('init:first');
     if (Jobs.isInitialized.value) {
       StartupJournal.isJobsPausedAtInit = Jobs.isPaused;
@@ -100,7 +101,7 @@ final class FirstService extends ServiceImpl {
   }
 }
 
-/// A service whose `init()` takes [StartupJournal.slowDelay].
+/// A service whose `initialize()` takes [StartupJournal.slowDelay].
 final class SlowService extends ServiceImpl {
   /// Records its creation.
   SlowService() {
@@ -108,13 +109,13 @@ final class SlowService extends ServiceImpl {
   }
 
   @override
-  Future<void> init() async {
+  Future<void> initialize() async {
     await Future<void>.delayed(StartupJournal.slowDelay);
     StartupJournal.events.add('init:slow');
   }
 }
 
-/// A service whose `init()` throws when [StartupJournal.isFlakyInitFailing].
+/// A service whose `initialize()` throws when [StartupJournal.isFlakyInitFailing].
 final class FlakyService extends ServiceImpl {
   /// Records its creation.
   FlakyService() {
@@ -122,7 +123,7 @@ final class FlakyService extends ServiceImpl {
   }
 
   @override
-  void init() {
+  Future<void> initialize() async {
     if (StartupJournal.isFlakyInitFailing) {
       throw const StartupFailure('flaky');
     }
@@ -167,7 +168,7 @@ final class DependentService extends ServiceImpl {
   }
 
   @override
-  Future<void> init() async => StartupJournal.events.add('init:dependent');
+  Future<void> initialize() async => StartupJournal.events.add('init:dependent');
 }
 
 /// A service created on its first read.
@@ -181,7 +182,7 @@ final class LazyService extends ServiceImpl {
   }
 }
 
-/// A service that opens its tables in its `init()`, reads them, adds a
+/// A service that opens its tables in its `initialize()`, reads them, adds a
 /// note, and holds them for as long as it lives.
 final class NotesService extends ServiceImpl {
   /// Its hold on the database, never released.
@@ -193,11 +194,12 @@ final class NotesService extends ServiceImpl {
   }
 
   @override
-  Future<void> init() async {
+  Future<void> initialize() async {
     _lease = await Database.open(module: const NotesModule());
-    StartupJournal.notesAtInit = [
-      for (final row in _lease.database.select('SELECT text FROM notes_items')) row['text'] as String,
-    ];
+    StartupJournal.notesAtInit = _lease.database
+        .select('SELECT text FROM notes_items')
+        .map((row) => row['text'] as String)
+        .toList();
     _lease.database.execute("INSERT INTO notes_items (text) VALUES ('written by the last start')");
   }
 }

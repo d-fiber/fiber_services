@@ -121,7 +121,7 @@ void main() {
       await start();
 
       // Act
-      await Preferences.store.clear();
+      await Preferences.store.all.delete();
 
       // Assert
       expect(storage.values, isEmpty);
@@ -174,7 +174,7 @@ void main() {
       await start();
 
       // Act
-      await PreferenceStringOrNull(key: 'name').reset();
+      await PreferenceStringOrNull('name').reset();
 
       // Assert
       expect(storage.values, isEmpty);
@@ -197,8 +197,8 @@ void main() {
     test('a truncated text is rejected alone and kept, never thrown', () async {
       // Arrange
       await start();
-      final token = PreferenceString(key: 'token', isEncrypted: true);
-      final pin = PreferenceString(key: 'pin', isEncrypted: true);
+      final token = PreferenceString.encrypted(key: 'token');
+      final pin = PreferenceString.encrypted(key: 'pin');
       await token.set('secret token');
       await pin.set('1234');
       final stored = storage.values['token']!;
@@ -233,7 +233,7 @@ void main() {
         await start();
 
         // Assert
-        expect(PreferenceString(key: 'token', isEncrypted: true).value, '');
+        expect(PreferenceString.encrypted(key: 'token').value, '');
         expect(PreferenceInt(key: 'other').value, 1);
         for (final issue in Preferences.store.issues) {
           expect(issue.toString(), isNot(contains(damaged.value)));
@@ -244,7 +244,7 @@ void main() {
     test('one bit flipped anywhere in the payload is rejected', () async {
       // Arrange
       await start();
-      final token = PreferenceString(key: 'token', isEncrypted: true);
+      final token = PreferenceString.encrypted(key: 'token');
       await token.set('secret');
       final stored = storage.values['token']!;
       final length = base64Url.decode(stored.substring(ValueCipher.prefix.length)).length;
@@ -267,7 +267,7 @@ void main() {
         'write uses the new key', () async {
       // Arrange
       await start();
-      final token = PreferenceString(key: 'token', isEncrypted: true);
+      final token = PreferenceString.encrypted(key: 'token');
       await token.set('old');
       await Preferences.dispose();
       valueKeys.key = DatabaseKey.generate();
@@ -287,7 +287,7 @@ void main() {
         'again', () async {
       // Arrange
       await start();
-      await PreferenceString(key: 'name', isEncrypted: true).set('Ada');
+      await PreferenceString.encrypted(key: 'name').set('Ada');
       await Preferences.dispose();
 
       // Act
@@ -305,7 +305,7 @@ void main() {
     test('a value kept while the key store refuses is deleted by a reset', () async {
       // Arrange
       await start();
-      final token = PreferenceString(key: 'token', isEncrypted: true);
+      final token = PreferenceString.encrypted(key: 'token');
       await token.set('secret');
       await Preferences.dispose();
       valueKeys.isRefusing = true;
@@ -325,13 +325,13 @@ void main() {
     test('values kept while the key store refuses are deleted by a clear', () async {
       // Arrange
       await start();
-      await PreferenceString(key: 'token', isEncrypted: true).set('secret');
+      await PreferenceString.encrypted(key: 'token').set('secret');
       await Preferences.dispose();
       valueKeys.isRefusing = true;
       await start();
 
       // Act
-      final isCleared = await Preferences.store.clear();
+      final isCleared = await Preferences.store.all.delete();
 
       // Assert
       expect(isCleared, isTrue);
@@ -342,7 +342,7 @@ void main() {
         'the key store gives the key', () async {
       // Arrange
       await start();
-      final token = PreferenceString(key: 'token', isEncrypted: true);
+      final token = PreferenceString.encrypted(key: 'token');
       await token.set('old');
       await Preferences.dispose();
       valueKeys.isRefusing = true;
@@ -374,7 +374,7 @@ void main() {
       ];
 
       // Act
-      final texts = [for (final issue in issues) issue.toString()];
+      final texts = issues.map((issue) => issue.toString()).toList();
 
       // Assert
       expect(texts, everyElement(isNotEmpty));
@@ -451,13 +451,14 @@ void main() {
       final texts = [for (var n = 0; n < 70; n++) jsonEncode('x' * n)];
 
       // Act
-      final opened = [
-        for (final json in texts)
-          cipher.decrypt(
-            key: const PreferenceKey('k'),
-            stored: cipher.encrypt(key: const PreferenceKey('k'), json: json),
-          ),
-      ];
+      final opened = texts
+          .map(
+            (json) => cipher.decrypt(
+              key: const PreferenceKey('k'),
+              stored: cipher.encrypt(key: const PreferenceKey('k'), json: json),
+            ),
+          )
+          .toList();
 
       // Assert
       expect(opened, texts);
@@ -490,8 +491,8 @@ void main() {
 
       // Assert
       expect(
-        [for (final key in strange) PreferenceString(key: key).value],
-        [for (final key in strange) 'value of ${key.length}'],
+        strange.map((key) => PreferenceString(key: key).value).toList(),
+        strange.map((key) => 'value of ${key.length}').toList(),
       );
     });
 
@@ -544,7 +545,7 @@ void main() {
       await start();
 
       // Act
-      final isCleared = await Preferences.store.clear();
+      final isCleared = await Preferences.store.all.delete();
 
       // Assert
       expect(isCleared, isTrue);

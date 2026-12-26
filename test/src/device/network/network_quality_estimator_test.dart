@@ -38,8 +38,8 @@ RequestOutcome _request({required int firstByteMs, int totalMs = 0, int bytes = 
   bytesReceived: bytes,
 );
 
-NetworkQuality _estimate(
-  NetworkQualityEstimator estimator, {
+NetworkQuality _estimate({
+  required NetworkQualityEstimator estimator,
   Set<NetworkTransport> transports = const {},
   NetworkQuality prior = NetworkQuality.unknown,
   Duration now = Duration.zero,
@@ -88,7 +88,7 @@ void main() {
     const prior = NetworkQuality(effectiveType: EffectiveConnectionType.unknown, downlinkKbps: 400);
 
     // Act
-    final quality = _estimate(estimator, prior: prior);
+    final quality = _estimate(estimator: estimator, prior: prior);
 
     // Assert
     expect(quality.downlinkKbps, 400);
@@ -101,9 +101,9 @@ void main() {
     final estimator = NetworkQualityEstimator();
 
     // Act
-    final wifi = _estimate(estimator, transports: {NetworkTransport.wifi});
-    final cellular = _estimate(estimator, transports: {NetworkTransport.cellular});
-    final other = _estimate(estimator, transports: {NetworkTransport.vpn});
+    final wifi = _estimate(estimator: estimator, transports: {NetworkTransport.wifi});
+    final cellular = _estimate(estimator: estimator, transports: {NetworkTransport.cellular});
+    final other = _estimate(estimator: estimator, transports: {NetworkTransport.vpn});
 
     // Assert
     expect(wifi.httpRtt, const Duration(milliseconds: 116));
@@ -126,7 +126,7 @@ void main() {
     }
 
     // Assert
-    expect(_estimate(estimator).httpRtt, const Duration(milliseconds: 200));
+    expect(_estimate(estimator: estimator).httpRtt, const Duration(milliseconds: 200));
   });
 
   test('a download below 32 KB does not measure the throughput', () {
@@ -140,7 +140,7 @@ void main() {
     );
 
     // Assert
-    expect(_estimate(estimator).downlinkKbps, isNull);
+    expect(_estimate(estimator: estimator).downlinkKbps, isNull);
   });
 
   test('a download of 32 KB or more measures the throughput after the first '
@@ -152,7 +152,7 @@ void main() {
     estimator.add(outcome: _request(firstByteMs: 100, totalMs: 1100, bytes: 125000), now: Duration.zero);
 
     // Assert
-    expect(_estimate(estimator).downlinkKbps, 1000);
+    expect(_estimate(estimator: estimator).downlinkKbps, 1000);
   });
 
   test('an old observation weighs less than a recent one', () {
@@ -168,8 +168,8 @@ void main() {
       ..add(outcome: _request(firstByteMs: 100), now: Duration.zero);
 
     // Act
-    final aged = _estimate(estimator, now: const Duration(minutes: 5));
-    final same = _estimate(fresh);
+    final aged = _estimate(estimator: estimator, now: const Duration(minutes: 5));
+    final same = _estimate(estimator: fresh);
 
     // Assert
     expect(aged.httpRtt, const Duration(milliseconds: 100));
@@ -189,7 +189,7 @@ void main() {
     }
 
     // Assert
-    expect(_estimate(estimator).httpRtt, const Duration(milliseconds: 50));
+    expect(_estimate(estimator: estimator).httpRtt, const Duration(milliseconds: 50));
   });
 
   test('publishes a change of 10 % or less only when the class changes', () {

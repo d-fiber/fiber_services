@@ -58,7 +58,7 @@ final class PreferenceKeyReader {
 
   /// Whether [source] may declare a preference, read as text before the
   /// analyzer resolves the library.
-  static bool mayDeclarePreference(String source) => _mayDeclare.hasMatch(source);
+  static bool isPreferencePossible(String source) => _mayDeclare.hasMatch(source);
 
   /// The preferences [unit] declares, the file at [path] of [library],
   /// relative to the package, with their keys.
@@ -111,7 +111,12 @@ final class PreferenceKeyReader {
       _ => null,
     };
     for (final argument in arguments?.arguments ?? const <Argument>[]) {
-      if (argument case NamedArgument(name: Token(lexeme: 'key'), argumentExpression: final expression)) {
+      final expression = switch (argument) {
+        NamedArgument(name: Token(lexeme: 'key'), argumentExpression: final expression) => expression,
+        NamedArgument() => null,
+        _ => argument.argumentExpression,
+      };
+      if (expression != null) {
         final key = switch (expression) {
           SimpleStringLiteral(:final value) => value,
           _ => throw PreferenceKeyNotLiteralError(element),
@@ -174,8 +179,8 @@ bool _hasFromJson(ClassElement model) {
   final first = parameters.first;
   final isJson = first.isPositional && (first.type.isDartCoreObject || first.type is DynamicType);
   final isRestOptional = parameters.skip(1).every((parameter) => !parameter.isRequired);
-  final returnsModel = method == null || method.returnType.element == model;
-  return isJson && isRestOptional && returnsModel;
+  final isReturningModel = method == null || method.returnType.element == model;
+  return isJson && isRestOptional && isReturningModel;
 }
 
 /// Whether [model] has an instance `toJson()` that needs no argument.

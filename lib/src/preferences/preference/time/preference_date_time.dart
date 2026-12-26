@@ -49,10 +49,16 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 final class PreferenceDateTime extends Preference<DateTime> {
   static const PreferenceCodec<DateTime> _codec = DateTimePreferenceCodec();
 
-  /// The date kept under [key], [defaultValue] while nothing is, and kept
-  /// encrypted when [isEncrypted] is `true`.
-  PreferenceDateTime({required String key, required DateTime defaultValue, bool isEncrypted = false})
-    : super(key: key, defaultValue: defaultValue.toUtc(), codec: _codec, isEncrypted: isEncrypted);
+  /// The date kept under [key], [defaultValue] while nothing is.
+  PreferenceDateTime({required String key, required DateTime defaultValue})
+    : super(key: key, defaultValue: defaultValue.toUtc(), codec: _codec);
+
+  /// The same preference as [PreferenceDateTime.new], kept encrypted with a key
+  /// of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceDateTime.encrypted({required String key, required DateTime defaultValue})
+    : super.encrypted(key: key, defaultValue: defaultValue.toUtc(), codec: _codec);
 
   @override
   DateTime normalize(DateTime value) => value.toUtc();

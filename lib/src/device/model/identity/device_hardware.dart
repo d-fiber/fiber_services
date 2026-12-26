@@ -69,9 +69,9 @@ final class DeviceHardware with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('manufacturer', manufacturer)
-    ..value('model', model)
-    ..value('osName', osName)
-    ..value('osVersion', osVersion)
-    ..value('hasHaptics', isHapticsSupported);
+    ..value(name: 'manufacturer', value: manufacturer)
+    ..value(name: 'model', value: model)
+    ..value(name: 'osName', value: osName)
+    ..value(name: 'osVersion', value: osVersion)
+    ..value(name: 'isHapticsSupported', value: isHapticsSupported);
 }

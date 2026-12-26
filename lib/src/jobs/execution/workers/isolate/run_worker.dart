@@ -47,14 +47,13 @@ import 'package:meta/meta.dart';
 /// worker, and the attempt counts as crashed: the worker sends the type,
 /// the message and the stack of the error before it stops.
 @internal
-Future<void> runWorker(WorkerStart start) async {
-  runZonedGuarded(() => unawaited(_serve(start: start, zone: Zone.current)), (error, stackTrace) {
-    start.replies.send(
-      WorkerCrashed(type: '${error.runtimeType}', message: describeError(error), stackTrace: '$stackTrace'),
-    );
-    Isolate.exit();
-  });
-}
+Future<void> runWorker(WorkerStart start) async =>
+    runZonedGuarded(() => unawaited(_serve(start: start, zone: Zone.current)), (error, stackTrace) {
+      start.replies.send(
+        WorkerCrashed(type: '${error.runtimeType}', message: describeError(error), stackTrace: '$stackTrace'),
+      );
+      Isolate.exit();
+    });
 
 Future<void> _serve({required WorkerStart start, required Zone zone}) async {
   if (start.token case final token?) {

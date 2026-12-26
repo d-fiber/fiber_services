@@ -83,14 +83,14 @@ FakeSpec? fakeOf(InterfaceType contract) {
   for (final method in methods.values) {
     if (!fake.addMethod(method)) return null;
   }
-  if (fake.hasSharedParameter) return null;
+  if (fake.isParameterShared) return null;
   final declared = [...typeReferencesOf(contract), ...fake.references];
   return FakeSpec(
     className: className,
     source: fake.source,
     tracedSource: fake.tracedSource,
     references: _publicReferences(references: declared, library: element.library),
-    origins: [for (final reference in declared) reference.libraryUri],
+    origins: declared.map((reference) => reference.libraryUri).toList(),
   );
 }
 
@@ -118,7 +118,7 @@ List<TypeReference> _publicReferences({required List<TypeReference> references, 
     return reference;
   }
 
-  return [for (final reference in references) public(reference)];
+  return references.map(public).toList();
 }
 
 /// The package of [uri], `null` when it is not a `package:` URI.

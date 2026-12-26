@@ -68,7 +68,7 @@ void main() {
     test('nullable reads null until it is answered', () async {
       // Arrange
       await loadPreferences();
-      final isNotifying = PreferenceBooleanOrNull(key: 'notifications');
+      final isNotifying = PreferenceBooleanOrNull('notifications');
 
       // Act
       final isNotifyingBefore = isNotifying.value;

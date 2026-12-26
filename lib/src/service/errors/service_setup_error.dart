@@ -34,10 +34,14 @@
 ///
 /// ```dart
 /// expect(
-///   () => Services.app.localization,
-///   throwsA(isA<ServicesNotInitializedError>()),
+///   () => Services.register<String>(service: 'offline'),
+///   throwsA(isA<ServiceNotRegistrableError>()),
 /// );
 /// ```
+///
+/// A service read before `Services.initialize()` throws a
+/// `NotInitializedError` naming its type instead, the error of every Fiber
+/// package used before its setup.
 sealed class ServiceSetupError extends StateError {
   /// The name of the error, as its class is named.
   final String name;
@@ -51,21 +55,6 @@ sealed class ServiceSetupError extends StateError {
 
   @override
   String toString() => '$name: $message';
-}
-
-/// A service was read before `Services.initialize()` created it, or after
-/// `Services.reset()` forgot it.
-final class ServicesNotInitializedError extends ServiceSetupError {
-  /// The error of the service read as [type] while it is not there.
-  ServicesNotInitializedError(Type type)
-    : super(
-        name: 'ServicesNotInitializedError',
-        type: type,
-        message:
-            'No $type yet: await FiberServices.initialize() in main before '
-            'runApp, or Services.initialize() in a test, before reading a '
-            'service.',
-      );
 }
 
 /// A lazy service read itself while it was being created, through one of

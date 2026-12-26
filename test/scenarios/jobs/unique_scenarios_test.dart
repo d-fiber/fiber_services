@@ -64,7 +64,7 @@ void main() {
     await JobsBed.start();
     const key = JobKey('upload:1');
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'a', script: (context) => gate.future);
+    Scripts.on(label: 'a', script: (_) => gate.future);
     final first = await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', unique: key),
     );
@@ -130,7 +130,7 @@ void main() {
     // Arrange
     await JobsBed.start();
     const key = JobKey('upload:1');
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.fail('No.'));
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.fail('No.'));
     final failed = await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', unique: key),
     );

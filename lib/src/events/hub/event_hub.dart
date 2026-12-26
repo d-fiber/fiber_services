@@ -46,14 +46,12 @@ import 'package:flutter/foundation.dart';
 /// ```dart
 /// EventHub.instance.hold();
 /// await createServices();
-/// EventHub.instance.release(); // delivers what the services sent in their init()
+/// EventHub.instance.release(); // delivers what the services sent in their initialize()
 /// ```
 @internal
 final class EventHub {
   /// The hub of the app.
   static final EventHub instance = EventHub._();
-
-  EventHub._();
 
   /// Whether a listener that throws is also handed to the zone it listened
   /// in, once logged, so that a test where a listener throws fails: true in
@@ -76,6 +74,8 @@ final class EventHub {
 
   /// Whether the queue is being delivered.
   bool _isDelivering = false;
+
+  EventHub._();
 
   /// Calls [onData] with each event [name] from now on, and [onDone] once
   /// [reset] closed it.

@@ -52,11 +52,11 @@ final class ValueVault {
   final List<Duration> _retryDelays;
   ValueCipher? _cipher;
 
-  /// The vault of the key kept in [keys], or, when [keys] is `null`, as on
+  /// The vault of the key kept in `keys`, or, when `keys` is `null`, as on
   /// the web, a vault that encrypts nothing.
   ///
   /// [delays] replaces [retryDelays], for a test that does not wait.
-  ValueVault(DatabaseKeyStore? keys, {List<Duration> delays = retryDelays}) : _keys = keys, _retryDelays = delays;
+  ValueVault({required this._keys, List<Duration> delays = retryDelays}) : _retryDelays = delays;
 
   /// Whether the encrypted preferences are kept encrypted. On the web they
   /// are not: the key would sit in the same browser as the values.
@@ -73,7 +73,7 @@ final class ValueVault {
   Future<ValueCipher?> cipher() async {
     final keys = _keys;
     if (_cipher != null || keys == null) return _cipher;
-    final kept = await keys.read();
+    final kept = await keys.get();
     return _cipher = kept == null ? await _newCipher(keys) : ValueCipher(kept);
   }
 
@@ -84,9 +84,7 @@ final class ValueVault {
   /// is kept as it is: nothing is deleted here.
   Future<OpenedValues> open(Map<String, String> rows) async {
     final keys = _keys;
-    if (keys == null || !rows.values.any(ValueCipher.isEncrypted)) {
-      return OpenedValues.plain(rows);
-    }
+    if (keys == null || !rows.values.any(ValueCipher.isEncrypted)) return OpenedValues.plain(rows);
     final sorted = _SortedRows(rows);
     final read = await _readKey(keys);
     final kept = read.key;
@@ -112,7 +110,7 @@ final class ValueVault {
 
   static Future<ValueCipher> _newCipher(DatabaseKeyStore keys) async {
     final key = DatabaseKey.generate();
-    await keys.write(key);
+    await keys.save(key);
     return ValueCipher(key);
   }
 }
@@ -131,7 +129,7 @@ final class _KeyRead {
   /// One read of [keys].
   static Future<_KeyRead> from(DatabaseKeyStore keys) async {
     try {
-      return _KeyRead(key: await keys.read());
+      return _KeyRead(key: await keys.get());
     } on Object catch (error) {
       return _KeyRead(error: error);
     }

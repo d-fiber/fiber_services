@@ -23,14 +23,16 @@ final class BackupReportedSent extends AnalytikaSent {
   const BackupReportedSent({required this.backups});
 
   @override
-  void props(ParityProps props) => props..value('backups', backups);
+  void props(ParityProps props) => props..value(name: 'backups', value: backups);
 }
 
 final class BackupReportedTrack extends AnalytikaTrack<BackupReportedSent> {
   const BackupReportedTrack._() : super(const AnalytikaEventName('backup_reported'));
 
-  void call({required int backups}) =>
-      send(BackupReportedSent(backups: backups), fields: <String, Object?>{'backups': backups});
+  void call({required int backups}) => send(
+    sent: BackupReportedSent(backups: backups),
+    fields: <String, Object?>{'backups': backups},
+  );
 }
 
 final class BackupFailedSent extends AnalytikaSent {
@@ -39,12 +41,14 @@ final class BackupFailedSent extends AnalytikaSent {
   const BackupFailedSent({required this.retries});
 
   @override
-  void props(ParityProps props) => props..value('retries', retries);
+  void props(ParityProps props) => props..value(name: 'retries', value: retries);
 }
 
 final class BackupFailedTrack extends AnalytikaTrack<BackupFailedSent> {
   const BackupFailedTrack._() : super(const AnalytikaEventName('backup_failed'));
 
-  void call({required int retries}) =>
-      send(BackupFailedSent(retries: retries), fields: <String, Object?>{'retries': retries});
+  void call({required int retries}) => send(
+    sent: BackupFailedSent(retries: retries),
+    fields: <String, Object?>{'retries': retries},
+  );
 }

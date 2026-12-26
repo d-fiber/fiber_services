@@ -44,7 +44,7 @@ const int _jobs = 1000;
 /// Runs each attempt for a millisecond, so that both queues work at once.
 void _slowJobs() => Scripts.on(
   label: 'job',
-  script: (context) => Future<JobOutcome>.delayed(const Duration(milliseconds: 1), () => const JobOutcome.done()),
+  script: (_) => Future<JobOutcome>.delayed(const Duration(milliseconds: 1), () => const JobOutcome.done()),
 );
 
 /// Starts a second queue on the file at [path] in this isolate, waits
@@ -52,7 +52,7 @@ void _slowJobs() => Scripts.on(
 /// it ran.
 Future<int> _drainElsewhere(String path) async {
   _slowJobs();
-  await startJobsForTest(registry: TestJobs.registry, database: sqlite3.open(path));
+  await startJobsForTest(registry: testJobRegistry, database: sqlite3.open(path));
   final database = sqlite3.open(path);
   while (database.select("SELECT 1 FROM jobs_jobs WHERE state != 'done' LIMIT 1").isNotEmpty) {
     await Future<void>.delayed(const Duration(milliseconds: 20));

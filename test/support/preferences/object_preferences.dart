@@ -38,10 +38,21 @@ PreferenceObject<T> objectPreference<T extends Object>({
   required T defaultValue,
   required PreferenceToJson<T> toJson,
   required PreferenceFromJson<T> fromJson,
-  bool isEncrypted = false,
 }) {
   registerPreferenceObjectCodec<T>(toJson: toJson, fromJson: fromJson);
-  return PreferenceObject<T>(key: key, defaultValue: defaultValue, isEncrypted: isEncrypted);
+  return PreferenceObject<T>(key: key, defaultValue: defaultValue);
+}
+
+/// An encrypted [PreferenceObject] of a test, whose [toJson] and
+/// [fromJson] it registers first.
+PreferenceObject<T> encryptedObjectPreference<T extends Object>({
+  required String key,
+  required T defaultValue,
+  required PreferenceToJson<T> toJson,
+  required PreferenceFromJson<T> fromJson,
+}) {
+  registerPreferenceObjectCodec<T>(toJson: toJson, fromJson: fromJson);
+  return PreferenceObject<T>.encrypted(key: key, defaultValue: defaultValue);
 }
 
 /// A [PreferenceObjectOrNull] of a test, whose [toJson] and [fromJson] it
@@ -50,8 +61,18 @@ PreferenceObjectOrNull<T> objectPreferenceOrNull<T extends Object>({
   required String key,
   required PreferenceToJson<T> toJson,
   required PreferenceFromJson<T> fromJson,
-  bool isEncrypted = false,
 }) {
   registerPreferenceObjectCodec<T>(toJson: toJson, fromJson: fromJson);
-  return PreferenceObjectOrNull<T>(key: key, isEncrypted: isEncrypted);
+  return PreferenceObjectOrNull<T>(key);
+}
+
+/// An encrypted [PreferenceObjectOrNull] of a test, whose [toJson] and
+/// [fromJson] it registers first.
+PreferenceObjectOrNull<T> encryptedObjectPreferenceOrNull<T extends Object>({
+  required String key,
+  required PreferenceToJson<T> toJson,
+  required PreferenceFromJson<T> fromJson,
+}) {
+  registerPreferenceObjectCodec<T>(toJson: toJson, fromJson: fromJson);
+  return PreferenceObjectOrNull<T>.encrypted(key);
 }

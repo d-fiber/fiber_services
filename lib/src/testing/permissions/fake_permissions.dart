@@ -46,10 +46,10 @@ import 'package:fiber_services/src/testing/permissions/fake_permission.dart';
 /// ```
 final class FakePermissions implements PermissionsPlatform {
   final StreamController<PermissionState> _changes = StreamController<PermissionState>.broadcast(sync: true);
-
   late final Map<PermissionKind, FakePermission> _fakes = {
     for (final kind in PermissionKind.values) kind: FakePermission(kind: kind, onChanged: _changes.add),
   };
+  int _appSettingsOpenings = 0;
 
   /// The fake of [kind].
   FakePermission of(PermissionKind kind) => _fakes[kind]!;
@@ -106,8 +106,6 @@ final class FakePermissions implements PermissionsPlatform {
   /// settings.
   int get appSettingsOpenings => _appSettingsOpenings;
 
-  int _appSettingsOpenings = 0;
-
   @override
   Stream<PermissionState> get changes => _changes.stream;
 
@@ -118,7 +116,7 @@ final class FakePermissions implements PermissionsPlatform {
   Future<PermissionState> request(PermissionRequest request) async => of(request.kind).answer(request);
 
   @override
-  Future<PermissionState> selectMore(PermissionKind kind) async => of(kind).answer(PermissionRequest(kind: kind));
+  Future<PermissionState> selectMore(PermissionKind kind) async => of(kind).answer(PermissionRequest.of(kind));
 
   @override
   Future<bool> openSettings({PermissionKind? kind}) async {

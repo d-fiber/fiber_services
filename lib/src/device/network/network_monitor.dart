@@ -81,7 +81,7 @@ final class NetworkMonitor implements DeviceSource {
   final NetworkQualityEstimator _estimator = NetworkQualityEstimator();
   final StallDetector _stalls = StallDetector();
   ValueChanged<DeviceState>? _onChange;
-  bool _isWatched = false;
+  bool _isFollowed = false;
   bool _isDisposed = false;
 
   /// The last state the source pushed, before the network is refined.
@@ -120,16 +120,16 @@ final class NetworkMonitor implements DeviceSource {
     final state = await _source.read(topics);
     final platform = state?.network;
     if (state == null || platform == null) return state;
-    if (!_isWatched) _notePlatform(platform);
+    if (!_isFollowed) _notePlatform(platform);
     return _withNetwork(state: state, network: _refine(platform));
   }
 
   @override
   Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) {
     _onChange = onChange;
-    final isWatched = topics.contains(DaemonTopic.network);
-    if (_isWatched && !isWatched) _forgetShown();
-    _isWatched = isWatched;
+    final isFollowed = topics.contains(DaemonTopic.network);
+    if (_isFollowed && !isFollowed) _forgetShown();
+    _isFollowed = isFollowed;
     return _source.listen(topics: topics, onChange: _onUpstream);
   }
 
@@ -166,7 +166,7 @@ final class NetworkMonitor implements DeviceSource {
   void _onUpstream(DeviceState state) {
     _upstream = state;
     final platform = state.network;
-    if (!_isWatched || platform == null || _isDisposed) {
+    if (!_isFollowed || platform == null || _isDisposed) {
       _onChange?.call(state);
       return;
     }
@@ -190,11 +190,11 @@ final class NetworkMonitor implements DeviceSource {
   }
 
   /// Sends the refined network again after the stalls or the quality
-  /// changed, when it is watched.
+  /// changed, when it is followed.
   void _republish() {
     final upstream = _upstream;
     final platform = _platform;
-    if (!_isWatched || upstream == null || platform == null) return;
+    if (!_isFollowed || upstream == null || platform == null) return;
     _onChange?.call(_withNetwork(state: upstream, network: _offer(platform)));
   }
 
@@ -249,9 +249,7 @@ final class NetworkMonitor implements DeviceSource {
     final quality = reachability == NetworkReachability.offline
         ? NetworkQuality.unknown
         : _estimator.publish(prior: platform.quality, transports: platform.transports, now: _clock());
-    if (reachability == platform.reachability && quality == platform.quality) {
-      return platform;
-    }
+    if (reachability == platform.reachability && quality == platform.quality) return platform;
     return DeviceNetwork(
       kind: platform.kind,
       reachability: reachability,
@@ -286,9 +284,7 @@ final class NetworkMonitor implements DeviceSource {
   /// network, at most once every [confirmInterval].
   void _confirm(Duration now) {
     final reachability = _platform?.reachability;
-    if (reachability != NetworkReachability.degraded && reachability != NetworkReachability.waiting) {
-      return;
-    }
+    if (reachability != NetworkReachability.degraded && reachability != NetworkReachability.waiting) return;
     final last = _lastConfirm;
     if (last != null && now - last < confirmInterval) return;
     _lastConfirm = now;
@@ -322,7 +318,7 @@ final class NetworkMonitor implements DeviceSource {
   }
 
   static MonotonicClock _stopwatchClock() {
-    final watch = Stopwatch()..start();
-    return () => watch.elapsed;
+    final stopwatch = Stopwatch()..start();
+    return () => stopwatch.elapsed;
   }
 }

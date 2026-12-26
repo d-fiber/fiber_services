@@ -45,7 +45,7 @@ void main() {
     // Arrange
     await JobsBed.start();
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'first', script: (context) => gate.future);
+    Scripts.on(label: 'first', script: (_) => gate.future);
     final first = await Jobs.enqueue(task: const ScriptedTask(label: 'first'));
     final second = await Jobs.enqueue(
       task: const ScriptedTask(label: 'second'),
@@ -68,7 +68,7 @@ void main() {
     // Arrange
     await JobsBed.start();
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'first', script: (context) => gate.future);
+    Scripts.on(label: 'first', script: (_) => gate.future);
     final first = await Jobs.enqueue(task: const ScriptedTask(label: 'first'));
 
     // Act
@@ -110,7 +110,7 @@ void main() {
     // Arrange
     await JobsBed.start();
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'first', script: (context) => gate.future);
+    Scripts.on(label: 'first', script: (_) => gate.future);
     final first = await Jobs.enqueue(task: const ScriptedTask(label: 'first'));
     final second = await Jobs.enqueue(
       task: const ScriptedTask(label: 'second'),
@@ -144,9 +144,7 @@ void main() {
     final bed = await JobsBed.start();
     Scripts.on(
       label: 'first',
-      script: (context) async {
-        return context.attempt == 1 ? throw StateError('Once.') : const JobOutcome.done();
-      },
+      script: (context) async => context.attempt == 1 ? throw StateError('Once.') : const JobOutcome.done(),
     );
     final first = await Jobs.enqueue(
       task: const ScriptedTask(
@@ -189,7 +187,7 @@ void main() {
   test('a job after a job that already failed is kept cancelled', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(label: 'first', script: (context) async => const JobOutcome.fail('No.'));
+    Scripts.on(label: 'first', script: (_) async => const JobOutcome.fail('No.'));
     final first = await Jobs.enqueue(task: const ScriptedTask(label: 'first'));
     await Jobs.idle;
 
@@ -285,7 +283,7 @@ void main() {
   test('a job waiting for a stopped job cannot be retried before it', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(label: 'first', script: (context) async => const JobOutcome.fail('No.'));
+    Scripts.on(label: 'first', script: (_) async => const JobOutcome.fail('No.'));
     final first = await Jobs.enqueue(task: const ScriptedTask(label: 'first'));
     final second = await Jobs.enqueue(
       task: const ScriptedTask(label: 'second'),
@@ -298,7 +296,7 @@ void main() {
 
     // Assert
     await expectLater(retry, _throwsCode(JobsErrorCode.notRetryable));
-    Scripts.on(label: 'first', script: (context) async => const JobOutcome.done());
+    Scripts.on(label: 'first', script: (_) async => const JobOutcome.done());
     await Jobs.retry(first);
     await Jobs.retry(second);
     await Jobs.idle;

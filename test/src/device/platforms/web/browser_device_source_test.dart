@@ -53,7 +53,7 @@ void main() {
     expect(state?.hardware, DeviceHardware.unknown);
   });
 
-  test('starts and stops watching the browser events', () async {
+  test('starts and stops following the browser events', () async {
     // Arrange
     final source = BrowserDeviceSource();
 

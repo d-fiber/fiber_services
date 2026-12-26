@@ -97,7 +97,7 @@ void main() {
     test('nullable gives an unmodifiable list once set', () async {
       // Arrange
       await loadPreferences();
-      final interests = PreferenceStringListOrNull(key: 'interests');
+      final interests = PreferenceStringListOrNull('interests');
       await interests.set(['plumbing']);
 
       // Act

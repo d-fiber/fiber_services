@@ -46,9 +46,10 @@ final DateTime enqueuedAt = DateTime.utc(2026, 1, 1, 12);
 
 /// A DAO on [database], or on a new database in memory, closed at the end
 /// of the test.
-Future<JobsDao> openJobsDao([CommonDatabase? database]) async {
-  final dao = await JobsDao.open(database: database ?? sqlite3.openInMemory(), keys: MemoryKeyStore());
-  addTearDown(dao.close);
+Future<JobsDao> initializedJobsDao([CommonDatabase? database]) async {
+  final dao = JobsDao();
+  await dao.initialize(database: database ?? sqlite3.openInMemory(), keys: MemoryKeyStore());
+  addTearDown(dao.dispose);
   return dao;
 }
 
@@ -84,4 +85,4 @@ JobRowDraft jobDraft({
 
 /// The row of the job [id], which the test inserted before.
 JobRow requireJob({required JobsDao dao, required JobId id}) =>
-    dao.reads.find(id) ?? (throw StateError('No job ${id.value} in the tables.'));
+    dao.reads.key(id).get() ?? (throw StateError('No job ${id.value} in the tables.'));

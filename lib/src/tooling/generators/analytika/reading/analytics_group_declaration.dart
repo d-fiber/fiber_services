@@ -62,7 +62,7 @@ final class AnalyticsGroupDeclaration {
 
   /// The groups of [source], the file [path], whose tag and name are
   /// literals. A file that does not parse gives what it can.
-  static List<AnalyticsGroupDeclaration> readAll({required String source, required String path}) {
+  static List<AnalyticsGroupDeclaration> read({required String source, required String path}) {
     final unit = parseString(content: source, throwIfDiagnostics: false).unit;
     return [
       for (final declaration in unit.declarations)

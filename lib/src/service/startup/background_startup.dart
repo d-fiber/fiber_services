@@ -42,7 +42,7 @@ import 'package:fiber_services/src/jobs/definition/requirements/job_requirements
 import 'package:fiber_services/src/jobs/execution/engine/jobs_environment.dart';
 import 'package:fiber_services/src/jobs/scheduling/wake_diagnostics.dart';
 import 'package:fiber_services/src/jobs/support/log/job_log.dart';
-import 'package:fiber_services/src/service/scope/release_all.dart';
+import 'package:fiber_services/src/service/scope/release.dart';
 import 'package:fiber_services_blackbox/fiber_services_blackbox.dart';
 import 'package:fiber_services_chrono/fiber_services_chrono.dart';
 import 'package:flutter/widgets.dart';
@@ -56,8 +56,7 @@ import 'package:meta/meta.dart';
 /// app is not running, and keeps the engine a short while for the next
 /// wake. Each wake keeps its logs, the timings of its jobs and its crashes
 /// with the device of the moment, as the options of the app say.
-@internal
-Future<void> runBackgroundJobs({required JobRegistry registry}) async {
+Future<void> runBackgroundJobs(JobRegistry registry) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
   final diagnostics = BackgroundDiagnostics();
@@ -105,7 +104,7 @@ final class BackgroundDiagnostics {
     _starting = null;
     if (starting == null) return;
     await starting;
-    await releaseAll([Chrono.instance.dispose, _snapshots.stop, Blackbox.instance.dispose, Logan.dispose]);
+    await release([Chrono.instance.dispose, _snapshots.stop, Blackbox.instance.dispose, Logan.dispose]);
   }
 
   Future<void> _start(WakeDiagnostics options) async {

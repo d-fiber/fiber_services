@@ -30,7 +30,7 @@
 import 'package:fiber_log/fiber_log.dart';
 
 /// What the code under test logged, for its assertions.
-extension LogBookTesting on LogBook {
+extension LogBookTestingExtension on LogBook {
   /// The messages logged since the services started, oldest first.
   ///
   /// ```dart
@@ -38,5 +38,5 @@ extension LogBookTesting on LogBook {
   ///
   /// expect(Logan.logs.messagesOfCurrentRun, contains('Cart paid.'));
   /// ```
-  List<String> get messagesOfCurrentRun => ofCurrentRun.value.reversed.map((entry) => entry.message).toList();
+  List<String> get messagesOfCurrentRun => currentRun.value.reversed.map((entry) => entry.message).toList();
 }

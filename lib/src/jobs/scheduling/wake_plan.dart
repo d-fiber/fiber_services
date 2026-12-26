@@ -38,16 +38,14 @@ final class WakePlan {
   /// The wakes, in the order of their masks.
   final List<JobWake> wakes;
 
-  /// A plan of [wakes].
-  const WakePlan(this.wakes);
-
   /// A plan without any wake.
   static const WakePlan empty = WakePlan([]);
 
+  /// A plan of [wakes].
+  const WakePlan(this.wakes);
+
   /// This plan as the system side reads it.
-  Map<String, Object> toMessage() => {
-    'wakes': [for (final wake in wakes) wake.toMessage()],
-  };
+  Map<String, Object> toMessage() => {'wakes': wakes.map((wake) => wake.toMessage()).toList()};
 
   @override
   bool operator ==(Object other) => other is WakePlan && listEquals(other.wakes, wakes);

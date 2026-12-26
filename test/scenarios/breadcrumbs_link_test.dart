@@ -83,7 +83,7 @@ final class _Screens implements AnalytikaScreenPort {
   void foreground(bool isForeground) {}
 
   @override
-  void flush({required bool isNotifying}) {}
+  void flush(bool isNotifying) {}
 
   @override
   void interaction({required InteractionDraft draft, required DateTime at}) {}

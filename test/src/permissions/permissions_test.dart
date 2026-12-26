@@ -92,7 +92,7 @@ void main() {
     expect(fake.camera.requests, hasLength(1));
   });
 
-  test('requestAll asks one permission after the other, in order', () async {
+  test('request asks one permission after the other, in order', () async {
     // Arrange
     final asked = <PermissionKind>[];
     fake.camera.onRequest = (request) {
@@ -106,10 +106,7 @@ void main() {
     await Permissions.instance.start([PermissionKind.camera, PermissionKind.microphone]);
 
     // Act
-    final statuses = await Permissions.instance.requestAll([
-      Permissions.instance.camera,
-      Permissions.instance.microphone,
-    ]);
+    final statuses = await Permissions.instance.request([Permissions.instance.camera, Permissions.instance.microphone]);
 
     // Assert
     expect(statuses, [PermissionStatus.granted, PermissionStatus.denied]);
@@ -136,10 +133,10 @@ void main() {
     await Permissions.instance.start([PermissionKind.location]);
 
     // Act
-    await Permissions.instance.location.request(isAlways: true);
+    await Permissions.instance.location.request(use: LocationUse.always);
 
     // Assert
-    expect(fake.location.requests.single.isAlways, isTrue);
+    expect((fake.location.requests.single as LocationRequest).use, LocationUse.always);
     expect(Permissions.instance.location.isAlways.value, isTrue);
     expect(Permissions.instance.location.precision.value, LocationPrecision.precise);
   });

@@ -29,6 +29,7 @@
 
 import 'dart:convert';
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/gen/database/jobs.tables.g.dart';
 import 'package:fiber_services/src/jobs/model/identity/job_id.dart';
 import 'package:fiber_services/src/jobs/model/identity/job_key.dart';
@@ -43,7 +44,13 @@ import 'package:fiber_services/src/jobs/storage/schema/job_row.dart';
 /// jobs in a state, the ready ones in the order of the pick, the wakes the
 /// background jobs need, and the dependencies between jobs.
 ///
+/// A selector names the jobs, its operation reads them:
+///
 /// ```dart
+/// dao.reads.key(id).get();
+/// dao.reads.state(JobState.queued).count();
+/// dao.reads.attempts(id).get();
+/// dao.reads.running.get();
 /// final ready = dao.reads.ready(now: DateTime.utc(2026, 5, 4), unmetMask: 0, limit: 4);
 /// ```
 final class JobReads {
@@ -52,42 +59,41 @@ final class JobReads {
   /// The reads of [_tables].
   JobReads(this._tables);
 
-  /// The job [id], `null` when there is none.
-  JobRow? find(JobId id) => _tables.jobs.find(id);
+  /// The job [id]: `get()` is `null` when there is none.
+  KeySelection<JobRow> key(JobId id) => KeySelection.of(_tables.jobs.key(id));
 
-  /// The job queued or running that holds [key], `null` when none does.
+  /// The job queued or running that holds [key]: `get()` is `null` when
+  /// none does.
   ///
   /// The column `active_key` is unique, so there is one such job at most.
-  JobRow? activeWithKey(JobKey key) => _tables.jobs.where((o) => o.activeKey.eq(key)).first();
+  KeySelection<JobRow> active(JobKey key) =>
+      _JobAtFirst(tables: _tables, query: _tables.jobs.where((o) => o.activeKey.eq(key)));
 
-  /// The job inserted last with [key], ended or not, `null` when none was.
-  JobRow? latestWithKey(JobKey key) =>
-      _tables.jobs.where((o) => o.key.eq(key)).order(column: (o) => o.id, isDescending: true).first();
+  /// The job inserted last with [key], ended or not: `get()` is `null` when
+  /// none was.
+  KeySelection<JobRow> latest(JobKey key) => _JobAtFirst(
+    tables: _tables,
+    query: _tables.jobs.where((o) => o.key.eq(key)).order(column: (o) => o.id, isDescending: true),
+  );
 
   /// The jobs in [state]: the queued ones in the order [ready] picks them,
   /// the running ones in the order they were inserted, the ended ones the
-  /// latest ended first.
-  List<JobRow> inState(JobState state) {
+  /// latest ended first. `count()` counts them on the index without reading
+  /// the rows.
+  ListSelection<JobRow> state(JobState state) {
     final jobs = _tables.jobs.where((o) => o.state.eq(state));
     return switch (state) {
       JobState.queued =>
-        jobs.order(column: (o) => o.priority).order(column: (o) => o.nextRunAt).order(column: (o) => o.id).get(),
-      JobState.running => jobs.order(column: (o) => o.id).get(),
+        jobs.order(column: (o) => o.priority).order(column: (o) => o.nextRunAt).order(column: (o) => o.id),
+      JobState.running => jobs.order(column: (o) => o.id),
       JobState.done || JobState.failed || JobState.cancelled =>
-        jobs
-            .order(column: (o) => o.finishedAt, isDescending: true)
-            .order(column: (o) => o.id, isDescending: true)
-            .get(),
+        jobs.order(column: (o) => o.finishedAt, isDescending: true).order(column: (o) => o.id, isDescending: true),
     };
   }
 
-  /// How many jobs are in [state], counted on the index without reading
-  /// the rows.
-  int countInState(JobState state) => _tables.jobs.where((o) => o.state.eq(state)).count();
-
   /// The attempts of the job [id], the first one first.
-  List<AttemptRow> attemptsOf(JobId id) =>
-      _tables.attempts.where((o) => o.job.eq(id)).order(column: (o) => o.number).get();
+  ListSelection<AttemptRow> attempts(JobId id) =>
+      _tables.attempts.where((o) => o.job.eq(id)).order(column: (o) => o.number);
 
   /// Up to [limit] queued jobs due at [now], none of whose requirements is
   /// in [unmetMask], whose dependencies are all done: the most urgent
@@ -123,14 +129,9 @@ final class JobReads {
       'JOIN jobs_jobs AS p ON p.id = d.depends_on '
       "WHERE d.job = j.id AND p.state != 'done') "
       'ORDER BY j.priority, j.next_run_at, j.id LIMIT ?',
-      [
-        now.microsecondsSinceEpoch,
-        unmetMask,
-        jsonEncode([for (final name in names) name.value]),
-        limit,
-      ],
+      [now.microsecondsSinceEpoch, unmetMask, jsonEncode(names.map((name) => name.value).toList()), limit],
     );
-    return [for (final row in rows) JobId(row.values.first! as int)];
+    return rows.map((row) => JobId(row.values.first! as int)).toList();
   }
 
   /// For each set of requirements among the queued jobs of the kinds
@@ -147,22 +148,20 @@ final class JobReads {
       'JOIN jobs_jobs AS p ON p.id = d.depends_on '
       "WHERE d.job = j.id AND p.state != 'done') "
       'GROUP BY j.requirements ORDER BY j.requirements',
-      [
-        now.microsecondsSinceEpoch,
-        jsonEncode([for (final name in names) name.value]),
-      ],
+      [now.microsecondsSinceEpoch, jsonEncode(names.map((name) => name.value).toList())],
     );
-    return [
-      for (final row in rows)
-        JobWake(
-          requires: [
-            for (final requirement in JobRequirement.values)
-              if ((row.values[0]! as int) & requirement.bit != 0) requirement,
-          ],
-          at: DateTime.fromMicrosecondsSinceEpoch(row.values[1]! as int, isUtc: true),
-          isExpedited: row.values[2] == 1,
-        ),
-    ];
+    return rows
+        .map(
+          (row) => JobWake(
+            requires: [
+              for (final requirement in JobRequirement.values)
+                if ((row.values[0]! as int) & requirement.bit != 0) requirement,
+            ],
+            at: DateTime.fromMicrosecondsSinceEpoch(row.values[1]! as int, isUtc: true),
+            isExpedited: row.values[2] == 1,
+          ),
+        )
+        .toList();
   }
 
   /// The first time after [now] a queued job is due, `null` when none is,
@@ -187,9 +186,40 @@ final class JobReads {
 
   /// The periodic jobs queued or running: those with an interval that
   /// still hold their key.
-  List<JobRow> activePeriodic() => _tables.jobs.where((o) => o.activeKey.isNotNull()..interval.isNotNull()).get();
+  ListSelection<JobRow> get periodic => _tables.jobs.where((o) => o.activeKey.isNotNull()..interval.isNotNull());
 
   /// The jobs still marked running: at start, the ones the last launch
   /// left behind when it was killed, and the ones another engine runs.
-  List<JobRow> running() => _tables.jobs.where((o) => o.state.eq(JobState.running)).get();
+  ListSelection<JobRow> get running => _tables.jobs.where((o) => o.state.eq(JobState.running));
+}
+
+/// The first job a query reads, when the query reads one job at most: the
+/// job a unique column holds, or the latest job of an ordered query.
+final class _JobAtFirst extends KeySelection<JobRow> {
+  final JobsTables _tables;
+  final QueryBase<JobRow, Object?, Object?, Object?> _query;
+
+  const _JobAtFirst({required this._tables, required this._query});
+
+  @override
+  JobRow? get() => _query.first();
+
+  @override
+  JobRow require() => get() ?? (throw StateError('No job matches the selection.'));
+
+  @override
+  Stream<JobRow?> stream() => _query.stream().map((rows) => rows.firstOrNull);
+
+  @override
+  int count() => get() == null ? 0 : 1;
+
+  @override
+  bool exists() => get() != null;
+
+  @override
+  void delete() {
+    if (get() case final row?) {
+      _tables.jobs.key(row.id).delete().orThrow();
+    }
+  }
 }

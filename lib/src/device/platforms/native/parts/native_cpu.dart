@@ -52,7 +52,7 @@ final class NativeCpu extends NativePart<CpuMessage, DeviceCpu> implements CpuFl
   DaemonTopic get topic => .cpu;
 
   @override
-  Future<CpuMessage?> readOnHost() => _host.read();
+  Future<CpuMessage?> currentMessage() => _host.read();
 
   @override
   Future<CpuMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

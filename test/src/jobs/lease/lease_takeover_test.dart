@@ -44,10 +44,10 @@ void main() {
     final rule = _rule();
 
     // Act
-    final canTake = rule.canTake(owner: null, until: null, now: _now);
+    final isTakeable = rule.isTakeable(owner: null, until: null, now: _now);
 
     // Assert
-    expect(canTake, isTrue);
+    expect(isTakeable, isTrue);
   });
 
   test('a job of the engine itself is never taken', () {
@@ -55,10 +55,10 @@ void main() {
     final rule = _rule();
 
     // Act
-    final canTake = rule.canTake(owner: '100:me', until: _now.subtract(const Duration(hours: 1)), now: _now);
+    final isTakeable = rule.isTakeable(owner: '100:me', until: _now.subtract(const Duration(hours: 1)), now: _now);
 
     // Assert
-    expect(canTake, isFalse);
+    expect(isTakeable, isFalse);
   });
 
   test('a job of a live engine of the same process is left to it, however old its lease', () {
@@ -66,10 +66,10 @@ void main() {
     final rule = _rule(alive: ['wake']);
 
     // Act
-    final canTake = rule.canTake(owner: '100:wake', until: _now.subtract(const Duration(days: 1)), now: _now);
+    final isTakeable = rule.isTakeable(owner: '100:wake', until: _now.subtract(const Duration(days: 1)), now: _now);
 
     // Assert
-    expect(canTake, isFalse);
+    expect(isTakeable, isFalse);
   });
 
   test('a job of a gone engine of the same process is taken, however recent its lease', () {
@@ -77,10 +77,10 @@ void main() {
     final rule = _rule();
 
     // Act
-    final canTake = rule.canTake(owner: '100:gone', until: _now.add(const Duration(minutes: 1)), now: _now);
+    final isTakeable = rule.isTakeable(owner: '100:gone', until: _now.add(const Duration(minutes: 1)), now: _now);
 
     // Assert
-    expect(canTake, isTrue);
+    expect(isTakeable, isTrue);
   });
 
   test('a job of another process is taken at once where an app has one process', () {
@@ -88,10 +88,10 @@ void main() {
     final rule = _rule();
 
     // Act
-    final canTake = rule.canTake(owner: '200:engine', until: _now.add(const Duration(minutes: 1)), now: _now);
+    final isTakeable = rule.isTakeable(owner: '200:engine', until: _now.add(const Duration(minutes: 1)), now: _now);
 
     // Assert
-    expect(canTake, isTrue);
+    expect(isTakeable, isTrue);
   });
 
   test('a job of another process is taken only once its lease ran out where an app has many', () {
@@ -99,12 +99,20 @@ void main() {
     final rule = _rule(isOneProcessPerApp: false);
 
     // Act
-    final early = rule.canTake(owner: '200:engine', until: _now.add(const Duration(seconds: 1)), now: _now);
-    final late = rule.canTake(owner: '200:engine', until: _now.subtract(const Duration(seconds: 1)), now: _now);
+    final isEarlyTakeable = rule.isTakeable(
+      owner: '200:engine',
+      until: _now.add(const Duration(seconds: 1)),
+      now: _now,
+    );
+    final isLateTakeable = rule.isTakeable(
+      owner: '200:engine',
+      until: _now.subtract(const Duration(seconds: 1)),
+      now: _now,
+    );
 
     // Assert
-    expect(early, isFalse);
-    expect(late, isTrue);
+    expect(isEarlyTakeable, isFalse);
+    expect(isLateTakeable, isTrue);
   });
 
   test('an owner written wrongly reads as no owner', () {
@@ -112,7 +120,7 @@ void main() {
     const values = ['', 'engine', ':engine', 'process:'];
 
     // Act
-    final parsed = [for (final value in values) LeaseOwner.parse(value)];
+    final parsed = values.map(LeaseOwner.parse).toList();
 
     // Assert
     expect(parsed, everyElement(isNull));

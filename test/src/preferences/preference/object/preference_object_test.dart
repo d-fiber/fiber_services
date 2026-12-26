@@ -146,7 +146,7 @@ void main() {
     test('a model whose codec is not registered throws on write too', () async {
       // Arrange
       await loadPreferences();
-      final unregistered = PreferenceObjectOrNull<_Unregistered>(key: 'unregistered');
+      final unregistered = PreferenceObjectOrNull<_Unregistered>('unregistered');
 
       // Act
       Future<bool> write() => unregistered.set(const _Unregistered());

@@ -156,10 +156,10 @@ final class DeviceNetwork with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('kind', kind)
-    ..value('reachability', reachability)
-    ..value('transports', transports)
-    ..value('isMetered', isMetered)
-    ..value('isConstrained', isConstrained)
-    ..value('quality', quality);
+    ..value(name: 'kind', value: kind)
+    ..value(name: 'reachability', value: reachability)
+    ..value(name: 'transports', value: transports)
+    ..value(name: 'isMetered', value: isMetered)
+    ..value(name: 'isConstrained', value: isConstrained)
+    ..value(name: 'quality', value: quality);
 }

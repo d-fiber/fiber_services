@@ -42,8 +42,14 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 final class PreferenceString extends Preference<String> {
   static const PreferenceCodec<String> _codec = PrimitivePreferenceCodec<String>();
 
-  /// The `String` kept under [key], [defaultValue] while nothing is, and
-  /// kept encrypted when [isEncrypted] is `true`, such as a token.
-  PreferenceString({required String key, String defaultValue = '', bool isEncrypted = false})
-    : super(key: key, defaultValue: defaultValue, codec: _codec, isEncrypted: isEncrypted);
+  /// The `String` kept under [key], [defaultValue] while nothing is.
+  PreferenceString({required String key, String defaultValue = ''})
+    : super(key: key, defaultValue: defaultValue, codec: _codec);
+
+  /// The same preference as [PreferenceString.new], kept encrypted with a key
+  /// of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceString.encrypted({required String key, String defaultValue = ''})
+    : super.encrypted(key: key, defaultValue: defaultValue, codec: _codec);
 }

@@ -27,42 +27,41 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:async';
+import 'package:fiber_services/src/service/scope/release.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-import 'package:meta/meta.dart';
+final class _ReleaseFailed implements Exception {
+  final String step;
 
-/// Releases something, such as a service or a part of the app, and may be
-/// asynchronous.
-@internal
-typedef Release = FutureOr<void> Function();
-
-/// Runs every one of [releases], in order, each one awaited, even when one
-/// before it throws, then throws the first error once they all ran.
-///
-/// A release that throws must not keep the ones after it from running:
-/// they would hold their timers, subscriptions and leases forever.
-@internal
-Future<void> releaseAll(Iterable<Release> releases) async {
-  _ReleaseFailure? firstFailure;
-  for (final release in releases) {
-    try {
-      await release();
-    } on Object catch (error, stackTrace) {
-      firstFailure ??= _ReleaseFailure(error: error, stackTrace: stackTrace);
-    }
-  }
-  if (firstFailure != null) {
-    Error.throwWithStackTrace(firstFailure.error, firstFailure.stackTrace);
-  }
+  const _ReleaseFailed(this.step);
 }
 
-/// An error a release threw, with where it was thrown.
-final class _ReleaseFailure {
-  /// What the release threw.
-  final Object error;
+void main() {
+  test('every release runs in order, each one awaited', () async {
+    // Arrange
+    final released = <String>[];
 
-  /// Where the release threw it.
-  final StackTrace stackTrace;
+    // Act
+    await release([() async => released.add('jobs'), () => released.add('services'), () async => released.add('logs')]);
 
-  const _ReleaseFailure({required this.error, required this.stackTrace});
+    // Assert
+    expect(released, ['jobs', 'services', 'logs']);
+  });
+
+  test('a release that throws keeps none of the next ones from running, and '
+      'the first error is thrown once they all ran', () async {
+    // Arrange
+    final released = <String>[];
+
+    // Act
+    final releasing = release([
+      () => throw const _ReleaseFailed('jobs'),
+      () => released.add('services'),
+      () => throw const _ReleaseFailed('logs'),
+    ]);
+
+    // Assert
+    await expectLater(releasing, throwsA(isA<_ReleaseFailed>().having((error) => error.step, 'step', 'jobs')));
+    expect(released, ['services']);
+  });
 }

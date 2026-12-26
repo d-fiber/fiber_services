@@ -43,7 +43,7 @@ final class GreetingServiceImpl extends ServiceImpl implements GreetingService {
   final ClockService _clock;
   final ProfileService _profile;
 
-  const GreetingServiceImpl({required this._clock, required this._profile});
+  GreetingServiceImpl({required this._clock, required this._profile});
 
   @override
   String message() => '${readMoment()}, ${readName()}${readEnd()}';

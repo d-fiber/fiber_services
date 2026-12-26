@@ -43,8 +43,8 @@ final class DeviceAccess with Parity {
   final bool isPasscodeSet;
 
   /// The access of the app.
-  const DeviceAccess({required this.isPasscodeSet});
+  const DeviceAccess(this.isPasscodeSet);
 
   @override
-  void props(ParityProps props) => props.value('hasPasscode', isPasscodeSet);
+  void props(ParityProps props) => props.value(name: 'isPasscodeSet', value: isPasscodeSet);
 }

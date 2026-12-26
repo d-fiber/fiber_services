@@ -47,10 +47,10 @@ final class ServiceGraph {
 
   /// The services `Services.initialize()` creates, lazy ones aside, in
   /// stages: every service of a stage needs only services of the stages
-  /// before it, so the `init()` of a stage run together.
+  /// before it, so the `initialize()` of a stage run together.
   ///
-  /// A stage never mixes two orders, so that every `init()` of a smaller
-  /// order completes before any `init()` of a larger one starts.
+  /// A stage never mixes two orders, so that every `initialize()` of a smaller
+  /// order completes before any `initialize()` of a larger one starts.
   final List<List<ServiceSpec>> stages;
 
   /// The graph of [services].
@@ -65,15 +65,14 @@ final class ServiceGraph {
       for (final service in services) service: index.resolve(service),
     };
     _checkInternals(dependencies);
-    final needs = [
-      for (final service in _byDependencies(dependencies))
-        ServiceNeeds.of(service: service, dependencies: dependencies),
-    ];
+    final needs = _byDependencies(dependencies)
+        .map((service) => ServiceNeeds.of(service: service, dependencies: dependencies))
+        .toList();
     needs.forEach(_checkStartOrder);
     final creationOrder = _byStartOrder(needs);
     return ServiceGraph._(
       dependencies: dependencies,
-      creationOrder: [for (final needs in creationOrder) needs.service],
+      creationOrder: creationOrder.map((needs) => needs.service).toList(),
       stages: _stagesOf(creationOrder),
     );
   }

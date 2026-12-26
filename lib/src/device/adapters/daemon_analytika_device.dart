@@ -95,7 +95,7 @@ final class DaemonAnalytikaDevice implements AnalytikaDeviceSource {
   Future<AnalytikaMemoryReading?> memory() async {
     final memory = await _device.memory.read();
     if (memory == null) return null;
-    return AnalytikaMemoryReading(totalBytes: memory.totalBytes);
+    return AnalytikaMemoryReading(memory.totalBytes);
   }
 
   @override
@@ -109,7 +109,7 @@ final class DaemonAnalytikaDevice implements AnalytikaDeviceSource {
   Future<AnalytikaRegionReading?> region() async {
     final region = await _device.region.read();
     if (region == null) return null;
-    return AnalytikaRegionReading(timeZoneId: region.timeZoneId);
+    return AnalytikaRegionReading(region.timeZoneId);
   }
 
   @override

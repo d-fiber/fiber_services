@@ -31,7 +31,10 @@ import 'dart:async';
 
 import 'package:fiber_services/gen/bridge/permissions/permissions.g.dart';
 import 'package:fiber_services/src/device/platforms/native/channel/platform_call.dart';
+import 'package:fiber_services/src/permissions/models/calendar_access.dart';
 import 'package:fiber_services/src/permissions/models/location_precision.dart';
+import 'package:fiber_services/src/permissions/models/location_use.dart';
+import 'package:fiber_services/src/permissions/models/notifications_access.dart';
 import 'package:fiber_services/src/permissions/models/permission_kind.dart';
 import 'package:fiber_services/src/permissions/models/permission_status.dart';
 import 'package:fiber_services/src/permissions/platform/permission_request.dart';
@@ -48,9 +51,7 @@ import 'package:flutter/foundation.dart';
 @internal
 final class NativePermissionsPlatform implements PermissionsPlatform, PermissionsFlutterApi {
   final PermissionsHostApi _host = PermissionsHostApi();
-
   final StreamController<PermissionState> _changes = StreamController<PermissionState>.broadcast();
-
   bool _isReceiving = false;
 
   @override
@@ -58,19 +59,22 @@ final class NativePermissionsPlatform implements PermissionsPlatform, Permission
 
   @override
   Future<PermissionState> read(PermissionKind kind) async =>
-      _stateOf(await guardPlatformCall(() => _host.read(kind.name)), kind: kind);
+      _stateOf(message: await guardPlatformCall(() => _host.read(kind.name)), kind: kind);
 
   @override
   Future<PermissionState> request(PermissionRequest request) async => _stateOf(
-    await guardPlatformCallWithin(
+    message: await guardPlatformCallWithin(
       call: () => _host.request(
         PermissionRequestMessage(
           kind: request.kind.name,
-          isPrecise: request.precision != LocationPrecision.approximate,
-          isAlways: request.isAlways,
-          isWriteOnly: request.isWriteOnly,
-          isProvisional: request.isProvisional,
-          uses: [for (final use in request.uses) use.name],
+          isPrecise: request is! LocationRequest || request.precision != LocationPrecision.approximate,
+          isAlways: request is LocationRequest && request.use == LocationUse.always,
+          isWriteOnly: request is CalendarRequest && request.access == CalendarAccess.writeOnly,
+          isProvisional: request is NotificationsRequest && request.access == NotificationsAccess.provisional,
+          uses: [
+            if (request is BluetoothRequest)
+              for (final use in request.uses) use.name,
+          ],
         ),
       ),
       timeout: const Duration(days: 1),
@@ -80,7 +84,7 @@ final class NativePermissionsPlatform implements PermissionsPlatform, Permission
 
   @override
   Future<PermissionState> selectMore(PermissionKind kind) async => _stateOf(
-    await guardPlatformCallWithin(call: () => _host.selectMore(kind.name), timeout: const Duration(days: 1)),
+    message: await guardPlatformCallWithin(call: () => _host.selectMore(kind.name), timeout: const Duration(days: 1)),
     kind: kind,
   );
 
@@ -94,26 +98,27 @@ final class NativePermissionsPlatform implements PermissionsPlatform, Permission
       PermissionsFlutterApi.setUp(this);
       _isReceiving = true;
     }
-    unawaited(guardPlatformCall(() => _host.follow([for (final kind in kinds) kind.name])));
+    unawaited(guardPlatformCall(() => _host.follow(kinds.map((kind) => kind.name).toList())));
   }
 
   @override
   void changed(List<PermissionStateMessage> states) {
     for (final state in states) {
-      _changes.add(_stateOf(state, kind: PermissionKind.named(state.kind)));
+      _changes.add(_stateOf(message: state, kind: PermissionKind.named(state.kind)));
     }
   }
 
-  static PermissionState _stateOf(PermissionStateMessage? message, {required PermissionKind kind}) => switch (message) {
-    null => PermissionState(kind: kind, status: PermissionStatus.notDetermined),
-    final PermissionStateMessage state => PermissionState(
-      kind: kind,
-      status: PermissionStatus.values.byName(state.status.name),
-      isRationaleNeeded: state.isRationaleNeeded,
-      precision: state.isPrecise ? LocationPrecision.precise : LocationPrecision.approximate,
-      isAlways: state.isAlways,
-      isWriteOnly: state.isWriteOnly,
-      isSetUp: state.isSetUp,
-    ),
-  };
+  static PermissionState _stateOf({required PermissionStateMessage? message, required PermissionKind kind}) =>
+      switch (message) {
+        null => PermissionState(kind: kind, status: PermissionStatus.notDetermined),
+        final PermissionStateMessage state => PermissionState(
+          kind: kind,
+          status: PermissionStatus.values.byName(state.status.name),
+          isRationaleNeeded: state.isRationaleNeeded,
+          precision: state.isPrecise ? LocationPrecision.precise : LocationPrecision.approximate,
+          isAlways: state.isAlways,
+          isWriteOnly: state.isWriteOnly,
+          isSetUp: state.isSetUp,
+        ),
+      };
 }

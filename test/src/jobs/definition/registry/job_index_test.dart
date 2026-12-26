@@ -37,7 +37,7 @@ import '../../../../support/jobs/tasks/test_jobs.dart';
 void main() {
   test('a kind is found by the class of its task and by its name', () {
     // Arrange
-    final index = JobIndex(TestJobs.registry);
+    final index = JobIndex(testJobRegistry);
 
     // Act
     final byClass = index.typeOf(const ScriptedTask(label: 'a'));
@@ -52,7 +52,7 @@ void main() {
 
   test('a kind stores its task and builds it back', () {
     // Arrange
-    final type = JobIndex(TestJobs.registry).typeOf(const ScriptedTask(label: 'a'))!;
+    final type = JobIndex(testJobRegistry).typeOf(const ScriptedTask(label: 'a'))!;
 
     // Act
     final params = type.encode(const ScriptedTask(label: 'a', limit: Duration(seconds: 2)));

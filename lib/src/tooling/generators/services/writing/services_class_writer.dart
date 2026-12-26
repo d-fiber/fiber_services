@@ -102,7 +102,7 @@ ${_facades.getters(_slots)}}
 
   /// One field per service, holding its slot, in the order they are
   /// created.
-  String get _slotFields => [for (final service in _graph.creationOrder) _slotField(service)].join();
+  String get _slotFields => _graph.creationOrder.map(_slotField).toList().join();
 
   /// The field that holds the slot of [service].
   String _slotField(ServiceSpec service) =>
@@ -111,15 +111,18 @@ ${_facades.getters(_slots)}}
 
   /// The branches of `register()`, one per service, which put the fake in
   /// the slot of the type it is read as.
-  String get _registerCases => [
-    for (final service in _graph.creationOrder)
-      '''
+  String get _registerCases => _graph.creationOrder
+      .map(
+        (service) =>
+            '''
     if (T == ${service.typeName}) {
       ${_slots.nameOf(service)}.set(service as ${service.typeName});
       return;
     }
 ''',
-  ].join();
+      )
+      .toList()
+      .join();
 }
 
 /// The documentation of the generated `Services.initialize()`.
@@ -137,11 +140,11 @@ const String _initializeDoc = '''
   /// Services.app.localization.language;
   /// ```
   ///
-  /// A service is created after the services it needs, and its `init()`
+  /// A service is created after the services it needs, and its `initialize()`
   /// completes before anything reads it. A lazy service is created the first
   /// time its getter is read.
   ///
-  /// When a service throws, from its constructor or its `init()`, the
+  /// When a service throws, from its constructor or its `initialize()`, the
   /// services already started are forgotten and the error is thrown, so a
   /// later call starts again from scratch. Calling it again while it runs
   /// completes with the first call.

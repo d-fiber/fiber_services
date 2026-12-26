@@ -67,18 +67,14 @@ enum RequestFailure {
   /// ```
   static RequestFailure? of(Object error) {
     final text = error.toString().toLowerCase();
-    if (text.contains('timeoutexception') || text.contains('timed out')) {
-      return timeout;
-    }
+    if (text.contains('timeoutexception') || text.contains('timed out')) return timeout;
     if (text.contains('failed host lookup') ||
         text.contains('nodename nor servname') ||
         text.contains('name not resolved') ||
         text.contains('no address associated')) {
       return dns;
     }
-    if (text.contains('handshake') || text.contains('certificate')) {
-      return tls;
-    }
+    if (text.contains('handshake') || text.contains('certificate')) return tls;
     if (text.contains('connection reset') ||
         text.contains('broken pipe') ||
         text.contains('connection closed') ||

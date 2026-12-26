@@ -51,7 +51,7 @@ final class NativePeripherals extends NativePart<PeripheralsMessage, DevicePerip
   DaemonTopic get topic => .peripherals;
 
   @override
-  Future<PeripheralsMessage?> readOnHost() => _host.read();
+  Future<PeripheralsMessage?> currentMessage() => _host.read();
 
   @override
   Future<PeripheralsMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

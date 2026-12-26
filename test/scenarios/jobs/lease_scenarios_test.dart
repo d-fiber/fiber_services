@@ -44,15 +44,16 @@ import '../../support/jobs/tasks/scripts.dart';
 
 /// The tables of [database], held open across two starts of the queue.
 Future<JobsDao> _holdTables(CommonDatabase database) async {
-  final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
-  addTearDown(dao.close);
+  final dao = JobsDao();
+  await dao.initialize(database: database, keys: MemoryKeyStore());
+  addTearDown(dao.dispose);
   return dao;
 }
 
 /// Starts the job [id] in [dao] as the engine [owner] would, leased until
 /// [until].
 void _runElsewhere({required JobsDao dao, required JobId id, required String owner, DateTime? until}) {
-  final row = dao.reads.find(id) ?? (throw StateError('No job ${id.value}.'));
+  final row = dao.reads.key(id).get() ?? (throw StateError('No job ${id.value}.'));
   dao.attempts.start(row: row, now: row.createdAt, owner: owner, leaseUntil: until ?? row.createdAt);
 }
 
@@ -130,7 +131,7 @@ void main() {
     final dao = await _holdTables(database);
     await JobsBed.start(database: database);
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'a', script: (context) => gate.future);
+    Scripts.on(label: 'a', script: (_) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await pumpEventQueue();
     database.execute("UPDATE jobs_jobs SET lease_owner = 'other:engine' WHERE id = ?", [id.value]);
@@ -140,10 +141,10 @@ void main() {
     await Jobs.idle;
 
     // Assert
-    final row = dao.reads.find(id);
+    final row = dao.reads.key(id).get();
     expect(row?.state, JobState.running);
     expect(row?.leaseOwner, 'other:engine');
-    expect(dao.reads.attemptsOf(id).single.result, JobAttemptResult.running);
+    expect(dao.reads.attempts(id).get().single.result, JobAttemptResult.running);
   });
 
   test('a running attempt keeps its lease while it runs', () async {
@@ -153,17 +154,17 @@ void main() {
     final bed = await JobsBed.start(database: database);
     final gate = Completer<JobOutcome>();
     addTearDown(() => gate.isCompleted ? null : gate.complete(const JobOutcome.done()));
-    Scripts.on(label: 'a', script: (context) => gate.future);
+    Scripts.on(label: 'a', script: (_) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await pumpEventQueue();
-    final first = dao.reads.find(id)?.leaseUntil;
+    final first = dao.reads.key(id).get()?.leaseUntil;
 
     // Act
     bed.clock.advance(const Duration(seconds: 15));
     await pumpEventQueue();
 
     // Assert
-    expect(dao.reads.find(id)?.leaseUntil, first?.add(const Duration(seconds: 15)));
+    expect(dao.reads.key(id).get()?.leaseUntil, first?.add(const Duration(seconds: 15)));
     expect(Scripts.contexts.single.isCancelled, isFalse);
   });
 
@@ -191,20 +192,20 @@ void main() {
     final database = sqlite3.openInMemory();
     final dao = await _holdTables(database);
     await JobsBed.start(database: database);
-    Scripts.on(label: 'a', script: (context) => Completer<JobOutcome>().future);
+    Scripts.on(label: 'a', script: (_) => Completer<JobOutcome>().future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await pumpEventQueue();
 
     // Act
-    await CurrentEngine.require().interrupt(grace: Duration.zero);
+    await CurrentEngine.require().interrupt(Duration.zero);
 
     // Assert
-    final row = dao.reads.find(id);
+    final row = dao.reads.key(id).get();
     expect(row?.state, JobState.queued);
     expect(row?.attempts, 0);
     expect(row?.interruptions, 1);
     expect(row?.leaseOwner, isNull);
-    expect(dao.reads.attemptsOf(id), isEmpty);
+    expect(dao.reads.attempts(id).get(), isEmpty);
   });
 
   test('an attempt that answers within the grace is recorded as it answered', () async {
@@ -217,44 +218,41 @@ void main() {
     await pumpEventQueue();
 
     // Act
-    await CurrentEngine.require().interrupt(grace: const Duration(seconds: 1));
+    await CurrentEngine.require().interrupt(const Duration(seconds: 1));
     await Jobs.idle;
 
     // Assert
-    expect(dao.reads.find(id)?.state, JobState.done);
-    expect(dao.reads.find(id)?.interruptions, 0);
+    expect(dao.reads.key(id).get()?.state, JobState.done);
+    expect(dao.reads.key(id).get()?.interruptions, 0);
   });
 
   test('the fourth stop in a row by the system counts as a failed attempt', () async {
     // Arrange
     final database = sqlite3.openInMemory();
     final dao = await _holdTables(database);
-    Scripts.on(label: 'a', script: (context) => Completer<JobOutcome>().future);
+    Scripts.on(label: 'a', script: (_) => Completer<JobOutcome>().future);
     final id = await _enqueueAndStop(database: database, label: 'a');
     database.execute('UPDATE jobs_jobs SET interruptions = 3 WHERE id = ?', [id.value]);
     await JobsBed.start(database: database);
     await pumpEventQueue();
 
     // Act
-    await CurrentEngine.require().interrupt(grace: Duration.zero);
+    await CurrentEngine.require().interrupt(Duration.zero);
 
     // Assert
-    final row = dao.reads.find(id);
+    final row = dao.reads.key(id).get();
     expect(row?.state, JobState.queued);
     expect(row?.attempts, 1);
     expect(row?.interruptions, 0);
     expect(row?.errorKind, JobErrorKind.interrupted);
-    expect(dao.reads.attemptsOf(id).single.result, JobAttemptResult.interrupted);
+    expect(dao.reads.attempts(id).get().single.result, JobAttemptResult.interrupted);
   });
 
   test('every attempt of a job gets the same idempotency key', () async {
     // Arrange
     final bed = await JobsBed.start();
     var calls = 0;
-    Scripts.on(
-      label: 'a',
-      script: (context) async => ++calls == 1 ? const JobOutcome.retry() : const JobOutcome.done(),
-    );
+    Scripts.on(label: 'a', script: (_) async => ++calls == 1 ? const JobOutcome.retry() : const JobOutcome.done());
 
     // Act
     await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
@@ -262,7 +260,7 @@ void main() {
     await bed.advance(const Duration(hours: 1));
 
     // Assert
-    final keys = [for (final context in Scripts.contexts) context.idempotencyKey];
+    final keys = Scripts.contexts.map((context) => context.idempotencyKey).toList();
     expect(keys, hasLength(2));
     expect(keys.first, keys.last);
     expect(keys.first, matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
@@ -278,7 +276,7 @@ void main() {
     await bed.advance(const Duration(hours: 1));
 
     // Assert
-    final keys = [for (final context in Scripts.contexts) context.idempotencyKey];
+    final keys = Scripts.contexts.map((context) => context.idempotencyKey).toList();
     expect(keys, hasLength(3));
     expect(keys.toSet().length, keys.length);
   });
@@ -290,10 +288,7 @@ void main() {
     final id = await _enqueueAndStop(database: database, label: 'a');
     database.execute("UPDATE jobs_jobs SET idempotency_key = '' WHERE id = ?", [id.value]);
     var calls = 0;
-    Scripts.on(
-      label: 'a',
-      script: (context) async => ++calls == 1 ? const JobOutcome.retry() : const JobOutcome.done(),
-    );
+    Scripts.on(label: 'a', script: (_) async => ++calls == 1 ? const JobOutcome.retry() : const JobOutcome.done());
     final bed = await JobsBed.start(database: database);
     await Jobs.idle;
 
@@ -301,7 +296,7 @@ void main() {
     await bed.advance(const Duration(hours: 1));
 
     // Assert
-    final keys = [for (final context in Scripts.contexts) context.idempotencyKey];
+    final keys = Scripts.contexts.map((context) => context.idempotencyKey).toList();
     expect(keys, hasLength(2));
     expect(keys.first, keys.last);
     expect(keys.first, startsWith('job-${id.value}-'));

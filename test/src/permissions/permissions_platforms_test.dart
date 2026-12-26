@@ -52,7 +52,7 @@ PermissionStateMessage _state({
 
 /// Answers [method] like the native code with [reply], and keeps the
 /// arguments of each call in [calls].
-void _answer(WidgetTester tester, {required String method, required Object? reply, List<Object?>? calls}) {
+void _answer({required WidgetTester tester, required String method, required Object? reply, List<Object?>? calls}) {
   const codec = PermissionsHostApi.pigeonChannelCodec;
   final messenger = tester.binding.defaultBinaryMessenger;
   messenger.setMockMessageHandler('$_prefix.$method', (message) async {
@@ -66,7 +66,7 @@ void main() {
   testWidgets('a read gives the state the native code sends', (tester) async {
     // Arrange
     _answer(
-      tester,
+      tester: tester,
       method: 'read',
       reply: _state(kind: 'location', status: PermissionStatusMessage.limited, isPrecise: true),
     );
@@ -85,7 +85,7 @@ void main() {
     // Arrange
     final calls = <Object?>[];
     _answer(
-      tester,
+      tester: tester,
       method: 'request',
       reply: _state(kind: 'bluetooth'),
       calls: calls,
@@ -93,9 +93,7 @@ void main() {
     final platform = NativePermissionsPlatform();
 
     // Act
-    final state = await platform.request(
-      const PermissionRequest(kind: PermissionKind.bluetooth, uses: [BluetoothUse.scan]),
-    );
+    final state = await platform.request(const BluetoothRequest(uses: [BluetoothUse.scan]));
 
     // Assert
     expect(state.status, PermissionStatus.granted);
@@ -107,12 +105,12 @@ void main() {
   testWidgets('selecting more photos and opening the settings reach the native code', (tester) async {
     // Arrange
     _answer(
-      tester,
+      tester: tester,
       method: 'selectMore',
       reply: _state(kind: 'photos'),
     );
-    _answer(tester, method: 'openSettings', reply: true);
-    _answer(tester, method: 'follow', reply: null);
+    _answer(tester: tester, method: 'openSettings', reply: true);
+    _answer(tester: tester, method: 'follow', reply: null);
     final platform = NativePermissionsPlatform()..follow([PermissionKind.photos]);
 
     // Act
@@ -126,7 +124,7 @@ void main() {
 
   testWidgets('a change the native code sends reaches the stream', (tester) async {
     // Arrange
-    _answer(tester, method: 'follow', reply: null);
+    _answer(tester: tester, method: 'follow', reply: null);
     final platform = NativePermissionsPlatform()..follow([PermissionKind.camera]);
     final changes = <PermissionState>[];
     final subscription = platform.changes.listen(changes.add);
@@ -148,7 +146,7 @@ void main() {
     for (final method in ['read', 'openSettings']) {
       messenger.setMockMessageHandler(
         '$_prefix.$method',
-        (message) async => codec.encodeMessage(<Object?>['failed', 'The native code failed.', null]),
+        (_) async => codec.encodeMessage(<Object?>['failed', 'The native code failed.', null]),
       );
       addTearDown(() => messenger.setMockMessageHandler('$_prefix.$method', null));
     }
@@ -170,7 +168,7 @@ void main() {
 
     // Act
     final read = await platform.read(PermissionKind.camera);
-    final asked = await platform.request(const PermissionRequest(kind: PermissionKind.microphone));
+    final asked = await platform.request(const BasicRequest(PermissionKind.microphone));
     final selected = await platform.selectMore(PermissionKind.photos);
     final isOpened = await platform.openSettings();
 

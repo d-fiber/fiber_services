@@ -41,9 +41,8 @@ import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import '../../support/jobs/jobs_dao_support.dart';
 
-List<String> _columnsOf({required CommonDatabase database, required String table}) => [
-  for (final row in database.select('PRAGMA table_info("$table")')) row['name'] as String,
-];
+List<String> _columnsOf({required CommonDatabase database, required String table}) =>
+    database.select('PRAGMA table_info("$table")').map((row) => row['name'] as String).toList();
 
 void main() {
   test('the history of the tables holds two versions, of the module jobs', () {
@@ -51,7 +50,7 @@ void main() {
     const history = databaseHistory;
 
     // Act
-    final versions = [for (final version in history.versions) version.version];
+    final versions = history.versions.map((version) => version.version).toList();
 
     // Assert
     expect(history.module, 'jobs');
@@ -64,7 +63,7 @@ void main() {
     final database = sqlite3.openInMemory();
 
     // Act
-    await openJobsDao(database);
+    await initializedJobsDao(database);
 
     // Assert
     expect(_columnsOf(database: database, table: 'jobs_jobs'), [
@@ -111,7 +110,7 @@ void main() {
       'requirements as a mask and times in microseconds', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    final dao = await openJobsDao(database);
+    final dao = await initializedJobsDao(database);
 
     // Act
     final id = dao.writes.insert(
@@ -139,7 +138,7 @@ void main() {
       'picked', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    final dao = await openJobsDao(database);
+    final dao = await initializedJobsDao(database);
     final at = enqueuedAt.microsecondsSinceEpoch;
 
     // Act

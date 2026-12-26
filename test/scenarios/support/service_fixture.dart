@@ -260,27 +260,27 @@ final class ServiceFixture {
     ]..sort();
     for (final path in paths) {
       final source = File(path).readAsStringSync();
-      final mayDeclareInitializer = InitializerReader.mayDeclareInitializer(source);
-      final mayDeclarePreference =
-          PreferenceKeyReader.mayDeclarePreference(source) || ServiceReader.mayDeclareService(source);
-      final mayUsePermissions = PermissionReader.mayUse(source);
-      if (!ServiceReader.mayDeclareService(source) &&
-          !mayDeclareInitializer &&
-          !mayDeclarePreference &&
-          !mayUsePermissions) {
+      final isInitializerPossible = InitializerReader.isInitializerPossible(source);
+      final isPreferencePossible =
+          PreferenceKeyReader.isPreferencePossible(source) || ServiceReader.isServicePossible(source);
+      final isPermissionUsePossible = PermissionReader.mayUse(source);
+      if (!ServiceReader.isServicePossible(source) &&
+          !isInitializerPossible &&
+          !isPreferencePossible &&
+          !isPermissionUsePossible) {
         continue;
       }
       final result = await _context.currentSession.getResolvedLibrary(path);
       if (result is! ResolvedLibraryResult) continue;
       final relative = p.relative(path, from: _root);
-      if (mayUsePermissions) {
+      if (isPermissionUsePossible) {
         final found = PermissionReader.usesOf(unit: result.units.first.unit, file: relative);
-        final saved = jsonDecode(jsonEncode([for (final use in found) use.toJson()]));
+        final saved = jsonDecode(jsonEncode(found.map((use) => use.toJson()).toList()));
         for (final json in saved as List<Object?>) {
           permissions.add(PermissionUse.fromJson(json! as Map<String, Object?>));
         }
       }
-      if (mayDeclarePreference) {
+      if (isPreferencePossible) {
         final found = [
           for (final unit in result.units)
             ...PreferenceKeyReader.keysOf(
@@ -289,20 +289,20 @@ final class ServiceFixture {
               path: p.relative(unit.path, from: _root),
             ),
         ];
-        final saved = jsonDecode(jsonEncode([for (final preference in found) preference.toJson()]));
+        final saved = jsonDecode(jsonEncode(found.map((preference) => preference.toJson()).toList()));
         for (final json in saved as List<Object?>) {
           preferences.add(PreferenceKeySpec.fromJson(json! as Map<String, Object?>));
         }
       }
-      if (mayDeclareInitializer) {
+      if (isInitializerPossible) {
         final found = initializerReader.initializersOf(library: result.element, path: relative);
-        final saved = jsonDecode(jsonEncode([for (final initializer in found) initializer.toJson()]));
+        final saved = jsonDecode(jsonEncode(found.map((initializer) => initializer.toJson()).toList()));
         for (final json in saved as List<Object?>) {
           initializers.add(InitializerSpec.fromJson(json! as Map<String, Object?>));
         }
       }
       final read = reader.servicesOf(library: result.element, path: relative);
-      final saved = jsonDecode(jsonEncode([for (final service in read) service.toJson()]));
+      final saved = jsonDecode(jsonEncode(read.map((service) => service.toJson()).toList()));
       for (final json in saved as List<Object?>) {
         services.add(ServiceSpec.fromJson(json! as Map<String, Object?>));
       }
@@ -362,13 +362,13 @@ String simpleService({
   String members = '',
   List<String> imports = const [],
 }) {
-  final fields = [for (final type in needs) _fieldOf(type)];
+  final fields = needs.map(_fieldOf).toList();
   final written =
       parameters ??
       switch (fields) {
         [] => '',
         [final field] => 'this.$field',
-        _ => '{${[for (final field in fields) 'required this.$field'].join(', ')}}',
+        _ => '{${fields.map((field) => 'required this.$field').toList().join(', ')}}',
       };
   return serviceFile(
     body:

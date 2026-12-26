@@ -77,12 +77,12 @@ final class DeviceAccessibility with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('isScreenReaderOn', isScreenReaderOn)
-    ..value('isBoldText', isBoldText)
-    ..value('isHighContrast', isHighContrast)
-    ..value('isReduceMotion', isReduceMotion)
-    ..value('isInvertColors', isInvertColors)
-    ..value('textScale', textScale);
+    ..value(name: 'isScreenReaderOn', value: isScreenReaderOn)
+    ..value(name: 'isBoldText', value: isBoldText)
+    ..value(name: 'isHighContrast', value: isHighContrast)
+    ..value(name: 'isReduceMotion', value: isReduceMotion)
+    ..value(name: 'isInvertColors', value: isInvertColors)
+    ..value(name: 'textScale', value: textScale);
 
   @override
   String toString() =>

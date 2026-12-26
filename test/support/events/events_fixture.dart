@@ -121,16 +121,19 @@ final class EventsFixture {
         final partPath = eventPartPath(relative);
         if (part == null || partPath == null) continue;
         parts[partPath] = part;
-        events.addAll([
-          for (final element in EventReader.eventClassesOf(result.element))
-            EventSpec(
-              name: EventReader.nameOf(element),
-              className: element.name ?? '',
-              libraryUri: 'package:app/${p.posix.relative(relative, from: 'lib')}',
-              path: relative,
-              folders: PartLayout.foldersOf(relative),
-            ),
-        ]);
+        events.addAll(
+          EventReader.eventClassesOf(result.element)
+              .map(
+                (element) => EventSpec(
+                  name: EventReader.nameOf(element),
+                  className: element.name ?? '',
+                  libraryUri: 'package:app/${p.posix.relative(relative, from: 'lib')}',
+                  path: relative,
+                  folders: PartLayout.foldersOf(relative),
+                ),
+              )
+              .toList(),
+        );
       }
       if (parts.isEmpty) return const EventsOutcome(error: null, code: null, compileErrors: []);
       checkEventRegistry(events: events, classNames: const []);

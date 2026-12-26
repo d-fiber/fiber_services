@@ -29,7 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-final PreferenceIntOrNull _firstLaunch = PreferenceIntOrNull(key: 'init.first_launch');
+final PreferenceIntOrNull _firstLaunch = PreferenceIntOrNull('init.first_launch');
 
 @Initialize()
 void logStart() => Logan.info(message: 'Starting.');

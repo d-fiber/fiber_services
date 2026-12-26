@@ -32,7 +32,6 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:fiber_database/fiber_database.dart';
-import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_int.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list.dart';
@@ -97,7 +96,7 @@ void main() {
       await Future.wait([for (var i = 0; i < 1000; i++) counts[i % 10].update((value) => value + 1)]);
 
       // Assert
-      expect([for (final count in counts) count.value], List.filled(10, 100));
+      expect(counts.map((count) => count.value).toList(), List.filled(10, 100));
     });
 
     test('an update whose change throws in the middle of others leaves '
@@ -114,9 +113,9 @@ void main() {
             return value + 1;
           }),
       ];
-      final results = await Future.wait([
-        for (final write in writes) write.then<bool?>((saved) => saved, onError: (Object _) => null),
-      ]);
+      final results = await Future.wait(
+        writes.map((write) => write.then<bool?>((saved) => saved, onError: (Object _) => null)).toList(),
+      );
 
       // Assert
       expect(results.where((saved) => saved == null), hasLength(1));
@@ -213,7 +212,7 @@ void main() {
       final write = PreferenceInt(key: 'count').set(1);
 
       // Assert
-      await expectLater(write, throwsA(isA<PreferencesNotInitializedError>()));
+      await expectLater(write, throwsA(isA<NotInitializedError>()));
       await loading;
     });
 
@@ -229,7 +228,7 @@ void main() {
       final write = count.set(1);
 
       // Assert
-      await expectLater(write, throwsA(isA<PreferencesNotInitializedError>()));
+      await expectLater(write, throwsA(isA<NotInitializedError>()));
       expect(storage.values, isEmpty);
     });
 
@@ -342,7 +341,7 @@ void main() {
       // Arrange
       final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 10));
       await Preferences.initialize(storage: storage);
-      final name = PreferenceStringOrNull(key: 'name');
+      final name = PreferenceStringOrNull('name');
 
       // Act
       final write = name.set('kept');

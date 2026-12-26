@@ -46,7 +46,7 @@ void main() {
 
   tearDown(() => Daemon.instance.debugOverride(null));
 
-  testWidgets('shows the watched parts', (tester) async {
+  testWidgets('shows the followed parts', (tester) async {
     await FiberServices.startForTest(tester: tester);
     const page = MaterialApp(home: DeviceStatePage());
 

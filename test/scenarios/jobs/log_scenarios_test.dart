@@ -40,9 +40,7 @@ void main() {
     final bed = await JobsBed.start();
     Scripts.on(
       label: 'secret-label',
-      script: (context) async {
-        return context.attempt == 1 ? throw StateError('Down.') : const JobOutcome.done();
-      },
+      script: (context) async => context.attempt == 1 ? throw StateError('Down.') : const JobOutcome.done(),
     );
 
     // Act
@@ -56,7 +54,7 @@ void main() {
     await bed.advance(const Duration(seconds: 1));
 
     // Assert
-    final entries = Logan.logs.tagged(Jobs.logTag).value.reversed.toList();
+    final entries = Logan.logs.tag(Jobs.logTag).value.reversed.toList();
     expect(entries.map((entry) => entry.message), [
       'scripted #${id.value} queued.',
       'scripted #${id.value}: attempt 1 started.',
@@ -72,7 +70,7 @@ void main() {
   test('a failure for good and a cancel are logged', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.fail('No.'));
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.fail('No.'));
     final failed = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await Jobs.enqueue(
       task: const ScriptedTask(label: 'b'),
@@ -85,11 +83,11 @@ void main() {
     await Jobs.cancel(cancelled);
 
     // Assert
-    final messages = Logan.logs.tagged(Jobs.logTag).value.map((entry) => entry.message).toList();
+    final messages = Logan.logs.tag(Jobs.logTag).value.map((entry) => entry.message).toList();
     expect(messages, contains('scripted #${failed.value} failed for good: failed.'));
     expect(messages, contains('other #${cancelled.value} cancelled.'));
     expect(
-      Logan.logs.tagged(Jobs.logTag).value.firstWhere((entry) => entry.message.contains('failed for good')).severity,
+      Logan.logs.tag(Jobs.logTag).value.firstWhere((entry) => entry.message.contains('failed for good')).severity,
       LogSeverity.error,
     );
   });

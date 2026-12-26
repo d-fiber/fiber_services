@@ -67,19 +67,12 @@ final class Permissions {
   /// The permissions of the app, which the `permissions` getter of the
   /// services reads.
   static final Permissions instance = Permissions._(createPermissionsPlatform());
-
   PermissionsPlatform _platform;
-
   final PermissionsPlatform _real;
-
   StreamSubscription<PermissionState>? _changes;
-
   final Map<PermissionKind, PermissionPart> _parts = {};
-
   final Map<PermissionKind, Completer<PermissionStatus>> _pending = {};
-
   Future<void> _queue = Future<void>.value();
-
   final List<PermissionKind> _followed = [];
 
   Permissions._(PermissionsPlatform platform) : _platform = platform, _real = platform;
@@ -92,8 +85,10 @@ final class Permissions {
 
   /// The location: approximate or precise, while the app is used or
   /// always.
-  LocationPermission get location =>
-      _part(.location, () => LocationPermission(ask: _ask, openSettings: _openSettingsOf)) as LocationPermission;
+  LocationPermission get location => _part(
+    kind: .location,
+    create: () => LocationPermission(ask: _ask, openSettings: _openSettingsOf),
+  ) as LocationPermission;
 
   /// Reading the photos and videos, in full or the ones the user picked.
   SelectablePermission get photos => _selectable(.photos);
@@ -105,23 +100,28 @@ final class Permissions {
   PermissionPart get audioFiles => _basic(.audioFiles);
 
   /// Showing notifications.
-  NotificationsPermission get notifications =>
-      _part(.notifications, () => NotificationsPermission(ask: _ask, openSettings: _openSettingsOf))
-          as NotificationsPermission;
+  NotificationsPermission get notifications => _part(
+    kind: .notifications,
+    create: () => NotificationsPermission(ask: _ask, openSettings: _openSettingsOf),
+  ) as NotificationsPermission;
 
   /// Reading the contacts, in full or the ones the user picked (iOS 18).
   SelectablePermission get contacts => _selectable(.contacts);
 
   /// The calendar, in full or for writing only.
-  CalendarPermission get calendar =>
-      _part(.calendar, () => CalendarPermission(ask: _ask, openSettings: _openSettingsOf)) as CalendarPermission;
+  CalendarPermission get calendar => _part(
+    kind: .calendar,
+    create: () => CalendarPermission(ask: _ask, openSettings: _openSettingsOf),
+  ) as CalendarPermission;
 
   /// The reminders. Apple only.
   PermissionPart get reminders => _basic(.reminders);
 
   /// Bluetooth devices.
-  BluetoothPermission get bluetooth =>
-      _part(.bluetooth, () => BluetoothPermission(ask: _ask, openSettings: _openSettingsOf)) as BluetoothPermission;
+  BluetoothPermission get bluetooth => _part(
+    kind: .bluetooth,
+    create: () => BluetoothPermission(ask: _ask, openSettings: _openSettingsOf),
+  ) as BluetoothPermission;
 
   /// The motion and fitness activity. Android and iOS.
   PermissionPart get motion => _basic(.motion);
@@ -143,10 +143,10 @@ final class Permissions {
   /// and gives their statuses in the same order.
   ///
   /// ```dart
-  /// final statuses = await permissions.requestAll([permissions.camera, permissions.microphone]);
+  /// final statuses = await permissions.request([permissions.camera, permissions.microphone]);
   /// final isCallReady = statuses.every((status) => status.isAllowed);
   /// ```
-  Future<List<PermissionStatus>> requestAll(List<PermissionPart> parts) async => [
+  Future<List<PermissionStatus>> request(List<PermissionPart> parts) async => [
     for (final part in parts) await part.request(),
   ];
 
@@ -157,7 +157,7 @@ final class Permissions {
   /// Reads [kinds], the permissions the services of a package use, and
   /// follows them as the user changes them in the settings.
   ///
-  /// The generated `FiberServices.initialize` calls it before the `init()`
+  /// The generated `FiberServices.initialize` calls it before the `initialize()`
   /// of the services, so that every status is known when they start.
   @internal
   Future<void> start(List<PermissionKind> kinds) async {
@@ -169,7 +169,7 @@ final class Permissions {
     if (added.isEmpty) return;
     _followed.addAll(added);
     _platform.follow(_followed);
-    await Future.wait([for (final kind in added) _read(kind)]);
+    await Future.wait(added.map(_read).toList());
   }
 
   /// Makes every permission read and asked through [platform], such as the
@@ -186,20 +186,22 @@ final class Permissions {
     _queue = Future<void>.value();
   }
 
-  PermissionPart _basic(PermissionKind kind) =>
-      _part(kind, () => BasicPermission(kind: kind, ask: _ask, openSettings: _openSettingsOf));
+  PermissionPart _basic(PermissionKind kind) => _part(
+    kind: kind,
+    create: () => BasicPermission(kind: kind, ask: _ask, openSettings: _openSettingsOf),
+  );
 
   SelectablePermission _selectable(PermissionKind kind) => _part(
-    kind,
-    () => SelectablePermission(
+    kind: kind,
+    create: () => SelectablePermission(
       kind: kind,
       ask: _ask,
       openSettings: _openSettingsOf,
-      selectMore: () => _enqueue(kind, call: () => _platform.selectMore(kind)),
+      selectMore: () => _enqueue(kind: kind, call: () => _platform.selectMore(kind)),
     ),
   ) as SelectablePermission;
 
-  PermissionPart _part(PermissionKind kind, PermissionPart Function() create) {
+  PermissionPart _part({required PermissionKind kind, required PermissionPart Function() create}) {
     if (_parts[kind] case final PermissionPart part) return part;
     _listen();
     final part = create();
@@ -234,11 +236,11 @@ final class Permissions {
     if (_pending[request.kind] case final Completer<PermissionStatus> pending) return pending.future;
     final done = Completer<PermissionStatus>();
     _pending[request.kind] = done;
-    return _enqueue(request.kind, call: () => _platform.request(request), done: done);
+    return _enqueue(kind: request.kind, call: () => _platform.request(request), done: done);
   }
 
-  Future<PermissionStatus> _enqueue(
-    PermissionKind kind, {
+  Future<PermissionStatus> _enqueue({
+    required PermissionKind kind,
     required Future<PermissionState> Function() call,
     Completer<PermissionStatus>? done,
   }) {

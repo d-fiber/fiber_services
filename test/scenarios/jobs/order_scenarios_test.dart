@@ -84,7 +84,7 @@ void main() {
     final gates = <Completer<JobOutcome>>[];
     Scripts.on(
       label: 'a',
-      script: (context) {
+      script: (_) {
         final gate = Completer<JobOutcome>();
         gates.add(gate);
         return gate.future;

@@ -42,5 +42,5 @@ final class PreferencesServiceImpl extends ServiceImpl implements PreferencesSer
 }
 
 extension on PreferencesServiceImpl {
-  Future<void> clearStore() => Preferences.store.clear();
+  Future<void> clearStore() => Preferences.store.all.delete();
 }

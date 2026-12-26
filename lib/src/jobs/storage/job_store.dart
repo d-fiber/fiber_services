@@ -79,7 +79,7 @@ final class JobStore {
   /// Throws a `JobsException` of code `JobsErrorCode.jobNotFound` when
   /// there is none.
   JobRow require(JobId id) =>
-      dao.reads.find(id) ??
+      dao.reads.key(id).get() ??
       (throw JobsException(
         code: JobsErrorCode.jobNotFound,
         message:

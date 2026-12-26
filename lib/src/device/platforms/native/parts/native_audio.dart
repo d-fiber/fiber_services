@@ -50,7 +50,7 @@ final class NativeAudio extends NativePart<AudioMessage, DeviceAudio> implements
   DaemonTopic get topic => .audio;
 
   @override
-  Future<AudioMessage?> readOnHost() => _host.read();
+  Future<AudioMessage?> currentMessage() => _host.read();
 
   @override
   Future<AudioMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

@@ -41,14 +41,15 @@ void main() {
     ];
 
     // Act
-    final described = [
-      for (final outcome in outcomes)
-        switch (outcome) {
-          JobDone() => 'done',
-          JobRetry(:final after) => 'retry $after',
-          JobFailure(:final reason) => 'fail $reason',
-        },
-    ];
+    final described = outcomes
+        .map(
+          (outcome) => switch (outcome) {
+            JobDone() => 'done',
+            JobRetry(:final after) => 'retry $after',
+            JobFailure(:final reason) => 'fail $reason',
+          },
+        )
+        .toList();
 
     // Assert
     expect(described, ['done', 'retry 0:00:03.000000', 'retry null', 'fail No.']);

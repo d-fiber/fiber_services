@@ -80,10 +80,10 @@ final class OpenedValues {
          json: json,
          encrypted: encrypted,
          unread: rejected,
-         issues: [for (final key in rejected) PreferenceValueRejected(PreferenceKey(key))],
+         issues: rejected.map((key) => PreferenceValueRejected(PreferenceKey(key))).toList(),
        );
 
   const OpenedValues._({required this.json, required this.encrypted, required this.unread, required this.issues});
 
-  static Set<PreferenceKey> _typed(Set<String> keys) => {for (final key in keys) PreferenceKey(key)};
+  static Set<PreferenceKey> _typed(Set<String> keys) => keys.map(PreferenceKey.new).toSet();
 }

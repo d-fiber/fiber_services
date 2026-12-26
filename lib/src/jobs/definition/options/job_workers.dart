@@ -40,7 +40,7 @@ import 'package:flutter/foundation.dart';
 /// It must be a top-level or static function.
 typedef JobWorkerSetup = FutureOr<void> Function();
 
-/// How many background tasks, `@Job('name', isBackground: true)`, may run
+/// How many background tasks, `@Job(name: 'name', isBackground: true)`, may run
 /// at the same time, as `JobsOptions.workers` takes it.
 ///
 /// The default suits most apps. Raise it for an app that processes many
@@ -80,7 +80,7 @@ final class JobWorkers with Parity {
   int sizeFor(int processors) => _count ?? max(1, min(2, processors - 1));
 
   @override
-  void props(ParityProps props) => props.value('_count', _count);
+  void props(ParityProps props) => props.value(name: '_count', value: _count);
 
   @override
   String toString() => switch (_count) {

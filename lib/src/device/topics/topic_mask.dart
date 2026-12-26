@@ -40,7 +40,7 @@ import 'package:flutter/foundation.dart';
 /// mask & DaemonTopic.network.bit != 0; // true
 /// ```
 @internal
-extension TopicBit on DaemonTopic {
+extension TopicBitExtension on DaemonTopic {
   /// The bit of this topic in a mask.
   int get bit => 1 << index;
 }

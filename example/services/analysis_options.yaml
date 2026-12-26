@@ -1,5 +1,14 @@
 include: package:fiber_services/lints.yaml
 
+plugins:
+  fiber_services_lints:
+    diagnostics:
+      no_watch_word: true
+      no_scoped_verb: true
+      root_selectors: true
+      initialized_flag: true
+      no_open_word: true
+
 analyzer:
   exclude:
     - build/**

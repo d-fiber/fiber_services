@@ -50,7 +50,7 @@ final class NativeStorage extends NativePart<StorageMessage, DeviceStorage> impl
   DaemonTopic get topic => .storage;
 
   @override
-  Future<StorageMessage?> readOnHost() => _host.read();
+  Future<StorageMessage?> currentMessage() => _host.read();
 
   @override
   Future<StorageMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

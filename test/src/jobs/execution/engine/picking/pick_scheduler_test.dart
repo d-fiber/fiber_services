@@ -33,8 +33,8 @@ import 'package:fiber_services/src/jobs/execution/engine/picking/pick_scheduler.
 import 'package:flutter_test/flutter_test.dart';
 
 void _spin(Duration duration) {
-  final watch = Stopwatch()..start();
-  while (watch.elapsed < duration) {}
+  final stopwatch = Stopwatch()..start();
+  while (stopwatch.elapsed < duration) {}
 }
 
 void main() {

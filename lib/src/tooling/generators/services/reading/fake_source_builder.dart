@@ -71,7 +71,7 @@ final class FakeSourceBuilder {
 
   /// Whether two members would give the constructor parameters of the same
   /// name, such as a setter `name` and a method `setName`.
-  bool hasSharedParameter = false;
+  bool isParameterShared = false;
 
   /// The builder of the fake [className] of the contract [contract].
   FakeSourceBuilder({required this.className, required this.contract});
@@ -82,7 +82,7 @@ final class FakeSourceBuilder {
   /// Keeps the field, the parameter and the initializer of [parameter],
   /// given as a [type].
   void _take({required String parameter, required String type}) {
-    hasSharedParameter = hasSharedParameter || !_parameterNames.add(parameter);
+    isParameterShared = isParameterShared || !_parameterNames.add(parameter);
     fields.add('final $type _$parameter;');
     parameters.add('$type $parameter');
     initializers.add('_$parameter = $parameter');
@@ -151,7 +151,7 @@ final class FakeSourceBuilder {
       if (defaultValue.isNotEmpty) {
         final names = _DefaultNames();
         parameter.constantInitializer?.accept(names);
-        if (names.hasPrefix) return false;
+        if (names.isPrefixed) return false;
         references.addAll(names.references);
       }
       if (parameter.isRequiredPositional) {
@@ -177,7 +177,7 @@ final class FakeSourceBuilder {
     final functionType = '$returnType Function$generics(${list(optional: typeOptional, named: typeNamed)})';
     final typeArguments = method.typeParameters.isEmpty
         ? ''
-        : '<${[for (final parameter in method.typeParameters) parameter.name].join(', ')}>';
+        : '<${method.typeParameters.map((parameter) => parameter.name).toList().join(', ')}>';
     _take(parameter: name, type: '$functionType?');
     overrides.add(
       '@override\n$returnType $name$generics(${list(optional: optional, named: named)}) => '
@@ -200,10 +200,11 @@ final class FakeSourceBuilder {
   /// The source of the traced class, which passes each member to the
   /// service it wraps and times its sync and `Future` methods.
   String get tracedSource {
-    final members = [
-      for (final name in timed)
-        "static const ChronoMember _${name}Member = ChronoMember(service: '$contract', method: '$name');",
-    ];
+    final members = timed
+        .map(
+          (name) => "static const ChronoMember _${name}Member = ChronoMember(service: '$contract', method: '$name');",
+        )
+        .toList();
     return '''
 /// The [$contract] of the app, each call of a sync or `Future` method timed
 /// by `Chrono`.
@@ -292,13 +293,13 @@ final class _DefaultNames extends RecursiveAstVisitor<void> {
 
   /// Whether the default value goes through an import prefix, which the
   /// generated file does not have.
-  bool hasPrefix = false;
+  bool isPrefixed = false;
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
     final element = node.element;
     if (element is PrefixElement) {
-      hasPrefix = true;
+      isPrefixed = true;
     } else if (element != null && element.enclosingElement is LibraryElement) {
       final name = switch (element) {
         PropertyAccessorElement(:final variable) => variable.name,

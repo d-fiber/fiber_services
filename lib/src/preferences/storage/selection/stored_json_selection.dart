@@ -27,17 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_database/testing.dart' show inMemoryDatabase;
-import 'package:sqlite3/common.dart';
-
-/// A new empty database in memory, for a test that starts the services
-/// itself.
-///
-/// Nothing is written to disk, and each call gives a database of its own.
-/// It needs the native SQLite, so it throws an `UnsupportedError` on the
-/// web.
+/// Every JSON text a `PreferencesStorage` keeps, as its `all` gives them.
 ///
 /// ```dart
-/// await FiberServices.initialize(database: openInMemoryDatabase());
+/// final texts = await storage.all.get(); // {launch_count: 2}
+/// await storage.all.delete();
 /// ```
-CommonDatabase openInMemoryDatabase() => inMemoryDatabase();
+abstract interface class StoredJsonSelection {
+  /// The JSON text kept under each key.
+  Future<Map<String, String>> get();
+
+  /// Forgets every key.
+  Future<void> delete();
+}

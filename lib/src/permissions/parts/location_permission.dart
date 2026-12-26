@@ -29,6 +29,7 @@
 
 import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/permissions/models/location_precision.dart';
+import 'package:fiber_services/src/permissions/models/location_use.dart';
 import 'package:fiber_services/src/permissions/models/permission_setup_error.dart';
 import 'package:fiber_services/src/permissions/models/permission_status.dart';
 import 'package:fiber_services/src/permissions/parts/permission_part.dart';
@@ -44,16 +45,16 @@ import 'package:meta/meta.dart';
 ///     (await permissions.location.request(precision: LocationPrecision.approximate)).isAllowed;
 ///
 /// Future<bool> allowArrivalAlerts() async =>
-///     (await permissions.location.request(isAlways: true)).isAllowed;
+///     (await permissions.location.request(use: LocationUse.always)).isAllowed;
 /// ```
 ///
 /// The options must be constants: the build reads them to write the
-/// native files, such as `ACCESS_BACKGROUND_LOCATION` for `isAlways: true`.
+/// native files, such as `ACCESS_BACKGROUND_LOCATION` for
+/// `use: LocationUse.always`.
 final class LocationPermission extends PermissionPart {
   final ObservableEnumOrNull<LocationPrecision> _precision = ObservableEnumOrNull<LocationPrecision>(
     values: LocationPrecision.values,
   );
-
   final ObservableBoolean _isAlways = ObservableBoolean();
 
   /// The part of the location.
@@ -67,8 +68,8 @@ final class LocationPermission extends PermissionPart {
   /// used.
   Observable<bool> get isAlways => _isAlways.observable();
 
-  /// Asks for the location with [precision], always when [isAlways], and
-  /// gives the status after the answer.
+  /// Asks for the location with [precision], for [use], and gives the
+  /// status after the answer.
   ///
   /// Asking always from nothing asks while in use first, then always, as
   /// the systems require: a second dialog on iOS, the page of the settings
@@ -78,13 +79,16 @@ final class LocationPermission extends PermissionPart {
   /// Throws a [PermissionSetupError] when the native files lack what the
   /// options need.
   @override
-  Future<PermissionStatus> request({LocationPrecision precision = .precise, bool isAlways = false}) =>
-      ask(PermissionRequest(kind: kind, precision: precision, isAlways: isAlways));
+  Future<PermissionStatus> request({LocationPrecision precision = .precise, LocationUse use = .whileInUse}) =>
+      ask(LocationRequest(precision: precision, use: use));
 
   @override
-  bool isEscalation(PermissionRequest request) =>
-      (request.isAlways && !_isAlways.value) ||
-      (request.precision == LocationPrecision.precise && _precision.value != LocationPrecision.precise);
+  bool isEscalation(PermissionRequest request) => switch (request) {
+    LocationRequest(:final precision, :final use) =>
+      (use == LocationUse.always && !_isAlways.value) ||
+          (precision == LocationPrecision.precise && _precision.value != LocationPrecision.precise),
+    _ => false,
+  };
 
   @override
   void apply(PermissionState state) {

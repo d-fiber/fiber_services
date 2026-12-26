@@ -166,7 +166,7 @@ void main() {
     // Arrange
     final requirements = FakeJobRequirements();
     final bed = await JobsBed.start(requirements: requirements);
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.retry(Duration(seconds: 1)));
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.retry(Duration(seconds: 1)));
     await Jobs.enqueue(
       task: const ScriptedTask(
         label: 'a',

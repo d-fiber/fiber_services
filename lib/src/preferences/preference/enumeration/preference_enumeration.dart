@@ -51,30 +51,36 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 final class PreferenceEnumeration<T extends Enum> extends Preference<T> {
   final List<T> _values;
 
-  /// The value kept under `key`, among `values`, `defaultValue` while
-  /// nothing is, and kept encrypted when `isEncrypted` is `true`.
+  /// The value kept under `key`, among `values`, `defaultValue` while nothing
+  /// is.
   ///
   /// Throws a [PreferenceInvalidValuesError] when `values` does not hold
   /// `defaultValue`.
-  PreferenceEnumeration({
-    required String key,
-    required T defaultValue,
-    required List<T> values,
-    bool isEncrypted = false,
-  }) : this._(
-         key: key,
-         defaultValue: defaultValue,
-         values: _checked(key: key, values: values, defaultValue: defaultValue),
-         isEncrypted: isEncrypted,
-       );
+  PreferenceEnumeration({required String key, required T defaultValue, required List<T> values})
+    : this._(
+        key: key,
+        defaultValue: defaultValue,
+        values: _checked(key: key, values: values, defaultValue: defaultValue),
+      );
 
-  PreferenceEnumeration._({
-    required String key,
-    required T defaultValue,
-    required List<T> values,
-    required bool isEncrypted,
-  }) : _values = values,
-       super(key: key, defaultValue: defaultValue, codec: EnumerationPreferenceCodec(values), isEncrypted: isEncrypted);
+  /// The same preference as [PreferenceEnumeration.new], kept encrypted with a
+  /// key of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceEnumeration.encrypted({required String key, required T defaultValue, required List<T> values})
+    : this._encrypted(
+        key: key,
+        defaultValue: defaultValue,
+        values: _checked(key: key, values: values, defaultValue: defaultValue),
+      );
+
+  PreferenceEnumeration._({required String key, required T defaultValue, required List<T> values})
+    : _values = values,
+      super(key: key, defaultValue: defaultValue, codec: EnumerationPreferenceCodec(values));
+
+  PreferenceEnumeration._encrypted({required String key, required T defaultValue, required List<T> values})
+    : _values = values,
+      super.encrypted(key: key, defaultValue: defaultValue, codec: EnumerationPreferenceCodec(values));
 
   /// A value left out of the values declared is the default value, as it
   /// would read once kept.

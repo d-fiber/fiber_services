@@ -36,14 +36,15 @@ import 'package:meta/meta.dart';
 /// by its reads.
 @internal
 // The app has one queue, so its engine is static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class CurrentEngine {
+final class CurrentEngine {
   static JobEngine? _value;
   static final ObservableBoolean _isSet = ObservableBoolean();
 
   /// Whether an engine is started, now and as it changes, set with
   /// [value] so that it never tells otherwise: `Jobs.isInitialized`.
   static final Observable<bool> isSet = _isSet.observable();
+
+  const CurrentEngine._();
 
   /// The engine started, `null` before `Jobs.initialize()` and after
   /// `Jobs.dispose()`.

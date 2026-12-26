@@ -114,10 +114,11 @@ final class JobReader {
         throw InvalidGenerationSourceError('@Job class $className $reason.', element: element);
     checkTaskClass(element: element, refuse: refuse);
     final name = _nameOf(annotation: annotation, refuse: refuse);
-    final previousNames = [
-      for (final previous in annotation.read('previousNames').listValue)
-        _checkedName(name: previous.toStringValue() ?? '', refuse: refuse),
-    ];
+    final previousNames = annotation
+        .read('previousNames')
+        .listValue
+        .map((previous) => _checkedName(name: previous.toStringValue() ?? '', refuse: refuse))
+        .toList();
     if (previousNames.contains(name)) {
       refuse("keeps its own name '$name' among its previous names: list only the names it had before");
     }
@@ -139,7 +140,7 @@ final class JobReader {
     }
     final ownPrefix = names.ownPrefix(refuse);
     final fields = FieldReader(element: element, names: names, ownPrefix: ownPrefix, refuse: refuse);
-    final params = [for (final parameter in constructor.formalParameters) fields.read(parameter)];
+    final params = constructor.formalParameters.map(fields.read).toList();
     final isBackground = annotation.read('isBackground').boolValue;
     final declaration = await declarationOf(element);
     final uses = TaskUseFinder();
@@ -214,7 +215,7 @@ final class JobReader {
       refuse(
         "is named '$name', which is no name of a job: write lowercase "
         'letters, digits and underscores, starting with a letter, up to 64 '
-        "characters, such as @Job('upload_photo')",
+        "characters, such as @Job(name: 'upload_photo')",
       );
     }
     return name;

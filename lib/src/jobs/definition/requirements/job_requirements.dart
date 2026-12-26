@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/jobs/definition/requirements/job_requirement_at_key.dart';
 import 'package:fiber_services/src/jobs/model/job/job_requirement.dart';
 
 /// Where the queue learns whether the requirements of its jobs are met: is
@@ -39,8 +40,9 @@ import 'package:fiber_services/src/jobs/model/job/job_requirement.dart';
 /// and a test gives `FakeJobRequirements` of
 /// `package:fiber_services/testing.dart`.
 ///
-/// The queue asks [supports] when a job is enqueued, and listens to [watch]
-/// only while a queued job needs that requirement, to spare the battery.
+/// The queue asks [supports] when a job is enqueued, and listens to the
+/// stream of [key] only while a queued job needs that requirement, to spare
+/// the battery.
 ///
 /// ```dart
 /// final class ConnectivityRequirements implements JobRequirements {
@@ -49,8 +51,8 @@ import 'package:fiber_services/src/jobs/model/job/job_requirement.dart';
 ///       requirement == JobRequirement.network;
 ///
 ///   @override
-///   Stream<bool> watch(JobRequirement requirement) =>
-///       Connectivity().onConnectivityChanged.map(isConnected);
+///   JobRequirementAtKey key(JobRequirement requirement) =>
+///       JobRequirementAtKey.of(() => Connectivity().onConnectivityChanged.map(isConnected));
 /// }
 ///
 /// await Jobs.initialize(
@@ -70,11 +72,10 @@ abstract interface class JobRequirements {
   /// enqueued.
   bool supports(JobRequirement requirement);
 
-  /// Whether [requirement] is met, as it changes, from the first value
-  /// known, while listened to.
+  /// The state of [requirement], whose stream says whether it is met.
   ///
   /// Called only for a requirement [supports] accepts.
-  Stream<bool> watch(JobRequirement requirement);
+  JobRequirementAtKey key(JobRequirement requirement);
 }
 
 final class _NoJobRequirements implements JobRequirements {
@@ -84,5 +85,5 @@ final class _NoJobRequirements implements JobRequirements {
   bool supports(JobRequirement requirement) => false;
 
   @override
-  Stream<bool> watch(JobRequirement requirement) => Stream<bool>.value(false);
+  JobRequirementAtKey key(JobRequirement requirement) => JobRequirementAtKey.of(() => Stream<bool>.value(false));
 }

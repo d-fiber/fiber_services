@@ -39,7 +39,7 @@ import 'package:flutter/foundation.dart';
 /// reportDaemonError(
 ///   error: error,
 ///   stack: stack,
-///   context: 'while changing the topics the device watches',
+///   context: 'while changing the topics the device follows',
 /// );
 /// ```
 @internal

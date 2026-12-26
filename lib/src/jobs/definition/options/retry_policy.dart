@@ -108,17 +108,15 @@ final class RetryPolicy with Parity {
   Duration baseDelayAfter(int attempt) {
     final doublings = attempt - 1;
     final ceiling = max.inMicroseconds;
-    if (doublings >= 62 || first.inMicroseconds > ceiling >> doublings) {
-      return max;
-    }
+    if (doublings >= 62 || first.inMicroseconds > ceiling >> doublings) return max;
     return Duration(microseconds: first.inMicroseconds << doublings);
   }
 
   @override
   void props(ParityProps props) => props
-    ..value('first', first)
-    ..value('max', max)
-    ..value('attempts', attempts);
+    ..value(name: 'first', value: first)
+    ..value(name: 'max', value: max)
+    ..value(name: 'attempts', value: attempts);
 
   @override
   String toString() => 'RetryPolicy($attempts attempts, $first to $max)';

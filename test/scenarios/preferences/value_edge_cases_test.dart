@@ -74,7 +74,7 @@ void main() {
       await _restart(storage);
       final nan = PreferenceDouble(key: 'nan');
       final positive = PreferenceDouble(key: 'positive');
-      final negative = PreferenceDoubleOrNull(key: 'negative');
+      final negative = PreferenceDoubleOrNull('negative');
 
       // Act
       await nan.set(double.nan);
@@ -205,7 +205,7 @@ void main() {
       final storage = MemoryPreferencesStorage();
       await _restart(storage);
       final largest = PreferenceInt(key: 'largest');
-      final smallest = PreferenceIntOrNull(key: 'smallest');
+      final smallest = PreferenceIntOrNull('smallest');
       final unsafe = PreferenceInt(key: 'unsafe');
 
       // Act
@@ -303,7 +303,7 @@ void main() {
       // Arrange
       final storage = MemoryPreferencesStorage();
       await _restart(storage);
-      final blob = PreferenceStringOrNull(key: 'blob');
+      final blob = PreferenceStringOrNull('blob');
       final text = 'é' * (10 * 1024 * 1024);
 
       // Act
@@ -346,7 +346,7 @@ void main() {
 
     test('empty texts and duplicates are items like the others', () async {
       // Arrange
-      final ids = PreferenceStringListOrNull(key: 'ids');
+      final ids = PreferenceStringListOrNull('ids');
 
       // Act
       await ids.set(['', '', 'a', '']);
@@ -358,7 +358,7 @@ void main() {
 
     test('an empty list of a nullable preference is a value, not null', () async {
       // Arrange
-      final ids = PreferenceStringListOrNull(key: 'ids');
+      final ids = PreferenceStringListOrNull('ids');
 
       // Act
       await ids.set(const []);
@@ -406,7 +406,7 @@ void main() {
         // Arrange
         final storage = MemoryPreferencesStorage();
         await _restart(storage);
-        final moment = PreferenceDateTimeOrNull(key: 'moment');
+        final moment = PreferenceDateTimeOrNull('moment');
 
         // Act
         await moment.set(date.value);
@@ -438,7 +438,7 @@ void main() {
       await _restart(MemoryPreferencesStorage({'moment': '"2031-07-14T10:00:00"'}));
 
       // Act
-      final moment = PreferenceDateTimeOrNull(key: 'moment').value;
+      final moment = PreferenceDateTimeOrNull('moment').value;
 
       // Assert
       expect(moment, DateTime(2031, 7, 14, 10).toUtc());
@@ -457,7 +457,7 @@ void main() {
         // Arrange
         final storage = MemoryPreferencesStorage();
         await _restart(storage);
-        final lock = PreferenceDurationOrNull(key: 'lock');
+        final lock = PreferenceDurationOrNull('lock');
 
         // Act
         await lock.set(duration.value);
@@ -560,12 +560,12 @@ void main() {
         key: 'a',
         defaultValue: 'none',
         toJson: (value) => value,
-        fromJson: (json) => throw const FormatException('old shape'),
+        fromJson: (_) => throw const FormatException('old shape'),
       ).value;
       final nullable = objectPreferenceOrNull<String>(
         key: 'b',
         toJson: (value) => value,
-        fromJson: (json) => throw StateError('old shape'),
+        fromJson: (_) => throw StateError('old shape'),
       ).value;
 
       // Assert
@@ -580,7 +580,7 @@ void main() {
       final tree = objectPreferenceOrNull<_Node>(
         key: 'tree',
         toJson: (value) => value.children,
-        fromJson: (json) => _Node(),
+        fromJson: (_) => _Node(),
       );
 
       // Act
@@ -653,7 +653,7 @@ void main() {
         await _restart(MemoryPreferencesStorage({'flag': kept}));
 
         // Act
-        final isOn = PreferenceBoolean(key: 'flag', defaultValue: true).value;
+        final isOn = PreferenceBoolean(key: 'flag', isOnByDefault: true).value;
 
         // Assert
         expect(isOn, isTrue);
@@ -685,7 +685,7 @@ void main() {
 
       // Assert
       expect(trimmed.value, 0);
-      expect(Preferences.store.keys, {' count '});
+      expect(Preferences.store.all.get().map((key) => key.text), [' count ']);
     });
 
     test('keys that differ only by their case are two keys', () async {
@@ -752,7 +752,7 @@ void main() {
         'read, and the first keeps working', () async {
       // Arrange
       final text = PreferenceString(key: 'name');
-      final nullable = PreferenceStringOrNull(key: 'name');
+      final nullable = PreferenceStringOrNull('name');
       await text.set('kept');
 
       // Act

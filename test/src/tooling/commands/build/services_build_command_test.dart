@@ -34,9 +34,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
 void main() {
-  test('each command is named as the command of build_runner it runs', () {
+  test('each command runs a command of build_runner', () {
     // Act
-    final names = ServicesBuildCommand.values.map((command) => command.name);
+    final names = ServicesBuildCommand.values.map((command) => command.command);
 
     // Assert
     expect(names, ['build', 'watch']);
@@ -51,8 +51,8 @@ void main() {
 
     // Assert
     for (final command in ServicesBuildCommand.values) {
-      expect(executables[command.name], command.name);
-      expect(File('bin/${command.name}.dart').existsSync(), isTrue);
+      expect(executables[command.command], command.command);
+      expect(File('bin/${command.command}.dart').existsSync(), isTrue);
     }
   });
 

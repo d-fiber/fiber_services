@@ -51,7 +51,7 @@ final class ClockServiceImpl extends ServiceImpl implements ClockService {
   DateTime now() => readNow();
 
   @override
-  void init() => startTicking();
+  Future<void> initialize() async => startTicking();
 }
 
 extension on ClockServiceImpl {

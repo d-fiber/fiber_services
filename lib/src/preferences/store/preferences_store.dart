@@ -42,20 +42,24 @@ import 'package:fiber_services/src/preferences/store/loaded_values.dart';
 import 'package:fiber_services/src/preferences/store/write_queue.dart';
 import 'package:meta/meta.dart';
 
-/// Opens the storage the preferences are read from and written to.
-typedef _OpenStorage = Future<PreferencesStorage> Function();
+/// Sets up the storage the preferences are read from and written to.
+typedef _StorageFactory = Future<PreferencesStorage> Function();
 
 /// Every preference of the app at once.
 ///
 /// Use it for what concerns all the preferences rather than one of them:
 /// the keys saved, the reset of one preference, or the reset of all of them
 /// when the user signs out. The app and its services read it with
-/// `Preferences.store`.
+/// `Preferences.store`, and name the values they act on with a selector:
 ///
 /// ```dart
 /// Future<void> signOut() async {
-///   await Preferences.store.clear();
+///   await Preferences.store.all.delete();
 /// }
+///
+/// Preferences.store.all.get();                          // the keys kept
+/// Preferences.store.key(const PreferenceKey('theme')).exists();
+/// await Preferences.store.keys(const [PreferenceKey('token'), PreferenceKey('user')]).delete();
 /// ```
 final class PreferencesStore {
   static PreferencesStore? _loaded;
@@ -98,10 +102,19 @@ final class PreferencesStore {
 
   /// The store [load] loaded.
   ///
-  /// Throws a [PreferencesNotInitializedError] before [load] completes and
-  /// after [unload].
+  /// Throws a [NotInitializedError] naming `Preferences` before [load]
+  /// completes and after [unload].
   @internal
-  static PreferencesStore get current => _current ?? (throw PreferencesNotInitializedError());
+  static PreferencesStore get current => _current ?? (throw notInitialized());
+
+  /// The error of a preference used while no preferences are loaded.
+  @internal
+  static NotInitializedError notInitialized() => NotInitializedError(
+    name: 'Preferences',
+    remedy:
+        'await FiberServices.initialize() in main before runApp, or, in a test, await '
+        'Preferences.initialize(storage: MemoryPreferencesStorage()) first',
+  );
 
   static PreferencesStore? get _current => _loaded;
 
@@ -110,32 +123,43 @@ final class PreferencesStore {
     _isLoaded.value = store != null;
   }
 
-  /// The keys kept now, each one written by a preference or left by an
-  /// older version of the app.
-  Set<PreferenceKey> get keys => _values.keys;
+  /// Every value kept, each one written by a preference or left by an
+  /// older version of the app: `all.get()` lists their keys, `all.delete()`
+  /// removes them all, so that each preference reads its default value, as
+  /// on the first launch of the app.
+  PreferencesSelection get all => PreferencesSelection._(store: this, keys: null);
 
-  /// Reads every value of the storage [open] gives, decrypted with [vault],
+  /// The value kept under [key]: `key(k).exists()` tells whether the
+  /// storage keeps a row under it, even one that could not be read, and
+  /// `key(k).delete()` removes it.
+  PreferenceAtKey key(PreferenceKey key) => PreferenceAtKey._(store: this, key: key);
+
+  /// The values kept under [keys], as [all] does for every key.
+  PreferencesSelection keys(List<PreferenceKey> keys) =>
+      PreferencesSelection._(store: this, keys: List.unmodifiable(keys));
+
+  /// Reads every value of the storage [storage] gives, decrypted with [vault],
   /// and makes them the [current] store.
   ///
   /// Calling it again gives the same future; after a failure, a later call
   /// tries again.
   @internal
-  static Future<void> load({required _OpenStorage open, required ValueVault vault}) {
+  static Future<void> load({required _StorageFactory storage, required ValueVault vault}) {
     final current = _loading;
     if (current != null) return current;
     late final Future<void> loading;
-    loading = _load(open: open, vault: vault).catchError((Object error, StackTrace stackTrace) {
+    loading = _load(storage: storage, vault: vault).catchError((Object error, StackTrace stackTrace) {
       if (identical(_loading, loading)) _loading = null;
       Error.throwWithStackTrace(error, stackTrace);
     });
     return _loading = loading;
   }
 
-  /// Forgets the [current] store and closes its storage.
+  /// Forgets the [current] store and disposes its storage.
   ///
   /// It does not wait for the writes: one already started is saved, one
   /// still waiting returns `false`. The streams of the preferences end, and
-  /// a preference read after it throws a [PreferencesNotInitializedError]
+  /// a preference read after it throws a [NotInitializedError]
   /// until [load] runs again. A [load] asked for before it completes runs
   /// after it.
   @internal
@@ -152,17 +176,12 @@ final class PreferencesStore {
     await _settled(loading);
     final store = _current;
     _current = null;
-    await store?._close();
+    await store?._dispose();
   }
 
   /// Whether a value is kept under [key], rather than read as the default
   /// value of its preference.
   bool contains(PreferenceKey key) => _values.contains(key);
-
-  /// Whether the storage keeps a row under [key], even one that could not
-  /// be read, such as a text that is not JSON.
-  @internal
-  bool hasRow(PreferenceKey key) => _values.hasRow(key);
 
   /// Removes the value of [preference], which then reads its default
   /// value.
@@ -171,22 +190,8 @@ final class PreferencesStore {
   /// it.
   Future<bool> reset(KeyedPreference preference) {
     bind(preference);
-    return runInOrder(() => remove(preference.key));
+    return runInOrder(() => _remove(preference.key));
   }
-
-  /// Removes every value saved, so that each preference reads its default
-  /// value, as on the first launch of the app.
-  ///
-  /// Returns `false`, and changes nothing, when the storage did not remove
-  /// them.
-  Future<bool> clear() => runInOrder(() async {
-    if (_values.isEmpty) return true;
-    if (_isClosed || !await _succeeds(_storage.clear)) return false;
-    final cleared = _values.keys;
-    _values.forgetAll();
-    cleared.forEach(_notify);
-    return true;
-  });
 
   /// Runs [write] after the writes asked for before it.
   @internal
@@ -209,23 +214,17 @@ final class PreferencesStore {
     }
   }
 
-  /// The decoded JSON kept under [key], `null` when none is.
-  @internal
-  Object? jsonOf(PreferenceKey key) => _values.jsonOf(key);
-
   /// The key, each time the value kept under [key] changes; it ends when
   /// the store is unloaded.
-  @internal
-  Stream<PreferenceKey> changesOf(PreferenceKey key) {
+  Stream<PreferenceKey> _changesOf(PreferenceKey key) {
     if (_isClosed) return const Stream.empty();
-    // Closed with the store, in _close.
-    // ignore: close_sinks
-    final changes = _changes.putIfAbsent(
-      key,
-      () => StreamController.broadcast(sync: true, onCancel: () => _changes.remove(key)),
-    );
-    return changes.stream;
+    return _changes.putIfAbsent(key, () => _changesController(key)).stream;
   }
+
+  /// The controller of the changes of [key], closed with the store in
+  /// [_dispose], or once its last listener left.
+  StreamController<PreferenceKey> _changesController(PreferenceKey key) =>
+      StreamController.broadcast(sync: true, onCancel: () => _changes.remove(key));
 
   /// Saves [json] under [key], encrypted when the preferences of [key]
   /// are, then tells them.
@@ -235,11 +234,8 @@ final class PreferencesStore {
   ///
   /// Returns `false`, and changes nothing, when the storage did not keep
   /// it or the store was unloaded.
-  @internal
-  Future<bool> save({required PreferenceKey key, required String json, Object? decoded}) async {
-    if (_isClosed || !await _succeeds(() => _persist(key: key, json: json))) {
-      return false;
-    }
+  Future<bool> _save({required PreferenceKey key, required String json, Object? decoded}) async {
+    if (_isClosed || !await _succeeds(() => _persist(key: key, json: json))) return false;
     if (!_isClosed) {
       _values.hold(key: key, json: json, decoded: decoded);
       _notify(key);
@@ -251,11 +247,10 @@ final class PreferencesStore {
   ///
   /// Returns `false`, and changes nothing, when the storage did not remove
   /// it or the store was unloaded.
-  @internal
-  Future<bool> remove(PreferenceKey key) async {
+  Future<bool> _remove(PreferenceKey key) async {
     if (_isClosed) return false;
     if (!_values.hasRow(key)) return true;
-    if (!await _succeeds(() => _storage.delete(key))) return false;
+    if (!await _succeeds(_storage.key(key.text).delete)) return false;
     if (!_isClosed) {
       _values.forget(key);
       _notify(key);
@@ -270,14 +265,11 @@ final class PreferencesStore {
   Future<void> _persist({required PreferenceKey key, required String json}) async {
     final cipher = _bindings.isEncrypted(key) ? await _vault.cipher() : null;
     if (cipher == null) {
-      await _storage.write(key: key, json: json);
+      await _storage.key(key.text).save(json);
       _values.markPlain(key);
       return;
     }
-    await _storage.write(
-      key: key,
-      json: cipher.encrypt(key: key, json: json),
-    );
+    await _storage.key(key.text).save(cipher.encrypt(key: key, json: json));
     _values.markEncrypted(key);
   }
 
@@ -301,31 +293,31 @@ final class PreferencesStore {
     );
   }
 
-  Future<void> _close() async {
+  Future<void> _dispose() async {
     _isClosed = true;
     final changes = [..._changes.values];
     _changes.clear();
-    await Future.wait([for (final controller in changes) controller.close()]);
-    await _storage.close();
+    await Future.wait(changes.map((controller) => controller.close()).toList());
+    await _storage.dispose();
   }
 
-  /// Opens the storage and makes its values the [current] store.
+  /// Sets the storage up and makes its values the [current] store.
   ///
   /// Nothing is deleted: a row that cannot be read is kept as it is, and
   /// reads the default value of its preference until a write replaces it.
-  static Future<void> _load({required _OpenStorage open, required ValueVault vault}) async {
+  static Future<void> _load({required _StorageFactory storage, required ValueVault vault}) async {
     await _settled(_unloading);
-    final storage = await open();
+    final ready = await storage();
     try {
-      final opened = await vault.open(await storage.readAll());
+      final opened = await vault.open(await ready.all.get());
       _current = PreferencesStore._(
-        storage: storage,
+        storage: ready,
         vault: vault,
         values: LoadedValues(opened),
         issues: List.unmodifiable(opened.issues),
       );
     } on Object {
-      await storage.close();
+      await ready.dispose();
       rethrow;
     }
   }
@@ -342,4 +334,108 @@ final class PreferencesStore {
       return false;
     }
   }
+}
+
+/// The values a [PreferencesStore] keeps under some keys, or under every
+/// key, as its `all` and `keys(ks)` give them.
+///
+/// ```dart
+/// Preferences.store.all.get();      // the keys kept
+/// await Preferences.store.all.delete();
+/// ```
+final class PreferencesSelection {
+  final PreferencesStore _store;
+
+  /// The keys selected, `null` for every key.
+  final List<PreferenceKey>? _keys;
+
+  const PreferencesSelection._({required this._store, required this._keys});
+
+  /// The keys selected that hold a value now, in the order they were kept.
+  List<PreferenceKey> get() {
+    final kept = _store._values.keys;
+    final keys = _keys;
+    return keys == null
+        ? kept
+        : [
+            for (final key in keys)
+              if (kept.contains(key)) key,
+          ];
+  }
+
+  /// How many of the keys selected hold a value now.
+  int count() => get().length;
+
+  /// Whether one of the keys selected holds a value now.
+  bool exists() => get().isNotEmpty;
+
+  /// Removes the values selected, so that each preference concerned reads
+  /// its default value, after the writes asked for before.
+  ///
+  /// Returns `false` when the storage did not remove them.
+  ///
+  /// Every key is removed at once; selected keys are removed one after the
+  /// other, stopping at the first the storage did not remove.
+  Future<bool> delete() => _store.runInOrder(() async {
+    final keys = _keys;
+    if (keys != null) {
+      for (final key in keys) {
+        if (!await _store._remove(key)) return false;
+      }
+      return true;
+    }
+    final store = _store;
+    if (store._values.isEmpty) return true;
+    if (store._isClosed || !await PreferencesStore._succeeds(store._storage.all.delete)) return false;
+    final removed = store._values.keys;
+    store._values.reset();
+    removed.forEach(store._notify);
+    return true;
+  });
+}
+
+/// The value a [PreferencesStore] keeps under one key, as its `key(k)`
+/// gives it.
+///
+/// ```dart
+/// final theme = Preferences.store.key(const PreferenceKey('theme'));
+/// theme.exists();       // true
+/// await theme.delete();
+/// ```
+final class PreferenceAtKey {
+  final PreferencesStore _store;
+  final PreferenceKey _key;
+
+  const PreferenceAtKey._({required this._store, required this._key});
+
+  /// The decoded JSON kept under the key, `null` when none is.
+  @internal
+  Object? get() => _store._values.jsonOf(_key);
+
+  /// The key, each time the value kept under it changes; it ends when the
+  /// store is unloaded.
+  @internal
+  Stream<PreferenceKey> stream() => _store._changesOf(_key);
+
+  /// Whether the storage keeps a row under the key, even one that could
+  /// not be read, such as a text that is not JSON.
+  bool exists() => _store._values.hasRow(_key);
+
+  /// Saves [json] under the key, encrypted when the preferences of the key
+  /// are, then tells them.
+  ///
+  /// [decoded], when given, is what decoding [json] gives, a text, a number
+  /// or a boolean, so that it is not decoded again.
+  ///
+  /// Returns `false`, and changes nothing, when the storage did not keep
+  /// it or the store was unloaded.
+  @internal
+  Future<bool> save({required String json, Object? decoded}) => _store._save(key: _key, json: json, decoded: decoded);
+
+  /// Removes the value of the key, then tells the preferences of the key.
+  ///
+  /// Returns `false`, and changes nothing, when the storage did not remove
+  /// it or the store was unloaded. It does not wait for the writes asked
+  /// for before: a preference calls it from its own ordered write.
+  Future<bool> delete() => _store._remove(_key);
 }

@@ -40,12 +40,12 @@ import 'package:meta/meta.dart';
 /// a `double`, since `1` and `1.0` are two JSON texts, and `-0.0` never
 /// equals `0.0`, since a value set to `-0.0` must read back as `-0.0`.
 @internal
-bool? isSameJson(Object? a, Object? b) {
+bool? isSameJson({required Object? a, required Object? b}) {
   if (a is String && b is String) return a == b;
-  if (a is int && b is int) return _isSameNumber(a, b);
+  if (a is int && b is int) return _isSameNumber(a: a, b: b);
   if (a is bool && b is bool) return a == b;
   if (!_isJson(a) || !_isJson(b)) return null;
-  return _isSame(a, b);
+  return _isSame(a: a, b: b);
 }
 
 /// Whether [value] is made of JSON values only, all the way down.
@@ -60,14 +60,12 @@ bool _isJson(Object? value) {
 }
 
 /// Whether [a] and [b], both JSON, give the same JSON text.
-bool _isSame(Object? a, Object? b) {
-  if (a is num) {
-    return b is num && (a is int) == (b is int) && _isSameNumber(a, b);
-  }
+bool _isSame({required Object? a, required Object? b}) {
+  if (a is num) return b is num && (a is int) == (b is int) && _isSameNumber(a: a, b: b);
   if (a is List<Object?>) {
     if (b is! List<Object?> || a.length != b.length) return false;
     for (var index = 0; index < a.length; index++) {
-      if (!_isSame(a[index], b[index])) return false;
+      if (!_isSame(a: a[index], b: b[index])) return false;
     }
     return true;
   }
@@ -77,9 +75,7 @@ bool _isSame(Object? a, Object? b) {
     for (final entry in a.entries) {
       others.moveNext();
       final other = others.current;
-      if (entry.key != other.key || !_isSame(entry.value, other.value)) {
-        return false;
-      }
+      if (entry.key != other.key || !_isSame(a: entry.value, b: other.value)) return false;
     }
     return true;
   }
@@ -94,10 +90,10 @@ bool _isSame(Object? a, Object? b) {
 /// isSameValue(-0.0, 0.0); // false
 /// ```
 @internal
-bool isSameValue(Object? a, Object? b) {
-  if (a is num && b is num) return _isSameNumber(a, b);
+bool isSameValue({required Object? a, required Object? b}) {
+  if (a is num && b is num) return _isSameNumber(a: a, b: b);
   return identical(a, b) || a == b;
 }
 
 /// Whether [a] and [b] are the same number, the sign of a zero included.
-bool _isSameNumber(num a, num b) => a == b && (a != 0 || a.isNegative == b.isNegative);
+bool _isSameNumber({required num a, required num b}) => a == b && (a != 0 || a.isNegative == b.isNegative);

@@ -120,21 +120,22 @@ void main() {
     final states = [BatteryState.charging, BatteryState.full, BatteryState.notCharging, BatteryState.unknown];
 
     // Act
-    final batteries = [
-      for (final state in states)
-        DeviceSnapshotFeed.snapshotOf(
-          network: null,
-          battery: DeviceBattery(level: 50, state: state, isPowerSaving: false),
-          thermal: ThermalState.unknown,
-          memory: null,
-          storage: null,
-          region: null,
-          app: null,
-          hardware: DeviceHardware.unknown,
-          lifecycle: AppLifecycleState.paused,
-          locale: const Locale('fr', 'FR'),
-        ),
-    ];
+    final batteries = states
+        .map(
+          (state) => DeviceSnapshotFeed.snapshotOf(
+            network: null,
+            battery: DeviceBattery(level: 50, state: state, isPowerSaving: false),
+            thermal: ThermalState.unknown,
+            memory: null,
+            storage: null,
+            region: null,
+            app: null,
+            hardware: DeviceHardware.unknown,
+            lifecycle: AppLifecycleState.paused,
+            locale: const Locale('fr', 'FR'),
+          ),
+        )
+        .toList();
     final empty = DeviceSnapshotFeed.snapshotOf(
       network: null,
       battery: null,
@@ -149,10 +150,12 @@ void main() {
     );
 
     // Assert
-    expect(
-      [for (final snapshot in batteries) snapshot.battery],
-      [SnapshotBattery.charging, SnapshotBattery.full, SnapshotBattery.unplugged, null],
-    );
+    expect(batteries.map((snapshot) => snapshot.battery).toList(), [
+      SnapshotBattery.charging,
+      SnapshotBattery.full,
+      SnapshotBattery.unplugged,
+      null,
+    ]);
     expect(batteries.first.isForeground, isFalse);
     expect(batteries.first.locale, 'fr_FR');
     expect(batteries.first.osName, isNull);
@@ -182,10 +185,10 @@ void main() {
     );
 
     // Act
-    final reachabilities = [for (final value in NetworkReachability.values) of(reachability: value).reachability];
-    final kinds = [for (final value in NetworkKind.values) of(kind: value).network];
-    final thermals = [for (final value in ThermalState.values) of(thermal: value).thermal];
-    final pressures = [for (final value in MemoryPressure.values) of(pressure: value).memoryPressure];
+    final reachabilities = NetworkReachability.values.map((value) => of(reachability: value).reachability).toList();
+    final kinds = NetworkKind.values.map((value) => of(kind: value).network).toList();
+    final thermals = ThermalState.values.map((value) => of(thermal: value).thermal).toList();
+    final pressures = MemoryPressure.values.map((value) => of(pressure: value).memoryPressure).toList();
 
     // Assert
     expect(reachabilities, SnapshotReachability.values);

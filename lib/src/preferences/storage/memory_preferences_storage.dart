@@ -28,11 +28,13 @@
 // in legal action.
 
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
+import 'package:fiber_services/src/preferences/storage/selection/stored_json_at_key.dart';
+import 'package:fiber_services/src/preferences/storage/selection/stored_json_selection.dart';
 
 /// A [PreferencesStorage] kept in memory, for a test that reads and writes
 /// preferences without a database.
 ///
-/// [close] keeps the values, so that a test gives the same storage to a
+/// [dispose] keeps the values, so that a test gives the same storage to a
 /// second `Preferences.initialize()` to check what survives a restart:
 ///
 /// ```dart
@@ -52,17 +54,41 @@ final class MemoryPreferencesStorage implements PreferencesStorage {
   Map<String, String> get values => Map.unmodifiable(_values);
 
   @override
-  Future<Map<String, String>> readAll() async => Map.of(_values);
+  StoredJsonSelection get all => _MemoryJsonSelection(_values);
 
   @override
-  Future<void> write({required String key, required String json}) async => _values[key] = json;
+  StoredJsonAtKey key(String key) => _MemoryJsonAtKey(values: _values, key: key);
 
   @override
-  Future<void> delete(String key) async => _values.remove(key);
+  Future<void> dispose() async {}
+}
+
+/// Every text of a [MemoryPreferencesStorage].
+final class _MemoryJsonSelection implements StoredJsonSelection {
+  final Map<String, String> _values;
+
+  const _MemoryJsonSelection(this._values);
 
   @override
-  Future<void> clear() async => _values.clear();
+  Future<Map<String, String>> get() async => Map.of(_values);
 
   @override
-  Future<void> close() async {}
+  Future<void> delete() async => _values.clear();
+}
+
+/// The text of one key of a [MemoryPreferencesStorage].
+final class _MemoryJsonAtKey implements StoredJsonAtKey {
+  final Map<String, String> _values;
+  final String _key;
+
+  const _MemoryJsonAtKey({required this._values, required this._key});
+
+  @override
+  Future<String?> get() async => _values[_key];
+
+  @override
+  Future<void> save(String json) async => _values[_key] = json;
+
+  @override
+  Future<void> delete() async => _values.remove(_key);
 }

@@ -40,6 +40,8 @@ import 'package:fiber_services/src/preferences/storage/memory_preferences_storag
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
+import '../../support/negative_zero.dart';
+
 /// The largest `int` a browser keeps exactly, 2^53 - 1.
 const int _maxSafe = 9007199254740991;
 
@@ -80,11 +82,11 @@ void main() {
       // Arrange
       await start();
       final plain = PreferenceDouble(key: 'plain');
-      final secret = PreferenceDoubleOrNull(key: 'secret', isEncrypted: true);
+      final secret = PreferenceDoubleOrNull.encrypted('secret');
 
       // Act
-      await plain.set(-0.0); // ignore: prefer_int_literals
-      await secret.set(-0.0); // ignore: prefer_int_literals
+      await plain.set(negativeZero);
+      await secret.set(negativeZero);
       await restart();
 
       // Assert
@@ -98,7 +100,7 @@ void main() {
       // Arrange
       await start();
       final ratio = PreferenceDouble(key: 'ratio', defaultValue: 1);
-      await ratio.set(-0.0); // ignore: prefer_int_literals
+      await ratio.set(negativeZero);
 
       // Act
       await ratio.set(0);
@@ -115,7 +117,7 @@ void main() {
       final ratio = PreferenceDouble(key: 'ratio');
 
       // Act
-      await ratio.set(-0.0); // ignore: prefer_int_literals
+      await ratio.set(negativeZero);
 
       // Assert
       expect(ratio.isStored, isTrue);
@@ -129,7 +131,8 @@ void main() {
       await start();
       const values = [9223372036854775807, -9223372036854775808, _maxSafe + 2, -_maxSafe - 2];
       final preferences = [
-        for (var index = 0; index < values.length; index++) PreferenceInt(key: 'int $index', isEncrypted: index.isOdd),
+        for (var index = 0; index < values.length; index++)
+          if (index.isOdd) PreferenceInt.encrypted(key: 'int $index') else PreferenceInt(key: 'int $index'),
       ];
 
       // Act
@@ -139,7 +142,7 @@ void main() {
       await restart();
 
       // Assert
-      expect([for (final preference in preferences) preference.value], values);
+      expect(preferences.map((preference) => preference.value).toList(), values);
     });
 
     test('an int of 64 bits survives the SQLite database exactly', () async {
@@ -148,7 +151,7 @@ void main() {
       final lease = await Database.open(module: const _KeepOpenModule(), database: database, keys: MemoryKeyStore());
       addTearDown(lease.release);
       await Preferences.initialize(database: database, keys: keys);
-      final id = PreferenceIntOrNull(key: 'id');
+      final id = PreferenceIntOrNull('id');
 
       // Act
       await id.set(9223372036854775807);
@@ -188,7 +191,7 @@ void main() {
       isDebugWebInt = true;
       await start();
       final largest = PreferenceInt(key: 'largest');
-      final smallest = PreferenceIntOrNull(key: 'smallest');
+      final smallest = PreferenceIntOrNull('smallest');
 
       // Act
       final isLargestSaved = await largest.set(_maxSafe);
@@ -205,7 +208,7 @@ void main() {
       // Arrange
       isDebugWebInt = true;
       await start();
-      final count = PreferenceIntOrNull(key: 'count');
+      final count = PreferenceIntOrNull('count');
       await count.set(_maxSafe);
 
       // Act

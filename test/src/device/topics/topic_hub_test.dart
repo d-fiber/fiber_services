@@ -36,7 +36,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/daemon/fake_device_source.dart';
 
 void main() {
-  test('watches the topics with at least one user', () async {
+  test('follows the topics with at least one user', () async {
     // Arrange
     final source = FakeDeviceSource();
     final hub = TopicHub(source);
@@ -50,7 +50,7 @@ void main() {
     await pumpEventQueue();
 
     // Assert
-    expect(hub.watched, {DaemonTopic.battery, DaemonTopic.network});
+    expect(hub.followed, {DaemonTopic.battery, DaemonTopic.network});
   });
 
   test('a topic sleeps when its last user releases it', () async {
@@ -76,7 +76,7 @@ void main() {
       ..retain(DaemonTopic.network);
     await pumpEventQueue();
     final changes = <Set<DaemonTopic>>[];
-    hub.addListener(TopicListener(mask: allTopicsMask, onChanged: (state, changed) => changes.add(topicsOf(changed))));
+    hub.addListener(TopicListener(mask: allTopicsMask, onChanged: (_, changed) => changes.add(topicsOf(changed))));
 
     // Act
     source.emit(fakeDevice(49));
@@ -87,7 +87,7 @@ void main() {
     ]);
   });
 
-  test('a read does not change what is watched', () async {
+  test('a read does not change what is followed', () async {
     // Arrange
     final source = FakeDeviceSource();
     final hub = TopicHub(source);

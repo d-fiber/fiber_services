@@ -41,13 +41,13 @@ void main() {
     // Act
     final subscription = daemon.battery.stream.listen((_) {});
     await pumpEventQueue();
-    final whileListened = daemon.watchedTopics;
+    final whileListened = daemon.followedTopics;
     await subscription.cancel();
     await pumpEventQueue();
 
     // Assert
     expect(whileListened, {DaemonTopic.battery});
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
   });
 
   test('the stream gives the current value, then each change', () async {
@@ -92,11 +92,11 @@ void main() {
     final first = daemon.battery.stream.listen((_) {});
     final second = daemon.battery.stream.listen((_) {});
     await pumpEventQueue();
-    final whileListened = daemon.watchedTopics;
+    final whileListened = daemon.followedTopics;
     final listenedWhileListened = [...source.listened];
     await first.cancel();
     await pumpEventQueue();
-    final afterFirstCancel = daemon.watchedTopics;
+    final afterFirstCancel = daemon.followedTopics;
     await second.cancel();
     await pumpEventQueue();
 
@@ -106,7 +106,7 @@ void main() {
       {DaemonTopic.battery},
     ], reason: 'two listeners start the native observers once');
     expect(afterFirstCancel, {DaemonTopic.battery});
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
     expect(source.listened.last, isEmpty);
   });
 
@@ -125,7 +125,7 @@ void main() {
       {DaemonTopic.battery},
     ]);
     expect(source.listened, isEmpty);
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
   });
 
   test('the value read is given to the next listener', () async {
@@ -185,7 +185,7 @@ void main() {
 
     // Assert
     expect(daemon.battery.value?.level, 50);
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
   });
 
   test('the value follows the changes heard by the stream', () async {
@@ -221,7 +221,7 @@ void main() {
     await pumpEventQueue();
 
     // Assert
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
     expect(daemon.battery.value?.level, 30);
   });
 
@@ -264,7 +264,7 @@ void main() {
     final level = daemon.battery.map((battery) => battery?.level);
     final before = level.value;
     await pumpEventQueue();
-    final whileFollowed = daemon.watchedTopics;
+    final whileFollowed = daemon.followedTopics;
     source.emit(fakeDevice(20));
     await pumpEventQueue();
     final changed = level.value;
@@ -275,7 +275,7 @@ void main() {
     expect(before, isNull);
     expect(whileFollowed, {DaemonTopic.battery});
     expect(changed, 20);
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
   });
 
   test('two parts combine into one value', () async {
@@ -300,7 +300,7 @@ void main() {
     // Assert
     expect(isUploadAllowedBefore, isTrue);
     expect(isUploadAllowedAfterDrain, isFalse);
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
   });
 
   test('a part combines with another observable', () async {

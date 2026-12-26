@@ -31,7 +31,7 @@ import 'package:fiber_services/src/device/model/device_state.dart';
 import 'package:flutter/foundation.dart';
 
 /// Called by a `TopicHub` with the new [state] (`null` once nothing is
-/// watched) and the mask of the topics that [changed].
+/// followed) and the mask of the topics that [changed].
 @internal
 typedef TopicsChanged = void Function(DeviceState? state, int changed);
 

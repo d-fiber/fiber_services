@@ -33,7 +33,7 @@ import 'package:fiber_services/testing.dart';
 void main() {
   test('the database in memory runs SQL and starts empty', () {
     // Arrange
-    final database = openInMemoryDatabase();
+    final database = inMemoryDatabase();
     addTearDown(database.close);
 
     // Act
@@ -49,11 +49,11 @@ void main() {
 
   test('each call gives a new database', () {
     // Arrange
-    final first = openInMemoryDatabase()..execute('CREATE TABLE items (x)');
+    final first = inMemoryDatabase()..execute('CREATE TABLE items (x)');
     addTearDown(first.close);
 
     // Act
-    final second = openInMemoryDatabase();
+    final second = inMemoryDatabase();
     addTearDown(second.close);
 
     // Assert

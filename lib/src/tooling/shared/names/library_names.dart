@@ -94,7 +94,7 @@ final class LibraryNames {
     if (type is! InterfaceType) return type.getDisplayString();
     final name = of(element: type.element, refuse: refuse);
     if (type.typeArguments.isEmpty) return name;
-    return '$name<${[for (final argument in type.typeArguments) typeOf(type: argument, refuse: refuse)].join(', ')}>';
+    return '$name<${type.typeArguments.map((argument) => typeOf(type: argument, refuse: refuse)).toList().join(', ')}>';
   }
 
   static bool _isSeen({required Scope scope, required String name, required Element element}) =>

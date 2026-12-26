@@ -49,7 +49,7 @@ final class NativeHdr extends NativePart<bool, bool> implements HdrFlutterApi {
   DaemonTopic get topic => .hdr;
 
   @override
-  Future<bool?> readOnHost() => _host.read();
+  Future<bool?> currentMessage() => _host.read();
 
   @override
   Future<bool?> listenOnHost(bool isListening) => _host.listen(isListening);

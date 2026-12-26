@@ -39,7 +39,7 @@ abstract interface class DeviceSource {
   /// platform cannot report anything.
   Future<DeviceState?> read(Set<DaemonTopic> topics);
 
-  /// Watches exactly [topics] from now on, reporting each change to
+  /// Follows exactly [topics] from now on, reporting each change to
   /// [onChange]. An empty set stops everything.
   Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange});
 }

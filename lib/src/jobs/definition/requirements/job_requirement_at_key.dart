@@ -27,45 +27,22 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/service/scope/release_all.dart';
-import 'package:flutter_test/flutter_test.dart';
+/// Whether one requirement of the jobs is met, as `JobRequirements.key`
+/// gives it.
+///
+/// ```dart
+/// @override
+/// JobRequirementAtKey key(JobRequirement requirement) =>
+///     JobRequirementAtKey.of(() => Connectivity().onConnectivityChanged.map(isConnected));
+/// ```
+final class JobRequirementAtKey {
+  final Stream<bool> Function() _values;
 
-final class _ReleaseFailed implements Exception {
-  final String step;
+  /// The requirement whose state `values` gives each time [stream] is
+  /// listened to.
+  const JobRequirementAtKey.of(this._values);
 
-  const _ReleaseFailed(this.step);
-}
-
-void main() {
-  test('every release runs in order, each one awaited', () async {
-    // Arrange
-    final released = <String>[];
-
-    // Act
-    await releaseAll([
-      () async => released.add('jobs'),
-      () => released.add('services'),
-      () async => released.add('logs'),
-    ]);
-
-    // Assert
-    expect(released, ['jobs', 'services', 'logs']);
-  });
-
-  test('a release that throws keeps none of the next ones from running, and '
-      'the first error is thrown once they all ran', () async {
-    // Arrange
-    final released = <String>[];
-
-    // Act
-    final release = releaseAll([
-      () => throw const _ReleaseFailed('jobs'),
-      () => released.add('services'),
-      () => throw const _ReleaseFailed('logs'),
-    ]);
-
-    // Assert
-    await expectLater(release, throwsA(isA<_ReleaseFailed>().having((error) => error.step, 'step', 'jobs')));
-    expect(released, ['services']);
-  });
+  /// Whether the requirement is met, as it changes, from the first value
+  /// known, while listened to.
+  Stream<bool> stream() => _values();
 }

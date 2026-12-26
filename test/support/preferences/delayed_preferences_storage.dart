@@ -31,6 +31,8 @@ import 'dart:async';
 
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
+import 'package:fiber_services/src/preferences/storage/selection/stored_json_at_key.dart';
+import 'package:fiber_services/src/preferences/storage/selection/stored_json_selection.dart';
 
 /// A [MemoryPreferencesStorage] whose writes take [delay] and fail while
 /// [isWriteFailing] is `true`, and whose reads fail while [isReadFailing] is
@@ -38,16 +40,16 @@ import 'package:fiber_services/src/preferences/storage/preferences_storage.dart'
 final class DelayedPreferencesStorage implements PreferencesStorage {
   final MemoryPreferencesStorage _memory;
 
-  /// How long each write, delete and clear takes.
+  /// How long each save and delete takes.
   Duration delay;
 
-  /// Whether each write, delete and clear throws.
+  /// Whether each save and delete throws.
   bool isWriteFailing = false;
 
   /// Whether reading every row throws.
   bool isReadFailing = false;
 
-  /// How many writes, deletes and clears reached the storage.
+  /// How many saves and deletes reached the storage.
   int writeCount = 0;
 
   /// A storage that starts with [values].
@@ -58,24 +60,13 @@ final class DelayedPreferencesStorage implements PreferencesStorage {
   Map<String, String> get values => _memory.values;
 
   @override
-  Future<Map<String, String>> readAll() async {
-    if (isReadFailing) {
-      throw StateError('The disk is unreadable.');
-    }
-    return _memory.readAll();
-  }
+  StoredJsonSelection get all => _DelayedSelection(this);
 
   @override
-  Future<void> write({required String key, required String json}) => _change(() => _memory.write(key: key, json: json));
+  StoredJsonAtKey key(String key) => _DelayedAtKey(storage: this, key: key);
 
   @override
-  Future<void> delete(String key) => _change(() => _memory.delete(key));
-
-  @override
-  Future<void> clear() => _change(_memory.clear);
-
-  @override
-  Future<void> close() => _memory.close();
+  Future<void> dispose() => _memory.dispose();
 
   Future<void> _change(Future<void> Function() change) async {
     await Future<void>.delayed(delay);
@@ -85,4 +76,37 @@ final class DelayedPreferencesStorage implements PreferencesStorage {
     writeCount++;
     await change();
   }
+}
+
+final class _DelayedSelection implements StoredJsonSelection {
+  final DelayedPreferencesStorage _storage;
+
+  const _DelayedSelection(this._storage);
+
+  @override
+  Future<Map<String, String>> get() async {
+    if (_storage.isReadFailing) {
+      throw StateError('The disk is unreadable.');
+    }
+    return _storage._memory.all.get();
+  }
+
+  @override
+  Future<void> delete() => _storage._change(_storage._memory.all.delete);
+}
+
+final class _DelayedAtKey implements StoredJsonAtKey {
+  final DelayedPreferencesStorage _storage;
+  final String _key;
+
+  const _DelayedAtKey({required this._storage, required this._key});
+
+  @override
+  Future<String?> get() => _storage._memory.key(_key).get();
+
+  @override
+  Future<void> save(String json) => _storage._change(() => _storage._memory.key(_key).save(json));
+
+  @override
+  Future<void> delete() => _storage._change(_storage._memory.key(_key).delete);
 }

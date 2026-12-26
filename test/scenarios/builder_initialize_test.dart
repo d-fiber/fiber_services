@@ -272,7 +272,7 @@ final Map<String, String> _labels = Map.of({'key': 'is_dark'});
         ),
         'init.dart': _initFile(
           body: '''
-final PreferenceIntOrNull _launches = PreferenceIntOrNull(key: 'launches');
+final PreferenceIntOrNull _launches = PreferenceIntOrNull('launches');
 
 @Initialize()
 Future<void> countLaunch() => _launches.set(1);
@@ -377,11 +377,11 @@ final PreferenceBoolean _isNight = PreferenceBoolean(key: 'is_dark');
   });
 
   group('models of the object preferences', () {
-    String model(String name, {bool hasFromJson = true}) => [
+    String model({required String name, bool isFromJsonDeclared = true}) => [
       'final class $name {',
       '  const $name();',
       '',
-      if (hasFromJson) '  factory $name.fromJson(Object? json) => const $name();',
+      if (isFromJsonDeclared) '  factory $name.fromJson(Object? json) => const $name();',
       '',
       '  Map<String, Object?> toJson() => const {};',
       '}',
@@ -390,13 +390,13 @@ final PreferenceBoolean _isNight = PreferenceBoolean(key: 'is_dark');
     test('each model is registered before the preferences load, and the file compiles', () async {
       // Arrange
       final files = {
-        'cost.dart': model('Cost'),
-        'session.dart': model('Session'),
+        'cost.dart': model(name: 'Cost'),
+        'session.dart': model(name: 'Session'),
         'budget_service.dart': simpleService(className: 'BudgetService', imports: ['cost.dart', 'session.dart'])
             .replaceFirst(
               'abstract interface class',
               "final PreferenceObject<Cost> _budget = PreferenceObject(key: 'budget', defaultValue: const Cost());\n"
-                  "final PreferenceObjectOrNull<Session> _session = PreferenceObjectOrNull(key: 'session');\n\n"
+                  "final PreferenceObjectOrNull<Session> _session = PreferenceObjectOrNull('session');\n\n"
                   'abstract interface class',
             ),
       };
@@ -415,8 +415,8 @@ final PreferenceBoolean _isNight = PreferenceBoolean(key: 'is_dark');
     test('two models of the same name in two libraries are both registered', () async {
       // Arrange
       final files = {
-        'a/cost.dart': model('Cost'),
-        'b/cost.dart': model('Cost'),
+        'a/cost.dart': model(name: 'Cost'),
+        'b/cost.dart': model(name: 'Cost'),
         'budget_service.dart': simpleService(className: 'BudgetService', imports: ['a/cost.dart', 'b/cost.dart'])
             .replaceFirst(
               "import 'a/cost.dart';\nimport 'b/cost.dart';",
@@ -443,7 +443,7 @@ final PreferenceBoolean _isNight = PreferenceBoolean(key: 'is_dark');
     test('a model without its own JSON stops the build with the model to write', () async {
       // Arrange
       final files = {
-        'cost.dart': model('Cost', hasFromJson: false),
+        'cost.dart': model(name: 'Cost', isFromJsonDeclared: false),
         'budget_service.dart': simpleService(className: 'BudgetService', imports: ['cost.dart']).replaceFirst(
           'abstract interface class',
           "final PreferenceObject<Cost> _budget = PreferenceObject(key: 'budget', defaultValue: const Cost());\n\n"

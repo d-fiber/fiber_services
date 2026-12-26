@@ -30,6 +30,7 @@
 import 'dart:async';
 
 import 'package:fiber_services/src/device/errors/report_daemon_error.dart';
+import 'package:fiber_services/src/device/platforms/log/platform_log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -61,15 +62,12 @@ Future<T?> guardPlatformCallWithin<T>({required Future<T> Function() call, requi
     return null;
   } on PlatformException catch (error) {
     if (kDebugMode && !_isMissingChannel(error)) {
-      debugPrint('fiber_services: the native code failed: $error');
+      PlatformLog.failed(action: 'answer a call of the native code', error: error);
     }
     return null;
   } on TimeoutException {
     if (kDebugMode) {
-      debugPrint(
-        'fiber_services: the native code did not answer within '
-        '${timeout.inSeconds} s',
-      );
+      PlatformLog.failed(action: 'answer within ${timeout.inSeconds} s', error: 'timeout');
     }
     return null;
   } on Object catch (error, stack) {

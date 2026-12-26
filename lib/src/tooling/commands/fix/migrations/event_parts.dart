@@ -103,11 +103,11 @@ final class EventParts {
       return source;
     }
     final unit = parseString(content: source, throwIfDiagnostics: false).unit;
-    final hasEvent = unit.declarations.whereType<ClassDeclaration>().any(
+    final isEventFound = unit.declarations.whereType<ClassDeclaration>().any(
       (declaration) => declaration.metadata.any(_isEventAnnotation),
     );
-    final withPart = _withPart(source: source, unit: unit, path: path, partPath: partPath, hasEvent: hasEvent);
-    final isInFolder = hasEvent && PartLayout.foldersOf(path).isNotEmpty;
+    final withPart = _withPart(source: source, unit: unit, path: path, partPath: partPath, isEventFound: isEventFound);
+    final isInFolder = isEventFound && PartLayout.foldersOf(path).isNotEmpty;
     if (!isInFolder && !_eventUse.hasMatch(withPart)) return withPart;
     return _withRegistry(source: withPart, package: package);
   }
@@ -123,7 +123,7 @@ final class EventParts {
     required CompilationUnit unit,
     required String path,
     required String partPath,
-    required bool hasEvent,
+    required bool isEventFound,
   }) {
     final folder = p.posix.dirname(path);
     final uri = p.posix.relative(partPath, from: folder);
@@ -133,7 +133,7 @@ final class EventParts {
       for (final part in parts)
         if (part.uri.stringValue case final value? when value.contains('$eventPartsFolder/')) part,
     ];
-    if (!hasEvent) {
+    if (!isEventFound) {
       var removed = source;
       for (final part in eventParts.reversed) {
         final end = removed.startsWith('\n', part.end) ? part.end + 1 : part.end;

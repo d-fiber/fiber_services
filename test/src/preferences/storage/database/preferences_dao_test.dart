@@ -34,97 +34,98 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/common.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
-Future<PreferencesDao> _openDao([CommonDatabase? database]) async {
-  final dao = await PreferencesDao.open(database: database ?? sqlite3.openInMemory(), keys: MemoryKeyStore());
-  addTearDown(dao.close);
+Future<PreferencesDao> _initializeDao([CommonDatabase? database]) async {
+  final dao = PreferencesDao();
+  await dao.initialize(database: database ?? sqlite3.openInMemory(), keys: MemoryKeyStore());
+  addTearDown(dao.dispose);
   return dao;
 }
 
 void main() {
   group('PreferencesDao', () {
-    test('getAll gives every row in the order of their keys', () async {
+    test('all.get gives every row in the order of their keys', () async {
       // Arrange
-      final dao = await _openDao();
+      final dao = await _initializeDao();
       dao.save(const StoredPreference(key: 'theme', value: '"dark"'));
 
       // Act
       dao.save(const StoredPreference(key: 'launch_count', value: '2'));
 
       // Assert
-      expect([for (final row in dao.getAll()) '${row.key}=${row.value}'], ['launch_count=2', 'theme="dark"']);
+      expect(dao.all.get().map((row) => '${row.key}=${row.value}').toList(), ['launch_count=2', 'theme="dark"']);
     });
 
-    test('get gives the row of a key, and null for a key never kept', () async {
+    test('key.get gives the row of a key, and null for a key never kept', () async {
       // Arrange
-      final dao = await _openDao();
+      final dao = await _initializeDao();
 
       // Act
       dao.save(const StoredPreference(key: 'theme', value: '"dark"'));
 
       // Assert
-      expect(dao.get('theme')?.value, '"dark"');
-      expect(dao.get('locale'), isNull);
+      expect(dao.key('theme').get()?.value, '"dark"');
+      expect(dao.key('locale').get(), isNull);
     });
 
     test('save over a kept key replaces its value', () async {
       // Arrange
-      final dao = await _openDao();
+      final dao = await _initializeDao();
       dao.save(const StoredPreference(key: 'launch_count', value: '1'));
 
       // Act
       dao.save(const StoredPreference(key: 'launch_count', value: '2'));
 
       // Assert
-      expect(dao.getAll(), hasLength(1));
-      expect(dao.get('launch_count')?.value, '2');
+      expect(dao.all.get(), hasLength(1));
+      expect(dao.key('launch_count').get()?.value, '2');
     });
 
-    test('delete forgets one key and leaves the others', () async {
+    test('key.delete forgets one key and leaves the others', () async {
       // Arrange
-      final dao = await _openDao();
+      final dao = await _initializeDao();
       dao
         ..save(const StoredPreference(key: 'a', value: '1'))
         ..save(const StoredPreference(key: 'b', value: '2'));
 
       // Act
-      dao.delete('a');
+      dao.key('a').delete();
 
       // Assert
-      expect([for (final row in dao.getAll()) row.key], ['b']);
+      expect(dao.all.get().map((row) => row.key).toList(), ['b']);
     });
 
-    test('delete of a key never kept changes nothing', () async {
+    test('key.delete of a key never kept changes nothing', () async {
       // Arrange
-      final dao = await _openDao();
+      final dao = await _initializeDao();
       dao.save(const StoredPreference(key: 'a', value: '1'));
 
       // Act
-      dao.delete('b');
+      dao.key('b').delete();
 
       // Assert
-      expect([for (final row in dao.getAll()) row.key], ['a']);
+      expect(dao.all.get().map((row) => row.key).toList(), ['a']);
     });
 
-    test('deleteAll empties the table', () async {
+    test('all.delete empties the table', () async {
       // Arrange
-      final dao = await _openDao();
+      final dao = await _initializeDao();
       dao
         ..save(const StoredPreference(key: 'a', value: '1'))
         ..save(const StoredPreference(key: 'b', value: '2'));
 
       // Act
-      dao.deleteAll();
+      dao.all.delete();
 
       // Assert
-      expect(dao.getAll(), isEmpty);
+      expect(dao.all.get(), isEmpty);
     });
 
-    test('watchAll gives the rows now, then after a write', () async {
+    test('all.stream gives the rows now, then after a write', () async {
       // Arrange
-      final dao = await _openDao();
+      final dao = await _initializeDao();
       dao.save(const StoredPreference(key: 'a', value: '1'));
       final seen = <List<String>>[];
-      final subscription = dao.watchAll().listen((rows) => seen.add([for (final row in rows) row.value]));
+      final subscription = dao.all.stream().listen((rows) => seen.add(rows.map((row) => row.value).toList()));
       addTearDown(subscription.cancel);
       await pumpEventQueue();
 
@@ -142,7 +143,7 @@ void main() {
     test('keeps its rows in the table preferences_values', () async {
       // Arrange
       final database = sqlite3.openInMemory();
-      final dao = await _openDao(database);
+      final dao = await _initializeDao(database);
 
       // Act
       dao.save(const StoredPreference(key: 'theme', value: '"dark"'));
@@ -153,12 +154,13 @@ void main() {
       ]);
     });
 
-    test('close gives back its lease of the database', () async {
+    test('dispose gives back its lease of the database', () async {
       // Arrange
-      final dao = await PreferencesDao.open(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
+      final dao = PreferencesDao();
+      await dao.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
 
       // Act
-      dao.close();
+      await dao.dispose();
 
       // Assert
       expect(Database.leaseCount, 0);

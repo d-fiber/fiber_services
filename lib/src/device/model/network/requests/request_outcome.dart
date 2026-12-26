@@ -41,12 +41,12 @@ import 'package:flutter/foundation.dart';
 /// anywhere.
 ///
 /// ```dart
-/// final watch = Stopwatch()..start();
+/// final stopwatch = Stopwatch()..start();
 /// final response = await client.get(url);
 /// Daemon.instance.network.report(
 ///   RequestOutcome(
 ///     host: url.host,
-///     duration: watch.elapsed,
+///     duration: stopwatch.elapsed,
 ///     bytesReceived: response.bodyBytes.length,
 ///     failure: response.statusCode >= 500 ? RequestFailure.httpStatus : null,
 ///   ),
@@ -86,9 +86,9 @@ final class RequestOutcome with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('host', host)
-    ..value('duration', duration)
-    ..value('timeToFirstByte', timeToFirstByte)
-    ..value('bytesReceived', bytesReceived)
-    ..value('failure', failure);
+    ..value(name: 'host', value: host)
+    ..value(name: 'duration', value: duration)
+    ..value(name: 'timeToFirstByte', value: timeToFirstByte)
+    ..value(name: 'bytesReceived', value: bytesReceived)
+    ..value(name: 'failure', value: failure);
 }

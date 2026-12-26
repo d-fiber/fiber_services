@@ -37,7 +37,7 @@ import 'package:fiber_services/src/jobs/definition/task/job_task.dart';
 import 'package:fiber_services/src/jobs/execution/engine/admission/job_request.dart';
 import 'package:fiber_services/src/jobs/execution/engine/transitions/dependency_failure.dart';
 import 'package:fiber_services/src/jobs/execution/engine/transitions/job_transitions.dart';
-import 'package:fiber_services/src/jobs/execution/requirements/requirement_watch.dart';
+import 'package:fiber_services/src/jobs/execution/requirements/requirement_follower.dart';
 import 'package:fiber_services/src/jobs/model/errors/jobs_error_code.dart';
 import 'package:fiber_services/src/jobs/model/errors/jobs_exception.dart';
 import 'package:fiber_services/src/jobs/model/identity/job_id.dart';
@@ -71,7 +71,7 @@ final class JobAdmission {
 
   /// The requirements the queue follows, and which of them this system
   /// reports.
-  final RequirementWatch watch;
+  final RequirementFollower requirements;
 
   /// The retry policy of a request without one.
   final RetryPolicy defaultRetry;
@@ -81,12 +81,12 @@ final class JobAdmission {
 
   /// The admission of the kinds of [index] into [store], with the policy
   /// [defaultRetry] for a request without one, at the time of [clock], the
-  /// requirements of the jobs let in followed by [watch].
+  /// requirements of the jobs let in followed by [requirements].
   const JobAdmission({
     required this.index,
     required this.store,
     required this.transitions,
-    required this.watch,
+    required this.requirements,
     required this.defaultRetry,
     required this.clock,
   });
@@ -98,19 +98,19 @@ final class JobAdmission {
   /// [JobAdmission].
   JobId admit(JobRequest request) {
     final type = _typeOf(request.task);
-    request.checkAgainst(watch.source);
+    request.checkAgainst(requirements.source);
     final now = clock.now();
     final params = jsonEncode(type.encode(request.task).json);
     final id = store.dao.transaction(() {
       if (request.unique case final key?) {
-        if (store.dao.reads.activeWithKey(key) case final existing?) {
+        if (store.dao.reads.active(key).get() case final existing?) {
           _join(existing: existing, request: request, now: now);
           return existing.id;
         }
       }
       return _insert(request: request, type: type, params: params, now: now);
     });
-    watch.follow(request.requires);
+    requirements.follow(request.requires);
     JobLog(name: type.name, id: id).enqueued();
     return id;
   }
@@ -141,7 +141,7 @@ final class JobAdmission {
             'failed or was cancelled: retry that job first.',
       );
     }
-    if (row.key case final key? when store.dao.reads.activeWithKey(key) != null) {
+    if (row.key case final key? when store.dao.reads.active(key).get() != null) {
       throw JobsException(
         code: JobsErrorCode.keyInUse,
         message:
@@ -150,7 +150,7 @@ final class JobAdmission {
       );
     }
     store.retry(row: row, now: clock.now());
-    watch.follow(row.requirements);
+    requirements.follow(row.requirements);
   }
 
   JobType<JobTask> _typeOf(JobTask task) =>
@@ -261,7 +261,7 @@ final class JobAdmission {
   List<JobId> _stoppedAmong(List<JobId> after) {
     final stopped = <JobId>[];
     for (final id in after) {
-      final row = store.dao.reads.find(id);
+      final row = store.dao.reads.key(id).get();
       if (row == null) {
         throw JobsException(
           code: JobsErrorCode.jobNotFound,

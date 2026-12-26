@@ -33,8 +33,7 @@ import 'package:fiber_services/fiber_services.dart';
 /// scenarios did, in order, and how the next scenario wants them to behave.
 // The functions and the service of a scenario write to the same journal, so
 // its members are static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class InitializeJournal {
+final class InitializeJournal {
   /// What ran, in order: each function by its name, `created:ready` and
   /// `init:ready` for the service.
   static final List<String> events = [];
@@ -47,6 +46,8 @@ abstract final class InitializeJournal {
 
   /// The encrypted token the async function read back after it stored it.
   static String? token;
+
+  const InitializeJournal._();
 
   /// Forgets what the last scenario did.
   static void reset() {
@@ -66,5 +67,5 @@ final class ReadyService extends ServiceImpl {
   }
 
   @override
-  Future<void> init() async => InitializeJournal.events.add('init:ready');
+  Future<void> initialize() async => InitializeJournal.events.add('init:ready');
 }

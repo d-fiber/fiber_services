@@ -40,6 +40,10 @@ final class ServiceOptions {
   /// its getter, `null` to take it from the type.
   final String? name;
 
+  /// The names `@Service(name:)` accepts: lowercase letters and digits, in
+  /// words joined by one underscore, starting with a letter.
+  static final RegExp nameFormat = RegExp(r'^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$');
+
   /// Whether the service is created on its first read.
   final bool isLazy;
 
@@ -61,10 +65,6 @@ final class ServiceOptions {
       order = annotation.peek('order')?.intValue,
       isTraced = annotation.peek('isTraced')?.boolValue ?? true;
 
-  /// The names `@Service(name:)` accepts: lowercase letters and digits, in
-  /// words joined by one underscore, starting with a letter.
-  static final RegExp nameFormat = RegExp(r'^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$');
-
   /// The name of the getter of the service of [element], read as
   /// [typeName]: [name], else [typeName] without its type arguments nor its
   /// `Service` suffix, in lowerCamelCase.
@@ -85,13 +85,13 @@ final class ServiceOptions {
 
   /// Throws a [ServiceDeclarationError] when these options contradict
   /// [service]: an internal service with a [name], or a lazy service with
-  /// an `init()` to await or with an [order].
+  /// an `initialize()` to await or with an [order].
   void check(ServiceClass service) {
     final element = service.element;
     if (name case final name? when isInternal) {
       throw NamedInternalServiceError(element: element, name: name);
     }
-    if (isLazy && service.isInitDeclared) {
+    if (isLazy && service.isInitializeDeclared) {
       throw LazyServiceInitError(element);
     }
     if (order case final order? when isLazy) {

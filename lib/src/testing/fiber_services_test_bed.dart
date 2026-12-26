@@ -27,10 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/testing.dart' show inMemoryDatabase;
 import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/src/testing/fiber_services_initialize.dart';
 import 'package:fiber_services/src/testing/permissions/fake_permissions.dart';
-import 'package:fiber_services/src/testing/support/in_memory_database.dart';
 import 'package:fiber_services_analytika/testing.dart' show captureTracksForTest, stopCapturingTracksForTest;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,10 +51,9 @@ import 'package:flutter_test/flutter_test.dart';
 final class FiberServicesTestBed {
   /// The database in memory the services write to, to read what they
   /// wrote with `database.select(...)`.
-  final CommonDatabase database = openInMemoryDatabase();
+  final CommonDatabase database = inMemoryDatabase();
 
   /// The key store in memory that replaces the key store of the system.
-  // ignore: invalid_use_of_visible_for_testing_member
   final MemoryKeyStore keys = MemoryKeyStore();
 
   /// The storage in memory of the preferences, `null` when they are kept
@@ -69,7 +68,19 @@ final class FiberServicesTestBed {
   /// ```
   final FakePermissions permissions = FakePermissions();
 
-  FiberServicesTestBed._(this.preferences);
+  /// The options of the logs the services start with.
+  final LogOptions log;
+
+  /// The options of the jobs the services start with.
+  final JobsOptions jobs;
+
+  FiberServicesTestBed._({required this.preferences, required this.log, required this.jobs});
+
+  /// The device of the logs, which keeps nothing outside the test.
+  LogDeviceSource get logDevice => const LogDeviceSource.none();
+
+  /// The device of the analytics, which sends nothing outside the test.
+  AnalytikaDeviceSource get analytikaDevice => const AnalytikaDeviceSource.none();
 
   /// Starts the services with [initialize], the generated
   /// `FiberServices.initialize`, on a new database in memory, and stops
@@ -98,34 +109,18 @@ final class FiberServicesTestBed {
     LogOptions log = const LogOptions(isPrintingToConsole: false),
     JobsOptions jobs = const JobsOptions(),
   }) async {
-    final bed = FiberServicesTestBed._(preferences);
+    final bed = FiberServicesTestBed._(preferences: preferences, log: log, jobs: jobs);
     Permissions.instance.debugPlatform(bed.permissions);
     addTearDown(() => Permissions.instance.debugPlatform(null));
     captureTracksForTest();
     addTearDown(stopCapturingTracksForTest);
     if (tester == null) {
       addTearDown(reset);
-      await bed._initialize(initialize: initialize, log: log, jobs: jobs);
+      await initialize(bed);
       return bed;
     }
     addTearDown(() => tester.runAsync(reset));
-    await tester.runAsync(() => bed._initialize(initialize: initialize, log: log, jobs: jobs));
+    await tester.runAsync(() => initialize(bed));
     return bed;
   }
-
-  Future<void> _initialize({
-    required FiberServicesInitialize initialize,
-    required LogOptions log,
-    required JobsOptions jobs,
-  }) => initialize(
-    log: log,
-    jobs: jobs,
-    database: database,
-    keys: keys,
-    // ignore: invalid_use_of_visible_for_testing_member
-    logDevice: const LogDeviceSource.none(),
-    // ignore: invalid_use_of_visible_for_testing_member
-    analytikaDevice: const AnalytikaDeviceSource.none(),
-    preferences: preferences,
-  );
 }
