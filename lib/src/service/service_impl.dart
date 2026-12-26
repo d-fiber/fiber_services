@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/device/daemon.dart';

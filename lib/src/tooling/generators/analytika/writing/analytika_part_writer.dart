@@ -98,7 +98,7 @@ String _trackSource({required AnalyticsGroupSpec group, required TrackSpec track
   return [
     'final class $name extends ${own}AnalytikaTrack<$sent> {\n',
     "  const $name._() : super(const ${own}AnalytikaEventName('${track.eventName}'));\n\n",
-    '  void call($signature) => send($values, fields: $fields);\n',
+    '  void call($signature) => send(sent: $values, fields: $fields);\n',
     '}\n\n',
   ].join();
 }

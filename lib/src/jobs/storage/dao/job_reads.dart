@@ -66,7 +66,8 @@ final class JobReads {
   /// none does.
   ///
   /// The column `active_key` is unique, so there is one such job at most.
-  KeySelection<JobRow> active(JobKey key) => _JobAtFirst(tables: _tables, query: _tables.jobs.where((o) => o.activeKey.eq(key)));
+  KeySelection<JobRow> active(JobKey key) =>
+      _JobAtFirst(tables: _tables, query: _tables.jobs.where((o) => o.activeKey.eq(key)));
 
   /// The job inserted last with [key], ended or not: `get()` is `null` when
   /// none was.
@@ -205,7 +206,7 @@ final class _JobAtFirst extends KeySelection<JobRow> {
   final JobsTables _tables;
   final QueryBase<JobRow, Object?, Object?, Object?> _query;
 
-  const _JobAtFirst({required JobsTables tables, required QueryBase<JobRow, Object?, Object?, Object?> query}) : _tables = tables, _query = query;
+  const _JobAtFirst({required this._tables, required this._query});
 
   @override
   JobRow? get() => _query.first();

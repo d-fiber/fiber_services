@@ -27,24 +27,45 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-// ignore: implementation_imports
-import 'package:build_runner/src/build_runner.dart';
+import 'dart:io';
+import 'dart:isolate';
 
 /// A way to write `lib/gen/services.g.dart` of the services package it
 /// runs in.
 ///
 /// `dart run fiber_services:build` runs [build] and
-/// `dart run fiber_services:watch` runs [watch], from the folder of the
+/// `dart run fiber_services:watch` runs [rebuild], from the folder of the
 /// package that holds the `@Service` classes.
 enum ServicesBuildCommand {
   /// Writes the generated files once, then stops.
-  build,
+  build(command: 'build'),
 
   /// Writes the generated files, then writes them again each time a source
   /// file changes, until the process is stopped.
-  watch;
+  rebuild(command: 'watch');
+
+  /// The command of `build_runner` it runs.
+  final String command;
+
+  const ServicesBuildCommand({required this.command});
 
   /// Runs this command with the extra [arguments], such as `--verbose`,
-  /// and returns its exit code.
-  Future<int> run(List<String> arguments) => BuildRunner(arguments: [name, ...arguments], builderFactories: null).run();
+  /// with the executable of `build_runner`, a dependency of this package,
+  /// in an isolate of this process, and returns its exit code.
+  Future<int> run(List<String> arguments) async {
+    final library = await Isolate.resolvePackageUri(Uri.parse('package:build_runner/'));
+    if (library == null) {
+      stderr.writeln('fiber_services: build_runner is not resolved; run `dart pub get` first.');
+      return 1;
+    }
+    final exited = ReceivePort();
+    await Isolate.spawnUri(
+      library.resolve('../bin/build_runner.dart'),
+      [command, ...arguments],
+      null,
+      onExit: exited.sendPort,
+    );
+    await exited.first;
+    return exitCode;
+  }
 }

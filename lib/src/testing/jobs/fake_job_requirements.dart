@@ -29,6 +29,7 @@
 
 import 'dart:async';
 
+import 'package:fiber_services/src/jobs/definition/requirements/job_requirement_at_key.dart';
 import 'package:fiber_services/src/jobs/definition/requirements/job_requirements.dart';
 import 'package:fiber_services/src/jobs/model/job/job_requirement.dart';
 
@@ -48,7 +49,7 @@ final class FakeJobRequirements implements JobRequirements {
   /// check them.
   final List<JobRequirement> unsupported;
   final Set<JobRequirement> _met;
-  final Map<JobRequirement, Set<MultiStreamController<bool>>> _listeners = {};
+  final Map<JobRequirement, List<MultiStreamController<bool>>> _listeners = {};
 
   /// Requirements of which [met] are met (every one when it is left out),
   /// and [unsupported] are refused, as on the web. A requirement listed
@@ -65,7 +66,7 @@ final class FakeJobRequirements implements JobRequirements {
   /// Whether [requirement] is met now.
   bool isMet(JobRequirement requirement) => _met.contains(requirement);
 
-  /// Whether the queue watches [requirement] now, because a queued job
+  /// Whether the queue follows [requirement] now, because a queued job
   /// needs it.
   bool isFollowed(JobRequirement requirement) => _listeners[requirement]?.isNotEmpty ?? false;
 
@@ -83,10 +84,12 @@ final class FakeJobRequirements implements JobRequirements {
   bool supports(JobRequirement requirement) => !unsupported.contains(requirement);
 
   @override
-  Stream<bool> watch(JobRequirement requirement) => Stream<bool>.multi((controller) {
-    final listeners = _listeners.putIfAbsent(requirement, () => {})..add(controller);
-    controller
-      ..add(isMet(requirement))
-      ..onCancel = () => listeners.remove(controller);
-  });
+  JobRequirementAtKey key(JobRequirement requirement) => JobRequirementAtKey.of(
+    values: () => Stream<bool>.multi((controller) {
+      final listeners = _listeners.putIfAbsent(requirement, () => [])..add(controller);
+      controller
+        ..add(isMet(requirement))
+        ..onCancel = () => listeners.remove(controller);
+    }),
+  );
 }

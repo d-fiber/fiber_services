@@ -59,7 +59,7 @@ final class PickScheduler {
   int _sliceStart = 0;
   int _lastPickEnd = 0;
   bool _isTurned = true;
-  bool _isTurnWatched = false;
+  bool _isTurnAwaited = false;
   bool _isScheduled = false;
   bool _isDisposed = false;
   Timer? _yield;
@@ -118,18 +118,18 @@ final class PickScheduler {
     });
   }
 
-  /// Starts a slice at [now], and watches for the next turn of the event
+  /// Starts a slice at [now], and waits for the next turn of the event
   /// loop, which ends it.
   ///
-  /// The watch is a timer of the root zone: the fake time of a test would
+  /// The wait is a timer of the root zone: the fake time of a test would
   /// keep it pending, while only a real turn of the event loop matters.
   void _startSlice(int now) {
     _sliceStart = now;
     _isTurned = false;
-    if (_isTurnWatched) return;
-    _isTurnWatched = true;
+    if (_isTurnAwaited) return;
+    _isTurnAwaited = true;
     Zone.root.createTimer(Duration.zero, () {
-      _isTurnWatched = false;
+      _isTurnAwaited = false;
       _isTurned = true;
     });
   }

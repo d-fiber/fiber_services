@@ -32,6 +32,8 @@ import 'dart:convert';
 import 'package:fiber_services/src/preferences/codecs/json_equality.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/negative_zero.dart';
+
 /// An object `jsonEncode` turns into JSON through its `toJson`.
 final class _Tag {
   final String name;
@@ -149,8 +151,8 @@ void main() {
   group('the sign of zero', () {
     test('-0.0 differs from 0.0, alone and inside JSON', () {
       // Arrange
-      const negative = -0.0; // ignore: prefer_int_literals
-      const positive = 0.0; // ignore: prefer_int_literals
+      final negative = negativeZero;
+      const double positive = 0;
 
       // Act
       final isSameAlone = isSameJson(negative, positive);
@@ -165,7 +167,7 @@ void main() {
 
     test('isSameValue tells -0.0 from 0.0 and keeps the rest of ==', () {
       // Arrange
-      const negative = -0.0; // ignore: prefer_int_literals
+      final negative = negativeZero;
 
       // Act
       final isZero = isSameValue(negative, 0.0);

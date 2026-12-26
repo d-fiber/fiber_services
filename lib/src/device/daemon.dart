@@ -304,13 +304,13 @@ final class Daemon {
     wakeSource: createWakeSource(),
   );
 
-  /// Every part followed through [watch] or a stream, the others `null`.
+  /// Every part followed through [follow] or a stream, the others `null`.
   ///
   /// `null` while nothing is followed.
   DeviceState? get state => _hub.state;
 
   /// The topics someone follows now.
-  Set<DaemonTopic> get watchedTopics => _hub.watched;
+  List<DaemonTopic> get followedTopics => [..._hub.followed];
 
   /// Follows several [topics] at once, calling [onChange] when one of them
   /// changes, until [DaemonSubscription.cancel].
@@ -321,14 +321,14 @@ final class Daemon {
   /// its `stream` is simpler.
   ///
   /// ```dart
-  /// final subscription = Daemon.instance.watch(
+  /// final subscription = Daemon.instance.follow(
   ///   topics: {DaemonTopic.network, DaemonTopic.battery},
   ///   onChange: () => print(Daemon.instance.state?.battery),
   /// );
   /// subscription.topics = {DaemonTopic.network};
   /// subscription.cancel();
   /// ```
-  DaemonSubscription watch({required Set<DaemonTopic> topics, required VoidCallback onChange}) =>
+  DaemonSubscription follow({required Set<DaemonTopic> topics, required VoidCallback onChange}) =>
       DaemonSubscription(hub: _hub, topics: topics, onChange: onChange);
 
   /// Makes every part and subscription report [state] instead of the real
@@ -372,7 +372,7 @@ final class Daemon {
     _hub.debugReset();
   }
 
-  /// Stops watching the device and ends every stream, for tests that create
+  /// Stops following the device and ends every stream, for tests that create
   /// their own device with [Daemon.withSource]. The device does nothing
   /// afterwards.
   @visibleForTesting

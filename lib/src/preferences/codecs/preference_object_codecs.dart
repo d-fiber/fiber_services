@@ -44,7 +44,6 @@ final Map<Type, ObjectPreferenceCodec<Object>> _codecs = {};
 /// The generated `FiberServices.initialize()` calls it for every model of
 /// such a preference the build found, before the preferences load, so
 /// that the preference names neither function.
-@internal
 void registerPreferenceObjectCodec<T extends Object>({
   required PreferenceToJson<T> toJson,
   required PreferenceFromJson<T> fromJson,

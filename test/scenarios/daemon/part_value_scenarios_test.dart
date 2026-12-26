@@ -361,7 +361,7 @@ void main() {
     final levels = <int?>[];
     var calls = 0;
     daemon.battery.stream.listen((battery) => levels.add(battery.level));
-    daemon.watch(topics: {DaemonTopic.battery}, onChange: () => calls++);
+    daemon.follow(topics: {DaemonTopic.battery}, onChange: () => calls++);
     await pumpEventQueue();
     calls = 0;
 

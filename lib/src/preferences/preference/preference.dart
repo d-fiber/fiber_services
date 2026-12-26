@@ -113,6 +113,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// The value last read, so that a read does not decode it again.
   _CachedValue<T>? _cache;
 
+  /// The read-only view [observable] gives, one per preference.
+  late final Observable<T> _view = _PreferenceView(this);
+
   /// The value now, then each new value once it is saved. A value equal to
   /// the previous one is not sent again, and the stream ends on
   /// `Preferences.dispose()`.
@@ -195,9 +198,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// @override
   /// Observable<bool> get isDoneShown => _isDoneShown.observable();
   /// ```
-  // Named like `MutableObservable.observable()` of fiber_observable.
-  // ignore: use_to_and_as_if_applicable
-  Observable<T> observable() => _PreferenceView(this);
+  Observable<T> observable() => _view;
 
   /// Removes the saved value, so the preference reads [defaultValue] again.
   ///
@@ -231,9 +232,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     } else if (isSame == null && json == jsonEncode(stored)) {
       return Future.value(true);
     }
-    return store
-        .key(key)
-        .save(json, decoded: encoded is String || encoded is num || encoded is bool ? encoded : null);
+    return store.key(key).save(json, decoded: encoded is String || encoded is num || encoded is bool ? encoded : null);
   }
 
   /// Whether [next], which the codec turned into [encoded], is the
@@ -262,9 +261,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     try {
       store = _store();
     }
-    // A mistake of declaration is sent to the listener rather than lost.
-    // ignore: avoid_catching_errors
-    on PreferenceSetupError catch (error, stackTrace) {
+    // A mistake of declaration, or preferences not initialized, is sent to
+    // the listener rather than lost.
+    on Object catch (error, stackTrace) {
       controller
         ..addErrorSync(error, stackTrace)
         ..closeSync();
@@ -298,12 +297,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   T _decode(Object json) {
     try {
       return normalize(_codec.decode(json));
-    }
-    // A missing codec is a mistake of the app, not a value to forget.
-    // ignore: avoid_catching_errors
-    on PreferenceCodecMissingError {
-      rethrow;
-    } on Object {
+    } on Object catch (error) {
+      // A missing codec is a mistake of the app, not a value to forget.
+      if (error is PreferenceCodecMissingError) rethrow;
       return defaultValue;
     }
   }
@@ -324,10 +320,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     }
     try {
       return jsonEncode(encoded);
-    }
-    // A value that is not JSON is only reported with this error.
-    // ignore: avoid_catching_errors
-    on JsonUnsupportedObjectError catch (error) {
+    } on Object catch (error) {
+      // A value that is not JSON is only reported with this error.
+      if (error is! JsonUnsupportedObjectError) rethrow;
       throw _notEncodable(value: value, unsupported: error.unsupportedObject);
     }
   }

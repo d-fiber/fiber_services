@@ -58,7 +58,7 @@ final class ForeignWrites {
   ForeignWrites({required this._store, required this._clock, required this._onChange});
 
   /// Looks every [checkInterval] while the reads of the store are followed.
-  void followWhileWatched() => _store.feed.onWatched = _checkLater;
+  void followWhileFollowed() => _store.feed.onFollowed = _checkLater;
 
   /// Takes what the database holds now as read.
   void markRead() => _dataVersion = _store.dao.dataVersion();
@@ -87,10 +87,10 @@ final class ForeignWrites {
 
   void _checkLater() {
     if (_timer != null || _isDisposed) return;
-    _timer = _clock.schedule(after: checkInterval, callback: _checkWhileWatched);
+    _timer = _clock.schedule(after: checkInterval, callback: _checkWhileFollowed);
   }
 
-  void _checkWhileWatched() {
+  void _checkWhileFollowed() {
     _timer = null;
     if (_isDisposed || _store.feed.listenerCount == 0) return;
     check();

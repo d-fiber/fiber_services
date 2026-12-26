@@ -38,7 +38,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// Use it to react to the moment itself. Unlike a `DaemonPart`, there is
 /// nothing to read: a listener only hears the events that happen after it
-/// subscribed, and the device only watches for them while someone listens.
+/// subscribed, and the device only follows for them while someone listens.
 ///
 /// ```dart
 /// Daemon.instance.shakes.stream.listen((_) => openFeedback());
@@ -61,7 +61,7 @@ final class DaemonEvent {
   bool get isSupported => _families.contains(DeviceFamily.current);
 
   /// Each event from now on. Cancel the subscription when you no longer
-  /// need it, so the device stops watching.
+  /// need it, so the device stops following.
   Stream<void> get stream => Stream<void>.multi(_onListen, isBroadcast: true);
 
   /// Ends every listener of [stream], for the tests.

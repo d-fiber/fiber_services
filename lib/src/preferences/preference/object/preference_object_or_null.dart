@@ -47,8 +47,7 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 final class PreferenceObjectOrNull<T extends Object> extends PreferenceNullable<T> {
   /// The value kept under [key], `null` while nothing is, turned into JSON and
   /// read back by the model [T].
-  PreferenceObjectOrNull({required String key})
-    : super(key: key, codec: RegisteredObjectCodec<T>(PreferenceKey(key)));
+  PreferenceObjectOrNull({required String key}) : super(key: key, codec: RegisteredObjectCodec<T>(PreferenceKey(key)));
 
   /// The same preference as [PreferenceObjectOrNull.new], kept encrypted with a
   /// key of its own, so that it stays unreadable even to whoever can open the

@@ -89,7 +89,7 @@ void main() {
         name: 'sync',
         dependencies: [needs(name: 'network', type: 'Network')],
       ),
-      serviceSpec(className: 'NetworkImpl', typeName: 'Network', name: 'network', isInitDeclared: true),
+      serviceSpec(className: 'NetworkImpl', typeName: 'Network', name: 'network', isInitializeDeclared: true),
     ];
 
     // Act
@@ -256,11 +256,11 @@ void main() {
   test('the services that do not need each other init together', () {
     // Arrange
     final services = [
-      serviceSpec(className: 'Alpha', isInitDeclared: true),
-      serviceSpec(className: 'Beta', isInitDeclared: true),
+      serviceSpec(className: 'Alpha', isInitializeDeclared: true),
+      serviceSpec(className: 'Beta', isInitializeDeclared: true),
       serviceSpec(
         className: 'Gamma',
-        isInitDeclared: true,
+        isInitializeDeclared: true,
         dependencies: [needs(name: 'a', type: 'Alpha')],
       ),
     ];
@@ -282,7 +282,7 @@ void main() {
   test('FiberServices starts the logs and the preferences, then the '
       'services, and leaves the analytics to a service', () {
     // Arrange
-    final services = [serviceSpec(className: 'Network', isInitDeclared: true)];
+    final services = [serviceSpec(className: 'Network', isInitializeDeclared: true)];
 
     // Act
     final source = writeServices(services: services);
@@ -316,7 +316,7 @@ void main() {
 
   test('Services.initialize only creates the services', () {
     // Arrange
-    final services = [serviceSpec(className: 'Network', isInitDeclared: true)];
+    final services = [serviceSpec(className: 'Network', isInitializeDeclared: true)];
 
     // Act
     final source = writeServices(services: services);
@@ -413,8 +413,8 @@ void main() {
   test('a smaller order inits before a larger one starts', () {
     // Arrange
     final services = [
-      serviceSpec(className: 'Reporter', isInitDeclared: true, order: -1),
-      serviceSpec(className: 'Network', isInitDeclared: true),
+      serviceSpec(className: 'Reporter', isInitializeDeclared: true, order: -1),
+      serviceSpec(className: 'Network', isInitializeDeclared: true),
     ];
 
     // Act
@@ -433,7 +433,7 @@ void main() {
     final services = [
       serviceSpec(
         className: 'A',
-        isInitDeclared: true,
+        isInitializeDeclared: true,
         dependencies: [needs(name: 'cache', type: 'Cache')],
       ),
       serviceSpec(
@@ -441,7 +441,7 @@ void main() {
         isLazy: true,
         dependencies: [needs(name: 'b', type: 'B')],
       ),
-      serviceSpec(className: 'B', isInitDeclared: true),
+      serviceSpec(className: 'B', isInitializeDeclared: true),
     ];
 
     // Act

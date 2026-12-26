@@ -40,6 +40,8 @@ import 'package:fiber_services/src/preferences/storage/memory_preferences_storag
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
+import '../../support/negative_zero.dart';
+
 /// The largest `int` a browser keeps exactly, 2^53 - 1.
 const int _maxSafe = 9007199254740991;
 
@@ -83,8 +85,8 @@ void main() {
       final secret = PreferenceDoubleOrNull.encrypted(key: 'secret');
 
       // Act
-      await plain.set(-0.0); // ignore: prefer_int_literals
-      await secret.set(-0.0); // ignore: prefer_int_literals
+      await plain.set(negativeZero);
+      await secret.set(negativeZero);
       await restart();
 
       // Assert
@@ -98,7 +100,7 @@ void main() {
       // Arrange
       await start();
       final ratio = PreferenceDouble(key: 'ratio', defaultValue: 1);
-      await ratio.set(-0.0); // ignore: prefer_int_literals
+      await ratio.set(negativeZero);
 
       // Act
       await ratio.set(0);
@@ -115,7 +117,7 @@ void main() {
       final ratio = PreferenceDouble(key: 'ratio');
 
       // Act
-      await ratio.set(-0.0); // ignore: prefer_int_literals
+      await ratio.set(negativeZero);
 
       // Assert
       expect(ratio.isStored, isTrue);
@@ -129,7 +131,8 @@ void main() {
       await start();
       const values = [9223372036854775807, -9223372036854775808, _maxSafe + 2, -_maxSafe - 2];
       final preferences = [
-        for (var index = 0; index < values.length; index++) index.isOdd ? PreferenceInt.encrypted(key: 'int $index') : PreferenceInt(key: 'int $index'),
+        for (var index = 0; index < values.length; index++)
+          index.isOdd ? PreferenceInt.encrypted(key: 'int $index') : PreferenceInt(key: 'int $index'),
       ];
 
       // Act
@@ -219,9 +222,10 @@ void main() {
 
     test('the error of an encrypted preference never shows the value', () {
       // Arrange
-      final error = PreferenceIntPrecisionError.encrypted(
+      final error = PreferenceIntPrecisionError(
         key: const PreferenceKey('pin'),
-        value: _maxSafe + 2
+        value: _maxSafe + 2,
+        isEncrypted: true,
       );
 
       // Act

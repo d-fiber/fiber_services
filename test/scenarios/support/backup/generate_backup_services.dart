@@ -59,7 +59,7 @@ String writeBackupServices() => writeServices(
       folders: [],
       isLazy: false,
       dependencies: [],
-      isInitDeclared: false,
+      isInitializeDeclared: false,
     ),
   ],
   analytics: const [

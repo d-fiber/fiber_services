@@ -28,7 +28,6 @@
 // in legal action.
 
 // The context is internal: the queue creates it for each attempt.
-// ignore_for_file: invalid_use_of_internal_member
 
 import 'package:fiber_services/fiber_services.dart';
 import 'package:flutter_test/flutter_test.dart';

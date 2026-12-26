@@ -35,15 +35,15 @@ import '../../support/daemon/fake_device_source.dart';
 void _noop() {}
 
 void main() {
-  test('watch follows its topics and is told only about them', () async {
+  test('follow follows its topics and is told only about them', () async {
     // Arrange
     final source = FakeDeviceSource();
     final daemon = Daemon.withSource(source: source);
     var networkCalls = 0;
     var batteryCalls = 0;
     daemon
-      ..watch(topics: {DaemonTopic.network}, onChange: () => networkCalls++)
-      ..watch(topics: {DaemonTopic.battery}, onChange: () => batteryCalls++);
+      ..follow(topics: {DaemonTopic.network}, onChange: () => networkCalls++)
+      ..follow(topics: {DaemonTopic.battery}, onChange: () => batteryCalls++);
     await pumpEventQueue();
     networkCalls = 0;
     batteryCalls = 0;
@@ -56,11 +56,11 @@ void main() {
     expect(networkCalls, 0);
   });
 
-  test('moving the topics of a subscription moves what is watched', () async {
+  test('moving the topics of a subscription moves what is followed', () async {
     // Arrange
     final source = FakeDeviceSource();
     final daemon = Daemon.withSource(source: source);
-    final subscription = daemon.watch(topics: {DaemonTopic.network}, onChange: _noop);
+    final subscription = daemon.follow(topics: {DaemonTopic.network}, onChange: _noop);
     await pumpEventQueue();
 
     // Act
@@ -68,7 +68,7 @@ void main() {
     await pumpEventQueue();
 
     // Assert
-    expect(daemon.watchedTopics, {DaemonTopic.thermal});
+    expect(daemon.followedTopics, [DaemonTopic.thermal]);
   });
 
   test('a stream and a subscription share the observers of a part', () async {
@@ -76,19 +76,19 @@ void main() {
     final source = FakeDeviceSource();
     final daemon = Daemon.withSource(source: source);
     final stream = daemon.battery.stream.listen((_) {});
-    final subscription = daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop);
+    final subscription = daemon.follow(topics: {DaemonTopic.battery}, onChange: _noop);
     await pumpEventQueue();
 
     // Act
     subscription.cancel();
     await pumpEventQueue();
-    final afterSubscription = daemon.watchedTopics;
+    final afterSubscription = daemon.followedTopics;
     await stream.cancel();
     await pumpEventQueue();
 
     // Assert
     expect(afterSubscription, {DaemonTopic.battery});
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
   });
 
   test('an override reaches the parts until it is removed', () async {

@@ -50,7 +50,7 @@ final class NativeWindow extends NativePart<WindowMessage, DeviceWindow> impleme
   DaemonTopic get topic => .window;
 
   @override
-  Future<WindowMessage?> readOnHost() => _host.read();
+  Future<WindowMessage?> currentMessage() => _host.read();
 
   @override
   Future<WindowMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

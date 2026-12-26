@@ -49,7 +49,7 @@ final class NativeThermal extends NativePart<ThermalMessage, ThermalState> imple
   DaemonTopic get topic => .thermal;
 
   @override
-  Future<ThermalMessage?> readOnHost() => _host.read();
+  Future<ThermalMessage?> currentMessage() => _host.read();
 
   @override
   Future<ThermalMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

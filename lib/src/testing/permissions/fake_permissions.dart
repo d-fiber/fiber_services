@@ -118,7 +118,7 @@ final class FakePermissions implements PermissionsPlatform {
   Future<PermissionState> request(PermissionRequest request) async => of(request.kind).answer(request);
 
   @override
-  Future<PermissionState> selectMore(PermissionKind kind) async => of(kind).answer(PermissionRequest(kind: kind));
+  Future<PermissionState> selectMore(PermissionKind kind) async => of(kind).answer(PermissionRequest.of(kind));
 
   @override
   Future<bool> openSettings({PermissionKind? kind}) async {

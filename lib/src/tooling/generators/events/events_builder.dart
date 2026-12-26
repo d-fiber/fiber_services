@@ -82,6 +82,7 @@ String? eventsPartOf({required LibraryElement library, required String path}) {
     events: events,
     own: own,
     registry: registry,
+    source: library.firstFragment.source.contents.data,
   );
 }
 

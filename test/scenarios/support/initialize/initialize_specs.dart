@@ -51,7 +51,7 @@ List<ServiceSpec> initializeServiceSpecs() => [
     folders: [],
     isLazy: false,
     dependencies: [],
-    isInitDeclared: true,
+    isInitializeDeclared: true,
   ),
 ];
 

@@ -29,6 +29,7 @@
 
 import 'dart:async';
 
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/preferences/encryption/value_vault.dart';
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
 import 'package:fiber_services/src/preferences/preference/boolean/preference_boolean.dart';
@@ -97,7 +98,7 @@ void main() {
     test('keeps what was set across a restart on the same storage', () async {
       // Arrange
       final storage = MemoryPreferencesStorage();
-      await PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(null));
       await PreferenceBoolean(key: 'b').set(true);
       await PreferenceInt(key: 'i').set(-42);
       await PreferenceDouble(key: 'd').set(0.1);
@@ -347,7 +348,7 @@ void main() {
     test('a double that is not a number or infinite is kept and read back', () async {
       // Arrange
       final storage = MemoryPreferencesStorage();
-      await PreferencesStore.load(open: () async => storage, vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(null));
       await PreferenceDouble(key: 'nan').set(double.nan);
       await PreferenceDouble(key: 'up').set(double.infinity);
       await PreferenceDouble(key: 'down').set(double.negativeInfinity);
@@ -678,7 +679,7 @@ void main() {
       final subscription = count.stream.listen(values.add);
 
       // Act
-      await PreferencesStore.current.clear();
+      await PreferencesStore.current.all.delete();
 
       // Assert
       await Future<void>.delayed(Duration.zero);
@@ -688,7 +689,7 @@ void main() {
 
     test('the stream ends when the preferences are released', () async {
       // Arrange
-      await PreferencesStore.load(open: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
       final done = PreferenceBoolean(key: 'flag').stream.toList();
 
       // Act
@@ -708,7 +709,7 @@ void main() {
       bool read() => isOn.value;
 
       // Assert
-      expect(read, throwsA(isA<PreferencesNotInitializedError>()));
+      expect(read, throwsA(isA<NotInitializedError>()));
     });
 
     test('a write fails with a typed error', () async {
@@ -719,7 +720,7 @@ void main() {
       final write = isOn.set(true);
 
       // Assert
-      await expectLater(write, throwsA(isA<PreferencesNotInitializedError>()));
+      await expectLater(write, throwsA(isA<NotInitializedError>()));
     });
 
     test('an update fails with a typed error', () async {
@@ -730,7 +731,7 @@ void main() {
       final write = count.update((value) => value + 1);
 
       // Assert
-      await expectLater(write, throwsA(isA<PreferencesNotInitializedError>()));
+      await expectLater(write, throwsA(isA<NotInitializedError>()));
     });
 
     test('a stream sends a typed error and ends', () async {
@@ -745,7 +746,7 @@ void main() {
       await done.future;
 
       // Assert
-      expect(errors.single, isA<PreferencesNotInitializedError>());
+      expect(errors.single, isA<NotInitializedError>());
     });
   });
 }

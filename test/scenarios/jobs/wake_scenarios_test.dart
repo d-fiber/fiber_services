@@ -331,8 +331,9 @@ void main() {
           runAt: _start.add(const Duration(hours: 1)),
         );
       });
-      final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
-      addTearDown(dao.close);
+      final dao = JobsDao();
+      await dao.initialize(database: database, keys: MemoryKeyStore());
+      addTearDown(dao.dispose);
 
       // Act
       final report = await _drain(database: database, clock: JobsTestClock(_start));
@@ -421,8 +422,9 @@ void main() {
       final database = await savedQueue(() async {
         id = await Jobs.enqueue(task: const BackgroundScriptedTask(label: 'a'));
       });
-      final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
-      addTearDown(dao.close);
+      final dao = JobsDao();
+      await dao.initialize(database: database, keys: MemoryKeyStore());
+      addTearDown(dao.dispose);
       final expired = Completer<void>();
       Scripts.on(
         label: 'a',

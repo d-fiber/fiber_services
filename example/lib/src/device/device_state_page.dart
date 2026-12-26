@@ -31,8 +31,8 @@ import 'package:fiber_services/fiber_services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:services/services.dart';
 
+import 'followed_line.dart';
 import 'read_once_line.dart';
-import 'watched_line.dart';
 
 final class DeviceStatePage extends StatefulWidget {
   const DeviceStatePage({super.key});
@@ -70,22 +70,22 @@ final class _DeviceStatePageState extends State<DeviceStatePage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Watched', style: titleStyle),
-          WatchedLine<DeviceNetwork>(
+          Text('Followed', style: titleStyle),
+          FollowedLine<DeviceNetwork>(
             part: _device.network,
             label: 'Network',
             describe: (network) =>
                 '${network.kind?.name ?? 'unknown kind'}, '
                 'online: ${network.isOnline}',
           ),
-          WatchedLine<DeviceBattery>(
+          FollowedLine<DeviceBattery>(
             part: _device.battery,
             label: 'Battery',
             describe: (battery) =>
                 '${battery.state.name}, ${battery.level ?? '?'} %, '
                 'power saving: ${battery.isPowerSaving}',
           ),
-          WatchedLine<ThermalState>(part: _device.thermal, label: 'Thermal', describe: (thermal) => thermal.name),
+          FollowedLine<ThermalState>(part: _device.thermal, label: 'Thermal', describe: (thermal) => thermal.name),
           const SizedBox(height: 16),
           Text('Read once', style: titleStyle),
           ReadOnceLine<AppInfo>(future: _app, label: 'App', describe: (app) => '${app.name} ${app.fullVersion}'),

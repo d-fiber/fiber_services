@@ -81,7 +81,7 @@ final class _MemoryJsonAtKey implements StoredJsonAtKey {
   final Map<String, String> _values;
   final String _key;
 
-  const _MemoryJsonAtKey({required Map<String, String> values, required String key}) : _values = values, _key = key;
+  const _MemoryJsonAtKey({required this._values, required this._key});
 
   @override
   Future<String?> get() async => _values[_key];

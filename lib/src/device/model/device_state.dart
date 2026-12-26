@@ -67,59 +67,59 @@ import 'package:flutter/foundation.dart';
 @immutable
 final class DeviceState with Parity {
   /// The network the device uses, `null` when [DaemonTopic.network] is not
-  /// watched.
+  /// followed.
   final DeviceNetwork? network;
 
   /// The battery of the device, `null` when [DaemonTopic.battery] is not
-  /// watched.
+  /// followed.
   final DeviceBattery? battery;
 
   /// The window of a desktop app, `null` when [DaemonTopic.window] is not
-  /// watched and outside desktops.
+  /// followed and outside desktops.
   final DeviceWindow? window;
 
   /// The storage of the app, `null` when [DaemonTopic.storage] is not
-  /// watched or when the platform could not read it.
+  /// followed or when the platform could not read it.
   final DeviceStorage? storage;
 
   /// The sound of a phone: its volume, `null` when [DaemonTopic.audio] is not
-  /// watched.
+  /// followed.
   final DeviceAudio? audio;
 
   /// The memory of the device, `null` when [DaemonTopic.memory] is not
-  /// watched.
+  /// followed.
   final DeviceMemory? memory;
 
   /// Whether the user asked apps to use less data, `null` when
-  /// [DaemonTopic.dataSaver] is not watched.
+  /// [DaemonTopic.dataSaver] is not followed.
   final bool? isDataSaverOn;
 
   /// The time zone and the units of the system, `null` when
-  /// [DaemonTopic.region] is not watched.
+  /// [DaemonTopic.region] is not followed.
   final DeviceRegion? region;
 
   /// Whether the screen can show HDR content, `null` when [DaemonTopic.hdr]
-  /// is not watched.
+  /// is not followed.
   final bool? isHdrOn;
 
   /// The input devices connected, `null` when [DaemonTopic.peripherals] is
-  /// not watched.
+  /// not followed.
   final DevicePeripherals? peripherals;
 
   /// The accessibility settings of the system, `null` when
-  /// [DaemonTopic.accessibility] is not watched.
+  /// [DaemonTopic.accessibility] is not followed.
   final DeviceAccessibility? accessibility;
 
   /// The permissions given and the protection of the phone, `null` when
-  /// [DaemonTopic.access] is not watched.
+  /// [DaemonTopic.access] is not followed.
   final DeviceAccess? access;
 
   /// The processor of the computer, `null` when [DaemonTopic.cpu] is not
-  /// watched.
+  /// followed.
   final DeviceCpu? cpu;
 
   /// How hot the device is, [ThermalState.unknown] when
-  /// [DaemonTopic.thermal] is not watched.
+  /// [DaemonTopic.thermal] is not followed.
   final ThermalState thermal;
 
   /// The app: name, id, version. Always present, [AppInfo.unknown] when

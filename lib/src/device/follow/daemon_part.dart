@@ -59,13 +59,13 @@ import 'package:flutter/foundation.dart';
 /// );
 /// ```
 ///
-/// The device watches a part only while its [stream] has a listener, so a
+/// The device follows a part only while its [stream] has a listener, so a
 /// part nobody follows costs nothing. A value made from a part with `map`
 /// or `Combined` follows it until that value is closed. Check
 /// [isSupported] first where a part may not exist: on such a platform the
 /// stream never emits, so `stream.first` would wait forever.
 base class DaemonPart<T extends Object> implements Observable<T?> {
-  /// The topic this part watches, the one to give `Daemon.watch` to follow
+  /// The topic this part follows, the one to give `Daemon.follow` to follow
   /// it with other parts.
   final DaemonTopic topic;
   final T? Function(DeviceState state) _select;
@@ -110,7 +110,7 @@ base class DaemonPart<T extends Object> implements Observable<T?> {
 
   /// The last value known at once, when there is one, then each change.
   ///
-  /// The device watches this part from the first listener to the last
+  /// The device follows this part from the first listener to the last
   /// cancel, so cancel the subscription when you no longer need it. An
   /// equal value is never sent twice, and a part the platform does not
   /// report sends nothing.
@@ -125,7 +125,7 @@ base class DaemonPart<T extends Object> implements Observable<T?> {
   /// platform does not report it.
   ///
   /// Use it for a decision taken once, such as checking the battery before
-  /// a large upload: the device answers without watching the part
+  /// a large upload: the device answers without following the part
   /// afterwards. While the part is followed, the answer is the last value
   /// the device pushed, without a call. The answer also becomes [value],
   /// and the listeners of [stream] get it when it changed.

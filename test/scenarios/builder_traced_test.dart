@@ -87,7 +87,7 @@ final class CartServiceImpl extends ServiceImpl implements CartService {
   void clear() {}
 
   @override
-  Future<void> init() async {}
+  Future<void> initialize() async {}
 }
 ''',
         ),

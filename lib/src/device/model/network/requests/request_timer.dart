@@ -51,17 +51,17 @@ import 'package:fiber_services/src/device/model/network/requests/request_outcome
 final class RequestTimer {
   /// The host of the request.
   final String host;
-  final Stopwatch _watch;
+  final Stopwatch _stopwatch;
   Duration? _firstByte;
 
-  RequestTimer._({required this.host, required this._watch});
+  RequestTimer._({required this.host, required this._stopwatch});
 
   /// A timer of a request to [url], started now.
-  factory RequestTimer.start(Uri url) => RequestTimer._(host: url.host, watch: Stopwatch()..start());
+  factory RequestTimer.start(Uri url) => RequestTimer._(host: url.host, stopwatch: Stopwatch()..start());
 
   /// Notes that the first byte of the answer arrived now. Only the first
   /// call counts.
-  void markFirstByte() => _firstByte ??= _watch.elapsed;
+  void markFirstByte() => _firstByte ??= _stopwatch.elapsed;
 
   /// The outcome of the request, which succeeded with [bytesReceived]
   /// bytes of body.
@@ -74,7 +74,7 @@ final class RequestTimer {
 
   RequestOutcome _outcome({required int bytesReceived, required RequestFailure? failure}) => RequestOutcome(
     host: host,
-    duration: _watch.elapsed,
+    duration: _stopwatch.elapsed,
     timeToFirstByte: _firstByte,
     bytesReceived: bytesReceived,
     failure: failure,

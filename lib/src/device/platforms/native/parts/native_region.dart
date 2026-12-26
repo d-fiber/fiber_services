@@ -51,7 +51,7 @@ final class NativeRegion extends NativePart<RegionMessage, DeviceRegion> impleme
   DaemonTopic get topic => .region;
 
   @override
-  Future<RegionMessage?> readOnHost() => _host.read();
+  Future<RegionMessage?> currentMessage() => _host.read();
 
   @override
   Future<RegionMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

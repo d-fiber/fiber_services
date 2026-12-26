@@ -99,7 +99,7 @@ abstract base class PermissionPart {
   ///
   /// Throws a [PermissionSetupError] when the native files of the app lack
   /// the permission: `fiber build` writes them.
-  Future<PermissionStatus> request() => ask(PermissionRequest(kind: kind));
+  Future<PermissionStatus> request() => ask(PermissionRequest.of(kind));
 
   /// Opens the page of the settings where the user changes this
   /// permission, the page of the app where the system has none; false

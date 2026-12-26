@@ -50,7 +50,7 @@ final class NativeBattery extends NativePart<BatteryMessage, DeviceBattery> impl
   DaemonTopic get topic => .battery;
 
   @override
-  Future<BatteryMessage?> readOnHost() => _host.read();
+  Future<BatteryMessage?> currentMessage() => _host.read();
 
   @override
   Future<BatteryMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

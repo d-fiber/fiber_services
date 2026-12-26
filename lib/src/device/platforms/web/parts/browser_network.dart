@@ -46,7 +46,7 @@ import 'package:flutter/foundation.dart';
 /// The network of the browser: online as soon as the browser has a
 /// network, then checked by one small request.
 ///
-/// The check runs when watching starts without a recent verdict, a moment
+/// The check runs when following starts without a recent verdict, a moment
 /// after the network changes, when the tab is shown again after
 /// [staleAfter], and when the app asks for it ([revalidate]). It never
 /// runs on a timer while online. While it fails, it runs again after
@@ -78,7 +78,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
   static final Stopwatch _clock = Stopwatch()..start();
   late final JSFunction _changeListener = _onNetworkChange.toJS;
   late final JSFunction _visibilityListener = _onVisibilityChange.toJS;
-  bool _isWatched = false;
+  bool _isFollowed = false;
 
   /// What the last check found, `null` before the first one or after the
   /// network changed: the network then counts as online while it has one.
@@ -94,7 +94,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
   /// The address the check loads, `null` for `version.json`.
   Uri? probeUrl;
 
-  /// The network, telling [onChanged] about each change while watched.
+  /// The network, telling [onChanged] about each change while followed.
   BrowserNetwork(super.onChanged);
 
   @override
@@ -121,13 +121,13 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
   }
 
   @override
-  void watch(bool isWatched) {
-    if (isWatched == _isWatched) return;
-    _isWatched = isWatched;
-    if (isWatched) {
-      _startWatching();
+  void follow(bool isFollowed) {
+    if (isFollowed == _isFollowed) return;
+    _isFollowed = isFollowed;
+    if (isFollowed) {
+      _startFollowing();
     } else {
-      _stopWatching();
+      _stopFollowing();
     }
   }
 
@@ -145,7 +145,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
     _verdict = NetworkReachability.online;
     _checkedAt = _clock.elapsed;
     _cancelRetry();
-    if (_isWatched) onChanged();
+    if (_isFollowed) onChanged();
   }
 
   NetworkReachability get _reachability {
@@ -158,7 +158,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
     return _verdict != null && checkedAt != null && _clock.elapsed - checkedAt < staleAfter;
   }
 
-  void _startWatching() {
+  void _startFollowing() {
     for (final event in [BrowserEvent.online, BrowserEvent.offline]) {
       browserWindow.addEventListener(event: event, listener: _changeListener);
     }
@@ -167,7 +167,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
     if (!_isFresh) unawaited(_checkAndReport());
   }
 
-  void _stopWatching() {
+  void _stopFollowing() {
     for (final event in [BrowserEvent.online, BrowserEvent.offline]) {
       browserWindow.removeEventListener(event: event, listener: _changeListener);
     }
@@ -203,7 +203,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
 
   Future<void> _checkAndReport() async {
     await _probe();
-    if (!_isWatched) return;
+    if (!_isFollowed) return;
     onChanged();
     _afterCheck();
   }
@@ -218,7 +218,7 @@ final class BrowserNetwork extends BrowserPart<DeviceNetwork> {
       _retryDelay = firstRetry;
       return;
     }
-    if (!_isWatched || !browserDocument.isVisible) return;
+    if (!_isFollowed || !browserDocument.isVisible) return;
     if (!browserNavigator.onLine) return;
     _retryTimer = Timer(_retryDelay, () => unawaited(_checkAndReport()));
     final doubled = _retryDelay * 2;

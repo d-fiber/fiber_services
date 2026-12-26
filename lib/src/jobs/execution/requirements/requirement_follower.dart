@@ -33,24 +33,24 @@ import 'package:fiber_services/src/jobs/definition/requirements/job_requirements
 import 'package:fiber_services/src/jobs/model/job/job_requirement.dart';
 import 'package:flutter/foundation.dart';
 
-/// Whether each requirement the queued jobs need is met, watched on
+/// Whether each requirement the queued jobs need is met, followed on
 /// [source] only while a queued job needs it.
 @internal
-final class RequirementWatch {
+final class RequirementFollower {
   /// Where the requirements are read.
   final JobRequirements source;
 
   /// What runs when a requirement changes.
   final VoidCallback onChange;
   final Map<JobRequirement, StreamSubscription<bool>> _followed = {};
-  final Set<JobRequirement> _met = {};
+  final List<JobRequirement> _met = [];
 
-  /// A watch of [source] that calls [onChange] when a requirement becomes
+  /// A follower of [source] that calls [onChange] when a requirement becomes
   /// met or not.
-  RequirementWatch({required this.source, required this.onChange});
+  RequirementFollower({required this.source, required this.onChange});
 
   /// The requirements followed now.
-  Set<JobRequirement> get followed => _followed.keys.toSet();
+  List<JobRequirement> get followed => [..._followed.keys];
 
   /// The mask of the requirements not met now, the ones not followed
   /// included.
@@ -62,7 +62,8 @@ final class RequirementWatch {
   void follow(Iterable<JobRequirement> requirements) {
     for (final requirement in requirements) {
       _followed[requirement] ??= source
-          .watch(requirement)
+          .key(requirement)
+          .stream()
           .listen((isMet) => _changed(requirement: requirement, isMet: isMet));
     }
   }
@@ -89,7 +90,12 @@ final class RequirementWatch {
   }
 
   void _changed({required JobRequirement requirement, required bool isMet}) {
-    final isChanged = isMet ? _met.add(requirement) : _met.remove(requirement);
+    final isChanged = isMet ? !_met.contains(requirement) : _met.contains(requirement);
+    if (isMet && isChanged) {
+      _met.add(requirement);
+    } else if (isChanged) {
+      _met.remove(requirement);
+    }
     if (isChanged) {
       onChange();
     }

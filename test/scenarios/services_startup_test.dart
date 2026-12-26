@@ -194,8 +194,8 @@ void main() {
 
       // Assert
       await expectLater(start, throwsA(isA<StartupFailure>()));
-      expect(() => Services.slow, throwsA(isA<ServicesNotInitializedError>()));
-      expect(() => Services.lazy, throwsA(isA<ServicesNotInitializedError>()));
+      expect(() => Services.slow, throwsA(isA<NotInitializedError>()));
+      expect(() => Services.lazy, throwsA(isA<NotInitializedError>()));
     });
 
     test('a later call starts again once the cause is fixed', () async {
@@ -222,7 +222,7 @@ void main() {
       // Assert
       await expectLater(start, throwsA(isA<StartupFailure>()));
       expect(StartupJournal.events, ['init:first']);
-      expect(() => Services.first, throwsA(isA<ServicesNotInitializedError>()));
+      expect(() => Services.first, throwsA(isA<NotInitializedError>()));
     });
   });
 
@@ -237,7 +237,7 @@ void main() {
       await Services.reset();
 
       // Assert
-      expect(() => Services.first, throwsA(isA<ServicesNotInitializedError>()));
+      expect(() => Services.first, throwsA(isA<NotInitializedError>()));
       expect(Services.isInitialized.value, isFalse);
       expect(first, isA<FirstService>());
     });
@@ -259,7 +259,7 @@ void main() {
       await Services.reset();
 
       // Assert
-      expect(() => Services.slow, throwsA(isA<ServicesNotInitializedError>()));
+      expect(() => Services.slow, throwsA(isA<NotInitializedError>()));
     });
 
     test('a reset while the start runs waits for it, then forgets every '
@@ -275,7 +275,7 @@ void main() {
       // Assert
       await start;
       expect(StartupJournal.events, contains('init:dependent'));
-      expect(() => Services.slow, throwsA(isA<ServicesNotInitializedError>()));
+      expect(() => Services.slow, throwsA(isA<NotInitializedError>()));
     });
   });
 

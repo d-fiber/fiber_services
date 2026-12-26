@@ -871,12 +871,11 @@ void main() {
       final dao = await openJobsDao();
 
       // Act
-      dao
-        ..close()
-        ..close();
+      await dao.dispose();
+      await dao.dispose();
 
       // Assert
-      expect(() => dao.reads.state(JobState.queued).count(), throwsA(isA<DatabaseLeaseReleasedError>()));
+      expect(() => dao.reads.state(JobState.queued).count(), throwsA(isA<NotInitializedError>()));
     });
   });
 }

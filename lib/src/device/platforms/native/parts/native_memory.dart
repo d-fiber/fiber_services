@@ -51,7 +51,7 @@ final class NativeMemory extends NativePart<MemoryMessage, DeviceMemory> impleme
   DaemonTopic get topic => .memory;
 
   @override
-  Future<MemoryMessage?> readOnHost() => _host.read();
+  Future<MemoryMessage?> currentMessage() => _host.read();
 
   @override
   Future<MemoryMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

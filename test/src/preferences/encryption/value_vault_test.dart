@@ -48,7 +48,7 @@ final class _FlakyKeyStore implements DatabaseKeyStore {
   _FlakyKeyStore({required this.key, this.failures = 0, this.absences = 0});
 
   @override
-  Future<DatabaseKey?> read() async {
+  Future<DatabaseKey?> get() async {
     reads++;
     if (failures > 0) {
       failures--;
@@ -62,7 +62,7 @@ final class _FlakyKeyStore implements DatabaseKeyStore {
   }
 
   @override
-  Future<void> write(DatabaseKey key) async {}
+  Future<void> save(DatabaseKey key) async {}
 
   @override
   Future<void> delete() async {}

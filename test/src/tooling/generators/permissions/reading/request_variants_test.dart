@@ -55,12 +55,12 @@ void main() {
 
     // Act
     final variants = [
-      location.fromOptions({'precision': 'approximate', 'isAlways': 'true'}),
+      location.fromOptions({'precision': 'approximate', 'use': 'always'}),
       location.fromOptions({}),
-      calendar.fromOptions({'isWriteOnly': 'true'}),
+      calendar.fromOptions({'access': 'writeOnly'}),
       bluetooth.fromOptions({'uses': 'advertise'}),
       bluetooth.fromOptions({'uses': null}),
-      RequestVariants.forKind('camera').fromOptions({'isAlways': 'true'}),
+      RequestVariants.forKind('camera').fromOptions({'use': 'always'}),
     ];
 
     // Assert

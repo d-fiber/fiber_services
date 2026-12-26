@@ -66,8 +66,8 @@ void main() {
     // Arrange
     final source = ScenarioDeviceSource();
     final daemon = Daemon.withSource(source: source);
-    final kept = daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop);
-    final cancelled = daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop);
+    final kept = daemon.follow(topics: {DaemonTopic.battery}, onChange: _noop);
+    final cancelled = daemon.follow(topics: {DaemonTopic.battery}, onChange: _noop);
     await pumpEventQueue();
 
     // Act
@@ -77,7 +77,7 @@ void main() {
     await pumpEventQueue();
 
     // Assert
-    expect(daemon.watchedTopics, {DaemonTopic.battery});
+    expect(daemon.followedTopics, [DaemonTopic.battery]);
     expect(kept.isCancelled, isFalse);
     expect(cancelled.isCancelled, isTrue);
   });
@@ -86,7 +86,7 @@ void main() {
     // Arrange
     final source = ScenarioDeviceSource();
     final daemon = Daemon.withSource(source: source);
-    final subscription = daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop)..cancel();
+    final subscription = daemon.follow(topics: {DaemonTopic.battery}, onChange: _noop)..cancel();
     await pumpEventQueue();
 
     // Act
@@ -94,18 +94,18 @@ void main() {
     await pumpEventQueue();
 
     // Assert
-    expect(daemon.watchedTopics, isEmpty);
+    expect(daemon.followedTopics, isEmpty);
     expect(subscription.topics, {DaemonTopic.battery});
   });
 
-  test('a subscription without topics watches nothing and is never told', () async {
+  test('a subscription without topics follows nothing and is never told', () async {
     // Arrange
     final source = ScenarioDeviceSource();
     final daemon = Daemon.withSource(source: source);
     var calls = 0;
     daemon
-      ..watch(topics: {}, onChange: () => calls++)
-      ..watch(topics: {DaemonTopic.battery}, onChange: _noop);
+      ..follow(topics: {}, onChange: () => calls++)
+      ..follow(topics: {DaemonTopic.battery}, onChange: _noop);
     await pumpEventQueue();
 
     // Act
@@ -127,7 +127,7 @@ void main() {
     await pumpEventQueue();
 
     // Assert
-    expect(hub.watched, {DaemonTopic.network});
+    expect(hub.followed, {DaemonTopic.network});
   });
 
   test('overriding twice and removing twice goes back to the device', () async {
@@ -147,10 +147,10 @@ void main() {
 
     // Assert
     expect((await daemon.battery.stream.first).level, 50);
-    expect(daemon.watchedTopics, {DaemonTopic.battery});
+    expect(daemon.followedTopics, [DaemonTopic.battery]);
   });
 
-  test('a topic followed during an override is watched once it ends', () async {
+  test('a topic followed during an override is followed once it ends', () async {
     // Arrange
     final source = ScenarioDeviceSource();
     final daemon = Daemon.withSource(source: source)..debugOverride(fakeDevice(1));
@@ -207,8 +207,8 @@ void main() {
     final daemon = Daemon.withSource(source: source);
     var calls = 0;
     daemon
-      ..watch(topics: {DaemonTopic.battery}, onChange: () => throw StateError('broken'))
-      ..watch(topics: {DaemonTopic.battery}, onChange: () => calls++);
+      ..follow(topics: {DaemonTopic.battery}, onChange: () => throw StateError('broken'))
+      ..follow(topics: {DaemonTopic.battery}, onChange: () => calls++);
     await pumpEventQueue();
     calls = 0;
     errors.clear();
@@ -229,8 +229,8 @@ void main() {
     final daemon = Daemon.withSource(source: source);
     var otherCalls = 0;
     late final DaemonSubscription selfCancelling;
-    selfCancelling = daemon.watch(topics: {DaemonTopic.battery}, onChange: () => selfCancelling.cancel());
-    daemon.watch(topics: {DaemonTopic.battery}, onChange: () => otherCalls++);
+    selfCancelling = daemon.follow(topics: {DaemonTopic.battery}, onChange: () => selfCancelling.cancel());
+    daemon.follow(topics: {DaemonTopic.battery}, onChange: () => otherCalls++);
     await pumpEventQueue();
     otherCalls = 0;
 
@@ -262,7 +262,7 @@ void main() {
     // Arrange
     final source = ScenarioDeviceSource();
     final daemon = Daemon.withSource(source: source);
-    final subscription = daemon.watch(topics: {DaemonTopic.battery}, onChange: _noop);
+    final subscription = daemon.follow(topics: {DaemonTopic.battery}, onChange: _noop);
     await pumpEventQueue();
     final followed = daemon.state;
 
@@ -284,7 +284,7 @@ void main() {
       source: RoutedDeviceSource(platform: platform, routes: {DaemonTopic.accessibility: flutter}),
     );
     var calls = 0;
-    daemon.watch(topics: {DaemonTopic.accessibility}, onChange: () => calls++);
+    daemon.follow(topics: {DaemonTopic.accessibility}, onChange: () => calls++);
     daemon.battery.stream.listen((_) {});
     await pumpEventQueue();
     calls = 0;
@@ -307,13 +307,13 @@ void main() {
       source: RoutedDeviceSource(platform: platform, routes: {DaemonTopic.accessibility: flutter}),
     );
     daemon.battery.stream.listen((_) {});
-    final first = daemon.watch(topics: {DaemonTopic.accessibility}, onChange: _noop);
+    final first = daemon.follow(topics: {DaemonTopic.accessibility}, onChange: _noop);
     await pumpEventQueue();
     flutter.emit(_accessibilityState(_normalText));
     first.cancel();
     await pumpEventQueue();
     flutter.device = _accessibilityState(_largeText);
-    daemon.watch(topics: {DaemonTopic.accessibility}, onChange: _noop);
+    daemon.follow(topics: {DaemonTopic.accessibility}, onChange: _noop);
     await pumpEventQueue();
 
     // Act
@@ -356,7 +356,7 @@ void main() {
     await tester.pump();
 
     // Assert
-    expect(daemon.watchedTopics, {DaemonTopic.battery});
+    expect(daemon.followedTopics, [DaemonTopic.battery]);
     expect(source.listened, [
       {DaemonTopic.battery},
     ]);

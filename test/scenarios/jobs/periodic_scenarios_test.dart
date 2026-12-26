@@ -45,8 +45,9 @@ Matcher _throwsCode(JobsErrorCode code) =>
 /// The tables of [database], held open across two starts of the queue, as
 /// the file of the app is across two launches.
 Future<JobsDao> _holdTables(CommonDatabase database) async {
-  final dao = await JobsDao.open(database: database, keys: MemoryKeyStore());
-  addTearDown(dao.close);
+  final dao = JobsDao();
+  await dao.initialize(database: database, keys: MemoryKeyStore());
+  addTearDown(dao.dispose);
   return dao;
 }
 

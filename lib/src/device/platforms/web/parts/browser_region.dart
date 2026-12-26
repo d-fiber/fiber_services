@@ -38,15 +38,15 @@ import 'package:fiber_services/src/device/platforms/web/reads/browser_region.dar
 import 'package:flutter/foundation.dart';
 
 /// The time zone and the units of the browser, read once and again each
-/// time the tab is shown while watched, since a browser sends no event
+/// time the tab is shown while followed, since a browser sends no event
 /// when the time zone changes.
 @internal
 final class BrowserRegion extends BrowserPart<DeviceRegion> {
   late final JSFunction _visibilityListener = _onVisibilityChange.toJS;
-  bool _isWatched = false;
+  bool _isFollowed = false;
   DeviceRegion? _value;
 
-  /// The region, reported to [onChanged] when it changes while watched.
+  /// The region, reported to [onChanged] when it changes while followed.
   BrowserRegion(super.onChanged);
 
   @override
@@ -60,10 +60,10 @@ final class BrowserRegion extends BrowserPart<DeviceRegion> {
   Future<void> refresh() async => _value = readBrowserRegion();
 
   @override
-  void watch(bool isWatched) {
-    if (isWatched == _isWatched) return;
-    _isWatched = isWatched;
-    if (isWatched) {
+  void follow(bool isFollowed) {
+    if (isFollowed == _isFollowed) return;
+    _isFollowed = isFollowed;
+    if (isFollowed) {
       browserDocument.addEventListener(event: BrowserEvent.visibilityChange, listener: _visibilityListener);
     } else {
       browserDocument.removeEventListener(event: BrowserEvent.visibilityChange, listener: _visibilityListener);
@@ -74,6 +74,6 @@ final class BrowserRegion extends BrowserPart<DeviceRegion> {
     if (!browserDocument.isVisible) return;
     final before = _value;
     _value = readBrowserRegion();
-    if (_isWatched && _value != before) onChanged();
+    if (_isFollowed && _value != before) onChanged();
   }
 }

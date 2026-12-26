@@ -32,7 +32,6 @@ import 'package:fiber_services/src/events/hub/event_hub.dart';
 import 'package:fiber_services/src/service/errors/service_setup_error.dart';
 import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
 import 'package:fiber_services/src/service/scope/service_slot.dart';
-import 'package:meta/meta.dart';
 
 export 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
 export 'package:fiber_services/src/service/scope/service_slot.dart';
@@ -46,7 +45,6 @@ export 'package:fiber_services/src/service/scope/service_slot.dart';
 ///
 /// This library also exports [ServiceSlot] and the callbacks of the
 /// generated code, so that the generated code imports one file.
-@internal
 final class ServiceScope {
   /// Every slot taken from this scope.
   final List<ServiceSlot<Object>> _slots = [];

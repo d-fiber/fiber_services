@@ -93,9 +93,7 @@ void main() {
     final platform = NativePermissionsPlatform();
 
     // Act
-    final state = await platform.request(
-      const PermissionRequest(kind: PermissionKind.bluetooth, uses: [BluetoothUse.scan]),
-    );
+    final state = await platform.request(const BluetoothRequest(uses: [BluetoothUse.scan]));
 
     // Assert
     expect(state.status, PermissionStatus.granted);
@@ -170,7 +168,7 @@ void main() {
 
     // Act
     final read = await platform.read(PermissionKind.camera);
-    final asked = await platform.request(const PermissionRequest(kind: PermissionKind.microphone));
+    final asked = await platform.request(const BasicRequest(PermissionKind.microphone));
     final selected = await platform.selectMore(PermissionKind.photos);
     final isOpened = await platform.openSettings();
 

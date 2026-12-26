@@ -36,5 +36,5 @@ import 'package:fiber_services/src/tooling/commands/build/services_build_command
 ///
 /// Extra [arguments], such as `--verbose`, are passed on.
 Future<void> main(List<String> arguments) async {
-  exitCode = await ServicesBuildCommand.watch.run(arguments);
+  exitCode = await ServicesBuildCommand.rebuild.run(arguments);
 }

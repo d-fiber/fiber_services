@@ -50,7 +50,7 @@ final class NativeAccess extends NativePart<AccessMessage, DeviceAccess> impleme
   DaemonTopic get topic => .access;
 
   @override
-  Future<AccessMessage?> readOnHost() => _host.read();
+  Future<AccessMessage?> currentMessage() => _host.read();
 
   @override
   Future<AccessMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

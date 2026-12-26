@@ -83,7 +83,7 @@ final class _Harness {
   final List<DeviceNetwork?> shown = [];
   late final NetworkMonitor monitor = NetworkMonitor(source: source, control: control, clock: clock.call);
 
-  Future<void> watch(DeviceNetwork first) async {
+  Future<void> follow(DeviceNetwork first) async {
     await monitor.listen(topics: {DaemonTopic.network}, onChange: (state) => shown.add(state.network));
     source.emit(_state(first));
   }
@@ -103,7 +103,7 @@ void main() {
     final harness = _Harness();
 
     // Act
-    await harness.watch(_network(NetworkReachability.offline));
+    await harness.follow(_network(NetworkReachability.offline));
 
     // Assert
     expect(harness.shown.single?.reachability, NetworkReachability.offline);
@@ -113,7 +113,7 @@ void main() {
   testWidgets('leaving online waits 1.5 seconds', (tester) async {
     // Arrange
     final harness = _Harness();
-    await harness.watch(_network(NetworkReachability.online));
+    await harness.follow(_network(NetworkReachability.online));
     harness.shown.clear();
 
     // Act
@@ -131,7 +131,7 @@ void main() {
       'offline', (tester) async {
     // Arrange
     final harness = _Harness();
-    await harness.watch(_network(NetworkReachability.online));
+    await harness.follow(_network(NetworkReachability.online));
     harness.shown.clear();
 
     // Act
@@ -147,7 +147,7 @@ void main() {
   testWidgets('going online waits half a second', (tester) async {
     // Arrange
     final harness = _Harness();
-    await harness.watch(_network(NetworkReachability.offline));
+    await harness.follow(_network(NetworkReachability.offline));
     harness.shown.clear();
 
     // Act
@@ -165,7 +165,7 @@ void main() {
       'platform to check it', (tester) async {
     // Arrange
     final harness = _Harness();
-    await harness.watch(_network(NetworkReachability.online));
+    await harness.follow(_network(NetworkReachability.online));
 
     // Act
     harness.stall();
@@ -180,7 +180,7 @@ void main() {
     // Arrange
     final harness = _Harness();
     harness.control.verdict = _network(NetworkReachability.online);
-    await harness.watch(_network(NetworkReachability.online));
+    await harness.follow(_network(NetworkReachability.online));
 
     // Act
     harness.stall();
@@ -193,7 +193,7 @@ void main() {
   testWidgets('the checks the stalls ask for are 30 seconds apart', (tester) async {
     // Arrange
     final harness = _Harness();
-    await harness.watch(_network(NetworkReachability.online));
+    await harness.follow(_network(NetworkReachability.online));
     harness.stall();
     await tester.pump();
 
@@ -217,7 +217,7 @@ void main() {
       'network confirms it, at most every 30 seconds', (tester) async {
     // Arrange
     final harness = _Harness();
-    await harness.watch(_network(NetworkReachability.degraded));
+    await harness.follow(_network(NetworkReachability.degraded));
 
     // Act
     harness.monitor
@@ -236,7 +236,7 @@ void main() {
   testWidgets('a request to the device itself is ignored', (tester) async {
     // Arrange
     final harness = _Harness();
-    await harness.watch(_network(NetworkReachability.online));
+    await harness.follow(_network(NetworkReachability.online));
 
     // Act
     for (final host in ['localhost', '127.0.0.1', '::1', 'app.localhost']) {
@@ -255,7 +255,7 @@ void main() {
       'requests', (tester) async {
     // Arrange
     final harness = _Harness();
-    await harness.watch(_network(NetworkReachability.online));
+    await harness.follow(_network(NetworkReachability.online));
     final typical = harness.shown.last?.quality.httpRtt;
 
     // Act
@@ -277,7 +277,7 @@ void main() {
   testWidgets('a new transport forgets the quality and the stalls', (tester) async {
     // Arrange
     final harness = _Harness();
-    await harness.watch(_network(NetworkReachability.online));
+    await harness.follow(_network(NetworkReachability.online));
     harness.stall();
     await tester.pump(const Duration(seconds: 2));
 
@@ -295,7 +295,7 @@ void main() {
     final harness = _Harness();
 
     // Act
-    await harness.watch(_network(NetworkReachability.offline));
+    await harness.follow(_network(NetworkReachability.offline));
 
     // Assert
     expect(harness.shown.single?.quality, NetworkQuality.unknown);

@@ -51,7 +51,7 @@ import 'package:fiber_services/src/jobs/execution/engine/picking/pick_scheduler.
 import 'package:fiber_services/src/jobs/execution/engine/picking/wake_timer.dart';
 import 'package:fiber_services/src/jobs/execution/engine/transitions/job_transitions.dart';
 import 'package:fiber_services/src/jobs/execution/hosts/attempt_hosts.dart';
-import 'package:fiber_services/src/jobs/execution/requirements/requirement_watch.dart';
+import 'package:fiber_services/src/jobs/execution/requirements/requirement_follower.dart';
 import 'package:fiber_services/src/jobs/lease/lease_owner.dart';
 import 'package:fiber_services/src/jobs/lease/lease_takeover.dart';
 import 'package:fiber_services/src/jobs/lease/presence/engine_presence.dart'
@@ -118,7 +118,7 @@ final class JobEngine with Initializable {
   WakePlan? _pushedPlan;
   final RunningJobs _running = RunningJobs();
   late final PickScheduler _picks;
-  late final RequirementWatch _watch;
+  late final RequirementFollower _requirements;
   late final WakeTimer _wake;
   late final JobTransitions _transitions;
   late final JobAdmission _admission;
@@ -164,14 +164,14 @@ final class JobEngine with Initializable {
       isEngineAlive: _presence.isAlive,
     );
     _picks = PickScheduler(onPick: _pick, isWorking: () => _running.count > 0);
-    _watch = RequirementWatch(source: environment.requirements, onChange: _picks.schedule);
+    _requirements = RequirementFollower(source: environment.requirements, onChange: _picks.schedule);
     _wake = WakeTimer(clock: clock, onWake: _picks.schedule);
-    _transitions = JobTransitions(store: store, watch: _watch);
+    _transitions = JobTransitions(store: store, requirements: _requirements);
     _admission = JobAdmission(
       index: index,
       store: store,
       transitions: _transitions,
-      watch: _watch,
+      requirements: _requirements,
       defaultRetry: options.retry,
       clock: clock,
     );
@@ -262,7 +262,7 @@ final class JobEngine with Initializable {
   /// [JobRequirement.values], for the tests of the lazy listening.
   List<JobRequirement> get followedRequirements => [
     for (final requirement in JobRequirement.values)
-      if (_watch.followed.contains(requirement)) requirement,
+      if (_requirements.followed.contains(requirement)) requirement,
   ];
 
   /// Whether a timer waits for the next job due.
@@ -285,7 +285,7 @@ final class JobEngine with Initializable {
     final now = clock.now();
     _presence.enter(store.owner.engine);
     if (_wakes is! NoWakeScheduler) {
-      _foreignWrites.followWhileWatched();
+      _foreignWrites.followWhileFollowed();
     }
     _foreignWrites.markRead();
     _recover(now);
@@ -294,7 +294,7 @@ final class JobEngine with Initializable {
       _periodic.schedule(now);
     }
     _unknownQueued = store.dao.reads.state(JobState.queued).get().where((row) => index.named(row.name) == null).length;
-    _watch.follow([
+    _requirements.follow([
       for (final requirement in JobRequirement.values)
         if (store.dao.reads.anyQueuedRequiring(requirement)) requirement,
     ]);
@@ -421,7 +421,7 @@ final class JobEngine with Initializable {
     final now = clock.now();
     if (wake case final wake? when !now.isBefore(wake.startUntil)) return false;
     return store.dao.reads
-        .readyAmong(names: _backgroundNames, now: now, unmetMask: _watch.unmetMask, limit: 1)
+        .readyAmong(names: _backgroundNames, now: now, unmetMask: _requirements.unmetMask, limit: 1)
         .isNotEmpty;
   }
 
@@ -482,7 +482,7 @@ final class JobEngine with Initializable {
     _presence.leave(store.owner.engine);
     _wake.cancel();
     _picks.dispose();
-    _watch.dispose();
+    _requirements.dispose();
     final now = clock.now();
     for (final running in _running.current) {
       running.timeout?.cancel();
@@ -512,7 +512,7 @@ final class JobEngine with Initializable {
     tryWrite(
       action: 'pick the next jobs',
       write: () {
-        _watch.release(store.dao.reads.anyQueuedRequiring);
+        _requirements.release(store.dao.reads.anyQueuedRequiring);
         if (_foreignLeaseEnd case final end? when !end.isAfter(clock.now())) {
           _recover(clock.now());
         }
@@ -550,8 +550,13 @@ final class JobEngine with Initializable {
     final window = free + _running.abandonedCount + _unknownQueued + (workerRoom > 0 ? 0 : _blockedWindow);
     final started = <RunningJob>[];
     final ready = wake == null
-        ? store.dao.reads.ready(now: now, unmetMask: _watch.unmetMask, limit: window)
-        : store.dao.reads.readyAmong(names: _backgroundNames, now: now, unmetMask: _watch.unmetMask, limit: window);
+        ? store.dao.reads.ready(now: now, unmetMask: _requirements.unmetMask, limit: window)
+        : store.dao.reads.readyAmong(
+            names: _backgroundNames,
+            now: now,
+            unmetMask: _requirements.unmetMask,
+            limit: window,
+          );
     for (final id in ready) {
       if (started.length == free) break;
       if (_running.isAbandoned(id)) continue;

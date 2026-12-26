@@ -28,10 +28,10 @@
 // in legal action.
 
 /// A part of the device that can be followed on its own, given to
-/// `Daemon.watch`.
+/// `Daemon.follow`.
 ///
 /// ```dart
-/// Daemon.instance.watch(
+/// Daemon.instance.follow(
 ///   topics: {DaemonTopic.network, DaemonTopic.battery},
 ///   onChange: refresh,
 /// );

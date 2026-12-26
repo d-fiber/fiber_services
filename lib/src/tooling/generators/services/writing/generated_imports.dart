@@ -55,11 +55,8 @@ const Map<String, List<String>> _ownImports = {
     'PreferencesStorage',
     'ServiceAlreadyRegisteredError',
     'ServiceNotRegistrableError',
-    'ServicesNotInitializedError',
   ],
   'package:fiber_services/testing.dart': ['FiberServicesTestBed', 'MemoryPreferencesStorage', 'WidgetTester'],
-  'package:fiber_services/src/service/scope/service_scope.dart': ['ServiceScope', 'ServiceSlot'],
-  'package:fiber_services/src/service/startup/services_startup.dart': ['ServicesStartup'],
 };
 
 /// The prefix the generated file imports `lib/init.dart` with, so that the
@@ -70,10 +67,11 @@ const String initializersPrefix = r'$init';
 /// The owner of the names the generated code declares itself.
 const String _generatedCode = 'the generated code';
 
-/// The library of the function that registers the codec of a model.
-const String _permissionKind = 'package:fiber_services/src/permissions/models/permission_kind.dart';
+/// The library of what the generated code alone calls, and the names of
+/// it the generated code always writes.
+const String _generated = 'package:fiber_services/generated.dart';
 
-const String _modelCodecs = 'package:fiber_services/src/preferences/codecs/preference_object_codecs.dart';
+const List<String> _generatedNames = ['ServiceScope', 'ServiceSlot', 'ServicesStartup'];
 
 /// The prefix of each library that declares one of [jobs], one per library
 /// in the order of their URIs: the `JobType` of two libraries never meet in
@@ -97,7 +95,8 @@ Map<TypeReference, String> modelPrefixesOf(List<TypeReference> models) {
 /// that declares a type of [services], then each library of [jobs] behind
 /// its prefix, the library of [initializers] behind [initializersPrefix],
 /// when there are some, `traced.g.dart` with the [traced] classes, and
-/// `PermissionKind` when [isUsingPermissions].
+/// `PermissionKind` when [isUsingPermissions], and `runBackgroundJobs`
+/// when [isRunningBackground].
 ///
 /// [classNames] are the classes the generated file declares, which no type
 /// can be named after either.
@@ -113,10 +112,12 @@ List<String> importDirectivesOf({
   Map<TypeReference, String> models = const {},
   List<String> traced = const [],
   bool isUsingPermissions = false,
+  bool isRunningBackground = false,
 }) {
   final owners = <String, String>{
     for (final MapEntry(key: library, value: names) in _ownImports.entries)
       for (final name in names) name: library,
+    for (final name in _generatedNames) name: _generated,
     for (final name in ['Services', 'FiberServices', ...classNames]) name: _generatedCode,
   };
   final libraries = <String>{};
@@ -132,13 +133,12 @@ List<String> importDirectivesOf({
   return [
     for (final MapEntry(key: library, value: names) in _ownImports.entries)
       "import '$library' show ${names.join(', ')};",
+    "import '$_generated' show ${[..._generatedNames, if (isUsingPermissions) 'PermissionKind', if (models.isNotEmpty) 'registerPreferenceObjectCodec', if (isRunningBackground) 'runBackgroundJobs'].join(', ')};",
     for (final library in libraries)
       if (!_ownImports.containsKey(library)) "import '$library';",
     for (final MapEntry(key: library, value: prefix) in jobs.entries) "import '$library' as $prefix;",
     if (initializers.firstOrNull case final initializer?) "import '${initializer.libraryUri}' as $initializersPrefix;",
-    if (models.isNotEmpty) "import '$_modelCodecs' show registerPreferenceObjectCodec;",
     if (traced.isNotEmpty) "import 'traced.g.dart' show ${traced.join(', ')};",
-    if (isUsingPermissions) "import '$_permissionKind' show PermissionKind;",
     for (final MapEntry(key: model, value: prefix) in models.entries) "import '${model.libraryUri}' as $prefix;",
   ]..sort();
 }

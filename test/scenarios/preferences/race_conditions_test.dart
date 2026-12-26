@@ -32,7 +32,6 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:fiber_database/fiber_database.dart';
-import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_int.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list.dart';
@@ -213,7 +212,7 @@ void main() {
       final write = PreferenceInt(key: 'count').set(1);
 
       // Assert
-      await expectLater(write, throwsA(isA<PreferencesNotInitializedError>()));
+      await expectLater(write, throwsA(isA<NotInitializedError>()));
       await loading;
     });
 
@@ -229,7 +228,7 @@ void main() {
       final write = count.set(1);
 
       // Assert
-      await expectLater(write, throwsA(isA<PreferencesNotInitializedError>()));
+      await expectLater(write, throwsA(isA<NotInitializedError>()));
       expect(storage.values, isEmpty);
     });
 

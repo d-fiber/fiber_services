@@ -99,9 +99,9 @@ void main() {
         'scan_service.dart': _scanService('''
   Future<PermissionStatus> near() => permissions.location.request(precision: .approximate);
 
-  Future<PermissionStatus> track() => permissions.location.request(isAlways: true);
+  Future<PermissionStatus> track() => permissions.location.request(use: .always);
 
-  Future<PermissionStatus> plan() => permissions.calendar.request(isWriteOnly: true);
+  Future<PermissionStatus> plan() => permissions.calendar.request(access: .writeOnly);
 
   Future<PermissionStatus> beacon() => permissions.bluetooth.request(uses: const [BluetoothUse.advertise]);
 '''),
@@ -123,11 +123,11 @@ void main() {
       expect(_androidOf(permissions['bluetooth']!), isNot(contains('android.permission.BLUETOOTH_SCAN')));
     });
 
-    test('a part passed to requestAll needs what request needs without options', () async {
+    test('a part passed to request needs what request needs without options', () async {
       // Arrange
       final files = {
         'scan_service.dart': _scanService('''
-  Future<List<PermissionStatus>> allowAll() => permissions.requestAll([permissions.location, permissions.camera]);
+  Future<List<PermissionStatus>> allowAll() => permissions.request([permissions.location, permissions.camera]);
 '''),
       };
 
@@ -162,7 +162,7 @@ void main() {
       // Arrange
       final files = {
         'scan_service.dart': _scanService('''
-  Future<PermissionStatus> track({required bool isAlways}) => permissions.location.request(isAlways: isAlways);
+  Future<PermissionStatus> track({required LocationUse use}) => permissions.location.request(use: use);
 '''),
       };
 

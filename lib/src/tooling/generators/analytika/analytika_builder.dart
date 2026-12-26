@@ -249,7 +249,7 @@ final class AnalytikaBuilder implements Builder {
       if (asset == input || asset.path.endsWith('.g.dart')) continue;
       final source = await buildStep.readAsString(asset);
       if (!AnalyticsGroupReader.mayDeclare(source)) continue;
-      others.addAll(AnalyticsGroupDeclaration.readAll(source: source, path: asset.path));
+      others.addAll(AnalyticsGroupDeclaration.read(source: source, path: asset.path));
     }
     return others;
   }

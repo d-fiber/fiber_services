@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_observable/fiber_observable.dart';
+import 'package:fiber_services/src/permissions/models/calendar_access.dart';
 import 'package:fiber_services/src/permissions/models/permission_status.dart';
 import 'package:fiber_services/src/permissions/parts/permission_part.dart';
 import 'package:fiber_services/src/permissions/platform/permission_request.dart';
@@ -37,7 +38,8 @@ import 'package:meta/meta.dart';
 /// The calendar, in full or for writing events only.
 ///
 /// ```dart
-/// Future<bool> allowAddingDelivery() async => (await permissions.calendar.request(isWriteOnly: true)).isAllowed;
+/// Future<bool> allowAddingDelivery() async =>
+///     (await permissions.calendar.request(access: CalendarAccess.writeOnly)).isAllowed;
 /// ```
 final class CalendarPermission extends PermissionPart {
   final ObservableBoolean _isWriteOnly = ObservableBoolean();
@@ -49,15 +51,16 @@ final class CalendarPermission extends PermissionPart {
   /// Whether the calendar is granted for writing only.
   Observable<bool> get isWriteOnly => _isWriteOnly.observable();
 
-  /// Asks for the calendar, for writing only when [isWriteOnly], and gives
-  /// the status after the answer. Asking in full after writing only asks
-  /// again.
+  /// Asks for the calendar with [access], and gives the status after the
+  /// answer. Asking in full after writing only asks again. [access] must be
+  /// a constant: the build reads it.
   @override
-  Future<PermissionStatus> request({bool isWriteOnly = false}) =>
-      ask(PermissionRequest(kind: kind, isWriteOnly: isWriteOnly));
+  Future<PermissionStatus> request({CalendarAccess access = CalendarAccess.full}) =>
+      ask(CalendarRequest(access: access));
 
   @override
-  bool isEscalation(PermissionRequest request) => !request.isWriteOnly && _isWriteOnly.value;
+  bool isEscalation(PermissionRequest request) =>
+      request is CalendarRequest && request.access == CalendarAccess.full && _isWriteOnly.value;
 
   @override
   void apply(PermissionState state) {

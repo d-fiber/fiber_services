@@ -37,31 +37,31 @@ void main() {
       final storage = MemoryPreferencesStorage({'theme': '"dark"'});
 
       // Act
-      await storage.write(key: 'launch_count', json: '2');
-      await storage.delete('theme');
+      await storage.key('launch_count').save('2');
+      await storage.key('theme').delete();
 
       // Assert
-      expect(await storage.readAll(), {'launch_count': '2'});
+      expect(await storage.all.get(), {'launch_count': '2'});
     });
 
-    test('keeps its values once closed, as across a restart', () async {
+    test('keeps its values once disposed, as across a restart', () async {
       // Arrange
       final storage = MemoryPreferencesStorage();
-      await storage.write(key: 'launch_count', json: '1');
+      await storage.key('launch_count').save('1');
 
       // Act
-      await storage.close();
+      await storage.dispose();
 
       // Assert
       expect(storage.values, {'launch_count': '1'});
     });
 
-    test('clear forgets every key', () async {
+    test('all.delete forgets every key', () async {
       // Arrange
       final storage = MemoryPreferencesStorage({'a': '1', 'b': '2'});
 
       // Act
-      await storage.clear();
+      await storage.all.delete();
 
       // Assert
       expect(storage.values, isEmpty);

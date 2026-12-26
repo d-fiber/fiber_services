@@ -36,7 +36,7 @@ int startedTasks = 0;
 /// Counts the probe tasks from zero again.
 void resetStarts() => startedTasks = 0;
 
-/// What the main event loop went through while a [TurnProbe] watched it.
+/// What the main event loop went through while a [TurnProbe] followed it.
 final class TurnReport {
   final List<int> _startsByTurn;
 
@@ -65,14 +65,14 @@ final class TurnReport {
       '${longestGap.inMicroseconds / 1000} ms';
 }
 
-/// Watches the turns of the main event loop with a timer of zero, queued
+/// Follows the turns of the main event loop with a timer of zero, queued
 /// behind the work as the vsync of the engine would be, and counts the
 /// tasks that started between two turns.
 ///
 /// It counts turns, not time: whether the engine lets a turn through
 /// between its slices does not depend on how fast the machine is.
 final class TurnProbe {
-  final Stopwatch _watch = Stopwatch();
+  final Stopwatch _stopwatch = Stopwatch();
   final List<int> _startsByTurn = [];
   int _longestGap = 0;
   bool _isRunning = false;
@@ -81,7 +81,7 @@ final class TurnProbe {
   /// Starts watching, in real time.
   void start() {
     _isRunning = true;
-    _watch.start();
+    _stopwatch.start();
     _loop = _tick();
   }
 
@@ -96,11 +96,11 @@ final class TurnProbe {
   }
 
   Future<void> _tick() async {
-    var last = _watch.elapsedMicroseconds;
+    var last = _stopwatch.elapsedMicroseconds;
     var seen = startedTasks;
     while (_isRunning) {
       await Future<void>.delayed(Duration.zero);
-      final now = _watch.elapsedMicroseconds;
+      final now = _stopwatch.elapsedMicroseconds;
       if (now - last > _longestGap) _longestGap = now - last;
       last = now;
       _startsByTurn.add(startedTasks - seen);

@@ -59,7 +59,7 @@ final class NativeNetwork extends NativePart<NetworkMessage, DeviceNetwork>
   DaemonTopic get topic => .network;
 
   @override
-  Future<NetworkMessage?> readOnHost() => _host.read();
+  Future<NetworkMessage?> currentMessage() => _host.read();
 
   @override
   Future<NetworkMessage?> listenOnHost(bool isListening) => _host.listen(isListening);

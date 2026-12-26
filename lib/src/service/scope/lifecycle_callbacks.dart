@@ -29,23 +29,17 @@
 
 import 'dart:async';
 
-import 'package:meta/meta.dart';
-
 /// Creates a lazy service, the first time it is read.
-@internal
 typedef ServiceCreate<T extends Object> = T Function();
 
 /// Runs the `initialize()` of a service, timed by the generated code when
 /// the service is timed: the [initialize] it is given runs it once.
-@internal
 typedef ServiceTiming = Future<void> Function(Future<void> Function() initialize);
 
 /// Creates every service that is not lazy, the body the builder generates
 /// for `Services.initialize()`.
-@internal
 typedef CreateServices = Future<void> Function();
 
 /// Forgets every service that was created, the generated
 /// `Services.reset()`.
-@internal
 typedef ResetServices = Future<void> Function();

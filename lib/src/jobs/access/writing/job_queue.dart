@@ -30,7 +30,6 @@
 import 'package:fiber_services/src/jobs/access/jobs.dart';
 import 'package:fiber_services/src/jobs/definition/task/job_task.dart';
 import 'package:fiber_services/src/jobs/model/identity/job_id.dart';
-import 'package:meta/meta.dart';
 
 /// The jobs of one `@Job` class [T], which a service of its file adds to
 /// the queue: `jobs.<folders>.<job>`, written by the builder.
@@ -43,8 +42,8 @@ import 'package:meta/meta.dart';
 /// A periodic task, which overrides `JobTask.every`, has a `PeriodicJob`
 /// instead: the queue adds it alone.
 final class JobQueue<T extends JobTask> {
-  /// The queue of [T], which only the builder creates.
-  @internal
+  /// For generated code: the queue of [T], which the builder writes in the
+  /// part of the file of [T].
   const JobQueue.internal();
 
   /// Adds [task] to the queue, and answers the id of its job.

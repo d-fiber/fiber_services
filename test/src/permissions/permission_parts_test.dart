@@ -43,13 +43,16 @@ void main() {
     // Arrange
     fake.calendar.onRequest = (request) => PermissionStatus.granted;
     final calendar = Permissions.instance.calendar;
-    await calendar.request(isWriteOnly: true);
+    await calendar.request(access: CalendarAccess.writeOnly);
 
     // Act
     await calendar.request();
 
     // Assert
-    expect(fake.calendar.requests.map((request) => request.isWriteOnly), [true, false]);
+    expect(fake.calendar.requests.map((request) => (request as CalendarRequest).access), [
+      CalendarAccess.writeOnly,
+      CalendarAccess.full,
+    ]);
     expect(calendar.isWriteOnly.value, isFalse);
   });
 
@@ -58,7 +61,7 @@ void main() {
     fake.calendar.answers = [PermissionStatus.granted];
 
     // Act
-    await Permissions.instance.calendar.request(isWriteOnly: true);
+    await Permissions.instance.calendar.request(access: CalendarAccess.writeOnly);
 
     // Assert
     expect(Permissions.instance.calendar.isWriteOnly.value, isTrue);
@@ -68,14 +71,17 @@ void main() {
     // Arrange
     fake.notifications.answers = [PermissionStatus.provisional, PermissionStatus.granted];
     final notifications = Permissions.instance.notifications;
-    await notifications.request(isProvisional: true);
+    await notifications.request(access: NotificationsAccess.provisional);
 
     // Act
     final status = await notifications.request();
 
     // Assert
     expect(status, PermissionStatus.granted);
-    expect(fake.notifications.requests.map((request) => request.isProvisional), [true, false]);
+    expect(fake.notifications.requests.map((request) => (request as NotificationsRequest).access), [
+      NotificationsAccess.provisional,
+      NotificationsAccess.full,
+    ]);
   });
 
   test('bluetooth asks for the uses it is given', () async {
@@ -86,7 +92,7 @@ void main() {
     await Permissions.instance.bluetooth.request(uses: const [BluetoothUse.advertise]);
 
     // Assert
-    expect(fake.bluetooth.requests.single.uses, [BluetoothUse.advertise]);
+    expect((fake.bluetooth.requests.single as BluetoothRequest).uses, [BluetoothUse.advertise]);
   });
 
   test('limited photos let the user select more', () async {
