@@ -114,7 +114,6 @@ void main() {
 
       // Assert
       expect(names, [
-        'NotInitializedError',
         'PreferenceInvalidKeyError',
         'PreferenceKeyConflictError',
         'PreferenceEncryptionConflictError',

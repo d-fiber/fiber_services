@@ -810,7 +810,9 @@ final class DailyBackup extends JobTask {
 
   test('a service adds the jobs of its file through jobs, under its folder', () async {
     // Arrange
-    final file = queueFile("jobs.queue.uploadBackup.add(const UploadBackup('a'), after: const [])");
+    final file = queueFile(
+      "[await jobs.queue.uploadBackup.add(task: const UploadBackup('a'), after: const []), jobs.queue.dailyBackup.key]",
+    );
 
     // Act
     final outcome = await fixture.build(scenario: 'queue', files: {'backup_service.dart': file});
@@ -830,7 +832,7 @@ final class DailyBackup extends JobTask {
   test('the member of a periodic job reads it, and has no add', () async {
     // Arrange
     final reads = queueFile('jobs.periodicRead.dailyBackup.info.value');
-    final adds = queueFile('jobs.periodicAdd.dailyBackup.add(const DailyBackup())');
+    final adds = queueFile('jobs.periodicAdd.dailyBackup.add(task: const DailyBackup())');
 
     // Act
     final read = await fixture.build(scenario: 'periodic_read', files: {'backup_service.dart': reads});
@@ -852,7 +854,7 @@ final class DailyBackup extends JobTask {
     final outcome = await fixture.build(
       scenario: 'other_file',
       files: {'backup_service.dart': file},
-      usage: "  const JobsWriter().otherFile.uploadBackup.add(const UploadBackup('a'));",
+      usage: "  const JobsWriter().otherFile.uploadBackup.add(task: const UploadBackup('a'));",
     );
 
     // Assert

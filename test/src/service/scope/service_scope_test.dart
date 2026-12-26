@@ -82,7 +82,7 @@ void main() {
     expect(setAgain, throwsA(isA<ServiceAlreadyRegisteredError>()));
   });
 
-  test('a setup error of the services is still a StateError', () {
+  test('a service read before the services start is a NotInitializedError', () {
     // Arrange
     final slot = scope.slot<_Clock>();
 
@@ -90,7 +90,7 @@ void main() {
     _Clock read() => slot.service;
 
     // Assert
-    expect(read, throwsStateError);
+    expect(read, throwsA(isA<NotInitializedError>()));
   });
 
   test('a lazy service is created once, on its first read', () {

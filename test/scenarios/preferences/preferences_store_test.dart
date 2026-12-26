@@ -333,10 +333,10 @@ void main() {
       await loadPreferences(MemoryPreferencesStorage({'legacy': '1'}));
 
       // Act
-      final keys = PreferencesStore.current.keys;
+      final keys = PreferencesStore.current.all.get().map((key) => key.text).toList();
 
       // Assert
-      expect(keys, {'legacy'});
+      expect(keys, ['legacy']);
     });
   });
 

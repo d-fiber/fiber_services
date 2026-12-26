@@ -54,7 +54,7 @@ void main() {
     // Assert
     expect(
       source,
-      contains("import 'package:fiber_services/src/service/startup/background_startup.dart' show runBackgroundJobs;"),
+      contains(RegExp(r"import 'package:fiber_services/generated\.dart'\s+show [^;]*\brunBackgroundJobs\b")),
     );
     expect(source, contains("backgroundJobsLibrary: 'package:app/gen/services.g.dart',"));
     expect(
@@ -99,7 +99,7 @@ void main() {
     final network = source.indexOf(r'final $network = NetworkImpl();');
     expect(network, greaterThanOrEqualTo(0));
     expect(source.indexOf(r'final $sync = SyncImpl('), greaterThan(network));
-    expect(_flat(source), contains(r'await _network.start(service: $network, init: $network.init);'));
+    expect(_flat(source), contains(r'await _network.start(service: $network, implementation: $network);'));
     expect(source, contains('network: _network.service'));
   });
 
@@ -122,7 +122,7 @@ void main() {
     expect(source, contains('Repository get repository'));
     expect(source, contains(r'final $client = Client();'));
     expect(source, contains('client: _client.service'));
-    expect(source, contains(r'_client.set($client);'));
+    expect(source, contains(r'_client.fill(service: $client, implementation: $client);'));
     expect(source, contains('if (T == Client) {'));
   });
 
@@ -169,7 +169,7 @@ void main() {
     final source = writeServices(services: services);
 
     // Assert
-    expect(source, contains('_cache.setLazy(() => Cache());'));
+    expect(source, contains('_cache.setLazy(create: () => Cache());'));
   });
 
   test('the getters are grouped like the folders', () {
@@ -271,12 +271,12 @@ void main() {
     // Assert
     final flat = _flat(source);
     final together = flat.indexOf(
-      r'await Future.wait([_alpha.start(service: $alpha, init: $alpha.init), '
-      r'_beta.start(service: $beta, init: $beta.init)]);',
+      r'await Future.wait([_alpha.start(service: $alpha, implementation: $alpha), '
+      r'_beta.start(service: $beta, implementation: $beta)]);',
     );
     expect(together, greaterThanOrEqualTo(0));
     expect(flat.indexOf(r'final $gamma = Gamma(a: _alpha.service);'), greaterThan(together));
-    expect(flat, contains(r'await _gamma.start(service: $gamma, init: $gamma.init);'));
+    expect(flat, contains(r'await _gamma.start(service: $gamma, implementation: $gamma);'));
   });
 
   test('FiberServices starts the logs and the preferences, then the '
@@ -324,7 +324,7 @@ void main() {
     // Assert
     final facade = source.substring(0, source.indexOf('abstract final class FiberServices'));
     final code = facade.split('\n').where((line) => !line.trimLeft().startsWith('///')).join('\n');
-    expect(_flat(code), contains(r'await _network.start(service: $network, init: $network.init);'));
+    expect(_flat(code), contains(r'await _network.start(service: $network, implementation: $network);'));
     expect(code, isNot(contains('Preferences.initialize')));
     expect(code, isNot(contains('Logan.initialize')));
     expect(code, isNot(contains('Analytika.initialize')));

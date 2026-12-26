@@ -58,7 +58,7 @@ void _crash(String kind) {
 }
 
 int _check({required String type, required String resultPath}) {
-  final crashes = Blackbox.instance.ofType(type).value;
+  final crashes = Blackbox.instance.type(type).value;
   final crash = crashes.isEmpty ? null : crashes.first;
   final context = crash?.context;
   final failures = [

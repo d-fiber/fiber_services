@@ -48,7 +48,7 @@ void main() {
       await name.set('Ada');
 
       // Assert
-      expect(PreferencesStore.current.keys, {'old_key', 'user_name'});
+      expect(PreferencesStore.current.all.get().map((key) => key.text), unorderedEquals(['old_key', 'user_name']));
       expect(PreferencesStore.current.contains(const PreferenceKey('user_name')), isTrue);
     });
 

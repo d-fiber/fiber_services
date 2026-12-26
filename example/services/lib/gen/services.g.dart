@@ -121,22 +121,38 @@ abstract final class Services {
     final $scan = ScanServiceImpl();
     final $tap = TapServiceImpl();
     final $theme = ThemeServiceImpl();
-    _clock.fill(service: TracedClockService($clock), implementation: $clock);
     _device.fill(service: TracedDeviceService($device), implementation: $device);
-    _statsGoal.fill(service: TracedGoalService($statsGoal), implementation: $statsGoal);
     _profile.fill(service: TracedProfileService($profile), implementation: $profile);
     _preferences.fill(service: TracedPreferencesService($preferences), implementation: $preferences);
     _scan.fill(service: TracedScanService($scan), implementation: $scan);
     _tap.fill(service: TracedTapService($tap), implementation: $tap);
     _theme.fill(service: TracedThemeService($theme), implementation: $theme);
-    await _statsLaunchCounter.start(
-      service: TracedLaunchCounterService($statsLaunchCounter),
-      implementation: $statsLaunchCounter,
-      timing: (initialize) => Chrono.instance.timeFuture<void>(
-        member: const ChronoMember(service: 'LaunchCounterService', method: 'initialize'),
-        call: initialize,
+    await Future.wait([
+      _clock.start(
+        service: TracedClockService($clock),
+        implementation: $clock,
+        timing: (initialize) => Chrono.instance.timeFuture<void>(
+          member: const ChronoMember(service: 'ClockService', method: 'initialize'),
+          call: initialize,
+        ),
       ),
-    );
+      _statsGoal.start(
+        service: TracedGoalService($statsGoal),
+        implementation: $statsGoal,
+        timing: (initialize) => Chrono.instance.timeFuture<void>(
+          member: const ChronoMember(service: 'GoalService', method: 'initialize'),
+          call: initialize,
+        ),
+      ),
+      _statsLaunchCounter.start(
+        service: TracedLaunchCounterService($statsLaunchCounter),
+        implementation: $statsLaunchCounter,
+        timing: (initialize) => Chrono.instance.timeFuture<void>(
+          member: const ChronoMember(service: 'LaunchCounterService', method: 'initialize'),
+          call: initialize,
+        ),
+      ),
+    ]);
     final $work = WorkServiceImpl(_clock.service);
     _work.fill(service: TracedWorkService($work), implementation: $work);
   }

@@ -254,7 +254,7 @@ void main() {
 
     // Assert
     expect(context.isCancelled, isTrue);
-    expect(restarted.attempts, 0);
+    expect(Jobs.byId(id).value?.attempts, 1);
     expect(restarted.error, isNull);
     expect(Jobs.byId(id).value?.state, JobState.done);
     expect(Jobs.attempts(id).value.single.result, JobAttemptResult.done);

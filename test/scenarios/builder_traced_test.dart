@@ -109,7 +109,7 @@ final class CartServiceImpl extends ServiceImpl implements CartService {
       expect(traced, contains('set limit(int value) => _service.limit = value;'));
       expect(traced, isNot(contains('_countMember')));
       expect(outcome.code, contains(r'service: TracedCartService($cart),'));
-      expect(outcome.code, contains("const ChronoMember(service: 'CartService', method: 'init')"));
+      expect(outcome.code, contains("const ChronoMember(service: 'CartService', method: 'initialize')"));
     });
 
     test('a service with isTraced: false and a service with no contract are not wrapped', () async {
@@ -161,7 +161,7 @@ final class CartServiceImpl extends ServiceImpl implements CartService {
 
       // Assert
       expect(outcome.compileErrors, isEmpty, reason: '$outcome');
-      expect(outcome.code, contains('_cart.setLazy(() => TracedCartService(CartServiceImpl()));'));
+      expect(outcome.code, contains('_cart.setLazy(create: () => CartServiceImpl(), wrap: TracedCartService.new);'));
     });
 
     test('a default the service gives and its contract does not stops the build', () async {

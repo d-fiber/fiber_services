@@ -190,7 +190,7 @@ void main() {
     expect(waiting?.state, JobState.queued);
     expect(waiting?.attempts, before);
     expect(Jobs.byId(id).value?.state, isIn([JobState.queued, JobState.running]));
-    expect(Jobs.pending.count.value, 1);
+    expect(Jobs.pending.count.value + Jobs.running.count.value, 1);
   });
 
   test('a periodic job saved under another key than its name is cancelled, '

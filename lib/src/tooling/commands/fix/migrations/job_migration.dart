@@ -51,7 +51,7 @@ import 'package:path/path.dart' as p;
 ///   registry read `FiberServices.jobRegistry` of `lib/gen/services.g.dart`;
 /// * a service reads and changes the jobs through `jobs`, not `Jobs`:
 ///   `Jobs.enqueue(task: X(...), after: a, runAt: t)` of a job of its file
-///   becomes `jobs.<folders>.x.add(X(...), after: a, runAt: t)`, and
+///   becomes `jobs.<folders>.x.add(task: X(...), after: a, runAt: t)`, and
 ///   `Jobs.cancel`, `Jobs.retry`, `Jobs.pending` and the other members of
 ///   `JobsWriter` become `jobs.cancel`, `jobs.retry`, `jobs.pending`.
 ///
@@ -381,7 +381,7 @@ final class _FacadeFinder extends RecursiveAstVisitor<void> {
     final member = queues[className];
     if (task == null || member == null) return null;
     final path = ['jobs', for (final folder in folders) camelCase(folder), member].join('.');
-    return '$path.add(${[source.substring(task.offset, task.end), ...others].join(', ')})';
+    return '$path.add(${['task: ${source.substring(task.offset, task.end)}', ...others].join(', ')})';
   }
 
   /// Whether [target] names the static `Jobs`, behind an import prefix or
