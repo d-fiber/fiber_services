@@ -34,8 +34,8 @@ import 'package:analyzer/dart/analysis/analysis_context.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
-import 'package:fiber_services/src/tooling/analytika/analytika_builder.dart';
-import 'package:fiber_services/src/tooling/analytika/reading/analytics_group_declaration.dart';
+import 'package:fiber_services/src/tooling/generators/analytika/analytika_builder.dart';
+import 'package:fiber_services/src/tooling/generators/analytika/reading/analytics_group_declaration.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
 

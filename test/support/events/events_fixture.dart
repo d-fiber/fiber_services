@@ -34,12 +34,12 @@ import 'package:analyzer/dart/analysis/analysis_context.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
-import 'package:fiber_services/src/tooling/events/events_builder.dart';
-import 'package:fiber_services/src/tooling/events/models/event_spec.dart';
-import 'package:fiber_services/src/tooling/events/reading/event_reader.dart';
-import 'package:fiber_services/src/tooling/events/writing/event_registry_writer.dart';
-import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
-import 'package:fiber_services/src/tooling/services/writing/fakes_writer.dart';
+import 'package:fiber_services/src/tooling/generators/events/events_builder.dart';
+import 'package:fiber_services/src/tooling/generators/events/models/event_spec.dart';
+import 'package:fiber_services/src/tooling/generators/events/reading/event_reader.dart';
+import 'package:fiber_services/src/tooling/generators/events/writing/event_registry_writer.dart';
+import 'package:fiber_services/src/tooling/generators/services/writing/fakes_writer.dart';
+import 'package:fiber_services/src/tooling/shared/part_layout.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
 
@@ -128,7 +128,7 @@ final class EventsFixture {
               className: element.name ?? '',
               libraryUri: 'package:app/${p.posix.relative(relative, from: 'lib')}',
               path: relative,
-              folders: jobFoldersOf(relative),
+              folders: PartLayout.foldersOf(relative),
             ),
         ]);
       }

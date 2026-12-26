@@ -35,12 +35,12 @@ import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
-import 'package:fiber_services/src/tooling/fix/job_migration.dart';
-import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
-import 'package:fiber_services/src/tooling/jobs/models/job_entry.dart';
-import 'package:fiber_services/src/tooling/jobs/reading/job_reader.dart';
-import 'package:fiber_services/src/tooling/jobs/writing/job_registry_writer.dart';
-import 'package:fiber_services/src/tooling/services/writing/generated_imports.dart';
+import 'package:fiber_services/src/tooling/commands/fix/migrations/job_migration.dart';
+import 'package:fiber_services/src/tooling/generators/jobs/jobs_builder.dart';
+import 'package:fiber_services/src/tooling/generators/jobs/models/job_entry.dart';
+import 'package:fiber_services/src/tooling/generators/jobs/reading/job_reader.dart';
+import 'package:fiber_services/src/tooling/generators/jobs/writing/job_registry_writer.dart';
+import 'package:fiber_services/src/tooling/generators/services/writing/generated_imports.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
 

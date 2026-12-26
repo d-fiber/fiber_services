@@ -36,15 +36,15 @@
 library;
 
 import 'package:build/build.dart';
-import 'package:fiber_services/src/tooling/analytika/analytika_builder.dart';
-import 'package:fiber_services/src/tooling/events/events_builder.dart';
-import 'package:fiber_services/src/tooling/jobs/jobs_builder.dart';
-import 'package:fiber_services/src/tooling/services/service_collector.dart';
-import 'package:fiber_services/src/tooling/services/services_builder.dart';
+import 'package:fiber_services/src/tooling/generators/analytika/analytika_builder.dart';
+import 'package:fiber_services/src/tooling/generators/events/events_builder.dart';
+import 'package:fiber_services/src/tooling/generators/jobs/jobs_builder.dart';
+import 'package:fiber_services/src/tooling/generators/services/service_collector.dart';
+import 'package:fiber_services/src/tooling/generators/services/services_builder.dart';
 
-export 'package:fiber_services/src/tooling/analytika/analytika_builder.dart' show analytikaPartPath;
-export 'package:fiber_services/src/tooling/events/events_builder.dart' show eventPartPath;
-export 'package:fiber_services/src/tooling/jobs/jobs_builder.dart' show jobPartPath;
+export 'package:fiber_services/src/tooling/generators/analytika/analytika_builder.dart' show analytikaPartPath;
+export 'package:fiber_services/src/tooling/generators/events/events_builder.dart' show eventPartPath;
+export 'package:fiber_services/src/tooling/generators/jobs/jobs_builder.dart' show jobPartPath;
 
 /// The first pass, which reads the `@Service` classes of each library.
 ///

@@ -29,7 +29,7 @@
 
 import 'dart:io';
 
-import 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
+import 'package:fiber_services/src/tooling/generators/services/writing/services_writer.dart';
 
 import 'startup_specs.dart';
 
