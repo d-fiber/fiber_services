@@ -55,7 +55,9 @@ final class _Finding {
 final List<_ExampleRule> _rules = <_ExampleRule>[
   _ExampleRule(
     name: 'a preference is a private top-level final',
-    pattern: RegExp(r'^(static final|final (Preference\w*(<[^>]*>)? )?[a-z]\w* =\s*Preference\w*(<[^>]*>)?\()'),
+    pattern: RegExp(
+      r'^(static final|final (Preference(?!s)\w*(<[^>]*>)? )?[a-z]\w* =\s*Preference(?!s)\w*(<[^>]*>)?\()',
+    ),
   ),
   _ExampleRule(name: 'a service reads the time from its clock', pattern: RegExp(r'DateTime\.now\(\)')),
   _ExampleRule(

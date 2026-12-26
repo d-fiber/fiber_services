@@ -153,10 +153,14 @@ extension on WorkServiceImpl {
   Observable<int> readDone() => jobs.done.count;
 
   Future<JobId> enqueueCountJob({required int target, bool isUnique = false, bool isFailingOnce = false}) =>
-      jobs.countJob.add(task: CountJob(target: target, isFailingOnce: isFailingOnce, isUnique: isUnique));
+      jobs.countJob.add(
+        task: CountJob(target: target, isFailingOnce: isFailingOnce, isUnique: isUnique),
+      );
 
-  Future<JobId> enqueueLaterCountJob(int target) =>
-      jobs.countJob.add(task: CountJob(target: target), runAt: _clock.now().add(_countDelay));
+  Future<JobId> enqueueLaterCountJob(int target) => jobs.countJob.add(
+    task: CountJob(target: target),
+    runAt: _clock.now().add(_countDelay),
+  );
 
   Future<JobId> enqueueHashJob(int megabytes) => jobs.hashJob.add(task: HashJob(megabytes));
 

@@ -685,7 +685,7 @@ void main() {
 
       // Assert
       expect(trimmed.value, 0);
-      expect(Preferences.store.keys, {' count '});
+      expect(Preferences.store.all.get(), [PreferenceKey(' count ')]);
     });
 
     test('keys that differ only by their case are two keys', () async {

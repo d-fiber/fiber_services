@@ -28,6 +28,7 @@ Names every part of the services as the naming guide does: a service sets itself
 | `PreferencesStorage.write(key: k, json: j)`, `delete(k)` | `PreferencesStorage.key(k).save(j)`, `key(k).delete()` | method |
 | `PreferencesStorage.close()` | `PreferencesStorage.dispose()` | method |
 | `PreferencesStore.clear()` | `PreferencesStore.all.delete()` | method |
+| `PreferencesStore.keys`, a `Set` | `PreferencesStore.all.get()`, a `List` | method |
 | `PreferencesStore.jsonOf(k)`, `hasRow(k)`, `changesOf(k)` | `PreferencesStore.key(k).get()`, `key(k).exists()`, `key(k).stream()` | method |
 | `PreferencesStore.save(key: k, json: j)`, `remove(k)` | `PreferencesStore.key(k).save(json: j)`, `key(k).delete()` | method |
 | `Daemon.watch(topics:, onChange:)` | `Daemon.follow(topics:, onChange:)` | method |
