@@ -156,7 +156,6 @@ final class NativeNeeds {
     ),
     'exactAlarm': NativeNeeds(android: [_android('SCHEDULE_EXACT_ALARM')]),
   };
-
   static final Map<String, NativeNeeds> _variants = {
     'location/precise': NativeNeeds(
       android: [_android('ACCESS_FINE_LOCATION')],

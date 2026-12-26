@@ -110,7 +110,7 @@ void main() {
       ];
 
       // Act
-      final names = [for (final error in errors) error.name];
+      final names = errors.map((error) => error.name).toList();
 
       // Assert
       expect(names, [
@@ -136,7 +136,7 @@ void main() {
       ];
 
       // Act
-      final messages = [for (final error in errors) error.toString()];
+      final messages = errors.map((error) => error.toString()).toList();
 
       // Assert
       expect(messages[0], startsWith('PreferenceInvalidKeyError: The key " " is empty'));

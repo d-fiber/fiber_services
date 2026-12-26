@@ -45,7 +45,7 @@ const List<String> taskFolders = ['test/support/jobs/tasks', 'test/scenarios/sup
 /// files of an app.
 Future<Map<String, String>> generateTestJobs() async {
   final root = Directory.current.absolute.path;
-  final folders = [for (final folder in taskFolders) p.join(root, folder)];
+  final folders = taskFolders.map((folder) => p.join(root, folder)).toList();
   final collection = AnalysisContextCollection(includedPaths: folders, sdkPath: dartSdkPath());
   final context = collection.contextFor(folders.first);
   final paths = [

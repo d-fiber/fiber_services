@@ -108,9 +108,10 @@ final class AnalyticsGroupReader {
   static bool mayDeclare(String source) => RegExp(r'@(?:\w+\.)?Analytics\(').hasMatch(source);
 
   /// The groups of the library, in the order of the file.
-  List<AnalyticsGroupSpec> groups() => [
-    for (final element in groupClassesOf(library)) _group(element: element, annotation: groupAnnotationOf(element)!),
-  ];
+  List<AnalyticsGroupSpec> groups() =>
+      groupClassesOf(library)
+          .map((element) => _group(element: element, annotation: groupAnnotationOf(element)!))
+          .toList();
 
   AnalyticsGroupSpec _group({required ClassElement element, required DartObject annotation}) {
     final className = element.name ?? '';
@@ -193,9 +194,9 @@ final class AnalyticsGroupReader {
     return TrackSpec(
       method: methodName,
       eventName: '${tag}_${snakeCaseOf(methodName)}',
-      parameters: [
-        for (final parameter in method.formalParameters) _parameter(name: name, parameter: parameter, names: names),
-      ],
+      parameters: method.formalParameters
+          .map((parameter) => _parameter(name: name, parameter: parameter, names: names))
+          .toList(),
     );
   }
 

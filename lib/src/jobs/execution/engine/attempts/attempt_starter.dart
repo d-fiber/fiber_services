@@ -140,9 +140,8 @@ final class AttemptStarter {
     row.log.failed(error: error);
     tryWrite(
       action: 'fail a job',
-      write: () {
-        store.dao.transaction(() => transitions.end(row: row, state: JobState.failed, now: now, error: error));
-      },
+      write: () =>
+          store.dao.transaction(() => transitions.end(row: row, state: JobState.failed, now: now, error: error)),
     );
     onFailedAtOnce();
   }

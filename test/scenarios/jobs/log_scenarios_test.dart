@@ -72,7 +72,7 @@ void main() {
   test('a failure for good and a cancel are logged', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.fail('No.'));
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.fail('No.'));
     final failed = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await Jobs.enqueue(
       task: const ScriptedTask(label: 'b'),

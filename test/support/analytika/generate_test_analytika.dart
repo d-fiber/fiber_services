@@ -45,7 +45,7 @@ const List<String> analyticsFolders = ['test/scenarios/support/backup'];
 /// the files of an app.
 Future<Map<String, String>> generateTestAnalytika() async {
   final root = Directory.current.absolute.path;
-  final folders = [for (final folder in analyticsFolders) p.join(root, folder)];
+  final folders = analyticsFolders.map((folder) => p.join(root, folder)).toList();
   final collection = AnalysisContextCollection(includedPaths: folders, sdkPath: dartSdkPath());
   final context = collection.contextFor(folders.first);
   final paths = [

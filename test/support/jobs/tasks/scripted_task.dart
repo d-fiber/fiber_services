@@ -43,18 +43,14 @@ final class ScriptedTask extends JobTask {
 
   /// Its timeout.
   final Duration? limit;
-
   @override
   final JobPriority priority;
-
   @override
   @Convert(RequirementListConverter())
   final List<JobRequirement> requires;
-
   @override
   @Convert(RetryPolicyConverter())
   final RetryPolicy? retry;
-
   @override
   final JobKey? unique;
 
@@ -83,10 +79,8 @@ final class ScriptedTask extends JobTask {
 final class BackgroundScriptedTask extends JobTask {
   /// The script it runs.
   final String label;
-
   @override
   final JobPriority priority;
-
   @override
   @Convert(RequirementListConverter())
   final List<JobRequirement> requires;

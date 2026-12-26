@@ -62,7 +62,7 @@ void _answerBattery({required FakeMessenger messenger, required Object? reply}) 
     messenger.answer(channel: 'BatteryHostApi.read', value: reply, codec: BatteryHostApi.pigeonChannelCodec);
 
 void _answerRaw({required FakeMessenger messenger, required String channel, required Object? reply}) =>
-    messenger.answerWith(channel: channel, answer: (message) async => const RawCodec().encodeMessage(<Object?>[reply]));
+    messenger.answerWith(channel: channel, answer: (_) async => const RawCodec().encodeMessage(<Object?>[reply]));
 
 Future<ByteData?> _sendBattery({required FakeMessenger messenger, required Object? message}) => messenger.deliver(
   channel: 'BatteryFlutterApi.changed',
@@ -213,7 +213,7 @@ void main() {
     final whole = BatteryHostApi.pigeonChannelCodec.encodeMessage(<Object?>[_battery(50)]);
     messenger.answerWith(
       channel: 'BatteryHostApi.read',
-      answer: (message) async => switch (whole) {
+      answer: (_) async => switch (whole) {
         final bytes? => ByteData.sublistView(bytes.buffer.asUint8List(), 0, bytes.lengthInBytes ~/ 2),
         null => null,
       },
@@ -321,7 +321,7 @@ void main() {
     final messenger = _nativeWithIdentity();
     final pending = Completer<ByteData?>();
     messenger
-      ..answerWith(channel: 'BatteryHostApi.read', answer: (message) => pending.future)
+      ..answerWith(channel: 'BatteryHostApi.read', answer: (_) => pending.future)
       ..answer(
         channel: 'NetworkHostApi.read',
         value: NetworkMessage(
@@ -354,7 +354,7 @@ void main() {
     // Arrange
     final messenger = _nativeWithIdentity();
     final pending = Completer<ByteData?>();
-    messenger.answerWith(channel: 'BatteryHostApi.read', answer: (message) => pending.future);
+    messenger.answerWith(channel: 'BatteryHostApi.read', answer: (_) => pending.future);
     final hub = TopicHub(PigeonDeviceSource(messenger))..retain(DaemonTopic.battery);
     await pumpEventQueue();
     hub.release(DaemonTopic.battery);

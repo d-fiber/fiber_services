@@ -337,10 +337,7 @@ final class JobEngine with Initializable {
     }
     final waited = Completer<void>();
     final timer = Timer(grace, waited.complete);
-    await Future.any([
-      Future.wait([for (final running in current) running.ended]),
-      waited.future,
-    ]);
+    await Future.any([Future.wait(current.map((running) => running.ended).toList()), waited.future]);
     timer.cancel();
     final now = clock.now();
     for (final running in [..._running.current]) {
@@ -351,23 +348,21 @@ final class JobEngine with Initializable {
       }
       tryWrite(
         action: 'put back an interrupted job',
-        write: () {
-          store.dao.transaction(() {
-            if (!store.holds(running.row.id)) return;
-            final count = running.row.interruptions + 1;
-            if (count > maxInterruptions) {
-              _recorder.record(running: running, end: AttemptInterrupted(count), now: now, startedAt: now);
-              return;
-            }
-            store.putBack(
-              id: running.row.id,
-              attempt: running.attempt,
-              attempts: running.number - 1,
-              now: now,
-              interruptions: count,
-            );
-          });
-        },
+        write: () => store.dao.transaction(() {
+          if (!store.holds(running.row.id)) return;
+          final count = running.row.interruptions + 1;
+          if (count > maxInterruptions) {
+            _recorder.record(running: running, end: AttemptInterrupted(count), now: now, startedAt: now);
+            return;
+          }
+          store.putBack(
+            id: running.row.id,
+            attempt: running.attempt,
+            attempts: running.number - 1,
+            now: now,
+            interruptions: count,
+          );
+        }),
       );
     }
   }
@@ -439,9 +434,15 @@ final class JobEngine with Initializable {
     if (plan == _pushedPlan) return;
     _pushedPlan = plan;
     unawaited(
-      _wakes.schedule(plan).catchError((Object failure, StackTrace stackTrace) {
-        JobLog.unavailable(action: 'keep the wakes of the background jobs', failure: failure, stackTrace: stackTrace);
-      }),
+      _wakes
+          .schedule(plan)
+          .catchError(
+            (Object failure, StackTrace stackTrace) => JobLog.unavailable(
+              action: 'keep the wakes of the background jobs',
+              failure: failure,
+              stackTrace: stackTrace,
+            ),
+          ),
     );
   }
 
@@ -458,7 +459,7 @@ final class JobEngine with Initializable {
         continue;
       }
       if (_picks.isScheduled) continue;
-      final endings = [for (final running in _running.current) running.ended];
+      final endings = _running.current.map((running) => running.ended).toList();
       if (endings.isEmpty) return;
       await Future.wait(endings);
     }
@@ -491,12 +492,10 @@ final class JobEngine with Initializable {
         ..close();
       tryWrite(
         action: 'put back a running job',
-        write: () {
-          store.dao.transaction(() {
-            if (!store.holds(running.row.id)) return;
-            store.putBack(id: running.row.id, attempt: running.attempt, attempts: running.number - 1, now: now);
-          });
-        },
+        write: () => store.dao.transaction(() {
+          if (!store.holds(running.row.id)) return;
+          store.putBack(id: running.row.id, attempt: running.attempt, attempts: running.number - 1, now: now);
+        }),
       );
     }
     for (final running in _running.abandoned) {
@@ -508,27 +507,25 @@ final class JobEngine with Initializable {
     return _hosts.dispose();
   }
 
-  void _pick() {
-    tryWrite(
-      action: 'pick the next jobs',
-      write: () {
-        _requirements.release(store.dao.reads.anyQueuedRequiring);
-        if (_foreignLeaseEnd case final end? when !end.isAfter(clock.now())) {
-          _recover(clock.now());
-        }
-        if (!_isPaused) {
-          _startReady();
-        }
-        if (!_running.anyOn(_hosts.background)) {
-          _hosts.background.release();
-        }
-        if (_running.count == 0) {
-          _heartbeat.stop();
-        }
-        _setWake();
-      },
-    );
-  }
+  void _pick() => tryWrite(
+    action: 'pick the next jobs',
+    write: () {
+      _requirements.release(store.dao.reads.anyQueuedRequiring);
+      if (_foreignLeaseEnd case final end? when !end.isAfter(clock.now())) {
+        _recover(clock.now());
+      }
+      if (!_isPaused) {
+        _startReady();
+      }
+      if (!_running.anyOn(_hosts.background)) {
+        _hosts.background.release();
+      }
+      if (_running.count == 0) {
+        _heartbeat.stop();
+      }
+      _setWake();
+    },
+  );
 
   /// Starts the ready jobs there is room for: writes their starts in one
   /// transaction, then runs them.
@@ -653,15 +650,13 @@ final class JobEngine with Initializable {
     final now = clock.now();
     tryWrite(
       action: 'record an attempt',
-      write: () {
-        store.dao.transaction(() {
-          if (!store.holds(running.row.id)) {
-            running.row.log.leaseLost(running.number);
-            return;
-          }
-          _recorder.record(running: running, end: end, now: now, startedAt: startedAt ?? now);
-        });
-      },
+      write: () => store.dao.transaction(() {
+        if (!store.holds(running.row.id)) {
+          running.row.log.leaseLost(running.number);
+          return;
+        }
+        _recorder.record(running: running, end: end, now: now, startedAt: startedAt ?? now);
+      }),
     );
     _picks.scheduleAfterWork();
   }

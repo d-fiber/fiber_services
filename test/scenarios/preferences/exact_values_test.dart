@@ -142,7 +142,7 @@ void main() {
       await restart();
 
       // Assert
-      expect([for (final preference in preferences) preference.value], values);
+      expect(preferences.map((preference) => preference.value).toList(), values);
     });
 
     test('an int of 64 bits survives the SQLite database exactly', () async {

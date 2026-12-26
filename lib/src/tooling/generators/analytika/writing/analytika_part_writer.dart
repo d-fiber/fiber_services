@@ -65,14 +65,14 @@ String _groupSource({required AnalyticsGroupSpec group, required String own}) =>
 
 String _sentSource({required String name, required TrackSpec track, required String own}) {
   final parameters = track.parameters;
-  final fields = [for (final parameter in parameters) '  final ${parameter.type} ${parameter.name};\n'].join();
+  final fields = parameters.map((parameter) => '  final ${parameter.type} ${parameter.name};\n').toList().join();
   final constructor = parameters.isEmpty
       ? '  const $name();\n'
-      : '  const $name({${[for (final parameter in parameters) 'required this.${parameter.name}'].join(', ')}});\n';
+      : '  const $name({${parameters.map((parameter) => 'required this.${parameter.name}').toList().join(', ')}});\n';
   final props = parameters.isEmpty
       ? '  void props(${own}ParityProps props) {}\n'
       : '  void props(${own}ParityProps props) => props'
-            '${[for (final parameter in parameters) "..value(name: '${parameter.name}', value: ${parameter.name})"].join()};\n';
+            '${parameters.map((parameter) => "..value(name: '${parameter.name}', value: ${parameter.name})").toList().join()};\n';
   return [
     'final class $name extends ${own}AnalytikaSent {\n',
     fields,
@@ -90,11 +90,11 @@ String _trackSource({required AnalyticsGroupSpec group, required TrackSpec track
   final parameters = track.parameters;
   final signature = parameters.isEmpty
       ? ''
-      : '{${[for (final parameter in parameters) parameter.declaration].join(', ')}}';
+      : '{${parameters.map((parameter) => parameter.declaration).toList().join(', ')}}';
   final values = parameters.isEmpty
       ? 'const $sent()'
-      : '$sent(${[for (final parameter in parameters) '${parameter.name}: ${parameter.name}'].join(', ')})';
-  final fields = '<String, Object?>{${[for (final parameter in parameters) _fieldOf(parameter)].join(', ')}}';
+      : '$sent(${parameters.map((parameter) => '${parameter.name}: ${parameter.name}').toList().join(', ')})';
+  final fields = '<String, Object?>{${parameters.map(_fieldOf).toList().join(', ')}}';
   return [
     'final class $name extends ${own}AnalytikaTrack<$sent> {\n',
     "  const $name._() : super(const ${own}AnalytikaEventName('${track.eventName}'));\n\n",

@@ -171,9 +171,9 @@ final class _Observations {
     final order = List<int>.generate(_values.length, (index) => index)
       ..sort((a, b) => _values[a].compareTo(_values[b]));
     final halfLife = NetworkQualityEstimator.halfLife.inMicroseconds;
-    final weights = [
-      for (final index in order) math.pow(0.5, (now - _times[index]).inMicroseconds / halfLife).toDouble(),
-    ];
+    final weights = order
+        .map((index) => math.pow(0.5, (now - _times[index]).inMicroseconds / halfLife).toDouble())
+        .toList();
     final total = weights.fold<double>(0, (sum, weight) => sum + weight);
     var running = 0.0;
     for (var rank = 0; rank < order.length; rank++) {
@@ -201,9 +201,7 @@ final class _TypicalLink {
   /// The typical link of [transports]: Wi-Fi and wired networks alike,
   /// mobile networks as 4G, `null` for any other.
   static _TypicalLink? of(Set<NetworkTransport> transports) {
-    if (transports.contains(NetworkTransport.ethernet) || transports.contains(NetworkTransport.wifi)) {
-      return _wifi;
-    }
+    if (transports.contains(NetworkTransport.ethernet) || transports.contains(NetworkTransport.wifi)) return _wifi;
     if (transports.contains(NetworkTransport.cellular)) return _cellular;
     return null;
   }

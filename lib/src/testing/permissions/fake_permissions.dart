@@ -46,7 +46,6 @@ import 'package:fiber_services/src/testing/permissions/fake_permission.dart';
 /// ```
 final class FakePermissions implements PermissionsPlatform {
   final StreamController<PermissionState> _changes = StreamController<PermissionState>.broadcast(sync: true);
-
   late final Map<PermissionKind, FakePermission> _fakes = {
     for (final kind in PermissionKind.values) kind: FakePermission(kind: kind, onChanged: _changes.add),
   };

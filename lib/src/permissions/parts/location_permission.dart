@@ -55,7 +55,6 @@ final class LocationPermission extends PermissionPart {
   final ObservableEnumOrNull<LocationPrecision> _precision = ObservableEnumOrNull<LocationPrecision>(
     values: LocationPrecision.values,
   );
-
   final ObservableBoolean _isAlways = ObservableBoolean();
 
   /// The part of the location.

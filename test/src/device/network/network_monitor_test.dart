@@ -98,7 +98,7 @@ final class _Harness {
 }
 
 void main() {
-  testWidgets('the first network is shown at once', (tester) async {
+  testWidgets('the first network is shown at once', (_) async {
     // Arrange
     final harness = _Harness();
 
@@ -252,7 +252,7 @@ void main() {
   });
 
   testWidgets('the quality starts from the transport and follows the '
-      'requests', (tester) async {
+      'requests', (_) async {
     // Arrange
     final harness = _Harness();
     await harness.follow(_network(NetworkReachability.online));
@@ -290,7 +290,7 @@ void main() {
     expect(harness.shown.last?.quality.httpRtt, const Duration(milliseconds: 137));
   });
 
-  testWidgets('an offline network has no quality', (tester) async {
+  testWidgets('an offline network has no quality', (_) async {
     // Arrange
     final harness = _Harness();
 

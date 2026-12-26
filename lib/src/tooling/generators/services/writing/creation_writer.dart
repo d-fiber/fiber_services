@@ -134,9 +134,7 @@ final class CreationWriter {
   /// The expression that creates [service], each service it needs read
   /// from its slot.
   String _creation(ServiceSpec service) {
-    final arguments = [
-      for (final dependency in _graph.dependencies[service] ?? const <ResolvedDependency>[]) _argument(dependency),
-    ];
+    final arguments = (_graph.dependencies[service] ?? const <ResolvedDependency>[]).map(_argument).toList();
     return '${service.className}(${arguments.join(', ')})';
   }
 

@@ -133,19 +133,20 @@ final class JobsFixture {
         final partPath = jobPartPath(path);
         if (part == null || partPath == null) continue;
         parts[partPath] = part;
-        entries.addAll([
-          for (final element in JobReader.jobClassesOf(library))
-            JobEntry(
-              name: JobReader.nameOf(element) ?? '',
-              className: element.name ?? '',
-              libraryUri: 'package:app/${p.posix.relative(path, from: 'lib')}',
-              previousNames: JobReader.previousNamesOf(element),
-            ),
-        ]);
+        entries.addAll(
+          JobReader.jobClassesOf(library)
+              .map(
+                (element) => JobEntry(
+                  name: JobReader.nameOf(element) ?? '',
+                  className: element.name ?? '',
+                  libraryUri: 'package:app/${p.posix.relative(path, from: 'lib')}',
+                  previousNames: JobReader.previousNamesOf(element),
+                ),
+              )
+              .toList(),
+        );
       }
-      if (parts.isEmpty) {
-        return const BuildOutcome(error: null, code: null, compileErrors: []);
-      }
+      if (parts.isEmpty) return const BuildOutcome(error: null, code: null, compileErrors: []);
       final prefixes = jobPrefixesOf(entries);
       final registry = [
         "import 'package:fiber_services/fiber_services.dart';",

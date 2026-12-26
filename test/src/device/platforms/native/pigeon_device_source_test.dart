@@ -53,7 +53,7 @@ List<String> _fakeNative(WidgetTester tester) {
   final calls = <String>[];
   final messenger = tester.binding.defaultBinaryMessenger;
   void answer({required String channel, required Object? reply, required MessageCodec<Object?> codec}) {
-    messenger.setMockMessageHandler('$_prefix.$channel', (message) async {
+    messenger.setMockMessageHandler('$_prefix.$channel', (_) async {
       calls.add(channel);
       return codec.encodeMessage(<Object?>[reply]);
     });
@@ -72,7 +72,7 @@ List<String> _fakeNative(WidgetTester tester) {
 void _withoutNative({required WidgetTester tester, required List<String> channels}) {
   final messenger = tester.binding.defaultBinaryMessenger;
   for (final channel in channels) {
-    messenger.setMockMessageHandler('$_prefix.$channel', (message) async => null);
+    messenger.setMockMessageHandler('$_prefix.$channel', (_) async => null);
     addTearDown(() => messenger.setMockMessageHandler('$_prefix.$channel', null));
   }
 }

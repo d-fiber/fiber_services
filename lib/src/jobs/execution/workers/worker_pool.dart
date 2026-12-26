@@ -99,7 +99,7 @@ final class WorkerPool implements AttemptHost {
     _isDisposed = true;
     final workers = [..._workers];
     _workers.clear();
-    await Future.wait([for (final worker in workers) worker.stop()]);
+    await Future.wait(workers.map((worker) => worker.stop()).toList());
   }
 
   JobWorker _spawn() {

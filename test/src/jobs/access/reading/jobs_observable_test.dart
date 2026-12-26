@@ -199,7 +199,7 @@ void main() {
   test('value and stream fail with the same JobsException', () async {
     // Arrange
     await JobsBed.start(isPaused: true);
-    final broken = JobsObservable<int>.internal(read: (store) => throw StateError('The disk is gone.'));
+    final broken = JobsObservable<int>.internal(read: (_) => throw StateError('The disk is gone.'));
     Object? thrown;
 
     // Act

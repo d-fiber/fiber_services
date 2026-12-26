@@ -80,7 +80,7 @@ final class OpenedValues {
          json: json,
          encrypted: encrypted,
          unread: rejected,
-         issues: [for (final key in rejected) PreferenceValueRejected(PreferenceKey(key))],
+         issues: rejected.map((key) => PreferenceValueRejected(PreferenceKey(key))).toList(),
        );
 
   const OpenedValues._({required this.json, required this.encrypted, required this.unread, required this.issues});

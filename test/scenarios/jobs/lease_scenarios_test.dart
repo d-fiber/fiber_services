@@ -131,7 +131,7 @@ void main() {
     final dao = await _holdTables(database);
     await JobsBed.start(database: database);
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'a', script: (context) => gate.future);
+    Scripts.on(label: 'a', script: (_) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await pumpEventQueue();
     database.execute("UPDATE jobs_jobs SET lease_owner = 'other:engine' WHERE id = ?", [id.value]);
@@ -154,7 +154,7 @@ void main() {
     final bed = await JobsBed.start(database: database);
     final gate = Completer<JobOutcome>();
     addTearDown(() => gate.isCompleted ? null : gate.complete(const JobOutcome.done()));
-    Scripts.on(label: 'a', script: (context) => gate.future);
+    Scripts.on(label: 'a', script: (_) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await pumpEventQueue();
     final first = dao.reads.key(id).get()?.leaseUntil;
@@ -192,7 +192,7 @@ void main() {
     final database = sqlite3.openInMemory();
     final dao = await _holdTables(database);
     await JobsBed.start(database: database);
-    Scripts.on(label: 'a', script: (context) => Completer<JobOutcome>().future);
+    Scripts.on(label: 'a', script: (_) => Completer<JobOutcome>().future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await pumpEventQueue();
 
@@ -230,7 +230,7 @@ void main() {
     // Arrange
     final database = sqlite3.openInMemory();
     final dao = await _holdTables(database);
-    Scripts.on(label: 'a', script: (context) => Completer<JobOutcome>().future);
+    Scripts.on(label: 'a', script: (_) => Completer<JobOutcome>().future);
     final id = await _enqueueAndStop(database: database, label: 'a');
     database.execute('UPDATE jobs_jobs SET interruptions = 3 WHERE id = ?', [id.value]);
     await JobsBed.start(database: database);
@@ -252,10 +252,7 @@ void main() {
     // Arrange
     final bed = await JobsBed.start();
     var calls = 0;
-    Scripts.on(
-      label: 'a',
-      script: (context) async => ++calls == 1 ? const JobOutcome.retry() : const JobOutcome.done(),
-    );
+    Scripts.on(label: 'a', script: (_) async => ++calls == 1 ? const JobOutcome.retry() : const JobOutcome.done());
 
     // Act
     await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
@@ -263,7 +260,7 @@ void main() {
     await bed.advance(const Duration(hours: 1));
 
     // Assert
-    final keys = [for (final context in Scripts.contexts) context.idempotencyKey];
+    final keys = Scripts.contexts.map((context) => context.idempotencyKey).toList();
     expect(keys, hasLength(2));
     expect(keys.first, keys.last);
     expect(keys.first, matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
@@ -279,7 +276,7 @@ void main() {
     await bed.advance(const Duration(hours: 1));
 
     // Assert
-    final keys = [for (final context in Scripts.contexts) context.idempotencyKey];
+    final keys = Scripts.contexts.map((context) => context.idempotencyKey).toList();
     expect(keys, hasLength(3));
     expect(keys.toSet().length, keys.length);
   });
@@ -291,10 +288,7 @@ void main() {
     final id = await _enqueueAndStop(database: database, label: 'a');
     database.execute("UPDATE jobs_jobs SET idempotency_key = '' WHERE id = ?", [id.value]);
     var calls = 0;
-    Scripts.on(
-      label: 'a',
-      script: (context) async => ++calls == 1 ? const JobOutcome.retry() : const JobOutcome.done(),
-    );
+    Scripts.on(label: 'a', script: (_) async => ++calls == 1 ? const JobOutcome.retry() : const JobOutcome.done());
     final bed = await JobsBed.start(database: database);
     await Jobs.idle;
 
@@ -302,7 +296,7 @@ void main() {
     await bed.advance(const Duration(hours: 1));
 
     // Assert
-    final keys = [for (final context in Scripts.contexts) context.idempotencyKey];
+    final keys = Scripts.contexts.map((context) => context.idempotencyKey).toList();
     expect(keys, hasLength(2));
     expect(keys.first, keys.last);
     expect(keys.first, startsWith('job-${id.value}-'));

@@ -560,12 +560,12 @@ void main() {
         key: 'a',
         defaultValue: 'none',
         toJson: (value) => value,
-        fromJson: (json) => throw const FormatException('old shape'),
+        fromJson: (_) => throw const FormatException('old shape'),
       ).value;
       final nullable = objectPreferenceOrNull<String>(
         key: 'b',
         toJson: (value) => value,
-        fromJson: (json) => throw StateError('old shape'),
+        fromJson: (_) => throw StateError('old shape'),
       ).value;
 
       // Assert
@@ -580,7 +580,7 @@ void main() {
       final tree = objectPreferenceOrNull<_Node>(
         key: 'tree',
         toJson: (value) => value.children,
-        fromJson: (json) => _Node(),
+        fromJson: (_) => _Node(),
       );
 
       // Act

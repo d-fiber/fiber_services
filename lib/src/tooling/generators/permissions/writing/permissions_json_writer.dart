@@ -40,16 +40,17 @@ import 'package:fiber_services/src/tooling/generators/permissions/models/permiss
 /// the entitlements of the app.
 String writePermissionsJson({required String package, required List<PermissionUse> uses}) {
   final kinds = permissionKindsOf(uses);
-  final permissions = [
-    for (final kind in kinds)
-      _permissionOf(
-        kind: kind,
-        uses: [
-          for (final use in uses)
-            if (use.kind == kind) use,
-        ],
-      ),
-  ];
+  final permissions = kinds
+      .map(
+        (kind) => _permissionOf(
+          kind: kind,
+          uses: [
+            for (final use in uses)
+              if (use.kind == kind) use,
+          ],
+        ),
+      )
+      .toList();
   return '${const JsonEncoder.withIndent('  ').convert({'package': package, 'permissions': permissions})}\n';
 }
 
@@ -77,9 +78,9 @@ Map<String, Object?> _permissionOf({required String kind, required List<Permissi
   return {
     'kind': kind,
     'variants': variants,
-    'uses': [
-      for (final use in sorted) {'service': use.owner, 'file': use.file, 'line': use.line, 'variants': use.variants},
-    ],
+    'uses': sorted
+        .map((use) => {'service': use.owner, 'file': use.file, 'line': use.line, 'variants': use.variants})
+        .toList(),
     'android': needs.android,
     'apple': needs.apple,
     'entitlements': needs.entitlements,

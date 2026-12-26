@@ -250,4 +250,4 @@ String _registeringModels(Map<TypeReference, String> models) {
 
 String _permissionsArgument(List<String> permissions) => permissions.isEmpty
     ? ''
-    : '\n    permissions: const [${[for (final kind in permissions) 'PermissionKind.$kind'].join(', ')}],';
+    : '\n    permissions: const [${permissions.map((kind) => 'PermissionKind.$kind').toList().join(', ')}],';

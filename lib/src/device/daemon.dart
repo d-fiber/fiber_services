@@ -366,7 +366,10 @@ final class Daemon {
   /// Removes any override and forgets every value and what the network
   /// learnt from the requests, as if the app had just started, for tests
   /// sharing [instance]. What is followed stays followed and is read again.
-  @visibleForTesting
+  ///
+  /// ```dart
+  /// tearDown(Daemon.instance.debugReset);
+  /// ```
   void debugReset() {
     _monitor.debugReset();
     _hub.debugReset();

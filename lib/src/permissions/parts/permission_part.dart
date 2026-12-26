@@ -59,13 +59,9 @@ typedef PermissionSettingsOpener = Future<bool> Function(PermissionKind? kind);
 abstract base class PermissionPart {
   /// The permission.
   final PermissionKind kind;
-
   final PermissionAsk _ask;
-
   final PermissionSettingsOpener _openSettings;
-
   final ObservableEnum<PermissionStatus> _status;
-
   final ObservableBoolean _isRationaleNeeded = ObservableBoolean();
 
   /// The part of [kind], whose requests go to [ask].

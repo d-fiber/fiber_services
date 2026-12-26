@@ -45,7 +45,6 @@ final class ForeignWrites {
   /// How often the reads look for the writes of another engine while
   /// something follows them: only when the system can wake the app.
   static const Duration checkInterval = Duration(seconds: 2);
-
   final JobStore _store;
   final JobsClock _clock;
   final void Function() _onChange;

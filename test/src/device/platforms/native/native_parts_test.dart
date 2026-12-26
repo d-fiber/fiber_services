@@ -55,7 +55,7 @@ final IdentityMessage _identity = IdentityMessage(
 void _fakeNative(WidgetTester tester) {
   final messenger = tester.binding.defaultBinaryMessenger;
   void answer({required String channel, required Object? reply, required MessageCodec<Object?> codec}) {
-    messenger.setMockMessageHandler('$_prefix.$channel', (message) async => codec.encodeMessage(<Object?>[reply]));
+    messenger.setMockMessageHandler('$_prefix.$channel', (_) async => codec.encodeMessage(<Object?>[reply]));
     addTearDown(() => messenger.setMockMessageHandler('$_prefix.$channel', null));
   }
 

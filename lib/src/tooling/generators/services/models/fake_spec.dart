@@ -74,7 +74,7 @@ final class FakeSpec {
       for (final reference in json['references'] as List<Object?>? ?? const [])
         if (reference case final Map<String, Object?> saved) TypeReference.fromJson(saved),
     ],
-    origins: [for (final origin in json['origins'] as List<Object?>? ?? const []) '$origin'],
+    origins: (json['origins'] as List<Object?>? ?? const []).map((origin) => '$origin').toList(),
   );
 
   /// The fake as JSON, for the file the first pass saves.
@@ -82,7 +82,7 @@ final class FakeSpec {
     'className': className,
     'source': source,
     'tracedSource': tracedSource,
-    'references': [for (final reference in references) reference.toJson()],
+    'references': references.map((reference) => reference.toJson()).toList(),
     'origins': origins,
   };
 }

@@ -93,7 +93,7 @@ final class FakeMessenger implements BinaryMessenger {
   /// Answers [channel] with a platform error of [code].
   void fail({required String channel, required String code}) => answerWith(
     channel: channel,
-    answer: (message) async => const StandardMessageCodec().encodeMessage(<Object?>[code, 'failed on purpose', null]),
+    answer: (_) async => const StandardMessageCodec().encodeMessage(<Object?>[code, 'failed on purpose', null]),
   );
 
   /// Answers [channel] with [answer].

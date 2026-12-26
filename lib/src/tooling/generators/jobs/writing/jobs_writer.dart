@@ -110,16 +110,16 @@ void _writeJobOf({required JobSpec job, required StringBuffer buffer}) {
       if (job.isPeriodic) '  periodicTask: $className(),\n',
       if (job.serviceType case final service?) '  serviceType: $service,\n',
       if (job.previousNames.isNotEmpty)
-        '  previousNames: [${[for (final previous in job.previousNames) "${own}JobName('$previous')"].join(', ')}],\n',
+        '  previousNames: [${job.previousNames.map((previous) => "${own}JobName('$previous')").toList().join(', ')}],\n',
     ])
     ..writeln(');')
     ..writeln()
     ..writeln('${own}JobParams _\$encode$className($className task) => ${own}JobParams({')
-    ..writeAll([for (final param in job.params) "  '${param.name}': ${param.encoded},\n"])
+    ..writeAll(job.params.map((param) => "  '${param.name}': ${param.encoded},\n").toList())
     ..writeln('});')
     ..writeln()
     ..writeln('$className _\$decode$className(${own}JobParams params) => $className(')
-    ..writeAll([for (final param in job.params) '  ${param.decoded},\n'])
+    ..writeAll(job.params.map((param) => '  ${param.decoded},\n').toList())
     ..writeln(');');
 }
 

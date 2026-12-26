@@ -196,9 +196,10 @@ final class NotesService extends ServiceImpl {
   @override
   Future<void> initialize() async {
     _lease = await Database.open(module: const NotesModule());
-    StartupJournal.notesAtInit = [
-      for (final row in _lease.database.select('SELECT text FROM notes_items')) row['text'] as String,
-    ];
+    StartupJournal.notesAtInit = _lease.database
+        .select('SELECT text FROM notes_items')
+        .map((row) => row['text'] as String)
+        .toList();
     _lease.database.execute("INSERT INTO notes_items (text) VALUES ('written by the last start')");
   }
 }

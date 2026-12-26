@@ -44,7 +44,6 @@ import 'package:fiber_services/src/tooling/generators/permissions/reading/reques
 final class PermissionReader extends RecursiveAstVisitor<void> {
   /// The file read, from the package folder.
   final String file;
-
   final LineInfo _lines;
 
   /// The uses found, in the order of the file.

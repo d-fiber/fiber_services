@@ -48,7 +48,6 @@ import 'package:flutter/foundation.dart';
 @internal
 final class BrowserPermissionsPlatform implements PermissionsPlatform {
   final StreamController<PermissionState> _changes = StreamController<PermissionState>.broadcast();
-
   final List<PermissionKind> _followed = [];
 
   @override

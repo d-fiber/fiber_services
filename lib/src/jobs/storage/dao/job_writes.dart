@@ -84,45 +84,41 @@ final class JobWrites {
     JobError? error,
     int? attempts,
     String? idempotencyKey,
-  }) {
-    _tables.jobs.key(id).update((o) {
-      o
-        ..state(JobState.queued)
-        ..nextRunAt(at)
-        ..progress(null)
-        ..error(error)
-        ..leaseOwner(null)
-        ..leaseUntil(null)
-        ..interruptions(0)
-        ..updatedAt(now);
-      if (attempts != null) {
-        o.attempts(attempts);
-      }
-      if (idempotencyKey != null) {
-        o.idempotencyKey(idempotencyKey);
-      }
-      return o;
-    });
-  }
+  }) => _tables.jobs.key(id).update((o) {
+    o
+      ..state(JobState.queued)
+      ..nextRunAt(at)
+      ..progress(null)
+      ..error(error)
+      ..leaseOwner(null)
+      ..leaseUntil(null)
+      ..interruptions(0)
+      ..updatedAt(now);
+    if (attempts != null) {
+      o.attempts(attempts);
+    }
+    if (idempotencyKey != null) {
+      o.idempotencyKey(idempotencyKey);
+    }
+    return o;
+  });
 
   /// Ends the job [id] in [state] at [now], with [error] as its last error,
   /// and frees its key for the next job.
-  void finish({required JobId id, required JobState state, required DateTime now, JobError? error}) {
-    _tables.jobs
-        .key(id)
-        .update(
-          (o) => o
-            ..state(state)
-            ..activeKey(null)
-            ..progress(null)
-            ..error(error)
-            ..leaseOwner(null)
-            ..leaseUntil(null)
-            ..interruptions(0)
-            ..finishedAt(now)
-            ..updatedAt(now),
-        );
-  }
+  void finish({required JobId id, required JobState state, required DateTime now, JobError? error}) => _tables.jobs
+      .key(id)
+      .update(
+        (o) => o
+          ..state(state)
+          ..activeKey(null)
+          ..progress(null)
+          ..error(error)
+          ..leaseOwner(null)
+          ..leaseUntil(null)
+          ..interruptions(0)
+          ..finishedAt(now)
+          ..updatedAt(now),
+      );
 
   /// Cancels at [now], with [error], every queued job that waits for [id],
   /// directly or through other jobs, and answers their ids.
@@ -155,34 +151,30 @@ final class JobWrites {
   ///
   /// Throws a `DatabaseWriteRejectedError` when another job queued or
   /// running holds the key of [row].
-  void retry({required JobRow row, required DateTime now}) {
-    _tables.jobs
-        .key(row.id)
-        .update(
-          (o) => o
-            ..state(JobState.queued)
-            ..attempts(0)
-            ..nextRunAt(now)
-            ..activeKey(row.key)
-            ..error(null)
-            ..finishedAt(null)
-            ..updatedAt(now),
-        );
-  }
+  void retry({required JobRow row, required DateTime now}) => _tables.jobs
+      .key(row.id)
+      .update(
+        (o) => o
+          ..state(JobState.queued)
+          ..attempts(0)
+          ..nextRunAt(now)
+          ..activeKey(row.key)
+          ..error(null)
+          ..finishedAt(null)
+          ..updatedAt(now),
+      );
 
   /// Sets how far the running attempt of the job [id] went, from 0 to 1,
   /// unless another engine than [owner] holds it now.
-  void setProgress({required JobId id, required double progress, String? owner}) {
-    _tables.jobs
-        .where((o) {
-          o.id.eq(id);
-          if (owner != null) {
-            o.leaseOwner.eq(owner);
-          }
-          return o;
-        })
-        .update((o) => o.progress(progress));
-  }
+  void setProgress({required JobId id, required double progress, String? owner}) => _tables.jobs
+      .where((o) {
+        o.id.eq(id);
+        if (owner != null) {
+          o.leaseOwner.eq(owner);
+        }
+        return o;
+      })
+      .update((o) => o.progress(progress));
 
   /// Gives the periodic job [id] a new [interval], [priority],
   /// [requirements] and retry columns at [now], keeping its next run.
@@ -195,20 +187,18 @@ final class JobWrites {
     required Duration retryFirst,
     required Duration retryMax,
     required DateTime now,
-  }) {
-    _tables.jobs
-        .key(id)
-        .update(
-          (o) => o
-            ..interval(interval)
-            ..priority(priority)
-            ..requirements(requirements)
-            ..maxAttempts(maxAttempts)
-            ..retryFirst(retryFirst)
-            ..retryMax(retryMax)
-            ..updatedAt(now),
-        );
-  }
+  }) => _tables.jobs
+      .key(id)
+      .update(
+        (o) => o
+          ..interval(interval)
+          ..priority(priority)
+          ..requirements(requirements)
+          ..maxAttempts(maxAttempts)
+          ..retryFirst(retryFirst)
+          ..retryMax(retryMax)
+          ..updatedAt(now),
+      );
 
   /// Deletes the jobs that ended before [before], and the attempts that
   /// started before it, and answers how many jobs were deleted.

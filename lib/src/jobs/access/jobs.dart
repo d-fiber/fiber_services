@@ -340,7 +340,7 @@ final class Jobs {
   /// The attempts of the job [id], the first one first, kept for
   /// `JobsOptions.keepFinishedFor`.
   static JobsObservable<List<JobAttempt>> attempts(JobId id) => JobsObservable.internal(
-    read: (store) => [for (final row in store.dao.reads.attempts(id).get()) row.info],
+    read: (store) => store.dao.reads.attempts(id).get().map((row) => row.info).toList(),
     same: sameList(),
   );
 

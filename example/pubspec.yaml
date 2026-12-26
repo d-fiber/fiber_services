@@ -24,14 +24,11 @@ dev_dependencies:
     sdk: flutter
 
 dependency_overrides:
+  fiber_chrono: ^3.0.0
   fiber_database: ^3.1.0
   fiber_log: ^5.0.0
   fiber_observable: ^4.0.1
   fiber_parity: ^3.0.0
-  fiber_services_lints:
-    git:
-      url: https://github.com/d-fiber/fiber_services_lints.git
-      ref: 8e96168a74ab0bbcd22bb0218cc33cc07120e625
 
 flutter:
   uses-material-design: true

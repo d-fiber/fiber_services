@@ -129,14 +129,9 @@ final class JobReads {
       'JOIN jobs_jobs AS p ON p.id = d.depends_on '
       "WHERE d.job = j.id AND p.state != 'done') "
       'ORDER BY j.priority, j.next_run_at, j.id LIMIT ?',
-      [
-        now.microsecondsSinceEpoch,
-        unmetMask,
-        jsonEncode([for (final name in names) name.value]),
-        limit,
-      ],
+      [now.microsecondsSinceEpoch, unmetMask, jsonEncode(names.map((name) => name.value).toList()), limit],
     );
-    return [for (final row in rows) JobId(row.values.first! as int)];
+    return rows.map((row) => JobId(row.values.first! as int)).toList();
   }
 
   /// For each set of requirements among the queued jobs of the kinds
@@ -153,22 +148,20 @@ final class JobReads {
       'JOIN jobs_jobs AS p ON p.id = d.depends_on '
       "WHERE d.job = j.id AND p.state != 'done') "
       'GROUP BY j.requirements ORDER BY j.requirements',
-      [
-        now.microsecondsSinceEpoch,
-        jsonEncode([for (final name in names) name.value]),
-      ],
+      [now.microsecondsSinceEpoch, jsonEncode(names.map((name) => name.value).toList())],
     );
-    return [
-      for (final row in rows)
-        JobWake(
-          requires: [
-            for (final requirement in JobRequirement.values)
-              if ((row.values[0]! as int) & requirement.bit != 0) requirement,
-          ],
-          at: DateTime.fromMicrosecondsSinceEpoch(row.values[1]! as int, isUtc: true),
-          isExpedited: row.values[2] == 1,
-        ),
-    ];
+    return rows
+        .map(
+          (row) => JobWake(
+            requires: [
+              for (final requirement in JobRequirement.values)
+                if ((row.values[0]! as int) & requirement.bit != 0) requirement,
+            ],
+            at: DateTime.fromMicrosecondsSinceEpoch(row.values[1]! as int, isUtc: true),
+            isExpedited: row.values[2] == 1,
+          ),
+        )
+        .toList();
   }
 
   /// The first time after [now] a queued job is due, `null` when none is,

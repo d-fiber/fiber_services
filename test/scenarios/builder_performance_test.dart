@@ -42,17 +42,18 @@ ServiceSpec _service({required int index, required List<int> needs}) => ServiceS
   name: 's$index',
   folders: ['f${index % 40}'],
   isLazy: false,
-  dependencies: [
-    for (final needed in needs)
-      DependencySpec(
-        name: 's$needed',
-        typeName: 'S${needed}Service',
-        typeLibraryUri: 'package:app/s$needed.dart',
-        isNamed: true,
-        isRequired: true,
-        isNullable: false,
-      ),
-  ],
+  dependencies: needs
+      .map(
+        (needed) => DependencySpec(
+          name: 's$needed',
+          typeName: 'S${needed}Service',
+          typeLibraryUri: 'package:app/s$needed.dart',
+          isNamed: true,
+          isRequired: true,
+          isNullable: false,
+        ),
+      )
+      .toList(),
   isInitializeDeclared: index.isEven,
 );
 

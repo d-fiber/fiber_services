@@ -238,7 +238,7 @@ void main() {
     await _holdTables(database);
     await JobsBed.start(database: database);
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'a', script: (context) => gate.future);
+    Scripts.on(label: 'a', script: (_) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await pumpEventQueue();
     final context = Scripts.contexts.single;
@@ -247,7 +247,7 @@ void main() {
     await Jobs.dispose();
     gate.complete(const JobOutcome.fail('Late.'));
     await pumpEventQueue();
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.done());
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.done());
     await JobsBed.start(database: database);
     final restarted = Jobs.byId(id).value!;
     await Jobs.idle;

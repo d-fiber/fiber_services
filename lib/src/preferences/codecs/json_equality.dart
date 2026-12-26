@@ -61,9 +61,7 @@ bool _isJson(Object? value) {
 
 /// Whether [a] and [b], both JSON, give the same JSON text.
 bool _isSame(Object? a, Object? b) {
-  if (a is num) {
-    return b is num && (a is int) == (b is int) && _isSameNumber(a, b);
-  }
+  if (a is num) return b is num && (a is int) == (b is int) && _isSameNumber(a, b);
   if (a is List<Object?>) {
     if (b is! List<Object?> || a.length != b.length) return false;
     for (var index = 0; index < a.length; index++) {
@@ -77,9 +75,7 @@ bool _isSame(Object? a, Object? b) {
     for (final entry in a.entries) {
       others.moveNext();
       final other = others.current;
-      if (entry.key != other.key || !_isSame(entry.value, other.value)) {
-        return false;
-      }
+      if (entry.key != other.key || !_isSame(entry.value, other.value)) return false;
     }
     return true;
   }

@@ -82,11 +82,11 @@ void main() {
   test('a periodic job that fails for good runs again at its next '
       'interval', () async {
     // Arrange
-    Scripts.on(label: 'tick', script: (context) async => const JobOutcome.fail('Down.'));
+    Scripts.on(label: 'tick', script: (_) async => const JobOutcome.fail('Down.'));
     final bed = await JobsBed.start(registry: tickingEvery(_hour));
     await Jobs.idle;
     final failed = _tick;
-    Scripts.on(label: 'tick', script: (context) async => const JobOutcome.done());
+    Scripts.on(label: 'tick', script: (_) async => const JobOutcome.done());
 
     // Act
     await bed.advance(_hour);

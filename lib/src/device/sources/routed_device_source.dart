@@ -60,13 +60,13 @@ final class RoutedDeviceSource implements DeviceSource {
   /// Reads [topics] from the sources that know them.
   @override
   Future<DeviceState?> read(Set<DaemonTopic> topics) async {
-    final states = await Future.wait([for (final source in _sources) _readFrom(source: source, topics: topics)]);
+    final states = await Future.wait(_sources.map((source) => _readFrom(source: source, topics: topics)).toList());
     return _merge(states.nonNulls);
   }
 
   @override
   Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async {
-    await Future.wait([for (final source in _sources) _listenTo(source: source, topics: topics, onChange: onChange)]);
+    await Future.wait(_sources.map((source) => _listenTo(source: source, topics: topics, onChange: onChange)).toList());
   }
 
   /// Follows on [source] the topics of [topics] it answers, reporting a

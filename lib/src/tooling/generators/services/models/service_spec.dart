@@ -114,7 +114,7 @@ final class ServiceSpec {
         if (reference case final Map<String, Object?> saved) TypeReference.fromJson(saved),
     ],
     name: json['name'] as String? ?? '',
-    folders: [for (final folder in json['folders'] as List<Object?>? ?? const []) '$folder'],
+    folders: (json['folders'] as List<Object?>? ?? const []).map((folder) => '$folder').toList(),
     isLazy: json['isLazy'] as bool? ?? false,
     dependencies: [
       for (final dependency in json['dependencies'] as List<Object?>? ?? const [])
@@ -159,11 +159,11 @@ final class ServiceSpec {
     'libraryUri': libraryUri,
     'typeName': typeName,
     'typeLibraryUri': typeLibraryUri,
-    'references': [for (final reference in references) reference.toJson()],
+    'references': references.map((reference) => reference.toJson()).toList(),
     'name': name,
     'folders': folders,
     'isLazy': isLazy,
-    'dependencies': [for (final dependency in dependencies) dependency.toJson()],
+    'dependencies': dependencies.map((dependency) => dependency.toJson()).toList(),
     'hasInitialize': isInitializeDeclared,
     'order': order,
     'isInternal': isInternal,
