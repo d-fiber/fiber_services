@@ -242,7 +242,7 @@ abstract base class JobTask {
   /// }
   /// ```
   ///
-  /// A task listens to no event: its service does, from its `init()`. A
+  /// A task listens to no event: its service does, from its `initialize()`. A
   /// task with `isBackground: true` cannot use it, and the build refuses
   /// it.
   EventsWriter get events => const EventsWriter();

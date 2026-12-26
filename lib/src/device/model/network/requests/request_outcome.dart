@@ -86,9 +86,9 @@ final class RequestOutcome with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('host', host)
-    ..value('duration', duration)
-    ..value('timeToFirstByte', timeToFirstByte)
-    ..value('bytesReceived', bytesReceived)
-    ..value('failure', failure);
+    ..value(name: 'host', value: host)
+    ..value(name: 'duration', value: duration)
+    ..value(name: 'timeToFirstByte', value: timeToFirstByte)
+    ..value(name: 'bytesReceived', value: bytesReceived)
+    ..value(name: 'failure', value: failure);
 }

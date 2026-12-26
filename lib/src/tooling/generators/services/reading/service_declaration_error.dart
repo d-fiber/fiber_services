@@ -165,11 +165,11 @@ final class CreateMethodError extends ServiceDeclarationError {
         message:
             '$className declares create(), which the builder does not call: '
             'create the service with a public constructor, and read what it '
-            'needs to await in init(), which Services.initialize() awaits '
+            'needs to await in initialize(), which Services.initialize() awaits '
             'before any other service reads it:\n'
             '  late final SharedPreferences _prefs;\n'
             '  @override\n'
-            '  Future<void> init() async => '
+            '  Future<void> initialize() async => '
             '_prefs = await SharedPreferences.getInstance();',
         element: create,
       );
@@ -199,14 +199,14 @@ final class NamedInternalServiceError extends ServiceDeclarationError {
       );
 }
 
-/// A lazy service overrides `init()`, which its getter cannot await.
+/// A lazy service overrides `initialize()`, which its getter cannot await.
 final class LazyServiceInitError extends ServiceDeclarationError {
   /// The error of the class [element].
   LazyServiceInitError(ClassElement element)
     : super(
         message:
             '${element.name} is lazy, so it is created when its getter is read, '
-            'which cannot await its init(): move that work elsewhere, or remove '
+            'which cannot await its initialize(): move that work elsewhere, or remove '
             'lazy.',
         element: element,
       );

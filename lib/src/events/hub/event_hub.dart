@@ -46,7 +46,7 @@ import 'package:flutter/foundation.dart';
 /// ```dart
 /// EventHub.instance.hold();
 /// await createServices();
-/// EventHub.instance.release(); // delivers what the services sent in their init()
+/// EventHub.instance.release(); // delivers what the services sent in their initialize()
 /// ```
 @internal
 final class EventHub {

@@ -71,7 +71,7 @@ void main() {
       expect(row.state, JobState.queued);
       expect(row.priority, JobPriority.high);
       expect(row.requirements, [JobRequirement.network, JobRequirement.charging]);
-      expect(dao.reads.find(JobId(id.value + 1)), isNull);
+      expect(dao.reads.key(JobId(id.value + 1)).get(), isNull);
     });
 
     test('a key held by a queued job refuses a second job', () async {
@@ -90,7 +90,7 @@ void main() {
 
       // Assert
       expect(insertAgain, throwsA(isA<DatabaseWriteRejectedError>()));
-      expect(dao.reads.countInState(JobState.queued), 1);
+      expect(dao.reads.state(JobState.queued).count(), 1);
     });
 
     test('activeWithKey finds the job holding a key, latestWithKey the last '
@@ -108,14 +108,14 @@ void main() {
       );
 
       // Act
-      final active = dao.reads.activeWithKey(const JobKey('sync'));
-      final latest = dao.reads.latestWithKey(const JobKey('sync'));
+      final active = dao.reads.active(const JobKey('sync')).get();
+      final latest = dao.reads.latest(const JobKey('sync')).get();
 
       // Assert
       expect(active?.id, second);
       expect(latest?.id, second);
-      expect(dao.reads.activeWithKey(const JobKey('other')), isNull);
-      expect(dao.reads.latestWithKey(const JobKey('other')), isNull);
+      expect(dao.reads.active(const JobKey('other')).get(), isNull);
+      expect(dao.reads.latest(const JobKey('other')).get(), isNull);
     });
 
     test('an ended job frees its key but keeps it for latestWithKey', () async {
@@ -130,8 +130,8 @@ void main() {
       dao.writes.finish(id: id, state: JobState.done, now: _later);
 
       // Assert
-      expect(dao.reads.activeWithKey(const JobKey('sync')), isNull);
-      expect(dao.reads.latestWithKey(const JobKey('sync'))?.id, id);
+      expect(dao.reads.active(const JobKey('sync')).get(), isNull);
+      expect(dao.reads.latest(const JobKey('sync')).get()?.id, id);
     });
   });
 
@@ -160,7 +160,7 @@ void main() {
 
       // Assert
       expect(ready, [high, normalFirst, normalSecond, normalLate, lowEarly]);
-      expect(dao.reads.inState(JobState.queued).map((row) => row.id), ready);
+      expect(dao.reads.state(JobState.queued).get().map((row) => row.id), ready);
     });
 
     test('ready stops at its limit', () async {
@@ -357,8 +357,8 @@ void main() {
       expect(row.state, JobState.running);
       expect(row.attempts, 1);
       expect(row.updatedAt, _later);
-      expect(dao.reads.running().map((job) => job.id), [id]);
-      final attempts = dao.reads.attemptsOf(id);
+      expect(dao.reads.running.get().map((job) => job.id), [id]);
+      final attempts = dao.reads.attempts(id).get();
       expect(attempts.map((attempt) => attempt.number), [1]);
       expect(attempts.single.result, JobAttemptResult.running);
       expect(attempts.single.startedAt, _later);
@@ -378,7 +378,7 @@ void main() {
       dao.attempts.end(id: attempt, result: JobAttemptResult.thrown, now: _later, error: _thrown);
 
       // Assert
-      final row = dao.reads.attemptsOf(id).single;
+      final row = dao.reads.attempts(id).get().single;
       expect(row.result, JobAttemptResult.thrown);
       expect(row.endedAt, _later);
       expect(row.errorType, 'SocketException');
@@ -407,7 +407,7 @@ void main() {
       );
 
       // Assert
-      expect(dao.reads.attemptsOf(id).map((attempt) => attempt.number), [1, 2]);
+      expect(dao.reads.attempts(id).get().map((attempt) => attempt.number), [1, 2]);
     });
 
     test('interruptAttempts ends the attempts still running as '
@@ -424,7 +424,7 @@ void main() {
       dao.attempts.interrupt(id: id, now: _later);
 
       // Assert
-      final attempt = dao.reads.attemptsOf(id).single;
+      final attempt = dao.reads.attempts(id).get().single;
       expect(attempt.result, JobAttemptResult.interrupted);
       expect(attempt.endedAt, _later);
     });
@@ -445,7 +445,7 @@ void main() {
       final row = requireJob(dao: dao, id: id);
       expect(row.state, JobState.queued);
       expect(row.attempts, 0);
-      expect(dao.reads.attemptsOf(id), isEmpty);
+      expect(dao.reads.attempts(id).get(), isEmpty);
     });
 
     test('startAttempt leases the job, and a second start of it writes nothing', () async {
@@ -465,7 +465,7 @@ void main() {
       expect(started.leaseOwner, '1:a');
       expect(started.leaseUntil, until);
       expect(started.attempts, 1);
-      expect(dao.reads.attemptsOf(id), hasLength(1));
+      expect(dao.reads.attempts(id).get(), hasLength(1));
     });
 
     test('renewLease pushes back the lease of its owner only', () async {
@@ -745,7 +745,7 @@ void main() {
         ..finish(id: ended, state: JobState.cancelled, now: _later);
 
       // Act
-      final active = dao.reads.activePeriodic();
+      final active = dao.reads.periodic.get();
 
       // Assert
       expect(active.map((row) => row.id), [periodic]);
@@ -765,13 +765,13 @@ void main() {
         ..finish(id: first, state: JobState.done, now: _later);
 
       // Act
-      final done = dao.reads.inState(JobState.done);
+      final done = dao.reads.state(JobState.done).get();
 
       // Assert
       expect(done.map((row) => row.id), [first, second]);
-      expect(dao.reads.countInState(JobState.done), 2);
-      expect(dao.reads.countInState(JobState.queued), 1);
-      expect(dao.reads.countInState(JobState.running), 0);
+      expect(dao.reads.state(JobState.done).count(), 2);
+      expect(dao.reads.state(JobState.queued).count(), 1);
+      expect(dao.reads.state(JobState.running).count(), 0);
     });
 
     test('inState gives the running jobs in the order they were '
@@ -793,7 +793,7 @@ void main() {
         );
 
       // Assert
-      expect(dao.reads.inState(JobState.running).map((row) => row.id), [first, second]);
+      expect(dao.reads.state(JobState.running).get().map((row) => row.id), [first, second]);
     });
   });
 
@@ -818,10 +818,10 @@ void main() {
 
       // Assert
       expect(deleted, 1);
-      expect(dao.reads.find(old), isNull);
-      expect(dao.reads.attemptsOf(old), isEmpty);
-      expect(dao.reads.find(recent), isNotNull);
-      expect(dao.reads.find(queued), isNotNull);
+      expect(dao.reads.key(old).get(), isNull);
+      expect(dao.reads.attempts(old).get(), isEmpty);
+      expect(dao.reads.key(recent).get(), isNotNull);
+      expect(dao.reads.key(queued).get(), isNotNull);
       expect(dao.reads.ready(now: _later, unmetMask: 0, limit: 10), [queued, waiting]);
     });
 
@@ -835,7 +835,7 @@ void main() {
 
       // Assert
       expect(deleted, 0);
-      expect(dao.reads.countInState(JobState.queued), 1);
+      expect(dao.reads.state(JobState.queued).count(), 1);
     });
   });
 
@@ -852,7 +852,7 @@ void main() {
 
       // Assert
       expect(failing, throwsStateError);
-      expect(dao.reads.countInState(JobState.queued), 0);
+      expect(dao.reads.state(JobState.queued).count(), 0);
     });
 
     test('a transaction answers what its action answers', () async {
@@ -863,7 +863,7 @@ void main() {
       final id = dao.transaction(() => dao.writes.insert(draft: jobDraft(), after: const []));
 
       // Assert
-      expect(dao.reads.find(id), isNotNull);
+      expect(dao.reads.key(id).get(), isNotNull);
     });
 
     test('a call after close throws, and a second close does nothing', () async {
@@ -876,7 +876,7 @@ void main() {
         ..close();
 
       // Assert
-      expect(() => dao.reads.countInState(JobState.queued), throwsA(isA<DatabaseLeaseReleasedError>()));
+      expect(() => dao.reads.state(JobState.queued).count(), throwsA(isA<DatabaseLeaseReleasedError>()));
     });
   });
 }

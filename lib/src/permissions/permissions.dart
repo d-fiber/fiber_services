@@ -157,7 +157,7 @@ final class Permissions {
   /// Reads [kinds], the permissions the services of a package use, and
   /// follows them as the user changes them in the settings.
   ///
-  /// The generated `FiberServices.initialize` calls it before the `init()`
+  /// The generated `FiberServices.initialize` calls it before the `initialize()`
   /// of the services, so that every status is known when they start.
   @internal
   Future<void> start(List<PermissionKind> kinds) async {

@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_database/fiber_database.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/gen/database/preferences.tables.g.dart';
 import 'package:fiber_services/src/preferences/storage/database/stored_preference.dart';
 import 'package:sqlite3/common.dart';
@@ -37,64 +38,63 @@ import 'package:sqlite3/common.dart';
 ///
 /// The preferences never write SQL and never reach the generated tables:
 /// they go through this class, so the shape of the table lives in one
-/// place. A test that checks what the database keeps opens one on a
+/// place. A test that checks what the database keeps sets one up on a
 /// database in memory and reads the rows back:
 ///
 /// ```dart
-/// final dao = await PreferencesDao.open(
-///   database: sqlite3.openInMemory(),
-///   keys: MemoryKeyStore(),
-/// );
+/// final dao = PreferencesDao();
+/// await dao.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
 /// dao.save(const StoredPreference(key: 'theme', value: '"dark"'));
-/// dao.get('theme')?.value; // "dark"
-/// dao.close();
+/// dao.key('theme').get()?.value; // "dark"
+/// dao.all.delete();
+/// await dao.dispose();
 /// ```
 ///
-/// Every method is synchronous, as the database is: a read returns its rows
-/// at once. A method called after [close] throws a
-/// `DatabaseLeaseReleasedError`.
-final class PreferencesDao {
-  final PreferencesTables _tables;
+/// Every read and write is synchronous, as the database is: a read returns
+/// its rows at once. One used before [initialize] completes, or after
+/// [dispose], throws a `NotInitializedError`.
+final class PreferencesDao with Initializable {
+  final PreferencesTables _tables = PreferencesTables();
 
-  PreferencesDao._(this._tables);
+  /// Reads nothing until [initialize].
+  PreferencesDao();
 
-  /// Opens the table in the database of the app, opening the database first
-  /// when no other package did, and brings the table up to date.
+  /// Sets the table up in the database of the app, setting the database up
+  /// first when no other package did, and brings the table up to date.
   ///
   /// [database] and [keys] replace the database file and the key store of
   /// the system, for a test. It throws the `DatabaseSetupError`s of the
   /// database as they are.
-  static Future<PreferencesDao> open({
-    CommonDatabase? database,
-    DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-  }) async => PreferencesDao._(await PreferencesTables.open(database: database, keys: keys));
+  Future<void> initialize({CommonDatabase? database, DatabaseKeyStore keys = const DatabaseKeyStore.secure()}) =>
+      initializing(() => _tables.initialize(database: database, keys: keys));
 
-  /// Every row of the table, in the order of their keys.
-  List<StoredPreference> getAll() => _tables.values.order(column: (row) => row.key).get();
-
-  /// The row kept under [key], or `null` when there is none.
-  StoredPreference? get(String key) => _tables.values.find(key);
-
-  /// The rows of the table now, then again after each write that changes
-  /// them, in the order of their keys.
+  /// Every row of the table, in the order of their keys: `all.get()` reads
+  /// them, `all.stream()` follows them, `all.delete()` empties the table.
   ///
   /// A write that leaves the rows as they were, such as a value written
-  /// again, gives nothing. The stream ends on [close].
-  Stream<List<StoredPreference>> watchAll() => _tables.values.order(column: (row) => row.key).stream();
+  /// again, gives nothing to `all.stream()`, which ends on [dispose].
+  ListSelection<StoredPreference> get all {
+    checkInitialized();
+    return ListSelection.of(_tables.values.order(column: (row) => row.key));
+  }
+
+  /// The row kept under [key]: `key(k).get()` is `null` when there is none,
+  /// and `key(k).delete()` does nothing then.
+  KeySelection<StoredPreference> key(String key) {
+    checkInitialized();
+    return KeySelection.of(_tables.values.key(key));
+  }
 
   /// Keeps [preference] in place of the row under its key, or as a new row
   /// when there is none.
   ///
   /// Throws a `DatabaseWriteRejectedError` when the table refuses it.
-  void save(StoredPreference preference) => _tables.values.upsert(preference).orThrow();
-
-  /// Deletes the row kept under [key]; nothing happens when there is none.
-  void delete(String key) => _tables.values.deleteEach([key]).orThrow();
-
-  /// Deletes every row of the table.
-  void deleteAll() => _tables.values.all.entireTable().delete().orThrow();
+  void save(StoredPreference preference) {
+    checkInitialized();
+    _tables.values.save(preference).orThrow();
+  }
 
   /// Releases the lease of the database this DAO holds. The database itself
-  /// closes with the last lease of the app.
-  void close() => _tables.close();
+  /// closes with the last lease of the app. Calling it twice does nothing.
+  Future<void> dispose() => disposing(_tables.dispose);
 }

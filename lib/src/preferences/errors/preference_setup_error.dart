@@ -50,22 +50,6 @@ sealed class PreferenceSetupError extends Error {
   String toString() => '$name: $message';
 }
 
-/// A preference was read or written before `Preferences.initialize()` loaded
-/// the preferences, or after `Preferences.dispose()` released them.
-final class PreferencesNotInitializedError extends PreferenceSetupError {
-  /// The error of a preference used while no preferences are loaded.
-  PreferencesNotInitializedError();
-
-  @override
-  String get name => 'PreferencesNotInitializedError';
-
-  @override
-  String get message =>
-      'The preferences are not loaded: await FiberServices.initialize() in '
-      'main before runApp, or, in a test, await '
-      'Preferences.initialize(storage: MemoryPreferencesStorage()).';
-}
-
 /// A preference was declared with a key that is empty or only white space.
 final class PreferenceInvalidKeyError extends PreferenceSetupError {
   /// The text the preference was declared with as its key.

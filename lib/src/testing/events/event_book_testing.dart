@@ -42,6 +42,6 @@ extension EventBookTesting on EventBook {
   List<AnalytikaEventName> get namesOfCurrentSession {
     final session = Analytika.sessions.currentId;
     if (session == null) return const [];
-    return ofSession(session).value.map((event) => event.name).toList();
+    return this.session(session).value.map((event) => event.name).toList();
   }
 }

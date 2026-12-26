@@ -48,8 +48,8 @@ final class _CartLine with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('product', product)
-    ..value('sizes', sizes);
+    ..value(name: 'product', value: product)
+    ..value(name: 'sizes', value: sizes);
 }
 
 void main() {
@@ -70,8 +70,8 @@ void main() {
     expect(const Event('payment_succeeded').name, 'payment_succeeded');
     expect(const EventsWriter(), isA<EventsWriter>());
     expect(const JsonString().decode('a'), 'a');
-    expect(const Env(path: '.env').path, '.env');
-    expect(const EnvKey('API_URL', defaultValue: 3).defaultValue, 3);
+    expect(const Env('.env').path, '.env');
+    expect(const EnvKey(name: 'API_URL', defaultValue: 3).defaultValue, 3);
   });
 
   test('one import gives log and analytika to a service', () {

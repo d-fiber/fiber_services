@@ -27,6 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/src/preferences/storage/selection/stored_json_at_key.dart';
+import 'package:fiber_services/src/preferences/storage/selection/stored_json_selection.dart';
+
 /// Where the preferences are kept between two launches of the app: one text
 /// of JSON per key.
 ///
@@ -37,23 +40,28 @@
 /// ```dart
 /// await Preferences.initialize(storage: MemoryPreferencesStorage());
 /// ```
+///
+/// A storage names what it reads or writes with a selector, then says what
+/// to do with it:
+///
+/// ```dart
+/// await storage.all.get();                    // {launch_count: 2}
+/// await storage.key('launch_count').save('3');
+/// await storage.key('launch_count').delete();
+/// await storage.all.delete();
+/// ```
 abstract interface class PreferencesStorage {
-  /// The JSON text kept under each key.
-  Future<Map<String, String>> readAll();
+  /// Every key kept: `get()` gives the JSON text under each one, `delete()`
+  /// forgets them all.
+  StoredJsonSelection get all;
 
-  /// Keeps [json] under [key], in place of what was kept under it.
+  /// What is kept under [key]: `get()`, `save(json)` and `delete()`.
   ///
-  /// Throws when it cannot keep it, and the preference then reports
-  /// `false` from `set`.
-  Future<void> write({required String key, required String json});
-
-  /// Forgets what is kept under [key]; nothing happens when there is none.
-  Future<void> delete(String key);
-
-  /// Forgets every key.
-  Future<void> clear();
+  /// `save` throws when it cannot keep the text, and the preference then
+  /// reports `false` from `set`.
+  StoredJsonAtKey key(String key);
 
   /// Releases what this storage holds, on `FiberServices.reset()`. It is
   /// not read after.
-  Future<void> close();
+  Future<void> dispose();
 }

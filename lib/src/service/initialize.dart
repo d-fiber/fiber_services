@@ -59,7 +59,7 @@ import 'package:meta/meta_meta.dart';
 /// `FiberServices.reset()` in a test.
 ///
 /// When one of them throws, the start stops with its error, as when the
-/// `init()` of a service throws: nothing is created, what was started is
+/// `initialize()` of a service throws: nothing is created, what was started is
 /// released, and a later call tries again.
 ///
 /// The build stops when the annotation is outside of `lib/init.dart`, or on

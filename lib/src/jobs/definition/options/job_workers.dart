@@ -80,7 +80,7 @@ final class JobWorkers with Parity {
   int sizeFor(int processors) => _count ?? max(1, min(2, processors - 1));
 
   @override
-  void props(ParityProps props) => props.value('_count', _count);
+  void props(ParityProps props) => props.value(name: '_count', value: _count);
 
   @override
   String toString() => switch (_count) {

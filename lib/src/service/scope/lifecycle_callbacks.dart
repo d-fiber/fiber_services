@@ -35,9 +35,10 @@ import 'package:meta/meta.dart';
 @internal
 typedef ServiceCreate<T extends Object> = T Function();
 
-/// Prepares a service once it is created, the `init()` of a service.
+/// Runs the `initialize()` of a service, timed by the generated code when
+/// the service is timed: the [initialize] it is given runs it once.
 @internal
-typedef ServiceInit = FutureOr<void> Function();
+typedef ServiceTiming = Future<void> Function(Future<void> Function() initialize);
 
 /// Creates every service that is not lazy, the body the builder generates
 /// for `Services.initialize()`.

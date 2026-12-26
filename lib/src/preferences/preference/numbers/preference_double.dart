@@ -46,14 +46,20 @@ final class PreferenceDouble extends PreferenceNumber<double> {
 
   /// The `double` kept under [key], [defaultValue] while nothing is, kept
   /// between [min] and [max]: a value set or read out of them becomes the
-  /// nearest bound, and a value that is not a number becomes
-  /// [defaultValue] when a bound is given. It is kept encrypted when
-  /// [isEncrypted] is `true`.
+  /// nearest bound, and a value that is not a number becomes [defaultValue]
+  /// when a bound is given.
   ///
   /// Throws a [PreferenceInvalidBoundsError] when a bound is not a number,
   /// [min] is greater than [max], or [defaultValue] is out of them.
-  PreferenceDouble({required String key, double defaultValue = 0, double? min, double? max, bool isEncrypted = false})
-    : super(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec, isEncrypted: isEncrypted);
+  PreferenceDouble({required String key, double defaultValue = 0, double? min, double? max})
+    : super(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec);
+
+  /// The same preference as [PreferenceDouble.new], kept encrypted with a key
+  /// of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceDouble.encrypted({required String key, double defaultValue = 0, double? min, double? max})
+    : super.encrypted(key: key, defaultValue: defaultValue, min: min, max: max, codec: _codec);
 
   /// [value] kept in the bounds, and [defaultValue] for a value that is not
   /// a number when a bound is given, since no bound is nearer to it.

@@ -51,20 +51,32 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 final class PreferenceEnumerationOrNull<T extends Enum> extends PreferenceNullable<T> {
   final List<T> _values;
 
-  /// The value kept under `key`, among `values`, `null` while nothing is,
-  /// and kept encrypted when `isEncrypted` is `true`.
+  /// The value kept under `key`, among `values`, `null` while nothing is.
   ///
   /// Throws a [PreferenceInvalidValuesError] when `values` is empty.
-  PreferenceEnumerationOrNull({required String key, required List<T> values, bool isEncrypted = false})
+  PreferenceEnumerationOrNull({required String key, required List<T> values})
     : this._(
         key: key,
         values: _checked(key: key, values: values),
-        isEncrypted: isEncrypted,
       );
 
-  PreferenceEnumerationOrNull._({required String key, required List<T> values, required bool isEncrypted})
+  /// The same preference as [PreferenceEnumerationOrNull.new], kept encrypted
+  /// with a key of its own, so that it stays unreadable even to whoever can
+  /// open the database. On the web it is kept in plain text,
+  /// like the rest of the database.
+  PreferenceEnumerationOrNull.encrypted({required String key, required List<T> values})
+    : this._encrypted(
+        key: key,
+        values: _checked(key: key, values: values),
+      );
+
+  PreferenceEnumerationOrNull._({required String key, required List<T> values})
     : _values = values,
-      super(key: key, codec: EnumerationPreferenceCodec(values), isEncrypted: isEncrypted);
+      super(key: key, codec: EnumerationPreferenceCodec(values));
+
+  PreferenceEnumerationOrNull._encrypted({required String key, required List<T> values})
+    : _values = values,
+      super.encrypted(key: key, codec: EnumerationPreferenceCodec(values));
 
   /// A value left out of the values declared is `null`, as it would read
   /// once kept.

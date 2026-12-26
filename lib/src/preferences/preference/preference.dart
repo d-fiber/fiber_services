@@ -75,17 +75,17 @@ import 'package:meta/meta.dart';
 /// await _launchCount.update((count) => count + 1);
 /// ```
 ///
-/// `FiberServices.initialize()` loads every preference before the `init()`
+/// `FiberServices.initialize()` loads every preference before the `initialize()`
 /// of the services, so a service can read its preferences there. Reading a
-/// preference before that throws a [PreferencesNotInitializedError]. Two
+/// preference before that throws a `NotInitializedError`. Two
 /// preferences of different types declared with the same key throw a
 /// [PreferenceKeyConflictError].
 ///
-/// For a secret such as a token, every typed preference takes
-/// `isEncrypted: true`:
+/// For a secret such as a token, every typed preference has an `encrypted`
+/// constructor:
 ///
 /// ```dart
-/// final PreferenceStringOrNull _refreshToken = PreferenceStringOrNull(key: 'refresh_token', isEncrypted: true);
+/// final PreferenceStringOrNull _refreshToken = PreferenceStringOrNull.encrypted(key: 'refresh_token');
 /// ```
 abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// The key the value is kept under. It never changes once the app was
@@ -98,7 +98,8 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   final T defaultValue;
 
   /// Whether the value is encrypted with a key of its own, so that it stays
-  /// unreadable even to whoever can open the database. On the web it is
+  /// unreadable even to whoever can open the database: `true` for a
+  /// preference built with its `encrypted` constructor. On the web it is
   /// kept in plain text, like the rest of the database.
   ///
   /// [value] and [stream] behave the same either way.
@@ -118,7 +119,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   ///
   /// It can be listened to any number of times. Listened while the
   /// preferences are not loaded, it sends a
-  /// [PreferencesNotInitializedError] and ends.
+  /// `NotInitializedError` and ends.
   ///
   /// ```dart
   /// isDarkMode.stream.listen(applyTheme);
@@ -126,18 +127,25 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   @override
   late final Stream<T> stream = Stream<T>.multi(_follow);
 
-  /// The preference kept under [key], [defaultValue] while nothing is,
-  /// turned into JSON by `codec`, and kept encrypted when [isEncrypted] is
-  /// `true`.
+  /// The preference kept under [key], [defaultValue] while nothing is, turned
+  /// into JSON by `codec`.
   ///
   /// Throws a [PreferenceInvalidKeyError] when [key] is empty or only white
   /// space.
-  Preference({required String key, required this.defaultValue, required this._codec, this.isEncrypted = false})
-    : key = _checked(key);
+  Preference({required String key, required this.defaultValue, required this._codec})
+    : key = _checked(key),
+      isEncrypted = false;
+
+  /// The same preference as [Preference.new], kept encrypted with a key of its
+  /// own, so that it stays unreadable even to whoever can open the database. On the web it is kept in plain text, like the rest of the
+  /// database.
+  Preference.encrypted({required String key, required this.defaultValue, required this._codec})
+    : key = _checked(key),
+      isEncrypted = true;
 
   /// The value now: the one kept under [key], or [defaultValue].
   ///
-  /// Throws a [PreferencesNotInitializedError] before
+  /// Throws a `NotInitializedError` before
   /// `Preferences.initialize()`.
   @override
   T get value => _read(_store());
@@ -210,24 +218,22 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// as [next], so that the choice of the user outlives a later version
   /// that reads the row again.
   Future<bool> _write({required PreferencesStore store, required T next}) {
-    if (next == null) return store.remove(key);
-    final stored = store.jsonOf(key);
+    if (next == null) return store.key(key).delete();
+    final stored = store.key(key).get();
     final encoded = _codec.encode(next);
     final isSame = stored == null ? false : isSameJson(encoded, stored);
     if (isSame ?? false) return Future.value(true);
     final json = _jsonOf(value: next, encoded: encoded);
     if (stored == null) {
-      if (!store.hasRow(key) && _isDefault(next: next, encoded: encoded)) {
+      if (!store.key(key).exists() && _isDefault(next: next, encoded: encoded)) {
         return Future.value(true);
       }
     } else if (isSame == null && json == jsonEncode(stored)) {
       return Future.value(true);
     }
-    return store.save(
-      key: key,
-      json: json,
-      decoded: encoded is String || encoded is num || encoded is bool ? encoded : null,
-    );
+    return store
+        .key(key)
+        .save(json, decoded: encoded is String || encoded is num || encoded is bool ? encoded : null);
   }
 
   /// Whether [next], which the codec turned into [encoded], is the
@@ -266,7 +272,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     }
     var last = _read(store);
     controller.add(last);
-    final subscription = store.changesOf(key).listen((_) {
+    final subscription = store.key(key).stream().listen((_) {
       final next = _read(store);
       if (_isSame(next: next, last: last)) return;
       last = next;
@@ -277,7 +283,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
 
   /// The value [store] keeps under [key], or [defaultValue].
   T _read(PreferencesStore store) {
-    final json = store.jsonOf(key);
+    final json = store.key(key).get();
     final cache = _cache;
     if (cache != null && cache.holds(store: store, json: json)) {
       return cache.value;

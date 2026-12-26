@@ -72,7 +72,7 @@ String _sentSource({required String name, required TrackSpec track, required Str
   final props = parameters.isEmpty
       ? '  void props(${own}ParityProps props) {}\n'
       : '  void props(${own}ParityProps props) => props'
-            '${[for (final parameter in parameters) "..value('${parameter.name}', ${parameter.name})"].join()};\n';
+            '${[for (final parameter in parameters) "..value(name: '${parameter.name}', value: ${parameter.name})"].join()};\n';
   return [
     'final class $name extends ${own}AnalytikaSent {\n',
     fields,

@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_database/fiber_database.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/gen/database/jobs.tables.g.dart';
 import 'package:fiber_services/src/jobs/storage/dao/attempt_writes.dart';
 import 'package:fiber_services/src/jobs/storage/dao/job_reads.dart';
@@ -45,19 +46,18 @@ import 'package:sqlite3/common.dart';
 /// started, ended or queued again because the caller says so.
 ///
 /// ```dart
-/// final dao = await JobsDao.open(
-///   database: sqlite3.openInMemory(),
-///   keys: MemoryKeyStore(),
-/// );
+/// final dao = JobsDao();
+/// await dao.initialize(database: sqlite3.openInMemory(), keys: MemoryKeyStore());
 /// final id = dao.writes.insert(draft: draft, after: const []);
 /// dao.reads.ready(now: DateTime.utc(2026, 5, 4), unmetMask: 0, limit: 4); // [id]
-/// dao.close();
+/// await dao.dispose();
 /// ```
 ///
-/// Every method is synchronous, as the database is. A write the tables
-/// refuse throws a `DatabaseWriteRejectedError`, and a method called after
-/// [close] throws a `DatabaseLeaseReleasedError`.
-final class JobsDao {
+/// Every read and write is synchronous, as the database is. A write the
+/// tables refuse throws a `DatabaseWriteRejectedError`, and a read or a
+/// write before [initialize] completes, or after [dispose], throws a
+/// `NotInitializedError`.
+final class JobsDao with Initializable {
   final JobsTables _tables;
 
   /// The reads of the jobs, their attempts and their dependencies.
@@ -72,22 +72,24 @@ final class JobsDao {
   /// The leases of the running jobs.
   final LeaseWrites leases;
 
+  /// Reads nothing until [initialize].
+  factory JobsDao() => JobsDao._(JobsTables());
+
   JobsDao._(this._tables)
     : reads = JobReads(_tables),
       writes = JobWrites(_tables),
       attempts = AttemptWrites(_tables),
       leases = LeaseWrites(_tables);
 
-  /// Opens the tables of the jobs in the database of the app, opening the
-  /// database first when no other package did, and brings them up to date.
+  /// Sets the tables of the jobs up in the database of the app, setting the
+  /// database up first when no other package did, and brings them up to
+  /// date.
   ///
   /// [database] and [keys] replace the database file and the key store of
   /// the system, for a test. It throws the `DatabaseSetupError`s of the
   /// database as they are.
-  static Future<JobsDao> open({
-    CommonDatabase? database,
-    DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-  }) async => JobsDao._(await JobsTables.open(database: database, keys: keys));
+  Future<void> initialize({CommonDatabase? database, DatabaseKeyStore keys = const DatabaseKeyStore.secure()}) =>
+      initializing(() => _tables.initialize(database: database, keys: keys));
 
   /// Runs [action] so that its reads and writes see the same jobs, and its
   /// writes are kept all together, or none of them when it throws.
@@ -95,7 +97,10 @@ final class JobsDao {
   /// A check followed by a write, such as the key of a job looked up before
   /// a job is inserted under it, goes in one transaction, so that no other
   /// write slips between the two. [action] is synchronous.
-  R transaction<R>(R Function() action) => _tables.transaction(action);
+  R transaction<R>(R Function() action) {
+    checkInitialized();
+    return _tables.transaction(action);
+  }
 
   /// A number that changes each time another connection, such as another
   /// engine on the same file, commits a write.
@@ -103,5 +108,5 @@ final class JobsDao {
 
   /// Releases the lease of the database this DAO holds. The database itself
   /// closes with the last lease of the app. Calling it twice does nothing.
-  void close() => _tables.close();
+  Future<void> dispose() => disposing(_tables.dispose);
 }

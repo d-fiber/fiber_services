@@ -54,11 +54,17 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// covers, `PreferenceObjectOrNull` keeps a model that writes its own
 /// JSON.
 abstract base class PreferenceNullable<T extends Object> extends Preference<T?> {
-  /// The preference kept under [key], `null` while nothing is, its value
-  /// turned into JSON by [codec], and kept encrypted when [isEncrypted] is
-  /// `true`.
-  PreferenceNullable({required String key, required PreferenceCodec<T> codec, required bool isEncrypted})
-    : super(key: key, defaultValue: null, codec: NullablePreferenceCodec(codec), isEncrypted: isEncrypted);
+  /// The preference kept under [key], `null` while nothing is, its value turned
+  /// into JSON by [codec].
+  PreferenceNullable({required String key, required PreferenceCodec<T> codec})
+    : super(key: key, defaultValue: null, codec: NullablePreferenceCodec(codec));
+
+  /// The same preference as [PreferenceNullable.new], kept encrypted with a key
+  /// of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceNullable.encrypted({required String key, required PreferenceCodec<T> codec})
+    : super.encrypted(key: key, defaultValue: null, codec: NullablePreferenceCodec(codec));
 
   /// Whether a value is there.
   bool get isSet => value != null;

@@ -137,11 +137,11 @@ const String _initializeDoc = '''
   /// Services.app.localization.language;
   /// ```
   ///
-  /// A service is created after the services it needs, and its `init()`
+  /// A service is created after the services it needs, and its `initialize()`
   /// completes before anything reads it. A lazy service is created the first
   /// time its getter is read.
   ///
-  /// When a service throws, from its constructor or its `init()`, the
+  /// When a service throws, from its constructor or its `initialize()`, the
   /// services already started are forgotten and the error is thrown, so a
   /// later call starts again from scratch. Calling it again while it runs
   /// completes with the first call.

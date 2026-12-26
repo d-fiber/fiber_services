@@ -108,7 +108,7 @@ final class ServiceReader {
       folders: _foldersOf(element: element, path: path),
       isLazy: options.isLazy,
       dependencies: dependencies,
-      isInitDeclared: service.isInitDeclared,
+      isInitializeDeclared: service.isInitializeDeclared,
       order: options.order,
       isInternal: options.isInternal,
       isTraced: options.isTraced,

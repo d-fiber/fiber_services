@@ -104,5 +104,5 @@ export 'package:fiber_services/src/testing/permissions/fake_permissions.dart';
 export 'package:fiber_services/src/testing/support/fake_member_missing_error.dart';
 export 'package:fiber_services/src/testing/support/in_memory_database.dart';
 export 'package:fiber_services_analytika/fiber_services_analytika.dart';
-export 'package:fiber_services_analytika/testing.dart' show AnalytikaTrackTesting;
+export 'package:fiber_services_analytika/testing.dart' show AnalytikaTrackTestingExtension;
 export 'package:flutter_test/flutter_test.dart';

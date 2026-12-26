@@ -72,8 +72,8 @@ final class LoadedValues {
 
   LoadedValues._({required this._json, required this._encrypted, required this._unread});
 
-  /// The keys kept now.
-  Set<PreferenceKey> get keys => Set.unmodifiable(_json.keys);
+  /// The keys kept now, in the order they were kept.
+  List<PreferenceKey> get keys => List.unmodifiable(_json.keys);
 
   /// Whether the storage keeps no row at all, read or not.
   bool get isEmpty => _json.isEmpty && _unread.isEmpty;
@@ -113,8 +113,8 @@ final class LoadedValues {
     _unread.remove(key);
   }
 
-  /// Forgets every value, which the storage cleared.
-  void forgetAll() {
+  /// Forgets every value, which the storage deleted.
+  void reset() {
     _json.clear();
     _encrypted.clear();
     _unread.clear();

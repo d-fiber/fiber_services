@@ -30,7 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 
 final PreferenceStringOrNull _name = PreferenceStringOrNull(key: 'name');
-final PreferenceStringOrNull _nickname = PreferenceStringOrNull(key: 'nickname', isEncrypted: true);
+final PreferenceStringOrNull _nickname = PreferenceStringOrNull.encrypted(key: 'nickname');
 final PreferenceBoolean _isExcited = PreferenceBoolean(key: 'excited');
 
 /// What the user tells about themselves, kept between two launches.

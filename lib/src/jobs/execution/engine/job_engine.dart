@@ -29,6 +29,8 @@
 
 import 'dart:async';
 
+import 'package:fiber_database/fiber_database.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/jobs/definition/options/jobs_options.dart';
 import 'package:fiber_services/src/jobs/definition/registry/job_index.dart';
 import 'package:fiber_services/src/jobs/definition/registry/job_registry.dart';
@@ -72,6 +74,7 @@ import 'package:fiber_services/src/jobs/support/clock/jobs_clock.dart';
 import 'package:fiber_services/src/jobs/support/log/job_log.dart';
 import 'package:fiber_services/src/jobs/support/log/try_write.dart';
 import 'package:meta/meta.dart';
+import 'package:sqlite3/common.dart';
 
 /// The scheduler of the queue: picks the ready jobs, the most urgent first,
 /// runs them, and records how each attempt ended.
@@ -81,7 +84,7 @@ import 'package:meta/meta.dart';
 /// [JobAdmission], what an ended attempt means by [AttemptRecorder], and
 /// how a job moves between states by [JobTransitions].
 @internal
-final class JobEngine {
+final class JobEngine with Initializable {
   /// How many more ready jobs a pick reads while every worker is busy, so
   /// that the tasks of the main isolate behind background ones still
   /// start.
@@ -127,6 +130,11 @@ final class JobEngine {
   late final LeaseHeartbeat _heartbeat;
   late final ForeignWrites _foreignWrites;
   final EnginePresence _presence;
+
+  /// The database file and the key store [initialize] sets the tables up
+  /// with, `null` and the key store of the system in the app.
+  final CommonDatabase? _database;
+  final DatabaseKeyStore _keys;
   DateTime? _foreignLeaseEnd;
   bool _isPaused = false;
   bool _isDisposed = false;
@@ -145,6 +153,8 @@ final class JobEngine {
     required JobsEnvironment environment,
     this.wake,
   }) : clock = environment.clock,
+       _database = environment.database,
+       _keys = environment.keys,
        _presence = environment.presence,
        _wakes = environment.wakes,
        _hosts = AttemptHosts(registry: index.registry, options: options, services: environment.services) {
@@ -186,24 +196,22 @@ final class JobEngine {
     _foreignWrites = ForeignWrites(store: store, clock: clock, onChange: _picks.schedule);
   }
 
-  /// Opens the tables through [environment] and starts an engine that runs
-  /// the kinds of [registry] as [options] say, paused when [isPaused].
+  /// An engine of the kinds of [registry], run as [options] say, on the
+  /// tables of the jobs that [initialize] sets up through [environment].
   ///
   /// Throws a `JobsException`: of code `JobsErrorCode.invalidOptions` for
-  /// options out of their bounds, `unknownJob` when two kinds of
-  /// [registry] share a name, and `unavailable` when the database cannot
-  /// be opened or the engine cannot start, with what failed as its cause.
+  /// options out of their bounds, and `unknownJob` when two kinds of
+  /// [registry] share a name.
   ///
   /// With [wake], the engine drains the background jobs for a run of the
   /// system: it leaves the housekeeping to the app, starts no attempt
   /// after `SystemWake.startUntil`, and keeps no wake of its own.
-  static Future<JobEngine> open({
+  factory JobEngine.of({
     required JobRegistry registry,
     required JobsOptions options,
     required JobsEnvironment environment,
-    required bool isPaused,
     SystemWake? wake,
-  }) async {
+  }) {
     if (!options.isValid) {
       throw const JobsException(
         code: JobsErrorCode.invalidOptions,
@@ -215,30 +223,37 @@ final class JobEngine {
       );
     }
     final index = JobIndex(registry);
-    final JobsDao dao;
-    try {
-      dao = await JobsDao.open(database: environment.database, keys: environment.keys);
-    } on Object catch (failure, stackTrace) {
-      throw JobsException.of(failure: failure, stackTrace: stackTrace, action: 'be opened');
-    }
     final presence = environment.presence;
     final owner = LeaseOwner(process: presence.process, engine: presence.newEngine());
-    final engine = JobEngine(
-      store: JobStore(dao: dao, feed: JobsFeed(), owner: owner),
+    return JobEngine(
+      store: JobStore(dao: JobsDao(), feed: JobsFeed(), owner: owner),
       index: index,
       options: options,
       environment: environment,
       wake: wake,
     );
+  }
+
+  /// Sets the tables up through the environment and starts the engine,
+  /// paused when [isPaused].
+  ///
+  /// Throws a `JobsException` of code `JobsErrorCode.unavailable` when the
+  /// database cannot be set up or the engine cannot start, with what failed
+  /// as its cause; nothing is kept then.
+  Future<void> initialize({required bool isPaused}) => initializing(() async {
     try {
-      engine.start(isPaused: isPaused);
+      await store.dao.initialize(database: _database, keys: _keys);
     } on Object catch (failure, stackTrace) {
-      await engine.dispose();
-      dao.close();
+      throw JobsException.of(failure: failure, stackTrace: stackTrace, action: 'be opened');
+    }
+    try {
+      start(isPaused: isPaused);
+    } on Object catch (failure, stackTrace) {
+      await _stop();
+      await store.dao.dispose();
       throw JobsException.of(failure: failure, stackTrace: stackTrace, action: 'be started');
     }
-    return engine;
-  }
+  });
 
   /// Whether the engine starts no new attempt.
   bool get isPaused => _isPaused;
@@ -278,7 +293,7 @@ final class JobEngine {
       store.purge(now.subtract(options.keepFinishedFor));
       _periodic.schedule(now);
     }
-    _unknownQueued = store.dao.reads.inState(JobState.queued).where((row) => index.named(row.name) == null).length;
+    _unknownQueued = store.dao.reads.state(JobState.queued).get().where((row) => index.named(row.name) == null).length;
     _watch.follow([
       for (final requirement in JobRequirement.values)
         if (store.dao.reads.anyQueuedRequiring(requirement)) requirement,
@@ -452,8 +467,15 @@ final class JobEngine {
   /// Stops the engine: no attempt starts anymore, the timers are
   /// cancelled, the requirements are no longer followed, and each running
   /// attempt is cancelled and its job put back in the queue as if the
-  /// attempt never started. Completes once the workers are stopped.
-  Future<void> dispose() {
+  /// attempt never started. Completes once the workers are stopped and the
+  /// lease of the database is released.
+  Future<void> dispose() => disposing(() async {
+    await _stop();
+    await store.dao.dispose();
+  });
+
+  /// Stops the engine, as [dispose] does, without releasing the tables.
+  Future<void> _stop() {
     _isDisposed = true;
     _heartbeat.dispose();
     _foreignWrites.dispose();
@@ -533,7 +555,7 @@ final class JobEngine {
     for (final id in ready) {
       if (started.length == free) break;
       if (_running.isAbandoned(id)) continue;
-      final row = store.dao.reads.find(id);
+      final row = store.dao.reads.key(id).get();
       if (row == null || index.named(row.name) == null) continue;
       final host = _starter.hostOf(row);
       final isBackground = host == _hosts.background;

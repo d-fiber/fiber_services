@@ -110,7 +110,7 @@ abstract final class Jobs {
   /// The tag of the log entries of the queue.
   ///
   /// ```dart
-  /// Logan.logs.tagged(Jobs.logTag);
+  /// Logan.logs.tag(Jobs.logTag);
   /// ```
   static const LogTag logTag = JobLog.tag;
 
@@ -180,7 +180,7 @@ abstract final class Jobs {
   /// [initialize], paused until [resume].
   ///
   /// `FiberServices.initialize()` uses it so that services can enqueue jobs
-  /// in their `init()` while no task runs before every service exists.
+  /// in their `initialize()` while no task runs before every service exists.
   @internal
   static Future<void> initializePaused({
     required JobRegistry registry,
@@ -328,18 +328,18 @@ abstract final class Jobs {
   /// Jobs.byId(id).stream.listen(showUpload);
   /// ```
   static JobsObservable<JobInfo?> byId(JobId id) =>
-      JobsObservable.internal(read: (store) => store.dao.reads.find(id)?.info);
+      JobsObservable.internal(read: (store) => store.dao.reads.key(id).get()?.info);
 
   /// The job queued or running that holds [key], or else the last one
   /// enqueued with it, `null` when none was.
   static JobsObservable<JobInfo?> byKey(JobKey key) => JobsObservable.internal(
-    read: (store) => (store.dao.reads.activeWithKey(key) ?? store.dao.reads.latestWithKey(key))?.info,
+    read: (store) => (store.dao.reads.active(key).get() ?? store.dao.reads.latest(key).get())?.info,
   );
 
   /// The attempts of the job [id], the first one first, kept for
   /// `JobsOptions.keepFinishedFor`.
   static JobsObservable<List<JobAttempt>> attempts(JobId id) => JobsObservable.internal(
-    read: (store) => [for (final row in store.dao.reads.attemptsOf(id)) row.info],
+    read: (store) => [for (final row in store.dao.reads.attempts(id).get()) row.info],
     same: sameList(),
   );
 
@@ -379,7 +379,6 @@ abstract final class Jobs {
       CurrentEngine.value = null;
       if (engine == null) return;
       await engine.dispose();
-      engine.store.dao.close();
     } on Object catch (failure, stackTrace) {
       JobLog.unavailable(action: 'be released', failure: failure, stackTrace: stackTrace);
     } finally {
@@ -420,18 +419,14 @@ abstract final class Jobs {
     final generation = _generation;
     await _disposing;
     try {
-      final engine = CurrentEngine.value = await JobEngine.open(
-        registry: registry,
-        options: options,
-        environment: environment,
-        isPaused: isPaused,
-      );
+      final engine = JobEngine.of(registry: registry, options: options, environment: environment);
+      await engine.initialize(isPaused: isPaused);
+      CurrentEngine.value = engine;
       if (backgroundLibrary != null && registry.types.any((type) => type.isBackground)) {
         final problem = await _connectWakes(environment.wakes, library: backgroundLibrary, diagnostics: diagnostics);
         if (problem != null && kDebugMode) {
           CurrentEngine.value = null;
           await engine.dispose();
-          engine.store.dao.close();
           throw problem;
         }
         if (problem != null) {

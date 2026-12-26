@@ -44,9 +44,9 @@ final class ServiceClass {
   /// The class, as the analyzer resolved it.
   final ClassElement element;
 
-  /// Whether this class overrides `ServiceImpl.init()`, which
+  /// Whether this class overrides `ServiceImpl.initialize()`, which
   /// `Services.initialize()` then awaits.
-  late final bool isInitDeclared = _overrides('init');
+  late final bool isInitializeDeclared = _overrides('initialize');
 
   /// The class [element].
   ServiceClass(this.element);

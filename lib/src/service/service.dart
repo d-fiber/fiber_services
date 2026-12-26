@@ -83,7 +83,7 @@ final class Service {
   /// Use it for a service that only some screens use: it then costs nothing
   /// to the start of the app, nor to the users who never open those screens.
   /// Since a getter cannot wait, a lazy service cannot override
-  /// [ServiceImpl.init]: the build stops if it does.
+  /// [ServiceImpl.initialize]: the build stops if it does.
   final bool isLazy;
 
   /// When the service starts, among the services that do not need one
@@ -98,7 +98,7 @@ final class Service {
   /// @Service(order: -1)
   /// final class CrashReportingServiceImpl extends ServiceImpl implements CrashReportingService {
   ///   @override
-  ///   void init() => listenToErrors();
+  ///   Future<void> initialize() async => listenToErrors();
   /// }
   /// ```
   ///

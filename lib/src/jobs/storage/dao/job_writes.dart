@@ -69,7 +69,7 @@ final class JobWrites {
 
   void _insertDependencies({required JobId job, required List<JobId> after}) {
     for (final dependency in after) {
-      _tables.dependencies.upsert(DependencyRow(job: job, dependsOn: dependency));
+      _tables.dependencies.save(DependencyRow(job: job, dependsOn: dependency));
     }
   }
 
@@ -85,9 +85,7 @@ final class JobWrites {
     int? attempts,
     String? idempotencyKey,
   }) {
-    _tables.jobs.updateByKey(
-      key: id,
-      values: (o) {
+    _tables.jobs.key(id).update((o) {
         o
           ..state(JobState.queued)
           ..nextRunAt(at)
@@ -104,16 +102,13 @@ final class JobWrites {
           o.idempotencyKey(idempotencyKey);
         }
         return o;
-      },
-    );
+      });
   }
 
   /// Ends the job [id] in [state] at [now], with [error] as its last error,
   /// and frees its key for the next job.
   void finish({required JobId id, required JobState state, required DateTime now, JobError? error}) {
-    _tables.jobs.updateByKey(
-      key: id,
-      values: (o) => o
+    _tables.jobs.key(id).update((o) => o
         ..state(state)
         ..activeKey(null)
         ..progress(null)
@@ -122,8 +117,7 @@ final class JobWrites {
         ..leaseUntil(null)
         ..interruptions(0)
         ..finishedAt(now)
-        ..updatedAt(now),
-    );
+        ..updatedAt(now));
   }
 
   /// Cancels at [now], with [error], every queued job that waits for [id],
@@ -158,17 +152,14 @@ final class JobWrites {
   /// Throws a `DatabaseWriteRejectedError` when another job queued or
   /// running holds the key of [row].
   void retry({required JobRow row, required DateTime now}) {
-    _tables.jobs.updateByKey(
-      key: row.id,
-      values: (o) => o
+    _tables.jobs.key(row.id).update((o) => o
         ..state(JobState.queued)
         ..attempts(0)
         ..nextRunAt(now)
         ..activeKey(row.key)
         ..error(null)
         ..finishedAt(null)
-        ..updatedAt(now),
-    );
+        ..updatedAt(now));
   }
 
   /// Sets how far the running attempt of the job [id] went, from 0 to 1,
@@ -197,17 +188,14 @@ final class JobWrites {
     required Duration retryMax,
     required DateTime now,
   }) {
-    _tables.jobs.updateByKey(
-      key: id,
-      values: (o) => o
+    _tables.jobs.key(id).update((o) => o
         ..interval(interval)
         ..priority(priority)
         ..requirements(requirements)
         ..maxAttempts(maxAttempts)
         ..retryFirst(retryFirst)
         ..retryMax(retryMax)
-        ..updatedAt(now),
-    );
+        ..updatedAt(now));
   }
 
   /// Deletes the jobs that ended before [before], and the attempts that

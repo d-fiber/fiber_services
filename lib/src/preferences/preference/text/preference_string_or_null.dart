@@ -47,13 +47,19 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// A secret, such as the name of the user, is kept encrypted:
 ///
 /// ```dart
-/// final PreferenceStringOrNull _name = PreferenceStringOrNull(key: 'name', isEncrypted: true);
+/// final PreferenceStringOrNull _name = PreferenceStringOrNull.encrypted(key: 'name');
 /// ```
 final class PreferenceStringOrNull extends PreferenceNullable<String> {
   static const PreferenceCodec<String> _codec = PrimitivePreferenceCodec<String>();
 
-  /// The `String` kept under [key], `null` while nothing is, and kept
-  /// encrypted when [isEncrypted] is `true`.
-  PreferenceStringOrNull({required String key, bool isEncrypted = false})
-    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
+  /// The `String` kept under [key], `null` while nothing is.
+  PreferenceStringOrNull({required String key})
+    : super(key: key, codec: _codec);
+
+  /// The same preference as [PreferenceStringOrNull.new], kept encrypted with a
+  /// key of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceStringOrNull.encrypted({required String key})
+    : super.encrypted(key: key, codec: _codec);
 }

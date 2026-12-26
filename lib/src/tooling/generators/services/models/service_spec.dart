@@ -66,9 +66,9 @@ final class ServiceSpec {
   /// The parameters of its constructor, in order.
   final List<DependencySpec> dependencies;
 
-  /// Whether it overrides `ServiceImpl.init()`, which
+  /// Whether it overrides `ServiceImpl.initialize()`, which
   /// `Services.initialize()` then awaits once it is created.
-  final bool isInitDeclared;
+  final bool isInitializeDeclared;
 
   /// The `order` of its annotation, `null` when the annotation sets none.
   final int? order;
@@ -96,7 +96,7 @@ final class ServiceSpec {
     required this.folders,
     required this.isLazy,
     required this.dependencies,
-    required this.isInitDeclared,
+    required this.isInitializeDeclared,
     this.order,
     this.isInternal = false,
     this.isTraced = true,
@@ -120,7 +120,7 @@ final class ServiceSpec {
       for (final dependency in json['dependencies'] as List<Object?>? ?? const [])
         if (dependency case final Map<String, Object?> saved) DependencySpec.fromJson(saved),
     ],
-    isInitDeclared: json['hasInit'] as bool? ?? false,
+    isInitializeDeclared: json['hasInitialize'] as bool? ?? false,
     order: json['order'] as int?,
     isInternal: json['isInternal'] as bool? ?? false,
     isTraced: json['isTraced'] as bool? ?? true,
@@ -164,7 +164,7 @@ final class ServiceSpec {
     'folders': folders,
     'isLazy': isLazy,
     'dependencies': [for (final dependency in dependencies) dependency.toJson()],
-    'hasInit': isInitDeclared,
+    'hasInitialize': isInitializeDeclared,
     'order': order,
     'isInternal': isInternal,
     'isTraced': isTraced,

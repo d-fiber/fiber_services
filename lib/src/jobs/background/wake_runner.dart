@@ -71,7 +71,7 @@ Future<WakeReport> drainWake({
   }
   final JobEngine engine;
   try {
-    engine = await JobEngine.open(
+    engine = JobEngine.of(
       registry: registry,
       options: options,
       environment: JobsEnvironment(
@@ -83,9 +83,9 @@ Future<WakeReport> drainWake({
         presence: environment.presence,
         wakes: environment.wakes,
       ),
-      isPaused: false,
       wake: wake,
     );
+    await engine.initialize(isPaused: false);
   } on Object catch (failure, stackTrace) {
     JobLog.unavailable(action: 'start in a wake', failure: failure, stackTrace: stackTrace);
     return const WakeUnavailable();
@@ -107,6 +107,5 @@ Future<WakeReport> drainWake({
     return WakeDrained(engine.wakePlan());
   } finally {
     await engine.dispose();
-    engine.store.dao.close();
   }
 }

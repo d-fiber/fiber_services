@@ -47,7 +47,7 @@ import 'package:fiber_services/src/preferences/encryption/preference_encryption_
 import 'package:fiber_services/src/preferences/preferences.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
 import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
-import 'package:fiber_services/src/service/scope/release_all.dart';
+import 'package:fiber_services/src/service/scope/release.dart';
 import 'package:fiber_services/src/service/startup/bridges/analytika_breadcrumbs_provider.dart';
 import 'package:fiber_services/src/service/startup/bridges/daemon_job_requirements.dart';
 import 'package:fiber_services/src/service/startup/startup_plan.dart';
@@ -105,7 +105,7 @@ abstract final class ServicesStartup {
   /// their own; this is where they get `Daemon`, which no other package
   /// reaches.
   ///
-  /// The jobs are paused so that a service can enqueue some in its `init()`
+  /// The jobs are paused so that a service can enqueue some in its `initialize()`
   /// without one running before every service is created.
   ///
   /// Calling it again while it runs or once it ran gives the future of the
@@ -275,10 +275,10 @@ abstract final class ServicesStartup {
       try {
         await initializing;
       } on Object {
-        return releaseAll([_forgetDevice, _forgetDatabase]);
+        return release([_forgetDevice, _forgetDatabase]);
       }
     }
-    return releaseAll([() => _stop(resetServices), _forgetDevice, _forgetDatabase]);
+    return release([() => _stop(resetServices), _forgetDevice, _forgetDatabase]);
   }
 
   /// Stops the jobs, forgets the services with [resetServices], then stops
@@ -287,7 +287,7 @@ abstract final class ServicesStartup {
   static Future<void> _stop(ResetServices resetServices) {
     _isInitialized.set(false);
     Logan.contextProviders.remove(const AnalytikaBreadcrumbsProvider());
-    return releaseAll([
+    return release([
       Jobs.dispose,
       resetServices,
       Chrono.instance.dispose,

@@ -23,7 +23,7 @@ final class BackupReportedSent extends AnalytikaSent {
   const BackupReportedSent({required this.backups});
 
   @override
-  void props(ParityProps props) => props..value('backups', backups);
+  void props(ParityProps props) => props..value(name: 'backups', value: backups);
 }
 
 final class BackupReportedTrack extends AnalytikaTrack<BackupReportedSent> {
@@ -39,7 +39,7 @@ final class BackupFailedSent extends AnalytikaSent {
   const BackupFailedSent({required this.retries});
 
   @override
-  void props(ParityProps props) => props..value('retries', retries);
+  void props(ParityProps props) => props..value(name: 'retries', value: retries);
 }
 
 final class BackupFailedTrack extends AnalytikaTrack<BackupFailedSent> {

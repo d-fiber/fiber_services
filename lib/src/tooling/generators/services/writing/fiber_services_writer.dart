@@ -54,7 +54,7 @@ String fiberServicesSource({
 /// Flutter exists, which the plugins of the services need. Once it
 /// completes, `Logan`, `Jobs`, every preference and every getter of
 /// `Services` can be read from anywhere, and `Analytika` too when a
-/// service called `Analytika.initialize()` in its `init()`.
+/// service called `Analytika.initialize()` in its `initialize()`.
 ///
 /// ```dart
 /// Future<void> main() async {
@@ -93,13 +93,13 @@ $jobServices  }
   /// Starts the logs, the preferences and the jobs, then creates the
   /// services.
   ///
-  /// Every preference is loaded before the first `init()` of a service, and
-  /// a service can enqueue jobs from its `init()`: they run once every
+  /// Every preference is loaded before the first `initialize()` of a service, and
+  /// a service can enqueue jobs from its `initialize()`: they run once every
   /// service is created. What is logged or captured before the start
   /// completes is not lost.
   ///
   /// The analytics start with the line `await Analytika.initialize();` in
-  /// the `init()` of a service, which reads the device given here: they
+  /// the `initialize()` of a service, which reads the device given here: they
   /// record from then on, and removing that line turns them off.
   ///
   /// [log] and [jobs] set how the logs and the jobs behave, [chrono] how

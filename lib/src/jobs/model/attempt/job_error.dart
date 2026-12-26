@@ -55,9 +55,9 @@ final class JobError with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('kind', kind)
-    ..value('type', type)
-    ..value('message', message);
+    ..value(name: 'kind', value: kind)
+    ..value(name: 'type', value: type)
+    ..value(name: 'message', value: message);
 
   @override
   String toString() => 'JobError(${kind.name}, $type: $message)';
