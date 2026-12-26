@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/events/event_name.dart';
+import 'package:fiber_services/src/events/definition/event_name.dart';
 import 'package:fiber_services/src/events/hub/event_hub.dart';
 import 'package:flutter_test/flutter_test.dart';
 

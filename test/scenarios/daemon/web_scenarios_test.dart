@@ -34,10 +34,10 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/device/web/browser_device_source.dart';
-import 'package:fiber_services/src/device/web/parts/browser_network.dart';
-import 'package:fiber_services/src/device/web/parts/browser_storage.dart';
-import 'package:fiber_services/src/device/web/reads/browser_region.dart';
+import 'package:fiber_services/src/device/platforms/web/browser_device_source.dart';
+import 'package:fiber_services/src/device/platforms/web/parts/browser_network.dart';
+import 'package:fiber_services/src/device/platforms/web/parts/browser_storage.dart';
+import 'package:fiber_services/src/device/platforms/web/reads/browser_region.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const int _mebibyte = 1024 * 1024;

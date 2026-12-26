@@ -29,10 +29,10 @@
 
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_services/src/device/daemon.dart';
-import 'package:fiber_services/src/device/models/network/network_kind.dart';
-import 'package:fiber_services/src/device/models/power/thermal_state.dart';
-import 'package:fiber_services/src/device/models/resources/cpu_architecture.dart';
-import 'package:fiber_services/src/device/models/resources/device_memory.dart';
+import 'package:fiber_services/src/device/model/network/network_kind.dart';
+import 'package:fiber_services/src/device/model/power/thermal_state.dart';
+import 'package:fiber_services/src/device/model/resources/cpu_architecture.dart';
+import 'package:fiber_services/src/device/model/resources/device_memory.dart';
 import 'package:meta/meta.dart';
 
 /// The device as `daemon` reports it, in the types of log, which

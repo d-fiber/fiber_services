@@ -28,11 +28,11 @@
 // in legal action.
 
 import 'package:fiber_services/src/device/daemon.dart';
-import 'package:fiber_services/src/device/models/network/device_network.dart';
-import 'package:fiber_services/src/device/models/network/network_kind.dart';
-import 'package:fiber_services/src/device/models/power/device_battery.dart';
-import 'package:fiber_services/src/device/models/power/thermal_state.dart';
-import 'package:fiber_services/src/device/models/resources/cpu_architecture.dart';
+import 'package:fiber_services/src/device/model/network/device_network.dart';
+import 'package:fiber_services/src/device/model/network/network_kind.dart';
+import 'package:fiber_services/src/device/model/power/device_battery.dart';
+import 'package:fiber_services/src/device/model/power/thermal_state.dart';
+import 'package:fiber_services/src/device/model/resources/cpu_architecture.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:meta/meta.dart';
 

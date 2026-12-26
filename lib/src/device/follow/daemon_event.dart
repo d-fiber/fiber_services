@@ -29,7 +29,7 @@
 
 import 'dart:async';
 
-import 'package:fiber_services/src/device/models/device_family.dart';
+import 'package:fiber_services/src/device/model/device_family.dart';
 import 'package:fiber_services/src/device/sources/event_source.dart';
 import 'package:flutter/foundation.dart';
 
