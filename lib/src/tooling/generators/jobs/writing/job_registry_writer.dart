@@ -52,5 +52,5 @@ String jobRegistryOf({required List<JobEntry> jobs, required Map<String, String>
       byName[name] = job;
     }
   }
-  return 'JobRegistry([${[for (final job in sorted) '${prefixes[job.libraryUri]}.${job.typeName}'].join(', ')}])';
+  return 'JobRegistry([${sorted.map((job) => '${prefixes[job.libraryUri]}.${job.typeName}').toList().join(', ')}])';
 }

@@ -78,29 +78,26 @@ final class AttemptWrites {
 
   /// Ends the attempt [id] at [now] with [result], and the type and the
   /// message of [error] when there is one.
-  void end({required AttemptId id, required JobAttemptResult result, required DateTime now, JobError? error}) {
-    _tables.attempts
-        .key(id)
-        .update(
-          (o) => o
-            ..result(result)
-            ..endedAt(now)
-            ..errorType(error?.type)
-            ..errorMessage(error?.message),
-        );
-  }
+  void end({required AttemptId id, required JobAttemptResult result, required DateTime now, JobError? error}) => _tables
+      .attempts
+      .key(id)
+      .update(
+        (o) => o
+          ..result(result)
+          ..endedAt(now)
+          ..errorType(error?.type)
+          ..errorMessage(error?.message),
+      );
 
   /// Marks the attempts of the job [id] still running as interrupted at
   /// [now]: the last launch stopped while they ran.
-  void interrupt({required JobId id, required DateTime now}) {
-    _tables.attempts
-        .where((o) => o.job.eq(id)..result.eq(JobAttemptResult.running))
-        .update(
-          (o) => o
-            ..result(JobAttemptResult.interrupted)
-            ..endedAt(now),
-        );
-  }
+  void interrupt({required JobId id, required DateTime now}) => _tables.attempts
+      .where((o) => o.job.eq(id)..result.eq(JobAttemptResult.running))
+      .update(
+        (o) => o
+          ..result(JobAttemptResult.interrupted)
+          ..endedAt(now),
+      );
 
   /// Puts the job [id] back in the queue as if its attempt [attempt] never
   /// started: [attempts] attempts, no row for the attempt, no lease, and
@@ -112,22 +109,20 @@ final class AttemptWrites {
     required int attempts,
     required DateTime now,
     int? interruptions,
-  }) {
-    _tables.transaction(() {
-      _tables.attempts.keys([attempt]).delete();
-      _tables.jobs.key(id).update((o) {
-        o
-          ..state(JobState.queued)
-          ..attempts(attempts)
-          ..progress(null)
-          ..leaseOwner(null)
-          ..leaseUntil(null)
-          ..updatedAt(now);
-        if (interruptions != null) {
-          o.interruptions(interruptions);
-        }
-        return o;
-      });
+  }) => _tables.transaction(() {
+    _tables.attempts.keys([attempt]).delete();
+    _tables.jobs.key(id).update((o) {
+      o
+        ..state(JobState.queued)
+        ..attempts(attempts)
+        ..progress(null)
+        ..leaseOwner(null)
+        ..leaseUntil(null)
+        ..updatedAt(now);
+      if (interruptions != null) {
+        o.interruptions(interruptions);
+      }
+      return o;
     });
-  }
+  });
 }

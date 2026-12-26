@@ -167,13 +167,14 @@ void main() {
     const bytes = [0, 11, 12, 17, 33];
 
     // Act
-    final changed = [
-      for (final byte in bytes)
-        cipher.decrypt(
-          key: const PreferenceKey('pin'),
-          stored: _flipBit(stored: stored, byte: byte),
-        ),
-    ];
+    final changed = bytes
+        .map(
+          (byte) => cipher.decrypt(
+            key: const PreferenceKey('pin'),
+            stored: _flipBit(stored: stored, byte: byte),
+          ),
+        )
+        .toList();
 
     // Assert
     expect(changed, everyElement(isNull));
@@ -196,7 +197,7 @@ void main() {
     const texts = ['"1234"', ValueCipher.prefix, '${ValueCipher.prefix}AAAA', '${ValueCipher.prefix}not base64!'];
 
     // Act
-    final decrypted = [for (final text in texts) cipher.decrypt(key: const PreferenceKey('pin'), stored: text)];
+    final decrypted = texts.map((text) => cipher.decrypt(key: const PreferenceKey('pin'), stored: text)).toList();
 
     // Assert
     expect(decrypted, everyElement(isNull));
@@ -208,7 +209,7 @@ void main() {
       const lengths = [0, 1, 16, 17, 32, 33, 100, 1000, 2049, 4096];
 
       // Act
-      final padded = [for (final length in lengths) ValueCipher.paddedLength(length)];
+      final padded = lengths.map(ValueCipher.paddedLength).toList();
 
       // Assert
       expect(padded, [16, 16, 16, 32, 32, 64, 128, 1024, 4096, 4096]);
@@ -219,7 +220,7 @@ void main() {
       const lengths = [4097, 5000, 5120, 5121, 1000000];
 
       // Act
-      final padded = [for (final length in lengths) ValueCipher.paddedLength(length)];
+      final padded = lengths.map(ValueCipher.paddedLength).toList();
 
       // Assert
       expect(padded, [5120, 5120, 5120, 6144, 1000448]);
@@ -246,18 +247,17 @@ void main() {
       // Arrange
       final cipher = ValueCipher(DatabaseKey.generate());
       const key = PreferenceKey('k');
-      final texts = [
-        for (final length in [14, 15, 16, 30, 31, 62, 4094, 4095, 4096, 5200]) jsonEncode('x' * length),
-      ];
+      final texts = [14, 15, 16, 30, 31, 62, 4094, 4095, 4096, 5200].map((length) => jsonEncode('x' * length)).toList();
 
       // Act
-      final opened = [
-        for (final json in texts)
-          cipher.decrypt(
-            key: key,
-            stored: cipher.encrypt(key: key, json: json),
-          ),
-      ];
+      final opened = texts
+          .map(
+            (json) => cipher.decrypt(
+              key: key,
+              stored: cipher.encrypt(key: key, json: json),
+            ),
+          )
+          .toList();
 
       // Assert
       expect(opened, texts);

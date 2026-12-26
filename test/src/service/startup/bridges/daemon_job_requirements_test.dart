@@ -184,7 +184,7 @@ void main() {
 
   test('the new requirements come after the ones already saved', () {
     // Act
-    final bits = [for (final requirement in JobRequirement.values) requirement.bit];
+    final bits = JobRequirement.values.map((requirement) => requirement.bit).toList();
 
     // Assert
     expect(bits, [1, 2, 4, 8, 16]);

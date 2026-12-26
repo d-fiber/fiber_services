@@ -204,7 +204,7 @@ void main() {
       final count = PreferenceInt(key: 'count');
 
       // Act
-      final failed = count.update((value) => throw StateError('No count.'));
+      final failed = count.update((_) => throw StateError('No count.'));
       final next = count.update((value) => value + 1);
 
       // Assert
@@ -348,7 +348,7 @@ void main() {
       await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
       final queued = <void Function()>[];
       final fakeTime = Zone.current.fork(
-        specification: ZoneSpecification(scheduleMicrotask: (self, parent, zone, task) => queued.add(task)),
+        specification: ZoneSpecification(scheduleMicrotask: (_, _, _, task) => queued.add(task)),
       );
       final isOn = PreferenceBoolean(key: 'flag');
       var isSaved = false;

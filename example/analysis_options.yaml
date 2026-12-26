@@ -2,7 +2,7 @@ include: package:fiber_services/core_lints.yaml
 
 plugins:
   fiber_lint:
-    version: ^1.6.4
+    version: ^1.6.5
     diagnostics:
       no_watch_word: true
       no_scoped_verb: true

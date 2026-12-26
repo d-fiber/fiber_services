@@ -61,7 +61,7 @@ void main() {
   test('the context of an attempt gives the id and the attempt', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.retry(Duration.zero));
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.retry(Duration.zero));
 
     // Act
     final id = await Jobs.enqueue(
@@ -78,7 +78,7 @@ void main() {
   test('a job that answers fail ends failed with its reason', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.fail('Refused.'));
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.fail('Refused.'));
 
     // Act
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
@@ -95,7 +95,7 @@ void main() {
   test('a job that throws is tried again after the wait of its policy', () async {
     // Arrange
     final bed = await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => throw const FormatException('Bad.'));
+    Scripts.on(label: 'a', script: (_) async => throw const FormatException('Bad.'));
 
     // Act
     final id = await Jobs.enqueue(
@@ -121,7 +121,7 @@ void main() {
   test('the waits double after each failed attempt, with their jitter', () async {
     // Arrange
     final bed = await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => throw StateError('Down.'));
+    Scripts.on(label: 'a', script: (_) async => throw StateError('Down.'));
     final waits = <Duration>[];
     final id = await Jobs.enqueue(
       task: const ScriptedTask(
@@ -153,7 +153,7 @@ void main() {
   test('a job does not run again before its wait is over', () async {
     // Arrange
     final bed = await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => throw StateError('Down.'));
+    Scripts.on(label: 'a', script: (_) async => throw StateError('Down.'));
     final id = await Jobs.enqueue(
       task: const ScriptedTask(
         label: 'a',
@@ -199,7 +199,7 @@ void main() {
   test('retry() without a wait takes the wait of the policy', () async {
     // Arrange
     final bed = await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.retry());
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.retry());
 
     // Act
     final id = await Jobs.enqueue(
@@ -219,7 +219,7 @@ void main() {
   test('a job that always asks to retry fails once its attempts are used', () async {
     // Arrange
     final bed = await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.retry(Duration.zero));
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.retry(Duration.zero));
 
     // Act
     final id = await Jobs.enqueue(
@@ -240,7 +240,7 @@ void main() {
   test('a job with RetryPolicy.none fails at its first error', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => throw StateError('Down.'));
+    Scripts.on(label: 'a', script: (_) async => throw StateError('Down.'));
 
     // Act
     final id = await Jobs.enqueue(
@@ -461,7 +461,7 @@ void main() {
     // Arrange
     final bed = await JobsBed.start(options: const JobsOptions(timeout: Duration(seconds: 30)));
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'a', script: (context) => gate.future);
+    Scripts.on(label: 'a', script: (_) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await pumpEventQueue();
 
@@ -485,9 +485,7 @@ void main() {
     final gate = Completer<JobOutcome>();
     Scripts.on(
       label: 'a',
-      script: (context) {
-        return context.attempt == 1 ? gate.future : Future.value(const JobOutcome.done());
-      },
+      script: (context) => context.attempt == 1 ? gate.future : Future.value(const JobOutcome.done()),
     );
     final id = await Jobs.enqueue(
       task: const ScriptedTask(
@@ -520,7 +518,7 @@ void main() {
     // Arrange
     final bed = await JobsBed.start(options: const JobsOptions(timeout: Duration(hours: 1)));
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'a', script: (context) => gate.future);
+    Scripts.on(label: 'a', script: (_) => gate.future);
     final id = await Jobs.enqueue(
       task: const ScriptedTask(label: 'a', limit: Duration(seconds: 5)),
     );

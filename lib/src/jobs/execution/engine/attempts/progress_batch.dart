@@ -74,15 +74,13 @@ final class ProgressBatch {
     if (_isClosed) return;
     tryWrite(
       action: 'record the progress of a job',
-      write: () {
-        store.dao.transaction(() {
-          for (final MapEntry(key: attempt, value: progress) in due.entries) {
-            if (running.isCurrent(attempt)) {
-              store.setProgress(id: attempt.row.id, progress: progress);
-            }
+      write: () => store.dao.transaction(() {
+        for (final MapEntry(key: attempt, value: progress) in due.entries) {
+          if (running.isCurrent(attempt)) {
+            store.setProgress(id: attempt.row.id, progress: progress);
           }
-        });
-      },
+        }
+      }),
     );
   }
 }

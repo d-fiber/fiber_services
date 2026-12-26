@@ -112,7 +112,7 @@ void main() {
     const values = ['', 'engine', ':engine', 'process:'];
 
     // Act
-    final parsed = [for (final value in values) LeaseOwner.parse(value)];
+    final parsed = values.map(LeaseOwner.parse).toList();
 
     // Assert
     expect(parsed, everyElement(isNull));

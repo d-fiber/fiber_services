@@ -44,7 +44,7 @@ const int _jobs = 1000;
 /// Runs each attempt for a millisecond, so that both queues work at once.
 void _slowJobs() => Scripts.on(
   label: 'job',
-  script: (context) => Future<JobOutcome>.delayed(const Duration(milliseconds: 1), () => const JobOutcome.done()),
+  script: (_) => Future<JobOutcome>.delayed(const Duration(milliseconds: 1), () => const JobOutcome.done()),
 );
 
 /// Starts a second queue on the file at [path] in this isolate, waits

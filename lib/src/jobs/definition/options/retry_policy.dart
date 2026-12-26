@@ -108,9 +108,7 @@ final class RetryPolicy with Parity {
   Duration baseDelayAfter(int attempt) {
     final doublings = attempt - 1;
     final ceiling = max.inMicroseconds;
-    if (doublings >= 62 || first.inMicroseconds > ceiling >> doublings) {
-      return max;
-    }
+    if (doublings >= 62 || first.inMicroseconds > ceiling >> doublings) return max;
     return Duration(microseconds: first.inMicroseconds << doublings);
   }
 

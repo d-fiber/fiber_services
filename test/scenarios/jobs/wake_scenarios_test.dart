@@ -428,7 +428,7 @@ void main() {
       final expired = Completer<void>();
       Scripts.on(
         label: 'a',
-        script: (context) {
+        script: (_) {
           expired.complete();
           return Completer<JobOutcome>().future;
         },
@@ -454,7 +454,7 @@ void main() {
       const channel = MethodChannel('plugins.flutter.io/path_provider');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
         channel,
-        (call) async => folder.path,
+        (_) async => folder.path,
       );
       addTearDown(
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null),
@@ -535,7 +535,7 @@ void main() {
       await const ChannelWakeScheduler().connect(library: 'package:app/gen/services.g.dart', name: 'run');
 
       // Assert
-      expect([for (final call in calls) call.method], ['setEntryPoint', 'ready']);
+      expect(calls.map((call) => call.method).toList(), ['setEntryPoint', 'ready']);
       expect(calls.first.arguments, {
         'library': 'package:app/gen/services.g.dart',
         'name': 'run',
@@ -666,7 +666,7 @@ void main() {
       final started = Completer<void>();
       Scripts.on(
         label: 'a',
-        script: (context) {
+        script: (_) {
           started.complete();
           return Completer<JobOutcome>().future;
         },

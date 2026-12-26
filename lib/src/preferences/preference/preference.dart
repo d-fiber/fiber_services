@@ -226,9 +226,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     if (isSame ?? false) return Future.value(true);
     final json = _jsonOf(value: next, encoded: encoded);
     if (stored == null) {
-      if (!store.key(key).exists() && _isDefault(next: next, encoded: encoded)) {
-        return Future.value(true);
-      }
+      if (!store.key(key).exists() && _isDefault(next: next, encoded: encoded)) return Future.value(true);
     } else if (isSame == null && json == jsonEncode(stored)) {
       return Future.value(true);
     }
@@ -284,9 +282,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   T _read(PreferencesStore store) {
     final json = store.key(key).get();
     final cache = _cache;
-    if (cache != null && cache.holds(store: store, json: json)) {
-      return cache.value;
-    }
+    if (cache != null && cache.holds(store: store, json: json)) return cache.value;
     final value = json == null ? defaultValue : _decode(json);
     _cache = _CachedValue(store: store, json: json, value: value);
     return value;

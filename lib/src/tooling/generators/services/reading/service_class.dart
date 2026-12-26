@@ -72,7 +72,7 @@ final class ServiceClass {
       default:
         throw SeveralContractsError(
           element: element,
-          contracts: [for (final contract in contracts) contract.getDisplayString()],
+          contracts: contracts.map((contract) => contract.getDisplayString()).toList(),
         );
     }
   }
@@ -84,9 +84,8 @@ final class ServiceClass {
   /// which the builder does not call, a [MissingConstructorError] when it
   /// has no public unnamed constructor, and a [ServiceParameterError] when
   /// a parameter is not a required `this._name`.
-  List<DependencySpec> get dependencies => [
-    for (final parameter in _constructor.formalParameters) _dependencyOf(_checked(parameter)),
-  ];
+  List<DependencySpec> get dependencies =>
+      _constructor.formalParameters.map((parameter) => _dependencyOf(_checked(parameter))).toList();
 
   /// Throws an [UnbuildableServiceError] when this class is private,
   /// abstract or generic, so that the generated code cannot create it, or

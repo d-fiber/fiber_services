@@ -60,15 +60,16 @@ final class ServiceIndex {
   /// their type and the library that declares it.
   ///
   /// Throws a [MissingDependencyError] when a parameter matches no service.
-  List<ResolvedDependency> resolve(ServiceSpec service) => [
-    for (final parameter in service.dependencies)
-      ResolvedDependency(
-        parameter: parameter,
-        service:
-            _byType[parameter.typeKey] ??
-            (throw MissingDependencyError(service: service, parameter: parameter, namesake: _namesakeOf(parameter))),
-      ),
-  ];
+  List<ResolvedDependency> resolve(ServiceSpec service) => service.dependencies
+      .map(
+        (parameter) => ResolvedDependency(
+          parameter: parameter,
+          service:
+              _byType[parameter.typeKey] ??
+              (throw MissingDependencyError(service: service, parameter: parameter, namesake: _namesakeOf(parameter))),
+        ),
+      )
+      .toList();
 
   /// The service read as a type of the same name as the type of
   /// [parameter], declared in another library, `null` when there is none.

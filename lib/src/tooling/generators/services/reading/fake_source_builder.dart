@@ -177,7 +177,7 @@ final class FakeSourceBuilder {
     final functionType = '$returnType Function$generics(${list(optional: typeOptional, named: typeNamed)})';
     final typeArguments = method.typeParameters.isEmpty
         ? ''
-        : '<${[for (final parameter in method.typeParameters) parameter.name].join(', ')}>';
+        : '<${method.typeParameters.map((parameter) => parameter.name).toList().join(', ')}>';
     _take(parameter: name, type: '$functionType?');
     overrides.add(
       '@override\n$returnType $name$generics(${list(optional: optional, named: named)}) => '
@@ -200,10 +200,11 @@ final class FakeSourceBuilder {
   /// The source of the traced class, which passes each member to the
   /// service it wraps and times its sync and `Future` methods.
   String get tracedSource {
-    final members = [
-      for (final name in timed)
-        "static const ChronoMember _${name}Member = ChronoMember(service: '$contract', method: '$name');",
-    ];
+    final members = timed
+        .map(
+          (name) => "static const ChronoMember _${name}Member = ChronoMember(service: '$contract', method: '$name');",
+        )
+        .toList();
     return '''
 /// The [$contract] of the app, each call of a sync or `Future` method timed
 /// by `Chrono`.

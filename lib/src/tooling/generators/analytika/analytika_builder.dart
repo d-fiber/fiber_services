@@ -137,7 +137,7 @@ void _checkGroups({
         className: group.className,
         tag: group.tag,
         getter: group.getter,
-        eventNames: [for (final track in group.tracks) track.eventName],
+        eventNames: group.tracks.map((track) => track.eventName).toList(),
         path: '${library.uri}',
       ),
   ];

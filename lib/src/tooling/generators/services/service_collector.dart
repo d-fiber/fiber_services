@@ -92,37 +92,39 @@ final class ServiceCollector implements Builder {
     }
     final library = await buildStep.inputLibrary;
     if (mayDeclareJob) {
-      final jobs = [
-        for (final element in JobReader.jobClassesOf(library))
-          JobEntry(
-            name: JobReader.nameOf(element) ?? '',
-            className: element.name ?? '',
-            libraryUri: '${library.uri}',
-            previousNames: JobReader.previousNamesOf(element),
-          ),
-      ];
+      final jobs = JobReader.jobClassesOf(library)
+          .map(
+            (element) => JobEntry(
+              name: JobReader.nameOf(element) ?? '',
+              className: element.name ?? '',
+              libraryUri: '${library.uri}',
+              previousNames: JobReader.previousNamesOf(element),
+            ),
+          )
+          .toList();
       if (jobs.isNotEmpty) {
         await buildStep.writeAsString(
           input.changeExtension('.job.json'),
-          jsonEncode([for (final job in jobs) job.toJson()]),
+          jsonEncode(jobs.map((job) => job.toJson()).toList()),
         );
       }
     }
     if (mayDeclareEvent) {
-      final events = [
-        for (final element in EventReader.eventClassesOf(library))
-          EventSpec(
-            name: EventReader.nameOf(element),
-            className: element.name ?? '',
-            libraryUri: '${library.uri}',
-            path: input.path,
-            folders: PartLayout.foldersOf(input.path),
-          ),
-      ];
+      final events = EventReader.eventClassesOf(library)
+          .map(
+            (element) => EventSpec(
+              name: EventReader.nameOf(element),
+              className: element.name ?? '',
+              libraryUri: '${library.uri}',
+              path: input.path,
+              folders: PartLayout.foldersOf(input.path),
+            ),
+          )
+          .toList();
       if (events.isNotEmpty) {
         await buildStep.writeAsString(
           input.changeExtension('.event.json'),
-          jsonEncode([for (final event in events) event.toJson()]),
+          jsonEncode(events.map((event) => event.toJson()).toList()),
         );
       }
     }
@@ -140,7 +142,7 @@ final class ServiceCollector implements Builder {
       if (preferences.isNotEmpty) {
         await buildStep.writeAsString(
           input.changeExtension('.preference.json'),
-          jsonEncode([for (final preference in preferences) preference.toJson()]),
+          jsonEncode(preferences.map((preference) => preference.toJson()).toList()),
         );
       }
     }
@@ -149,7 +151,7 @@ final class ServiceCollector implements Builder {
       if (initializers.isNotEmpty) {
         await buildStep.writeAsString(
           input.changeExtension('.initialize.json'),
-          jsonEncode([for (final initializer in initializers) initializer.toJson()]),
+          jsonEncode(initializers.map((initializer) => initializer.toJson()).toList()),
         );
       }
     }
@@ -161,7 +163,7 @@ final class ServiceCollector implements Builder {
       if (uses.isNotEmpty) {
         await buildStep.writeAsString(
           input.changeExtension('.permission.json'),
-          jsonEncode([for (final use in uses) use.toJson()]),
+          jsonEncode(uses.map((use) => use.toJson()).toList()),
         );
       }
     }
@@ -170,7 +172,7 @@ final class ServiceCollector implements Builder {
     if (services.isEmpty) return;
     await buildStep.writeAsString(
       input.changeExtension('.service.json'),
-      jsonEncode([for (final service in services) service.toJson()]),
+      jsonEncode(services.map((service) => service.toJson()).toList()),
     );
   }
 

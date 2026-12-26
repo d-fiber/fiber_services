@@ -36,4 +36,4 @@ typedef EventSource = Future<void> Function(bool isListening, VoidCallback onEve
 
 /// The events of a platform that does not have them: never any.
 @internal
-EventSource get silentEvents => (isListening, onEvent) async {};
+EventSource get silentEvents => (_, _) async {};

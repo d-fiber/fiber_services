@@ -67,19 +67,12 @@ final class Permissions {
   /// The permissions of the app, which the `permissions` getter of the
   /// services reads.
   static final Permissions instance = Permissions._(createPermissionsPlatform());
-
   PermissionsPlatform _platform;
-
   final PermissionsPlatform _real;
-
   StreamSubscription<PermissionState>? _changes;
-
   final Map<PermissionKind, PermissionPart> _parts = {};
-
   final Map<PermissionKind, Completer<PermissionStatus>> _pending = {};
-
   Future<void> _queue = Future<void>.value();
-
   final List<PermissionKind> _followed = [];
 
   Permissions._(PermissionsPlatform platform) : _platform = platform, _real = platform;
@@ -169,7 +162,7 @@ final class Permissions {
     if (added.isEmpty) return;
     _followed.addAll(added);
     _platform.follow(_followed);
-    await Future.wait([for (final kind in added) _read(kind)]);
+    await Future.wait(added.map(_read).toList());
   }
 
   /// Makes every permission read and asked through [platform], such as the

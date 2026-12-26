@@ -146,7 +146,7 @@ void main() {
     for (final method in ['read', 'openSettings']) {
       messenger.setMockMessageHandler(
         '$_prefix.$method',
-        (message) async => codec.encodeMessage(<Object?>['failed', 'The native code failed.', null]),
+        (_) async => codec.encodeMessage(<Object?>['failed', 'The native code failed.', null]),
       );
       addTearDown(() => messenger.setMockMessageHandler('$_prefix.$method', null));
     }

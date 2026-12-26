@@ -51,9 +51,7 @@ import 'package:flutter/foundation.dart';
 @internal
 final class NativePermissionsPlatform implements PermissionsPlatform, PermissionsFlutterApi {
   final PermissionsHostApi _host = PermissionsHostApi();
-
   final StreamController<PermissionState> _changes = StreamController<PermissionState>.broadcast();
-
   bool _isReceiving = false;
 
   @override
@@ -100,7 +98,7 @@ final class NativePermissionsPlatform implements PermissionsPlatform, Permission
       PermissionsFlutterApi.setUp(this);
       _isReceiving = true;
     }
-    unawaited(guardPlatformCall(() => _host.follow([for (final kind in kinds) kind.name])));
+    unawaited(guardPlatformCall(() => _host.follow(kinds.map((kind) => kind.name).toList())));
   }
 
   @override

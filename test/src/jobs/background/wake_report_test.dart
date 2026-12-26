@@ -60,7 +60,7 @@ void main() {
     const reports = <WakeReport>[WakePaused(), WakeUnavailable()];
 
     // Act
-    final messages = [for (final report in reports) report.toMessage()];
+    final messages = reports.map((report) => report.toMessage()).toList();
 
     // Assert
     expect(messages, [

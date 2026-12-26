@@ -55,7 +55,7 @@ final class JobGroup extends JobsObservable<List<JobInfo>> {
   @internal
   JobGroup.internal(this.state)
     : super.internal(
-        read: (store) => [for (final row in store.dao.reads.state(state).get()) row.info],
+        read: (store) => store.dao.reads.state(state).get().map((row) => row.info).toList(),
         same: sameList(),
       );
 

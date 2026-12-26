@@ -135,7 +135,7 @@ void main() {
           calls.add('build');
           return 0;
         },
-        write: (message) {},
+        write: (_) {},
       );
 
       // Act
@@ -151,7 +151,7 @@ void main() {
       final calls = <String>[];
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async {
+        fix: (_) async {
           calls.add('fix');
           if (calls.length == 1) {
             write('src/tasks/task_service.dart', "part '../../gen/log/tasks/task_service.g.dart';\n\n$_group");
@@ -163,7 +163,7 @@ void main() {
           write('gen/log/tasks/task_service.g.dart', '');
           return 0;
         },
-        write: (message) {},
+        write: (_) {},
       );
 
       // Act
@@ -181,7 +181,7 @@ void main() {
       final messages = <String>[];
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async {
+        fix: (_) async {
           calls.add('fix');
           return 0;
         },
@@ -207,7 +207,7 @@ void main() {
       final messages = <String>[];
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async {
+        fix: (_) async {
           calls.add('fix');
           return 0;
         },
@@ -238,13 +238,13 @@ void main() {
       var fixes = 0;
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async {
+        fix: (_) async {
           fixes++;
           write('src/tasks/task_service.dart', '$_group// $fixes\n');
           return 0;
         },
         build: () async => 2,
-        write: (message) {},
+        write: (_) {},
       );
 
       // Act
@@ -261,7 +261,7 @@ void main() {
       final messages = <String>[];
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async {
+        fix: (_) async {
           fixes++;
           write('src/tasks/task_service.dart', _group.replaceFirst('Task added.', 'Task added $fixes.'));
           return 0;
@@ -281,12 +281,7 @@ void main() {
 
     test('returns the code of a fix that fails', () async {
       // Arrange
-      final command = ServicesFixCommand(
-        directory: root,
-        fix: (arguments) async => 1,
-        build: () async => 0,
-        write: (message) {},
-      );
+      final command = ServicesFixCommand(directory: root, fix: (_) async => 1, build: () async => 0, write: (_) {});
 
       // Act
       final code = await command.run(const []);
@@ -301,12 +296,12 @@ void main() {
       var builds = 0;
       final command = ServicesFixCommand(
         directory: root,
-        fix: (arguments) async => 0,
+        fix: (_) async => 0,
         build: () async {
           builds++;
           return 0;
         },
-        write: (message) {},
+        write: (_) {},
       );
 
       // Act

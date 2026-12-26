@@ -128,9 +128,7 @@ final class TopicHub {
     final override = _override;
     if (override != null) return restrictToMask(state: override, mask: mask);
     final state = _state;
-    if (state != null && mask != 0 && mask & ~_knownMask == 0) {
-      return restrictToMask(state: state, mask: mask);
-    }
+    if (state != null && mask != 0 && mask & ~_knownMask == 0) return restrictToMask(state: state, mask: mask);
     try {
       return await _source.read(topics).timeout(callTimeout);
     } on Object catch (error, stack) {
@@ -189,12 +187,13 @@ final class TopicHub {
     _followedMask = 0;
     _followed = const {};
     unawaited(
-      _source.listen(topics: const {}, onChange: (_) {}).timeout(callTimeout).catchError((
-        Object error,
-        StackTrace stack,
-      ) {
-        reportDaemonError(error: error, stack: stack, context: 'while stopping the device');
-      }),
+      _source
+          .listen(topics: const {}, onChange: (_) {})
+          .timeout(callTimeout)
+          .catchError(
+            (Object error, StackTrace stack) =>
+                reportDaemonError(error: error, stack: stack, context: 'while stopping the device'),
+          ),
     );
   }
 

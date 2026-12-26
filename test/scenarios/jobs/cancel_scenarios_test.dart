@@ -167,10 +167,10 @@ void main() {
   test('a failed job is retried with its attempts counted from 0', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.fail('No.'));
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.fail('No.'));
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     await Jobs.idle;
-    Scripts.on(label: 'a', script: (context) async => const JobOutcome.done());
+    Scripts.on(label: 'a', script: (_) async => const JobOutcome.done());
 
     // Act
     await Jobs.retry(id);

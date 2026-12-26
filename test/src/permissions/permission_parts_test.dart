@@ -41,7 +41,7 @@ void main() {
 
   test('a calendar granted for writing only is asked again for full access', () async {
     // Arrange
-    fake.calendar.onRequest = (request) => PermissionStatus.granted;
+    fake.calendar.onRequest = (_) => PermissionStatus.granted;
     final calendar = Permissions.instance.calendar;
     await calendar.request(access: CalendarAccess.writeOnly);
 
@@ -167,8 +167,8 @@ void main() {
     ];
 
     // Assert
-    expect([for (final part in parts) part.kind], PermissionKind.values);
-    expect([for (final fake in fakes) fake.kind], PermissionKind.values);
+    expect(parts.map((part) => part.kind).toList(), PermissionKind.values);
+    expect(fakes.map((fake) => fake.kind).toList(), PermissionKind.values);
   });
 
   test('a fake without an answer left says which one the test forgot', () async {

@@ -510,7 +510,7 @@ void main() {
       await loadPreferences();
       final filters = objectPreferenceOrNull<_Filters>(
         key: 'filters',
-        toJson: (filters) => null,
+        toJson: (_) => null,
         fromJson: (json) => _Filters('$json'),
       );
 
@@ -529,8 +529,8 @@ void main() {
       final filters = objectPreference(
         key: 'filters',
         defaultValue: const _Filters(''),
-        toJson: (filters) => {'at': DateTime(2020)},
-        fromJson: (json) => const _Filters(''),
+        toJson: (_) => {'at': DateTime(2020)},
+        fromJson: (_) => const _Filters(''),
       );
 
       // Act

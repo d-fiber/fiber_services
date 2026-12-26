@@ -50,7 +50,6 @@ import 'package:fiber_services/src/service/scope/release.dart';
 import 'package:fiber_services/src/service/startup/bridges/analytika_breadcrumbs_provider.dart';
 import 'package:fiber_services/src/service/startup/bridges/daemon_job_requirements.dart';
 import 'package:fiber_services/src/service/startup/startup_plan.dart';
-import 'package:fiber_services/src/service/startup/testing/forget_for_test.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_blackbox/fiber_services_blackbox.dart';
 import 'package:fiber_services_chrono/fiber_services_chrono.dart';
@@ -260,10 +259,10 @@ final class ServicesStartup {
       try {
         await initializing;
       } on Object {
-        return release([forgetDeviceForTest, forgetDatabaseForTest]);
+        return release([_forgetDevice, _forgetDatabase]);
       }
     }
-    return release([() => _stop(resetServices), forgetDeviceForTest, forgetDatabaseForTest]);
+    return release([() => _stop(resetServices), _forgetDevice, _forgetDatabase]);
   }
 
   /// Stops the jobs, forgets the services with [resetServices], then stops
@@ -284,6 +283,14 @@ final class ServicesStartup {
       Logan.dispose,
     ]);
   }
+
+  /// Forgets the overrides and the values of the device, so that what a
+  /// service of a test follows reads nothing of the next test.
+  static Future<void> _forgetDevice() async => Daemon.instance.debugReset();
+
+  /// Closes the database with the leases the services still hold, so that
+  /// the next test opens its own.
+  static Future<void> _forgetDatabase() async => Database.reset();
 
   /// Gives `Analytika` back the device that reports nothing, so that a
   /// test that started the services leaves no device to the next one.

@@ -235,9 +235,7 @@ final class PreferencesStore {
   /// Returns `false`, and changes nothing, when the storage did not keep
   /// it or the store was unloaded.
   Future<bool> _save({required PreferenceKey key, required String json, Object? decoded}) async {
-    if (_isClosed || !await _succeeds(() => _persist(key: key, json: json))) {
-      return false;
-    }
+    if (_isClosed || !await _succeeds(() => _persist(key: key, json: json))) return false;
     if (!_isClosed) {
       _values.hold(key: key, json: json, decoded: decoded);
       _notify(key);
@@ -299,7 +297,7 @@ final class PreferencesStore {
     _isClosed = true;
     final changes = [..._changes.values];
     _changes.clear();
-    await Future.wait([for (final controller in changes) controller.close()]);
+    await Future.wait(changes.map((controller) => controller.close()).toList());
     await _storage.dispose();
   }
 

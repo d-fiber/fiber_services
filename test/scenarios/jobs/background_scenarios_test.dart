@@ -271,7 +271,7 @@ void main() {
     Chrono.instance.flush();
 
     // Assert
-    final call = Chrono.instance.ofMethod(service: 'Job', method: 'probe').value.single;
+    final call = Chrono.instance.method(service: 'Job', method: 'probe').value.single;
     expect(call.origin, CallOrigin.job);
     expect(call.job, 'probe');
     expect(call.parent, isNull);
@@ -290,7 +290,7 @@ void main() {
     Chrono.instance.flush();
 
     // Assert
-    final call = Chrono.instance.ofMethod(service: 'Job', method: 'probe').value.first;
+    final call = Chrono.instance.method(service: 'Job', method: 'probe').value.first;
     expect(call.errorType, 'RemoteError');
   });
 

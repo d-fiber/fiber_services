@@ -36,7 +36,7 @@ void main() {
     const kinds = ['location', 'calendar', 'bluetooth', 'camera'];
 
     // Act
-    final defaults = [for (final kind in kinds) RequestVariants.forKind(kind).defaults];
+    final defaults = kinds.map((kind) => RequestVariants.forKind(kind).defaults).toList();
 
     // Assert
     expect(defaults, [

@@ -96,7 +96,7 @@ void main() {
       await Future.wait([for (var i = 0; i < 1000; i++) counts[i % 10].update((value) => value + 1)]);
 
       // Assert
-      expect([for (final count in counts) count.value], List.filled(10, 100));
+      expect(counts.map((count) => count.value).toList(), List.filled(10, 100));
     });
 
     test('an update whose change throws in the middle of others leaves '
@@ -113,9 +113,9 @@ void main() {
             return value + 1;
           }),
       ];
-      final results = await Future.wait([
-        for (final write in writes) write.then<bool?>((saved) => saved, onError: (Object _) => null),
-      ]);
+      final results = await Future.wait(
+        writes.map((write) => write.then<bool?>((saved) => saved, onError: (Object _) => null)).toList(),
+      );
 
       // Assert
       expect(results.where((saved) => saved == null), hasLength(1));

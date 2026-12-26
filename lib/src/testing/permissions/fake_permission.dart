@@ -60,9 +60,7 @@ import 'package:meta/meta.dart';
 final class FakePermission {
   /// The permission.
   final PermissionKind kind;
-
   final void Function(PermissionState state) _onChanged;
-
   PermissionStatus _status = PermissionStatus.notDetermined;
 
   /// Whether the services should explain before they ask; false by
@@ -87,11 +85,8 @@ final class FakePermission {
 
   /// Whether the settings can be opened; true by default.
   bool isSettingsOpenable = true;
-
   final List<PermissionRequest> _requests = [];
-
   int _settingsOpenings = 0;
-
   int _answered = 0;
 
   /// The fake of [kind], telling [_onChanged] of each change made by the

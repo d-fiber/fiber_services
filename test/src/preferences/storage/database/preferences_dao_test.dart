@@ -52,7 +52,7 @@ void main() {
       dao.save(const StoredPreference(key: 'launch_count', value: '2'));
 
       // Assert
-      expect([for (final row in dao.all.get()) '${row.key}=${row.value}'], ['launch_count=2', 'theme="dark"']);
+      expect(dao.all.get().map((row) => '${row.key}=${row.value}').toList(), ['launch_count=2', 'theme="dark"']);
     });
 
     test('key.get gives the row of a key, and null for a key never kept', () async {
@@ -91,7 +91,7 @@ void main() {
       dao.key('a').delete();
 
       // Assert
-      expect([for (final row in dao.all.get()) row.key], ['b']);
+      expect(dao.all.get().map((row) => row.key).toList(), ['b']);
     });
 
     test('key.delete of a key never kept changes nothing', () async {
@@ -103,7 +103,7 @@ void main() {
       dao.key('b').delete();
 
       // Assert
-      expect([for (final row in dao.all.get()) row.key], ['a']);
+      expect(dao.all.get().map((row) => row.key).toList(), ['a']);
     });
 
     test('all.delete empties the table', () async {
@@ -125,7 +125,7 @@ void main() {
       final dao = await _initializeDao();
       dao.save(const StoredPreference(key: 'a', value: '1'));
       final seen = <List<String>>[];
-      final subscription = dao.all.stream().listen((rows) => seen.add([for (final row in rows) row.value]));
+      final subscription = dao.all.stream().listen((rows) => seen.add(rows.map((row) => row.value).toList()));
       addTearDown(subscription.cancel);
       await pumpEventQueue();
 

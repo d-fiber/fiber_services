@@ -374,7 +374,7 @@ void main() {
       ];
 
       // Act
-      final texts = [for (final issue in issues) issue.toString()];
+      final texts = issues.map((issue) => issue.toString()).toList();
 
       // Assert
       expect(texts, everyElement(isNotEmpty));
@@ -451,13 +451,14 @@ void main() {
       final texts = [for (var n = 0; n < 70; n++) jsonEncode('x' * n)];
 
       // Act
-      final opened = [
-        for (final json in texts)
-          cipher.decrypt(
-            key: const PreferenceKey('k'),
-            stored: cipher.encrypt(key: const PreferenceKey('k'), json: json),
-          ),
-      ];
+      final opened = texts
+          .map(
+            (json) => cipher.decrypt(
+              key: const PreferenceKey('k'),
+              stored: cipher.encrypt(key: const PreferenceKey('k'), json: json),
+            ),
+          )
+          .toList();
 
       // Assert
       expect(opened, texts);
@@ -490,8 +491,8 @@ void main() {
 
       // Assert
       expect(
-        [for (final key in strange) PreferenceString(key: key).value],
-        [for (final key in strange) 'value of ${key.length}'],
+        strange.map((key) => PreferenceString(key: key).value).toList(),
+        strange.map((key) => 'value of ${key.length}').toList(),
       );
     });
 

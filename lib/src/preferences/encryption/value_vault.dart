@@ -84,9 +84,7 @@ final class ValueVault {
   /// is kept as it is: nothing is deleted here.
   Future<OpenedValues> open(Map<String, String> rows) async {
     final keys = _keys;
-    if (keys == null || !rows.values.any(ValueCipher.isEncrypted)) {
-      return OpenedValues.plain(rows);
-    }
+    if (keys == null || !rows.values.any(ValueCipher.isEncrypted)) return OpenedValues.plain(rows);
     final sorted = _SortedRows(rows);
     final read = await _readKey(keys);
     final kept = read.key;

@@ -43,13 +43,13 @@ Future<DatabasePreferencesStorage> _initializeStorage([CommonDatabase? database]
   return storage;
 }
 
-List<String> _columnsOf(CommonDatabase database) => [
-  for (final row in database.select(
-    'SELECT name, type, "notnull", pk '
-    "FROM pragma_table_info('preferences_values') ORDER BY cid",
-  ))
-    '${row['name']} ${row['type']} ${row['notnull']} ${row['pk']}',
-];
+List<String> _columnsOf(CommonDatabase database) => database
+    .select(
+      'SELECT name, type, "notnull", pk '
+      "FROM pragma_table_info('preferences_values') ORDER BY cid",
+    )
+    .map((row) => '${row['name']} ${row['type']} ${row['notnull']} ${row['pk']}')
+    .toList();
 
 void main() {
   group('DatabasePreferencesStorage', () {

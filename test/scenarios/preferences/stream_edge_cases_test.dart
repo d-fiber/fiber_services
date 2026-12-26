@@ -134,8 +134,8 @@ void main() {
       await loadPreferences();
       final count = PreferenceInt(key: 'count');
       final seen = List<List<int>>.generate(1000, (_) => []);
-      final subscriptions = [for (final values in seen) count.stream.listen(values.add)];
-      addTearDown(() => Future.wait([for (final s in subscriptions) s.cancel()]));
+      final subscriptions = seen.map((values) => count.stream.listen(values.add)).toList();
+      addTearDown(() => Future.wait(subscriptions.map((s) => s.cancel()).toList()));
 
       // Act
       await count.set(1);
@@ -359,7 +359,7 @@ void main() {
       final smalls = <int>[];
       final larges = <int>[];
       final subscriptions = [small.stream.listen(smalls.add), large.stream.listen(larges.add)];
-      addTearDown(() => Future.wait([for (final s in subscriptions) s.cancel()]));
+      addTearDown(() => Future.wait(subscriptions.map((s) => s.cancel()).toList()));
 
       // Act
       await small.set(50);
@@ -454,7 +454,7 @@ void main() {
       final b = PreferenceInt(key: 'b', defaultValue: 9);
       final seen = <int>[];
       final subscriptions = [a.stream.listen(seen.add), b.stream.listen(seen.add)];
-      addTearDown(() => Future.wait([for (final s in subscriptions) s.cancel()]));
+      addTearDown(() => Future.wait(subscriptions.map((s) => s.cancel()).toList()));
       await pumpEventQueue();
 
       // Act
@@ -473,9 +473,9 @@ void main() {
         key: 'points',
         defaultValue: const [],
         toJson: (points) => {'points': points},
-        fromJson: (json) => [
-          for (final point in (json as Map<String, Object?>)['points']! as List<Object?>) _Point.fromJson(point!),
-        ],
+        fromJson: (json) => ((json as Map<String, Object?>)['points']! as List<Object?>)
+            .map((point) => _Point.fromJson(point!))
+            .toList(),
       );
       final emitted = <int>[];
       final subscription = points.stream.listen((value) => emitted.add(value.length));
@@ -500,7 +500,7 @@ void main() {
       // Arrange
       await loadPreferences();
       final others = [for (var i = 0; i < 20000; i++) PreferenceInt(key: 'other_$i').stream.listen((_) {})];
-      addTearDown(() => Future.wait([for (final s in others) s.cancel()]));
+      addTearDown(() => Future.wait(others.map((s) => s.cancel()).toList()));
       final count = PreferenceInt(key: 'count');
       final watch = Stopwatch()..start();
 

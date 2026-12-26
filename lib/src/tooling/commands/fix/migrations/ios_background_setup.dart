@@ -126,7 +126,7 @@ final class IosBackgroundSetup {
       ];
       if (missing.isEmpty) return null;
       final end = source.lastIndexOf('\n', array.end - '</array>'.length) + 1;
-      return source.replaceRange(end, end, [for (final value in missing) '\t\t<string>$value</string>\n'].join());
+      return source.replaceRange(end, end, missing.map((value) => '\t\t<string>$value</string>\n').toList().join());
     }
     final close = source.lastIndexOf('</dict>');
     if (close < 0) return null;

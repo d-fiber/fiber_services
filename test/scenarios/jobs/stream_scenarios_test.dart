@@ -95,7 +95,7 @@ void main() {
     // Arrange
     await JobsBed.start(isPaused: true);
     final gate = Completer<JobOutcome>();
-    Scripts.on(label: 'a', script: (context) => gate.future);
+    Scripts.on(label: 'a', script: (_) => gate.future);
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     final states = <JobState?>[];
     final subscription = Jobs.byId(id).stream.listen((job) => states.add(job?.state));
@@ -138,7 +138,7 @@ void main() {
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     final results = <List<JobAttemptResult>>[];
     final subscription = Jobs.attempts(id).stream
-        .listen((attempts) => results.add([for (final a in attempts) a.result]));
+        .listen((attempts) => results.add(attempts.map((a) => a.result).toList()));
     addTearDown(subscription.cancel);
     await Jobs.idle;
     await pumpEventQueue();
@@ -155,7 +155,7 @@ void main() {
   test('the stream of every state stays apart', () async {
     // Arrange
     await JobsBed.start();
-    Scripts.on(label: 'bad', script: (context) async => const JobOutcome.fail('No.'));
+    Scripts.on(label: 'bad', script: (_) async => const JobOutcome.fail('No.'));
 
     // Act
     await Jobs.enqueue(task: const ScriptedTask(label: 'good'));

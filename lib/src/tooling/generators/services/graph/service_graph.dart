@@ -65,15 +65,14 @@ final class ServiceGraph {
       for (final service in services) service: index.resolve(service),
     };
     _checkInternals(dependencies);
-    final needs = [
-      for (final service in _byDependencies(dependencies))
-        ServiceNeeds.of(service: service, dependencies: dependencies),
-    ];
+    final needs = _byDependencies(dependencies)
+        .map((service) => ServiceNeeds.of(service: service, dependencies: dependencies))
+        .toList();
     needs.forEach(_checkStartOrder);
     final creationOrder = _byStartOrder(needs);
     return ServiceGraph._(
       dependencies: dependencies,
-      creationOrder: [for (final needs in creationOrder) needs.service],
+      creationOrder: creationOrder.map((needs) => needs.service).toList(),
       stages: _stagesOf(creationOrder),
     );
   }

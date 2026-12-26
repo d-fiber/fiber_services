@@ -51,7 +51,6 @@ final class WorkerRun implements AttemptRun {
   final VoidCallback _onStop;
   final Completer<AttemptEnd> _ended = Completer<AttemptEnd>();
   bool _isClosed = false;
-
   @override
   late final Future<AttemptEnd> ended;
 
