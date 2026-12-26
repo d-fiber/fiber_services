@@ -339,9 +339,9 @@ void main() {
 
       // Assert
       expect(Scripts.started, ['background']);
-      expect(dao.find(background)?.state, JobState.done);
-      expect(dao.find(app)?.state, JobState.queued);
-      expect(dao.find(later)?.state, JobState.queued);
+      expect(dao.reads.find(background)?.state, JobState.done);
+      expect(dao.reads.find(app)?.state, JobState.queued);
+      expect(dao.reads.find(later)?.state, JobState.queued);
       expect(
         report.plan,
         WakePlan([JobWake(requires: const [], at: _start.add(const Duration(hours: 1)), isExpedited: false)]),
@@ -436,7 +436,7 @@ void main() {
       final report = await _drain(database: database, clock: JobsTestClock(_start), expired: expired.future);
 
       // Assert
-      final row = dao.find(id);
+      final row = dao.reads.find(id);
       expect(row?.state, JobState.queued);
       expect(row?.attempts, 0);
       expect(row?.interruptions, 1);

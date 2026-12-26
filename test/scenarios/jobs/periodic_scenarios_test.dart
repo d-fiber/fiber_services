@@ -199,7 +199,7 @@ void main() {
     final dao = await _holdTables(database);
     final clock = JobsTestClock();
     final now = clock.now();
-    final legacy = dao.insert(
+    final legacy = dao.writes.insert(
       draft: JobRowDraft(
         name: tickName,
         params: '{}',

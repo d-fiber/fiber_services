@@ -327,17 +327,19 @@ abstract final class Jobs {
   /// ```dart
   /// Jobs.byId(id).stream.listen(showUpload);
   /// ```
-  static JobsObservable<JobInfo?> byId(JobId id) => JobsObservable.internal(read: (store) => store.dao.find(id)?.info);
+  static JobsObservable<JobInfo?> byId(JobId id) =>
+      JobsObservable.internal(read: (store) => store.dao.reads.find(id)?.info);
 
   /// The job queued or running that holds [key], or else the last one
   /// enqueued with it, `null` when none was.
-  static JobsObservable<JobInfo?> byKey(JobKey key) =>
-      JobsObservable.internal(read: (store) => (store.dao.activeWithKey(key) ?? store.dao.latestWithKey(key))?.info);
+  static JobsObservable<JobInfo?> byKey(JobKey key) => JobsObservable.internal(
+    read: (store) => (store.dao.reads.activeWithKey(key) ?? store.dao.reads.latestWithKey(key))?.info,
+  );
 
   /// The attempts of the job [id], the first one first, kept for
   /// `JobsOptions.keepFinishedFor`.
   static JobsObservable<List<JobAttempt>> attempts(JobId id) => JobsObservable.internal(
-    read: (store) => [for (final row in store.dao.attemptsOf(id)) row.info],
+    read: (store) => [for (final row in store.dao.reads.attemptsOf(id)) row.info],
     same: sameList(),
   );
 

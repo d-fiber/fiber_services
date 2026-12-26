@@ -79,7 +79,7 @@ final class JobStore {
   /// Throws a `JobsException` of code `JobsErrorCode.jobNotFound` when
   /// there is none.
   JobRow require(JobId id) =>
-      dao.find(id) ??
+      dao.reads.find(id) ??
       (throw JobsException(
         code: JobsErrorCode.jobNotFound,
         message:
@@ -89,14 +89,14 @@ final class JobStore {
 
   /// Inserts [draft], waiting for the jobs of [after], and answers its id.
   JobId insert({required JobRowDraft draft, required List<JobId> after}) {
-    final id = dao.insert(draft: draft, after: after);
+    final id = dao.writes.insert(draft: draft, after: after);
     feed.changed();
     return id;
   }
 
   /// Makes [job] wait for the jobs of [after] too.
   void addDependencies({required JobId job, required List<JobId> after}) {
-    dao.addDependencies(job: job, after: after);
+    dao.writes.addDependencies(job: job, after: after);
     feed.changed();
   }
 
@@ -104,7 +104,7 @@ final class JobStore {
   /// and answers the id of the attempt, or `null` when another engine
   /// started the job first.
   AttemptId? start({required JobRow row, required DateTime now}) {
-    final attempt = dao.startAttempt(row: row, now: now, owner: owner.value, leaseUntil: now.add(leaseTtl));
+    final attempt = dao.attempts.start(row: row, now: now, owner: owner.value, leaseUntil: now.add(leaseTtl));
     if (attempt != null) {
       feed.changed();
     }
@@ -114,22 +114,22 @@ final class JobStore {
   /// Pushes the lease of the running job [id] back from [now], and answers
   /// whether [owner] still holds it.
   bool renew({required JobId id, required DateTime now}) =>
-      dao.renewLease(id: id, owner: owner.value, until: now.add(leaseTtl));
+      dao.leases.renew(id: id, owner: owner.value, until: now.add(leaseTtl));
 
   /// Whether [owner] still holds the running job [id]: an end written
   /// after another engine took the job over is dropped.
-  bool holds(JobId id) => dao.isLeasedTo(id: id, owner: owner.value);
+  bool holds(JobId id) => dao.leases.isLeasedTo(id: id, owner: owner.value);
 
   /// Ends the attempt [id] at [now] with [result] and [error].
   void endAttempt({required AttemptId id, required JobAttemptResult result, required DateTime now, JobError? error}) {
-    dao.endAttempt(id: id, result: result, now: now, error: error);
+    dao.attempts.end(id: id, result: result, now: now, error: error);
     feed.changed();
   }
 
   /// Marks the attempts of [id] still running as interrupted at [now]: the
   /// last launch stopped while they ran.
   void interruptAttempts({required JobId id, required DateTime now}) {
-    dao.interruptAttempts(id: id, now: now);
+    dao.attempts.interrupt(id: id, now: now);
     feed.changed();
   }
 
@@ -143,7 +143,7 @@ final class JobStore {
     required DateTime now,
     int? interruptions,
   }) {
-    dao.putBack(id: id, attempt: attempt, attempts: attempts, now: now, interruptions: interruptions);
+    dao.attempts.putBack(id: id, attempt: attempt, attempts: attempts, now: now, interruptions: interruptions);
     feed.changed();
   }
 
@@ -158,21 +158,21 @@ final class JobStore {
     int? attempts,
     String? idempotencyKey,
   }) {
-    dao.requeue(id: id, at: at, now: now, error: error, attempts: attempts, idempotencyKey: idempotencyKey);
+    dao.writes.requeue(id: id, at: at, now: now, error: error, attempts: attempts, idempotencyKey: idempotencyKey);
     feed.changed();
   }
 
   /// Ends the job [id] in [state] at [now], with [error] as its last error
   /// when it failed, and frees its key.
   void finish({required JobId id, required JobState state, required DateTime now, JobError? error}) {
-    dao.finish(id: id, state: state, now: now, error: error);
+    dao.writes.finish(id: id, state: state, now: now, error: error);
     feed.changed();
   }
 
   /// Cancels every queued job that waits for [id], directly or through
   /// other jobs, with [error], and answers their ids.
   List<JobId> cancelWaiting({required JobId id, required DateTime now, required JobError error}) {
-    final cancelled = dao.cancelWaiting(id: id, now: now, error: error);
+    final cancelled = dao.writes.cancelWaiting(id: id, now: now, error: error);
     if (cancelled.isNotEmpty) {
       feed.changed();
     }
@@ -182,13 +182,13 @@ final class JobStore {
   /// Queues the finished [row] again as a new job: no attempt, no error,
   /// due [now], its key held again.
   void retry({required JobRow row, required DateTime now}) {
-    dao.retry(row: row, now: now);
+    dao.writes.retry(row: row, now: now);
     feed.changed();
   }
 
   /// Sets how far the running attempt of [id] went, from 0 to 1.
   void setProgress({required JobId id, required double progress}) {
-    dao.setProgress(id: id, progress: progress, owner: owner.value);
+    dao.writes.setProgress(id: id, progress: progress, owner: owner.value);
     feed.changed();
   }
 
@@ -202,7 +202,7 @@ final class JobStore {
     required RetryPolicy policy,
     required DateTime now,
   }) {
-    dao.setPeriodic(
+    dao.writes.setPeriodic(
       id: id,
       interval: interval,
       priority: priority,
@@ -218,7 +218,7 @@ final class JobStore {
   /// Deletes the jobs that ended before [before], and the attempts that
   /// started before it, and answers how many jobs were deleted.
   int purge(DateTime before) {
-    final deleted = dao.purge(before);
+    final deleted = dao.writes.purge(before);
     if (deleted > 0) {
       feed.changed();
     }

@@ -103,7 +103,7 @@ final class JobAdmission {
     final params = jsonEncode(type.encode(request.task).json);
     final id = store.dao.transaction(() {
       if (request.unique case final key?) {
-        if (store.dao.activeWithKey(key) case final existing?) {
+        if (store.dao.reads.activeWithKey(key) case final existing?) {
           _join(existing: existing, request: request, now: now);
           return existing.id;
         }
@@ -132,7 +132,7 @@ final class JobAdmission {
             'cancelled job is retried.',
       );
     }
-    final stopped = store.dao.stoppedDependencies(id);
+    final stopped = store.dao.reads.stoppedDependencies(id);
     if (stopped.isNotEmpty) {
       throw JobsException(
         code: JobsErrorCode.notRetryable,
@@ -141,7 +141,7 @@ final class JobAdmission {
             'failed or was cancelled: retry that job first.',
       );
     }
-    if (row.key case final key? when store.dao.activeWithKey(key) != null) {
+    if (row.key case final key? when store.dao.reads.activeWithKey(key) != null) {
       throw JobsException(
         code: JobsErrorCode.keyInUse,
         message:
@@ -209,7 +209,7 @@ final class JobAdmission {
     if (request.after.isEmpty || existing.state != JobState.queued) return;
     final stopped = _stoppedAmong(request.after);
     for (final dependency in request.after) {
-      if (store.dao.reaches(target: existing.id, from: dependency)) {
+      if (store.dao.reads.reaches(target: existing.id, from: dependency)) {
         throw JobsException(
           code: JobsErrorCode.cycle,
           message:
@@ -261,7 +261,7 @@ final class JobAdmission {
   List<JobId> _stoppedAmong(List<JobId> after) {
     final stopped = <JobId>[];
     for (final id in after) {
-      final row = store.dao.find(id);
+      final row = store.dao.reads.find(id);
       if (row == null) {
         throw JobsException(
           code: JobsErrorCode.jobNotFound,
