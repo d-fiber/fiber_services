@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:fiber_services/src/service/startup/daemon_job_requirements.dart';
+import 'package:fiber_services/src/service/startup/bridges/daemon_job_requirements.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

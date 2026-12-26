@@ -29,9 +29,9 @@
 
 import 'package:fiber_services/src/preferences/codecs/preference_codec.dart';
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/bounds.dart';
 import 'package:fiber_services/src/preferences/preference/preference.dart';
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
 import 'package:meta/meta.dart';
 
 /// A number kept between two launches, between its `min` and its `max`

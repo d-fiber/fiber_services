@@ -29,7 +29,7 @@
 
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services/gen/database/preferences.tables.g.dart';
-import 'package:fiber_services/src/preferences/database/stored_preference.dart';
+import 'package:fiber_services/src/preferences/storage/database/stored_preference.dart';
 import 'package:sqlite3/common.dart';
 
 /// Every read and write of the table `preferences_values`, whose rows keep

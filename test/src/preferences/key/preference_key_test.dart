@@ -27,17 +27,34 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
+import 'package:fiber_services/src/preferences/preference/boolean/preference_boolean.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-/// A preference as the `PreferencesStore` knows it: by its [key] and by
-/// whether it [isEncrypted].
-///
-/// Every `Preference` is one, so an app passes its preferences to
-/// `Preferences.store.reset` and never implements it.
-abstract interface class KeyedPreference {
-  /// The key the value is kept under.
-  PreferenceKey get key;
+void main() {
+  group('a preference key', () {
+    test('is the text the preference was declared with', () {
+      // Arrange
+      final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
 
-  /// Whether the value is encrypted with a key of its own.
-  bool get isEncrypted;
+      // Act
+      final key = isAccepted.key;
+
+      // Assert
+      expect(key, const PreferenceKey('legal_conditions_accepted'));
+      expect(key.text, 'legal_conditions_accepted');
+    });
+
+    test('reads as a String wherever one is expected', () {
+      // Arrange
+      const key = PreferenceKey('theme');
+
+      // Act
+      const String text = key;
+
+      // Assert
+      expect(text, 'theme');
+      expect('$key', 'theme');
+    });
+  });
 }

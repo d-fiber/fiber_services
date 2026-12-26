@@ -28,8 +28,8 @@
 // in legal action.
 
 import 'package:fiber_database/fiber_database.dart';
-import 'package:fiber_services/src/preferences/database/preferences_dao.dart';
-import 'package:fiber_services/src/preferences/database/stored_preference.dart';
+import 'package:fiber_services/src/preferences/storage/database/preferences_dao.dart';
+import 'package:fiber_services/src/preferences/storage/database/stored_preference.dart';
 import 'package:fiber_services/src/preferences/storage/preferences_storage.dart';
 import 'package:sqlite3/common.dart';
 

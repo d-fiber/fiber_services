@@ -28,13 +28,13 @@
 // in legal action.
 
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
+import 'package:fiber_services/src/preferences/preference/boolean/preference_boolean.dart';
+import 'package:fiber_services/src/preferences/preference/enumeration/preference_enumeration.dart';
+import 'package:fiber_services/src/preferences/preference/enumeration/preference_enumeration_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_double.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_double_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_int.dart';
 import 'package:fiber_services/src/preferences/preference/numbers/preference_int_or_null.dart';
-import 'package:fiber_services/src/preferences/preference/preference_boolean.dart';
-import 'package:fiber_services/src/preferences/preference/preference_enumeration.dart';
-import 'package:fiber_services/src/preferences/preference/preference_enumeration_or_null.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list.dart';
 import 'package:fiber_services/src/preferences/preference/text/preference_string_list_or_null.dart';

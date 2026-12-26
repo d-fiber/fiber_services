@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
 
 /// Something that kept the value of an encrypted preference from being
 /// read, found while `Preferences.initialize()` loaded the preferences.

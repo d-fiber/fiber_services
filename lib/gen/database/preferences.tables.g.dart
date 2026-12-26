@@ -5,7 +5,7 @@
 
 import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:sqlite3/common.dart' as sql;
-import 'package:fiber_services/src/preferences/database/stored_preference.dart';
+import 'package:fiber_services/src/preferences/storage/database/stored_preference.dart';
 
 /// The tables of this package: open them once with [open], then read and write each table through its getter.
 final class PreferencesTables extends db.ModuleDatabase {

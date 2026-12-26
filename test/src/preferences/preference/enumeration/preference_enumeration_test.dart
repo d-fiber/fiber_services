@@ -28,12 +28,12 @@
 // in legal action.
 
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
-import 'package:fiber_services/src/preferences/preference/preference_enumeration.dart';
-import 'package:fiber_services/src/preferences/preference/preference_enumeration_or_null.dart';
+import 'package:fiber_services/src/preferences/preference/enumeration/preference_enumeration.dart';
+import 'package:fiber_services/src/preferences/preference/enumeration/preference_enumeration_or_null.dart';
 import 'package:fiber_services/src/preferences/storage/memory_preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/preferences/preferences_support.dart';
+import '../../../../support/preferences/preferences_support.dart';
 
 enum _Theme { system, light, dark }
 

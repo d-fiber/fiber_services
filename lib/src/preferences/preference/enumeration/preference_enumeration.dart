@@ -29,8 +29,8 @@
 
 import 'package:fiber_services/src/preferences/codecs/enumeration_preference_codec.dart';
 import 'package:fiber_services/src/preferences/errors/preference_setup_error.dart';
+import 'package:fiber_services/src/preferences/key/preference_key.dart';
 import 'package:fiber_services/src/preferences/preference/preference.dart';
-import 'package:fiber_services/src/preferences/preference/preference_key.dart';
 
 /// One value of an enum kept between two launches, such as the theme
 /// chosen by the user.
