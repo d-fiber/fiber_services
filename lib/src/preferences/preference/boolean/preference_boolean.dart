@@ -43,14 +43,18 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 final class PreferenceBoolean extends Preference<bool> {
   static const PreferenceCodec<bool> _codec = PrimitivePreferenceCodec<bool>();
 
-  /// The `bool` kept under [key], [defaultValue] while nothing is.
-  PreferenceBoolean({required String key, bool defaultValue = false})
-    : super(key: key, defaultValue: defaultValue, codec: _codec);
+  /// The `bool` kept under [key], [isOnByDefault] while nothing is.
+  ///
+  /// ```dart
+  /// final PreferenceBoolean _isSoundOn = PreferenceBoolean(key: 'sound_on', isOnByDefault: true);
+  /// ```
+  PreferenceBoolean({required String key, bool isOnByDefault = false})
+    : super(key: key, defaultValue: isOnByDefault, codec: _codec);
 
   /// The same preference as [PreferenceBoolean.new], kept encrypted with a key
   /// of its own, so that it stays unreadable even to whoever can open the
   /// database. On the web it is kept in plain text, like the
   /// rest of the database.
-  PreferenceBoolean.encrypted({required String key, bool defaultValue = false})
-    : super.encrypted(key: key, defaultValue: defaultValue, codec: _codec);
+  PreferenceBoolean.encrypted({required String key, bool isOnByDefault = false})
+    : super.encrypted(key: key, defaultValue: isOnByDefault, codec: _codec);
 }

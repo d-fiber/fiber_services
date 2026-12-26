@@ -38,16 +38,16 @@ import 'dart:isolate';
 /// package that holds the `@Service` classes.
 enum ServicesBuildCommand {
   /// Writes the generated files once, then stops.
-  build(command: 'build'),
+  build('build'),
 
   /// Writes the generated files, then writes them again each time a source
   /// file changes, until the process is stopped.
-  rebuild(command: 'watch');
+  rebuild('watch');
 
   /// The command of `build_runner` it runs.
   final String command;
 
-  const ServicesBuildCommand({required this.command});
+  const ServicesBuildCommand(this.command);
 
   /// Runs this command with the extra [arguments], such as `--verbose`,
   /// with the executable of `build_runner`, a dependency of this package,

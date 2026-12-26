@@ -52,7 +52,7 @@ import 'package:fiber_services/src/jobs/model/job/job_requirement.dart';
 ///
 ///   @override
 ///   JobRequirementAtKey key(JobRequirement requirement) =>
-///       JobRequirementAtKey.of(values: () => Connectivity().onConnectivityChanged.map(isConnected));
+///       JobRequirementAtKey.of(() => Connectivity().onConnectivityChanged.map(isConnected));
 /// }
 ///
 /// await Jobs.initialize(
@@ -85,6 +85,5 @@ final class _NoJobRequirements implements JobRequirements {
   bool supports(JobRequirement requirement) => false;
 
   @override
-  JobRequirementAtKey key(JobRequirement requirement) =>
-      JobRequirementAtKey.of(values: () => Stream<bool>.value(false));
+  JobRequirementAtKey key(JobRequirement requirement) => JobRequirementAtKey.of(() => Stream<bool>.value(false));
 }

@@ -174,7 +174,7 @@ void main() {
       await start();
 
       // Act
-      await PreferenceStringOrNull(key: 'name').reset();
+      await PreferenceStringOrNull('name').reset();
 
       // Assert
       expect(storage.values, isEmpty);

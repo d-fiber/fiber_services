@@ -135,7 +135,7 @@ void main() {
     final root = _package({
       'ios/Runner/AppDelegate.swift': _delegate,
       'ios/Runner/Info.plist': _plist,
-      'services/lib/sync.dart': "@Job('sync', isBackground: true)\nfinal class Sync {}\n",
+      'services/lib/sync.dart': "@Job(name: 'sync', isBackground: true)\nfinal class Sync {}\n",
     });
 
     // Act
@@ -153,9 +153,9 @@ void main() {
     // Arrange
     final withoutJobs = _package({
       'ios/Runner/AppDelegate.swift': _delegate,
-      'lib/sync.dart': "@Job('sync')\nfinal class Sync {}\n",
+      'lib/sync.dart': "@Job(name: 'sync')\nfinal class Sync {}\n",
     });
-    final withoutApp = _package({'lib/sync.dart': "@Job('sync', isBackground: true)\nfinal class Sync {}\n"});
+    final withoutApp = _package({'lib/sync.dart': "@Job(name: 'sync', isBackground: true)\nfinal class Sync {}\n"});
     final withoutLib = _package({'ios/Runner/AppDelegate.swift': _delegate});
 
     // Act

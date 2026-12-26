@@ -160,7 +160,7 @@ final class AttemptCrashed extends RetryableEnd {
 
   /// An attempt whose worker stopped, saying [message], because of
   /// [crash].
-  const AttemptCrashed(this.message, {this.crash});
+  const AttemptCrashed({required this.message, this.crash});
 
   @override
   JobAttemptResult get result => JobAttemptResult.crashed;

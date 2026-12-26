@@ -65,16 +65,16 @@ void main() {
       for (var index = 0; index < 1000; index++)
         _service(index: index, needs: [if (index > 0) index - 1, if (index > 1) index ~/ 2]),
     ];
-    final watch = Stopwatch()..start();
+    final stopwatch = Stopwatch()..start();
 
     // Act
     final source = writeServices(services: services);
 
     // Assert
-    watch.stop();
+    stopwatch.stop();
     expect(source, contains('S999Service get s999'));
-    expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
-    printOnFailure('1000 services: ${watch.elapsedMilliseconds} ms');
+    expect(stopwatch.elapsed, lessThan(const Duration(seconds: 10)));
+    printOnFailure('1000 services: ${stopwatch.elapsedMilliseconds} ms');
   });
 
   test('a chain of five thousand services is sorted without running out of '

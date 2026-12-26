@@ -62,7 +62,7 @@ final class GreetingServiceImpl extends ServiceImpl implements GreetingService {
 }
 ```
 
-`dart run fiber_services:build` writes `FiberServices` and `Services`, through which the app reads the service. On Android and iOS, the system wakes the app for its background jobs, `@Job('x', isBackground: true)`, even closed; elsewhere the jobs run while the app is open. iOS needs one line in `AppDelegate` and two keys in `Info.plist`, which `dart run fiber_services:fix` adds. On the web the database and the encrypted preferences are kept unencrypted.
+`dart run fiber_services:build` writes `FiberServices` and `Services`, through which the app reads the service. On Android and iOS, the system wakes the app for its background jobs, `@Job(name: 'x', isBackground: true)`, even closed; elsewhere the jobs run while the app is open. iOS needs one line in `AppDelegate` and two keys in `Info.plist`, which `dart run fiber_services:fix` adds. On the web the database and the encrypted preferences are kept unencrypted.
 
 ## Documentation
 

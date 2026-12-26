@@ -33,11 +33,11 @@ import 'package:fiber_services/src/tooling/commands/fix/migrations/preference_mi
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('isOnByDefault of a PreferenceBoolean becomes defaultValue', () {
+  test('defaultValue of a PreferenceBoolean becomes isOnByDefault', () {
     // Arrange
     const source = '''
-final PreferenceBoolean _isOn = PreferenceBoolean(key: 'is_on', isOnByDefault: true);
-final PreferenceBoolean _isShown = PreferenceBoolean(key: 'is_shown', isEncrypted: true, isOnByDefault: false);
+final PreferenceBoolean _isOn = PreferenceBoolean(key: 'is_on', defaultValue: true);
+final PreferenceBoolean _isShown = PreferenceBoolean(key: 'is_shown', isEncrypted: true, defaultValue: false);
 final PreferenceString _name = PreferenceString(key: 'name');
 ''';
 
@@ -46,15 +46,15 @@ final PreferenceString _name = PreferenceString(key: 'name');
 
     // Assert
     expect(migrated, '''
-final PreferenceBoolean _isOn = PreferenceBoolean(key: 'is_on', defaultValue: true);
-final PreferenceBoolean _isShown = PreferenceBoolean(key: 'is_shown', isEncrypted: true, defaultValue: false);
+final PreferenceBoolean _isOn = PreferenceBoolean(key: 'is_on', isOnByDefault: true);
+final PreferenceBoolean _isShown = PreferenceBoolean(key: 'is_shown', isEncrypted: true, isOnByDefault: false);
 final PreferenceString _name = PreferenceString(key: 'name');
 ''');
   });
 
-  test('an isOnByDefault of another call is kept', () {
+  test('an defaultValue of another call is kept', () {
     // Arrange
-    const source = 'final toggle = Toggle(isOnByDefault: true);\n';
+    const source = 'final toggle = Toggle(defaultValue: true);\n';
 
     // Act
     final migrated = PreferenceMigration.migrate(source);
@@ -67,7 +67,7 @@ final PreferenceString _name = PreferenceString(key: 'name');
     // Arrange
     final root = Directory.systemTemp.createTempSync('preference_migration');
     addTearDown(() => root.deleteSync(recursive: true));
-    const before = "final PreferenceBoolean _isOn = PreferenceBoolean(key: 'is_on', isOnByDefault: true);\n";
+    const before = "final PreferenceBoolean _isOn = PreferenceBoolean(key: 'is_on', defaultValue: true);\n";
     final written = File('${root.path}/lib/src/settings.dart')
       ..createSync(recursive: true)
       ..writeAsStringSync(before);
@@ -82,7 +82,7 @@ final PreferenceString _name = PreferenceString(key: 'name');
     // Assert
     expect(isChanged, isTrue);
     expect(isChangedAgain, isFalse);
-    expect(written.readAsStringSync(), contains('defaultValue: true'));
+    expect(written.readAsStringSync(), contains('isOnByDefault: true'));
     expect(generated.readAsStringSync(), before);
   });
 }

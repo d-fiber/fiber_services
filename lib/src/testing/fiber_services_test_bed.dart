@@ -68,7 +68,19 @@ final class FiberServicesTestBed {
   /// ```
   final FakePermissions permissions = FakePermissions();
 
-  FiberServicesTestBed._(this.preferences);
+  /// The options of the logs the services start with.
+  final LogOptions log;
+
+  /// The options of the jobs the services start with.
+  final JobsOptions jobs;
+
+  FiberServicesTestBed._({required this.preferences, required this.log, required this.jobs});
+
+  /// The device of the logs, which keeps nothing outside the test.
+  LogDeviceSource get logDevice => const LogDeviceSource.none();
+
+  /// The device of the analytics, which sends nothing outside the test.
+  AnalytikaDeviceSource get analytikaDevice => const AnalytikaDeviceSource.none();
 
   /// Starts the services with [initialize], the generated
   /// `FiberServices.initialize`, on a new database in memory, and stops
@@ -97,32 +109,18 @@ final class FiberServicesTestBed {
     LogOptions log = const LogOptions(isPrintingToConsole: false),
     JobsOptions jobs = const JobsOptions(),
   }) async {
-    final bed = FiberServicesTestBed._(preferences);
+    final bed = FiberServicesTestBed._(preferences: preferences, log: log, jobs: jobs);
     Permissions.instance.debugPlatform(bed.permissions);
     addTearDown(() => Permissions.instance.debugPlatform(null));
     captureTracksForTest();
     addTearDown(stopCapturingTracksForTest);
     if (tester == null) {
       addTearDown(reset);
-      await bed._initialize(initialize: initialize, log: log, jobs: jobs);
+      await initialize(bed);
       return bed;
     }
     addTearDown(() => tester.runAsync(reset));
-    await tester.runAsync(() => bed._initialize(initialize: initialize, log: log, jobs: jobs));
+    await tester.runAsync(() => initialize(bed));
     return bed;
   }
-
-  Future<void> _initialize({
-    required FiberServicesInitialize initialize,
-    required LogOptions log,
-    required JobsOptions jobs,
-  }) => initialize(
-    log: log,
-    jobs: jobs,
-    database: database,
-    keys: keys,
-    logDevice: const LogDeviceSource.none(),
-    analytikaDevice: const AnalytikaDeviceSource.none(),
-    preferences: preferences,
-  );
 }

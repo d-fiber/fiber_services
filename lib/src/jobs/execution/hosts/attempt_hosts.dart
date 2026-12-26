@@ -37,7 +37,7 @@ import 'package:fiber_services/src/jobs/execution/hosts/main/main_host.dart';
 import 'package:meta/meta.dart';
 
 /// The two places the attempts run: the main isolate, and the host of the
-/// background tasks, `@Job('name', isBackground: true)`.
+/// background tasks, `@Job(name: 'name', isBackground: true)`.
 @internal
 final class AttemptHosts {
   /// Where the `@Job` tasks run.
@@ -50,12 +50,12 @@ final class AttemptHosts {
   /// The hosts of the tasks of [registry], sized by [options], the tasks
   /// of the main isolate reading their service through [services].
   AttemptHosts({required JobRegistry registry, required JobsOptions options, JobServiceLookup? services})
-    : main = MainHost(options.concurrency, services: services),
+    : main = MainHost(room: options.concurrency, services: services),
       background = backgroundHost(registry: registry, options: options);
 
   /// The host of the background tasks when [isBackground], of the other
   /// tasks otherwise.
-  AttemptHost of({required bool isBackground}) => isBackground ? background : main;
+  AttemptHost of(bool isBackground) => isBackground ? background : main;
 
   /// Stops every attempt and every worker, completing once they stopped.
   Future<void> dispose() => Future.wait([main.dispose(), background.dispose()]);

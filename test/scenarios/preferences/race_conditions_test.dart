@@ -341,7 +341,7 @@ void main() {
       // Arrange
       final storage = DelayedPreferencesStorage(delay: const Duration(milliseconds: 10));
       await Preferences.initialize(storage: storage);
-      final name = PreferenceStringOrNull(key: 'name');
+      final name = PreferenceStringOrNull('name');
 
       // Act
       final write = name.set('kept');

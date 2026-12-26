@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The name of a kind of job, given by `@Job('upload_photo')`, saved with
+/// The name of a kind of job, given by `@Job(name: 'upload_photo')`, saved with
 /// each job to find its task class again at the next launch.
 ///
 /// It is lowercase letters, digits and underscores, starting with a

@@ -37,7 +37,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 Future<PreferencesStorage> loadPreferences([PreferencesStorage? storage]) async {
   final used = storage ?? MemoryPreferencesStorage();
-  await PreferencesStore.load(storage: () async => used, vault: ValueVault(null));
+  await PreferencesStore.load(storage: () async => used, vault: ValueVault(keys: null));
   addTearDown(PreferencesStore.unload);
   return used;
 }

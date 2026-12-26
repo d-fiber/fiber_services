@@ -63,7 +63,7 @@ PreferenceObjectOrNull<T> objectPreferenceOrNull<T extends Object>({
   required PreferenceFromJson<T> fromJson,
 }) {
   registerPreferenceObjectCodec<T>(toJson: toJson, fromJson: fromJson);
-  return PreferenceObjectOrNull<T>(key: key);
+  return PreferenceObjectOrNull<T>(key);
 }
 
 /// An encrypted [PreferenceObjectOrNull] of a test, whose [toJson] and
@@ -74,5 +74,5 @@ PreferenceObjectOrNull<T> encryptedObjectPreferenceOrNull<T extends Object>({
   required PreferenceFromJson<T> fromJson,
 }) {
   registerPreferenceObjectCodec<T>(toJson: toJson, fromJson: fromJson);
-  return PreferenceObjectOrNull<T>.encrypted(key: key);
+  return PreferenceObjectOrNull<T>.encrypted(key);
 }

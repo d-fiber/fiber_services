@@ -92,11 +92,11 @@ Future<WakeReport> _runInApp(SystemWake wake, Future<void> expired) async {
   unawaited(expired.then((_) => isExpired = true));
   while (!isExpired && DateTime.now().toUtc().isBefore(wake.startUntil)) {
     await Future.any([engine.settle(), expired]);
-    if (engine.runningCount == 0 && !engine.hasWakeWork) break;
+    if (engine.runningCount == 0 && !engine.isWakeWorkReady) break;
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
   if (isExpired && WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
-    await engine.interrupt(grace: wakeExpirationGrace);
+    await engine.interrupt(wakeExpirationGrace);
   }
   return WakeDrained(engine.wakePlan());
 }

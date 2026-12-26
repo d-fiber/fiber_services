@@ -131,9 +131,8 @@ void main() {
     final bed = await JobsBed.start();
     Scripts.on(
       label: 'a',
-      script: (context) async {
-        return context.attempt == 1 ? const JobOutcome.retry(Duration(seconds: 1)) : const JobOutcome.done();
-      },
+      script: (context) async =>
+          context.attempt == 1 ? const JobOutcome.retry(Duration(seconds: 1)) : const JobOutcome.done(),
     );
     final id = await Jobs.enqueue(task: const ScriptedTask(label: 'a'));
     final results = <List<JobAttemptResult>>[];

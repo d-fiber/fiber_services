@@ -85,5 +85,5 @@ final class OpenedValues {
 
   const OpenedValues._({required this.json, required this.encrypted, required this.unread, required this.issues});
 
-  static Set<PreferenceKey> _typed(Set<String> keys) => {for (final key in keys) PreferenceKey(key)};
+  static Set<PreferenceKey> _typed(Set<String> keys) => keys.map(PreferenceKey.new).toSet();
 }

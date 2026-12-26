@@ -35,20 +35,17 @@ import 'probe_tasks.dart';
 import 'scripted_task.dart';
 import 'typed_task.dart';
 
-/// The jobs of the tests, as `FiberServices.jobRegistry` lists the jobs of
-/// an app.
-abstract final class TestJobs {
-  /// Every `@Job` task of the tests, sorted by name.
-  static const JobRegistry registry = JobRegistry([
-    backgroundSpinTaskJobType,
-    otherTaskJobType,
-    probeTaskJobType,
-    scriptedTaskJobType,
-    backgroundScriptedTaskJobType,
-    sendNoteJobType,
-    spinTaskJobType,
-    tickTaskJobType,
-    typedTaskJobType,
-    waitTaskJobType,
-  ]);
-}
+/// Every `@Job` task of the tests, sorted by name, as
+/// `FiberServices.jobRegistry` lists the jobs of an app.
+const JobRegistry testJobRegistry = JobRegistry([
+  backgroundSpinTaskJobType,
+  otherTaskJobType,
+  probeTaskJobType,
+  scriptedTaskJobType,
+  backgroundScriptedTaskJobType,
+  sendNoteJobType,
+  spinTaskJobType,
+  tickTaskJobType,
+  typedTaskJobType,
+  waitTaskJobType,
+]);

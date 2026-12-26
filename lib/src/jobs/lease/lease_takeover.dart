@@ -64,7 +64,7 @@ final class LeaseTakeover {
   /// another process is taken at once where an app has one process, and
   /// once its lease ran out elsewhere, such as two windows of a desktop
   /// app.
-  bool canTake({required String? owner, required DateTime? until, required DateTime now}) {
+  bool isTakeable({required String? owner, required DateTime? until, required DateTime now}) {
     final holder = LeaseOwner.parse(owner);
     if (holder == null) return true;
     if (holder == me) return false;

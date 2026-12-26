@@ -36,7 +36,7 @@ part '../../../gen/jobs/support/jobs/tasks/scripted_task.g.dart';
 
 /// A task whose attempts run the script of its [label], run as its fields
 /// say, so that a test gives each job the options it needs.
-@Job('scripted')
+@Job(name: 'scripted')
 final class ScriptedTask extends JobTask {
   /// The script it runs.
   final String label;
@@ -75,7 +75,7 @@ final class ScriptedTask extends JobTask {
 
 /// A background task whose attempts run the script of its [label], run
 /// with [priority] once [requires] are met, as the system wakes run it.
-@Job('scripted_background', isBackground: true)
+@Job(name: 'scripted_background', isBackground: true)
 final class BackgroundScriptedTask extends JobTask {
   /// The script it runs.
   final String label;
@@ -94,7 +94,7 @@ final class BackgroundScriptedTask extends JobTask {
 }
 
 /// A second kind of job, to tell two kinds apart.
-@Job('other')
+@Job(name: 'other')
 final class OtherTask extends JobTask {
   /// The script it runs.
   final String label;
@@ -108,7 +108,7 @@ final class OtherTask extends JobTask {
 
 /// A task without parameters, which a test registry makes periodic, whose
 /// attempts run the script `tick`.
-@Job('tick')
+@Job(name: 'tick')
 final class TickTask extends JobTask {
   /// The task.
   const TickTask();

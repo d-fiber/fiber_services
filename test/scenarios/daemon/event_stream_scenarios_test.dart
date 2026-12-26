@@ -52,9 +52,7 @@ FakeMessenger _phone() =>
 Daemon _daemonOn(FakeMessenger messenger) =>
     Daemon.withSource(source: FakeDeviceSource(), shakeSource: ShakeEventSource(messenger).events);
 
-Future<void> _shake(FakeMessenger messenger) async {
-  await messenger.deliver(channel: _shaken, message: null, codec: ShakeFlutterApi.pigeonChannelCodec);
-}
+Future<void> _shake(FakeMessenger messenger) async => messenger.deliver(channel: _shaken, message: null, codec: ShakeFlutterApi.pigeonChannelCodec);
 
 List<Object?> _listenCalls(FakeMessenger messenger) => messenger.arguments['ShakeHostApi.listen'] ?? const [];
 

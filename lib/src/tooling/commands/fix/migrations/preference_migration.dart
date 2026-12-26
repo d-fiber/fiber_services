@@ -35,10 +35,10 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:path/path.dart' as p;
 
 /// Brings the preferences of a services package to the shape of
-/// fiber_services 5, as `dart run fiber_services:fix` does before its quick
-/// fixes: `PreferenceBoolean(key: 'k', isOnByDefault: true)` becomes
-/// `PreferenceBoolean(key: 'k', defaultValue: true)`, as every other
-/// preference names its default value.
+/// fiber_services 11, as `dart run fiber_services:fix` does before its quick
+/// fixes: `PreferenceBoolean(key: 'k', defaultValue: true)` becomes
+/// `PreferenceBoolean(key: 'k', isOnByDefault: true)`, as every boolean
+/// is named with `is`.
 ///
 /// ```dart
 /// PreferenceMigration(Directory.current).run();
@@ -70,21 +70,21 @@ final class PreferenceMigration {
     return isChanged;
   }
 
-  /// [source] with each `isOnByDefault:` of a `PreferenceBoolean` named
-  /// `defaultValue:`.
+  /// [source] with each `defaultValue:` of a `PreferenceBoolean` named
+  /// `isOnByDefault:`.
   static String migrate(String source) {
-    if (!source.contains('isOnByDefault')) return source;
+    if (!source.contains('defaultValue')) return source;
     final finder = _Finder();
     parseString(content: source, throwIfDiagnostics: false).unit.accept(finder);
     var result = source;
     for (final offset in finder.offsets.reversed) {
-      result = result.replaceRange(offset, offset + 'isOnByDefault'.length, 'defaultValue');
+      result = result.replaceRange(offset, offset + 'defaultValue'.length, 'isOnByDefault');
     }
     return result;
   }
 }
 
-/// The offsets of the `isOnByDefault` labels of the `PreferenceBoolean`
+/// The offsets of the `defaultValue` labels of the `PreferenceBoolean`
 /// built in a file, in their order.
 final class _Finder extends RecursiveAstVisitor<void> {
   final List<int> offsets = [];
@@ -103,7 +103,7 @@ final class _Finder extends RecursiveAstVisitor<void> {
 
   void _add(ArgumentList arguments) {
     for (final argument in arguments.arguments) {
-      if (argument is NamedArgument && argument.name.lexeme == 'isOnByDefault') offsets.add(argument.name.offset);
+      if (argument is NamedArgument && argument.name.lexeme == 'defaultValue') offsets.add(argument.name.offset);
     }
   }
 }

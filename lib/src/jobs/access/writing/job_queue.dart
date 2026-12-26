@@ -60,6 +60,6 @@ final class JobQueue<T extends JobTask> {
   /// in [after], `cycle` when the jobs would wait for each other,
   /// `unsupportedRequirement` for a requirement this platform cannot check,
   /// and `unavailable` when the job cannot be saved.
-  Future<JobId> add(T task, {List<JobId> after = const [], DateTime? runAt}) =>
+  Future<JobId> add({required T task, List<JobId> after = const [], DateTime? runAt}) =>
       Jobs.enqueue(task: task, after: after, runAt: runAt);
 }

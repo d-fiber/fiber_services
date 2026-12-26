@@ -59,11 +59,11 @@ final class NativePermissionsPlatform implements PermissionsPlatform, Permission
 
   @override
   Future<PermissionState> read(PermissionKind kind) async =>
-      _stateOf(await guardPlatformCall(() => _host.read(kind.name)), kind: kind);
+      _stateOf(message: await guardPlatformCall(() => _host.read(kind.name)), kind: kind);
 
   @override
   Future<PermissionState> request(PermissionRequest request) async => _stateOf(
-    await guardPlatformCallWithin(
+    message: await guardPlatformCallWithin(
       call: () => _host.request(
         PermissionRequestMessage(
           kind: request.kind.name,
@@ -84,7 +84,7 @@ final class NativePermissionsPlatform implements PermissionsPlatform, Permission
 
   @override
   Future<PermissionState> selectMore(PermissionKind kind) async => _stateOf(
-    await guardPlatformCallWithin(call: () => _host.selectMore(kind.name), timeout: const Duration(days: 1)),
+    message: await guardPlatformCallWithin(call: () => _host.selectMore(kind.name), timeout: const Duration(days: 1)),
     kind: kind,
   );
 
@@ -104,20 +104,21 @@ final class NativePermissionsPlatform implements PermissionsPlatform, Permission
   @override
   void changed(List<PermissionStateMessage> states) {
     for (final state in states) {
-      _changes.add(_stateOf(state, kind: PermissionKind.named(state.kind)));
+      _changes.add(_stateOf(message: state, kind: PermissionKind.named(state.kind)));
     }
   }
 
-  static PermissionState _stateOf(PermissionStateMessage? message, {required PermissionKind kind}) => switch (message) {
-    null => PermissionState(kind: kind, status: PermissionStatus.notDetermined),
-    final PermissionStateMessage state => PermissionState(
-      kind: kind,
-      status: PermissionStatus.values.byName(state.status.name),
-      isRationaleNeeded: state.isRationaleNeeded,
-      precision: state.isPrecise ? LocationPrecision.precise : LocationPrecision.approximate,
-      isAlways: state.isAlways,
-      isWriteOnly: state.isWriteOnly,
-      isSetUp: state.isSetUp,
-    ),
-  };
+  static PermissionState _stateOf({required PermissionStateMessage? message, required PermissionKind kind}) =>
+      switch (message) {
+        null => PermissionState(kind: kind, status: PermissionStatus.notDetermined),
+        final PermissionStateMessage state => PermissionState(
+          kind: kind,
+          status: PermissionStatus.values.byName(state.status.name),
+          isRationaleNeeded: state.isRationaleNeeded,
+          precision: state.isPrecise ? LocationPrecision.precise : LocationPrecision.approximate,
+          isAlways: state.isAlways,
+          isWriteOnly: state.isWriteOnly,
+          isSetUp: state.isSetUp,
+        ),
+      };
 }

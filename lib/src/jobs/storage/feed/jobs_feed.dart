@@ -40,6 +40,10 @@ final class JobsFeed {
   bool _isScheduled = false;
   bool _isClosed = false;
 
+  /// What runs when a first listener comes, so that the queue looks for
+  /// the writes of another engine only while something follows the jobs.
+  VoidCallback? onFollowed;
+
   /// Whether the queue was disposed, after which no read follows it.
   bool get isClosed => _isClosed;
 
@@ -52,10 +56,6 @@ final class JobsFeed {
     _isScheduled = true;
     scheduleMicrotask(_notify);
   }
-
-  /// What runs when a first listener comes, so that the queue looks for
-  /// the writes of another engine only while something follows the jobs.
-  VoidCallback? onFollowed;
 
   /// Starts telling [listener] of the writes, until [remove] or [close].
   void add(FeedListener listener) {

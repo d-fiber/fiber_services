@@ -52,11 +52,11 @@ final class ValueVault {
   final List<Duration> _retryDelays;
   ValueCipher? _cipher;
 
-  /// The vault of the key kept in [keys], or, when [keys] is `null`, as on
+  /// The vault of the key kept in `keys`, or, when `keys` is `null`, as on
   /// the web, a vault that encrypts nothing.
   ///
   /// [delays] replaces [retryDelays], for a test that does not wait.
-  ValueVault(DatabaseKeyStore? keys, {List<Duration> delays = retryDelays}) : _keys = keys, _retryDelays = delays;
+  ValueVault({required this._keys, List<Duration> delays = retryDelays}) : _retryDelays = delays;
 
   /// Whether the encrypted preferences are kept encrypted. On the web they
   /// are not: the key would sit in the same browser as the values.

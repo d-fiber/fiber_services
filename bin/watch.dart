@@ -35,6 +35,4 @@ import 'package:fiber_services/src/tooling/commands/build/services_build_command
 /// each change of a source file, until stopped.
 ///
 /// Extra [arguments], such as `--verbose`, are passed on.
-Future<void> main(List<String> arguments) async {
-  exitCode = await ServicesBuildCommand.rebuild.run(arguments);
-}
+Future<void> main(List<String> arguments) async => exitCode = await ServicesBuildCommand.rebuild.run(arguments);

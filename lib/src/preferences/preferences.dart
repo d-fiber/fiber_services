@@ -71,7 +71,7 @@ final class Preferences {
     @visibleForTesting bool isEncryptingValues = !kIsWeb,
   }) => PreferencesStore.load(
     storage: () async => storage ?? await _databaseStorage(database: database, keys: keys),
-    vault: ValueVault(isEncryptingValues ? keys.named(ValueVault.keyName) : null),
+    vault: ValueVault(keys: isEncryptingValues ? keys.named(ValueVault.keyName) : null),
   );
 
   /// Every preference of the app at once, loaded by [initialize]: the keys

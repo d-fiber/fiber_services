@@ -40,9 +40,7 @@ void main() {
     final bed = await JobsBed.start();
     Scripts.on(
       label: 'secret-label',
-      script: (context) async {
-        return context.attempt == 1 ? throw StateError('Down.') : const JobOutcome.done();
-      },
+      script: (context) async => context.attempt == 1 ? throw StateError('Down.') : const JobOutcome.done(),
     );
 
     // Act

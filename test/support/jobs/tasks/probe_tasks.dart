@@ -35,7 +35,7 @@ part '../../../gen/jobs/support/jobs/tasks/probe_tasks.g.dart';
 
 /// Keeps the processor busy for [spin], as a task that resizes an image
 /// or hashes a file does, on the main isolate.
-@Job('spin')
+@Job(name: 'spin')
 final class SpinTask extends JobTask {
   /// How long it keeps the processor busy.
   final Duration spin;
@@ -46,14 +46,14 @@ final class SpinTask extends JobTask {
   @override
   Future<JobOutcome> run(JobContext context) async {
     startedTasks++;
-    final watch = Stopwatch()..start();
-    while (watch.elapsed < spin) {}
+    final stopwatch = Stopwatch()..start();
+    while (stopwatch.elapsed < spin) {}
     return const JobOutcome.done();
   }
 }
 
 /// Waits [step] [steps] times, as a task that sends a file in chunks does.
-@Job('wait')
+@Job(name: 'wait')
 final class WaitTask extends JobTask {
   /// How long one step waits.
   final Duration step;

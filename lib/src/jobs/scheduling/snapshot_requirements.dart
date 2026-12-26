@@ -47,5 +47,5 @@ final class SnapshotRequirements implements JobRequirements {
 
   @override
   JobRequirementAtKey key(JobRequirement requirement) =>
-      JobRequirementAtKey.of(values: () => Stream<bool>.value(met.contains(requirement)));
+      JobRequirementAtKey.of(() => Stream<bool>.value(met.contains(requirement)));
 }

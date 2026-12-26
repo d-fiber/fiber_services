@@ -333,7 +333,7 @@ void main() {
     test('goes from a value to null and back', () async {
       // Arrange
       await loadPreferences();
-      final url = PreferenceStringOrNull(key: 'url');
+      final url = PreferenceStringOrNull('url');
       final emitted = <String?>[];
       final subscription = url.stream.listen(emitted.add);
       addTearDown(subscription.cancel);
@@ -400,7 +400,7 @@ void main() {
       // Arrange
       await loadPreferences();
       PreferenceString(key: 'shared').value;
-      final other = PreferenceStringOrNull(key: 'shared');
+      final other = PreferenceStringOrNull('shared');
 
       // Act
       final events = other.stream.toList();
@@ -502,7 +502,7 @@ void main() {
       final others = [for (var i = 0; i < 20000; i++) PreferenceInt(key: 'other_$i').stream.listen((_) {})];
       addTearDown(() => Future.wait(others.map((s) => s.cancel()).toList()));
       final count = PreferenceInt(key: 'count');
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       for (var i = 1; i <= 2000; i++) {
@@ -510,7 +510,7 @@ void main() {
       }
 
       // Assert
-      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
     });
 
     test('a hundred writes of a list of ten thousand texts followed by a '
@@ -521,7 +521,7 @@ void main() {
       final subscription = ids.stream.listen((_) {});
       addTearDown(subscription.cancel);
       final items = [for (var i = 0; i < 10000; i++) 'id_$i'];
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       for (var i = 0; i < 100; i++) {
@@ -529,7 +529,7 @@ void main() {
       }
 
       // Assert
-      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 5)));
     });
   });
 }

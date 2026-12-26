@@ -33,23 +33,16 @@
 /// ```dart
 /// @override
 /// JobRequirementAtKey key(JobRequirement requirement) =>
-///     JobRequirementAtKey.of(values: () => Connectivity().onConnectivityChanged.map(isConnected));
+///     JobRequirementAtKey.of(() => Connectivity().onConnectivityChanged.map(isConnected));
 /// ```
-abstract interface class JobRequirementAtKey {
-  /// The requirement whose state [values] gives each time [stream] is
+final class JobRequirementAtKey {
+  final Stream<bool> Function() _values;
+
+  /// The requirement whose state `values` gives each time [stream] is
   /// listened to.
-  const factory JobRequirementAtKey.of({required Stream<bool> Function() values}) = _JobRequirementAtKey;
+  const JobRequirementAtKey.of(this._values);
 
   /// Whether the requirement is met, as it changes, from the first value
   /// known, while listened to.
-  Stream<bool> stream();
-}
-
-final class _JobRequirementAtKey implements JobRequirementAtKey {
-  final Stream<bool> Function() _values;
-
-  const _JobRequirementAtKey({required this._values});
-
-  @override
   Stream<bool> stream() => _values();
 }

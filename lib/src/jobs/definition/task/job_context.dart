@@ -132,7 +132,7 @@ final class JobContext {
   /// any other: [T] is the contract of the `@Service` of its file.
   ///
   /// ```dart
-  /// @Job('daily_backup')
+  /// @Job(name: 'daily_backup')
   /// final class DailyBackup extends JobTask {
   ///   const DailyBackup();
   ///

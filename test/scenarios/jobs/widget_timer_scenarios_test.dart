@@ -41,7 +41,7 @@ void main() {
 
   testWidgets('a job due later leaves no timer once the queue is disposed', (tester) async {
     // Arrange
-    await tester.runAsync(() => startJobsForTest(registry: TestJobs.registry));
+    await tester.runAsync(() => startJobsForTest(registry: testJobRegistry));
     await Jobs.enqueue(
       task: const ScriptedTask(label: 'later'),
       runAt: clock.now().add(const Duration(hours: 1)),
@@ -59,7 +59,7 @@ void main() {
 
   testWidgets('a job due later runs once the fake time of the test passes', (tester) async {
     // Arrange
-    await tester.runAsync(() => startJobsForTest(registry: TestJobs.registry));
+    await tester.runAsync(() => startJobsForTest(registry: testJobRegistry));
     final id = await Jobs.enqueue(
       task: const ScriptedTask(label: 'later'),
       runAt: clock.now().add(const Duration(minutes: 1)),
@@ -79,16 +79,15 @@ void main() {
 
   test('fake_async moves the retries of the real clock', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await startJobsForTest(registry: TestJobs.registry);
+    await startJobsForTest(registry: testJobRegistry);
     addTearDown(Jobs.dispose);
     await Jobs.idle;
     fakeAsync((async) {
       // Arrange
       Scripts.on(
         label: 'a',
-        script: (context) async {
-          return context.attempt == 1 ? const JobOutcome.retry(Duration(seconds: 30)) : const JobOutcome.done();
-        },
+        script: (context) async =>
+            context.attempt == 1 ? const JobOutcome.retry(Duration(seconds: 30)) : const JobOutcome.done(),
       );
       late JobId id;
       Jobs.enqueue(task: const ScriptedTask(label: 'a')).then((value) => id = value);

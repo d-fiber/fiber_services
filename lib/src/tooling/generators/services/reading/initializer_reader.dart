@@ -53,7 +53,7 @@ final class InitializerReader {
 
   /// Whether [source] may hold an `@Initialize()`, read as text before the
   /// analyzer resolves the library.
-  static bool mayDeclareInitializer(String source) => _mayDeclare.hasMatch(source);
+  static bool isInitializerPossible(String source) => _mayDeclare.hasMatch(source);
 
   /// The `@Initialize` functions of [library], whose file is at [path],
   /// relative to the package, in the order of the file; empty when [path]

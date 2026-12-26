@@ -212,7 +212,15 @@ $jobServices  }
     LogOptions log = const LogOptions(isPrintingToConsole: false),
     JobsOptions jobs = const JobsOptions(),
   }) => FiberServicesTestBed.start(
-    initialize: initialize,
+    initialize: (bed) => initialize(
+      log: bed.log,
+      jobs: bed.jobs,
+      database: bed.database,
+      keys: bed.keys,
+      logDevice: bed.logDevice,
+      analytikaDevice: bed.analytikaDevice,
+      preferences: bed.preferences,
+    ),
     reset: reset,
     tester: tester,
     preferences: preferences,
@@ -229,7 +237,7 @@ const String _backgroundEntry = '''
 /// wakes the app for them, without a screen: the plugin starts this
 /// function in an engine of its own. Nothing calls it from the app.
 @pragma('vm:entry-point')
-Future<void> fiberBackgroundJobs() => runBackgroundJobs(registry: FiberServices.jobRegistry);
+Future<void> fiberBackgroundJobs() => runBackgroundJobs(FiberServices.jobRegistry);
 ''';
 
 /// The start of the body of `FiberServices.initialize()`: an arrow without

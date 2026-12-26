@@ -55,7 +55,7 @@ import 'package:meta/meta.dart';
 ///
 /// ```dart
 /// final PreferenceBoolean _isLegalAccepted = PreferenceBoolean(key: 'legal_accepted');
-/// final PreferenceStringOrNull _originalUrl = PreferenceStringOrNull(key: 'original_url');
+/// final PreferenceStringOrNull _originalUrl = PreferenceStringOrNull('original_url');
 /// final PreferenceEnumeration<ThemeMode> _theme = PreferenceEnumeration(
 ///   key: 'theme',
 ///   defaultValue: ThemeMode.system,
@@ -85,7 +85,7 @@ import 'package:meta/meta.dart';
 /// constructor:
 ///
 /// ```dart
-/// final PreferenceStringOrNull _refreshToken = PreferenceStringOrNull.encrypted(key: 'refresh_token');
+/// final PreferenceStringOrNull _refreshToken = PreferenceStringOrNull.encrypted('refresh_token');
 /// ```
 abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// The key the value is kept under. It never changes once the app was
@@ -222,7 +222,7 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     if (next == null) return store.key(key).delete();
     final stored = store.key(key).get();
     final encoded = _codec.encode(next);
-    final isSame = stored == null ? false : isSameJson(encoded, stored);
+    final isSame = stored == null ? false : isSameJson(a: encoded, b: stored);
     if (isSame ?? false) return Future.value(true);
     final json = _jsonOf(value: next, encoded: encoded);
     if (stored == null) {
@@ -230,16 +230,19 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
     } else if (isSame == null && json == jsonEncode(stored)) {
       return Future.value(true);
     }
-    return store.key(key).save(json, decoded: encoded is String || encoded is num || encoded is bool ? encoded : null);
+    return store
+        .key(key)
+        .save(json: json, decoded: encoded is String || encoded is num || encoded is bool ? encoded : null);
   }
 
   /// Whether [next], which the codec turned into [encoded], is the
   /// [defaultValue].
   bool _isDefault({required T next, required Object? encoded}) {
     final initial = defaultValue;
-    if (isSameValue(next, initial)) return true;
+    if (isSameValue(a: next, b: initial)) return true;
     if (initial == null) return false;
-    return isSameJson(encoded, _codec.encode(initial)) ?? _jsonOf(value: next, encoded: encoded) == _encode(initial);
+    return isSameJson(a: encoded, b: _codec.encode(initial)) ??
+        _jsonOf(value: next, encoded: encoded) == _encode(initial);
   }
 
   /// The loaded store, once it checked that [key] is not used by another
@@ -336,9 +339,9 @@ abstract base class Preference<T> implements Observable<T>, KeyedPreference {
   /// Whether [next] and [last] are equal or give the same JSON, so that two
   /// lists of the same items count as the same value.
   bool _isSame({required T next, required T last}) {
-    if (isSameValue(next, last)) return true;
+    if (isSameValue(a: next, b: last)) return true;
     if (next == null || last == null) return false;
-    return isSameJson(_codec.encode(next), _codec.encode(last)) ?? _encode(next) == _encode(last);
+    return isSameJson(a: _codec.encode(next), b: _codec.encode(last)) ?? _encode(next) == _encode(last);
   }
 
   static PreferenceKey _checked(String key) {

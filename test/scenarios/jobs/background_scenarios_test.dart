@@ -49,15 +49,15 @@ Future<void> _start([JobsOptions options = const JobsOptions()]) async {
     await Jobs.dispose();
     Scripts.reset();
   });
-  await startJobsForTest(registry: TestJobs.registry, options: options);
+  await startJobsForTest(registry: testJobRegistry, options: options);
 }
 
 WorkerPool get _pool => CurrentEngine.require().workers as WorkerPool;
 
 Future<void> _until(bool Function() condition) async {
-  final watch = Stopwatch()..start();
+  final stopwatch = Stopwatch()..start();
   while (!condition()) {
-    if (watch.elapsed > const Duration(seconds: 10)) {
+    if (stopwatch.elapsed > const Duration(seconds: 10)) {
       fail('The condition did not hold within 10 seconds.');
     }
     await Future<void>.delayed(const Duration(milliseconds: 5));
@@ -141,18 +141,18 @@ void main() {
     );
     var mostWorkers = 0;
     var mostRunning = 0;
-    final watching = Timer.periodic(const Duration(milliseconds: 2), (_) {
+    final poll = Timer.periodic(const Duration(milliseconds: 2), (_) {
       mostWorkers = mostWorkers < _pool.count ? _pool.count : mostWorkers;
       final running = Jobs.running.count.value;
       mostRunning = mostRunning < running ? running : mostRunning;
     });
-    addTearDown(watching.cancel);
+    addTearDown(poll.cancel);
 
     // Act
     await _until(() => Scripts.started.contains('main'));
     final doneWhenMainStarted = Jobs.done.count.value;
     await Jobs.idle;
-    watching.cancel();
+    poll.cancel();
 
     // Assert
     expect(mostWorkers, lessThanOrEqualTo(2));

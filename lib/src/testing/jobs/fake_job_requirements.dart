@@ -85,7 +85,7 @@ final class FakeJobRequirements implements JobRequirements {
 
   @override
   JobRequirementAtKey key(JobRequirement requirement) => JobRequirementAtKey.of(
-    values: () => Stream<bool>.multi((controller) {
+    () => Stream<bool>.multi((controller) {
       final listeners = _listeners.putIfAbsent(requirement, () => [])..add(controller);
       controller
         ..add(isMet(requirement))

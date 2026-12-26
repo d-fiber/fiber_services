@@ -64,7 +64,7 @@ final class JobsOptions {
   /// are forgotten when the queue starts.
   final Duration keepFinishedFor;
 
-  /// How many background tasks, `@Job('name', isBackground: true)`, may
+  /// How many background tasks, `@Job(name: 'name', isBackground: true)`, may
   /// run at the same time.
   final JobWorkers workers;
 

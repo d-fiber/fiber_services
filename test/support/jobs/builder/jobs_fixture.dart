@@ -245,7 +245,7 @@ String simpleTask({
 }) => taskFile(
   body:
       '''
-@Job('$name'$options)
+@Job(name: '$name'$options)
 $modifier class $className extends JobTask {
   ${constructor.isEmpty ? 'const $className();' : constructor}
 

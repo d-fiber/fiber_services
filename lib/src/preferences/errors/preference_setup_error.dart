@@ -268,7 +268,7 @@ final class PreferenceInvalidValuesError extends PreferenceSetupError {
 /// Keep such a number as a `String`, such as an id from a server:
 ///
 /// ```dart
-/// final PreferenceStringOrNull _orderId = PreferenceStringOrNull(key: 'order_id');
+/// final PreferenceStringOrNull _orderId = PreferenceStringOrNull('order_id');
 /// await _orderId.set('$id');
 /// ```
 final class PreferenceIntPrecisionError extends PreferenceSetupError {

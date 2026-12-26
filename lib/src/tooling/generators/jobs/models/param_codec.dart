@@ -59,7 +59,7 @@ final class ValueCodec extends WrappableCodec {
   final String ownPrefix;
 
   /// A value of [kind], whose file names `JobParams` with [ownPrefix].
-  const ValueCodec(this.kind, {required this.ownPrefix});
+  const ValueCodec({required this.kind, required this.ownPrefix});
 
   @override
   String encode(String value) => switch (kind) {

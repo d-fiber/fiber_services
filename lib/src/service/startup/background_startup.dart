@@ -56,7 +56,7 @@ import 'package:meta/meta.dart';
 /// app is not running, and keeps the engine a short while for the next
 /// wake. Each wake keeps its logs, the timings of its jobs and its crashes
 /// with the device of the moment, as the options of the app say.
-Future<void> runBackgroundJobs({required JobRegistry registry}) async {
+Future<void> runBackgroundJobs(JobRegistry registry) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
   final diagnostics = BackgroundDiagnostics();

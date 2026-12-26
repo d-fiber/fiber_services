@@ -247,7 +247,7 @@ final class JobEngine with Initializable {
       throw JobsException.of(failure: failure, stackTrace: stackTrace, action: 'be opened');
     }
     try {
-      start(isPaused: isPaused);
+      start(isPaused);
     } on Object catch (failure, stackTrace) {
       await _stop();
       await store.dao.dispose();
@@ -281,7 +281,7 @@ final class JobEngine with Initializable {
   ///
   /// Throws a `JobsException` when [PeriodicSchedule] refuses a periodic
   /// task.
-  void start({required bool isPaused}) {
+  void start(bool isPaused) {
     final now = clock.now();
     _presence.enter(store.owner.engine);
     if (_wakes is! NoWakeScheduler) {
@@ -328,7 +328,7 @@ final class JobEngine with Initializable {
   /// [maxInterruptions] times in a row: then it counts as failed.
   ///
   /// No attempt starts afterwards, as after [pause].
-  Future<void> interrupt({required Duration grace}) async {
+  Future<void> interrupt(Duration grace) async {
     pause();
     final current = [..._running.current];
     if (current.isEmpty) return;
@@ -412,7 +412,7 @@ final class JobEngine with Initializable {
 
   /// Whether a background job is ready to start in the [wake] this engine
   /// drains: due, its requirements met, before `SystemWake.startUntil`.
-  bool get hasWakeWork {
+  bool get isWakeWorkReady {
     final now = clock.now();
     if (wake case final wake? when !now.isBefore(wake.startUntil)) return false;
     return store.dao.reads
@@ -600,8 +600,8 @@ final class JobEngine with Initializable {
     DateTime? foreignEnd;
     _recorder.recover(
       now: now,
-      canTake: (row) {
-        if (_takeover.canTake(owner: row.leaseOwner, until: row.leaseUntil, now: now)) return true;
+      isTakeable: (row) {
+        if (_takeover.isTakeable(owner: row.leaseOwner, until: row.leaseUntil, now: now)) return true;
         final until = row.leaseUntil;
         if (until != null &&
             row.leaseOwner != store.owner.value &&

@@ -82,7 +82,7 @@ void main() {
       // Arrange
       await start();
       final plain = PreferenceDouble(key: 'plain');
-      final secret = PreferenceDoubleOrNull.encrypted(key: 'secret');
+      final secret = PreferenceDoubleOrNull.encrypted('secret');
 
       // Act
       await plain.set(negativeZero);
@@ -132,7 +132,7 @@ void main() {
       const values = [9223372036854775807, -9223372036854775808, _maxSafe + 2, -_maxSafe - 2];
       final preferences = [
         for (var index = 0; index < values.length; index++)
-          index.isOdd ? PreferenceInt.encrypted(key: 'int $index') : PreferenceInt(key: 'int $index'),
+          if (index.isOdd) PreferenceInt.encrypted(key: 'int $index') else PreferenceInt(key: 'int $index'),
       ];
 
       // Act
@@ -151,7 +151,7 @@ void main() {
       final lease = await Database.open(module: const _KeepOpenModule(), database: database, keys: MemoryKeyStore());
       addTearDown(lease.release);
       await Preferences.initialize(database: database, keys: keys);
-      final id = PreferenceIntOrNull(key: 'id');
+      final id = PreferenceIntOrNull('id');
 
       // Act
       await id.set(9223372036854775807);
@@ -191,7 +191,7 @@ void main() {
       isDebugWebInt = true;
       await start();
       final largest = PreferenceInt(key: 'largest');
-      final smallest = PreferenceIntOrNull(key: 'smallest');
+      final smallest = PreferenceIntOrNull('smallest');
 
       // Act
       final isLargestSaved = await largest.set(_maxSafe);
@@ -208,7 +208,7 @@ void main() {
       // Arrange
       isDebugWebInt = true;
       await start();
-      final count = PreferenceIntOrNull(key: 'count');
+      final count = PreferenceIntOrNull('count');
       await count.set(_maxSafe);
 
       // Act

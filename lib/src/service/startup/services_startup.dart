@@ -61,8 +61,6 @@ import 'package:sqlite3/common.dart';
 /// reset in the reverse order, `Analytika` included when a service started
 /// it.
 final class ServicesStartup {
-  const ServicesStartup._();
-
   /// The [initialize] running or completed, `null` before it and once
   /// [reset] started.
   static Future<void>? _initializing;
@@ -86,6 +84,8 @@ final class ServicesStartup {
   /// Whether [initialize] completed and [reset] was not called since, now
   /// and as it changes; a failed [initialize] leaves it `false`.
   static final Observable<bool> isInitialized = _isInitialized.observable();
+
+  const ServicesStartup._();
 
   /// Opens the database, starts `Logan` and the preferences, gives
   /// `Analytika` its device, starts the jobs of [jobRegistry] paused, their
@@ -294,7 +294,5 @@ final class ServicesStartup {
 
   /// Gives `Analytika` back the device that reports nothing, so that a
   /// test that started the services leaves no device to the next one.
-  static Future<void> _forgetAnalytikaDevice() async {
-    Analytika.defaultDevice = const AnalytikaDeviceSource.none();
-  }
+  static Future<void> _forgetAnalytikaDevice() async => Analytika.defaultDevice = const AnalytikaDeviceSource.none();
 }

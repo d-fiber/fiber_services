@@ -30,6 +30,7 @@
 import 'dart:async';
 import 'dart:js_interop';
 
+import 'package:fiber_services/src/device/platforms/log/platform_log.dart';
 import 'package:fiber_services/src/permissions/models/location_precision.dart';
 import 'package:fiber_services/src/permissions/models/permission_kind.dart';
 import 'package:fiber_services/src/permissions/models/permission_status.dart';
@@ -89,7 +90,7 @@ final class BrowserPermissionsPlatform implements PermissionsPlatform {
           return PermissionState(kind: kind, status: PermissionStatus.unavailable);
       }
     } on Object catch (error) {
-      if (kDebugMode) debugPrint('fiber_services: the browser refused ${kind.name}: $error');
+      PlatformLog.failed(action: 'request ${kind.name} in the browser', error: error);
     }
     return read(kind);
   }

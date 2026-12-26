@@ -197,7 +197,7 @@ void main() {
     await pumpEventQueue();
 
     // Act
-    await CurrentEngine.require().interrupt(grace: Duration.zero);
+    await CurrentEngine.require().interrupt(Duration.zero);
 
     // Assert
     final row = dao.reads.key(id).get();
@@ -218,7 +218,7 @@ void main() {
     await pumpEventQueue();
 
     // Act
-    await CurrentEngine.require().interrupt(grace: const Duration(seconds: 1));
+    await CurrentEngine.require().interrupt(const Duration(seconds: 1));
     await Jobs.idle;
 
     // Assert
@@ -237,7 +237,7 @@ void main() {
     await pumpEventQueue();
 
     // Act
-    await CurrentEngine.require().interrupt(grace: Duration.zero);
+    await CurrentEngine.require().interrupt(Duration.zero);
 
     // Assert
     final row = dao.reads.key(id).get();

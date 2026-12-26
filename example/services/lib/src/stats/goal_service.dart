@@ -45,7 +45,7 @@ final class GoalServiceImpl extends ServiceImpl implements GoalService {
   Observable<int> get reached => _reached.observable();
 
   @override
-  void init() => listenToTapGoalReached();
+  Future<void> initialize() async => listenToTapGoalReached();
 }
 
 extension on GoalServiceImpl {

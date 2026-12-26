@@ -34,8 +34,6 @@ import 'package:fiber_services/fiber_services.dart';
 // Every service of a scenario writes to the same journal, so its members are
 // static.
 final class StartupJournal {
-  const StartupJournal._();
-
   /// Each `init:<name>`, in the order they ran.
   static final List<String> events = [];
 
@@ -58,6 +56,8 @@ final class StartupJournal {
   /// The notes [NotesService] read in its `initialize()`, from the database the
   /// start opened.
   static List<String> notesAtInit = [];
+
+  const StartupJournal._();
 
   /// Forgets every event and gives every switch its default back.
   static void reset() {

@@ -77,7 +77,7 @@ const List<String> _generatedNames = ['ServiceScope', 'ServiceSlot', 'ServicesSt
 /// in the order of their URIs: the `JobType` of two libraries never meet in
 /// the generated file.
 Map<String, String> jobPrefixesOf(List<JobEntry> jobs) {
-  final libraries = {for (final job in jobs) job.libraryUri}.toList()..sort();
+  final libraries = jobs.map((job) => job.libraryUri).toSet().toList()..sort();
   return {for (var index = 0; index < libraries.length; index++) libraries[index]: '\$jobs$index'};
 }
 
@@ -99,7 +99,8 @@ Map<TypeReference, String> modelPrefixesOf(List<TypeReference> models) {
 /// when [isRunningBackground].
 ///
 /// [classNames] are the classes the generated file declares, which no type
-/// can be named after either.
+/// can be named after either. Of the names of `fiber_services` and Flutter,
+/// only those [body], the code of the file, writes are shown.
 ///
 /// Throws a [SharedTypeNameError] when two of those types, or one of them and a name the generated code
 /// imports or declares, share a name: the generated code could not tell
@@ -107,6 +108,7 @@ Map<TypeReference, String> modelPrefixesOf(List<TypeReference> models) {
 List<String> importDirectivesOf({
   required List<ServiceSpec> services,
   required Iterable<String> classNames,
+  required String body,
   Map<String, String> jobs = const {},
   List<InitializerSpec> initializers = const [],
   Map<TypeReference, String> models = const {},
@@ -130,9 +132,12 @@ List<String> importDirectivesOf({
       libraries.add(reference.libraryUri);
     }
   }
+  final code = body.split('\n').where((line) => !line.trimLeft().startsWith('//')).join('\n');
+  bool isWritten(String name) => RegExp('\\b$name\\b').hasMatch(code);
   return [
     for (final MapEntry(key: library, value: names) in _ownImports.entries)
-      "import '$library' show ${names.join(', ')};",
+      if (names.where(isWritten).toList() case final written when written.isNotEmpty)
+        "import '$library' show ${written.join(', ')};",
     "import '$_generated' show ${[..._generatedNames, if (isUsingPermissions) 'PermissionKind', if (models.isNotEmpty) 'registerPreferenceObjectCodec', if (isRunningBackground) 'runBackgroundJobs'].join(', ')};",
     for (final library in libraries)
       if (!_ownImports.containsKey(library)) "import '$library';",

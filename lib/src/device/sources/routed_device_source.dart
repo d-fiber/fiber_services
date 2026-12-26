@@ -65,9 +65,9 @@ final class RoutedDeviceSource implements DeviceSource {
   }
 
   @override
-  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async {
-    await Future.wait(_sources.map((source) => _listenTo(source: source, topics: topics, onChange: onChange)).toList());
-  }
+  Future<void> listen({required Set<DaemonTopic> topics, required ValueChanged<DeviceState> onChange}) async => Future.wait(
+        _sources.map((source) => _listenTo(source: source, topics: topics, onChange: onChange)).toList(),
+      );
 
   /// Follows on [source] the topics of [topics] it answers, reporting a
   /// failure instead of throwing it.

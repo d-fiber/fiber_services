@@ -84,7 +84,7 @@ final class UrgentTickTask extends JobTask {
 /// whose `every` is [every], as the generated `JobType` of a class that
 /// overrides `every` lists it.
 JobRegistry tickingEvery(Duration? every) => JobRegistry([
-  for (final type in TestJobs.registry.types)
+  for (final type in testJobRegistry.types)
     if (type.name == tickName)
       JobType<EveryTickTask>(
         name: tickName,
@@ -99,7 +99,7 @@ JobRegistry tickingEvery(Duration? every) => JobRegistry([
 /// The registry of the tests, its kind [tickName] enqueued by hand only, as
 /// the `JobType` of a class that does not override `every`.
 JobRegistry get tickingOnce => JobRegistry([
-  for (final type in TestJobs.registry.types)
+  for (final type in testJobRegistry.types)
     if (type.name == tickName)
       JobType<EveryTickTask>(
         name: tickName,
@@ -113,7 +113,7 @@ JobRegistry get tickingOnce => JobRegistry([
 /// The registry of the tests, its kind [tickName] run every [every] with
 /// the task [UrgentTickTask].
 JobRegistry urgentTickingEvery(Duration every) => JobRegistry([
-  for (final type in TestJobs.registry.types)
+  for (final type in testJobRegistry.types)
     if (type.name == tickName)
       JobType<UrgentTickTask>(
         name: tickName,
@@ -128,6 +128,6 @@ JobRegistry urgentTickingEvery(Duration every) => JobRegistry([
 /// The registry of the tests without the kind [tickName], as after its
 /// class was deleted.
 JobRegistry get withoutTick => JobRegistry([
-  for (final type in TestJobs.registry.types)
+  for (final type in testJobRegistry.types)
     if (type.name != tickName) type,
 ]);

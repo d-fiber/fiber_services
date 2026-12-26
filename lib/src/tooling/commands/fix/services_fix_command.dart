@@ -82,7 +82,7 @@ final class ServicesFixCommand {
   final void Function(String) write;
 
   /// A command on the package in [directory].
-  const ServicesFixCommand({required this.directory, required this.fix, required this.build, this.write = print});
+  const ServicesFixCommand({required this.directory, required this.fix, required this.build, this.write = _writeLine});
 
   /// Fixes the files and folders of [arguments], or the whole package, and
   /// returns the exit code: the first one of a fix or a build that is not
@@ -94,7 +94,7 @@ final class ServicesFixCommand {
       write('Set up $file for the background jobs on iOS.');
     }
     if (PreferenceMigration(directory).run()) {
-      write('PreferenceBoolean(isOnByDefault:) is now PreferenceBoolean(defaultValue:).');
+      write('PreferenceBoolean(defaultValue:) is now PreferenceBoolean(isOnByDefault:).');
     }
     final migration = JobMigration(directory);
     final events = EventParts(directory);
@@ -129,3 +129,6 @@ final class ServicesFixCommand {
     }
   }
 }
+
+/// Writes [line] on the terminal the command runs in.
+void _writeLine(String line) => stdout.writeln(line);

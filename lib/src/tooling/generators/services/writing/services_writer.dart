@@ -105,26 +105,9 @@ String writeServices({
     for (final service in services)
       if (service.tracedClassName case final name?) name,
   ]..sort();
-  final imports = importDirectivesOf(
-    services: services,
-    classNames: [...facades.classNames, ...traced, if (analytics.isNotEmpty) 'ServicesAnalytika'],
-    traced: traced,
-    jobs: jobPrefixes,
-    initializers: initializers,
-    models: models,
-    isUsingPermissions: permissions.isNotEmpty,
-    isRunningBackground: backgroundLibrary != null,
-  );
   final analytikaPrefixes = analytikaPrefixesOf(analytics);
   final slots = ServiceSlots(graph.creationOrder);
-  final source = [
-    _header,
-    for (final import in [
-      ...imports,
-      for (final MapEntry(key: library, value: prefix) in analytikaPrefixes.entries) "import '$library' as $prefix;",
-    ])
-      '$import\n',
-    '\n',
+  final body = [
     ServicesClassWriter(
       graph: graph,
       slots: slots,
@@ -142,6 +125,27 @@ String writeServices({
       permissions: permissions,
     ),
   ].join();
+  final imports = importDirectivesOf(
+    services: services,
+    classNames: [...facades.classNames, ...traced, if (analytics.isNotEmpty) 'ServicesAnalytika'],
+    body: body,
+    traced: traced,
+    jobs: jobPrefixes,
+    initializers: initializers,
+    models: models,
+    isUsingPermissions: permissions.isNotEmpty,
+    isRunningBackground: backgroundLibrary != null,
+  );
+  final source = [
+    _header,
+    for (final import in [
+      ...imports,
+      for (final MapEntry(key: library, value: prefix) in analytikaPrefixes.entries) "import '$library' as $prefix;",
+    ])
+      '$import\n',
+    '\n',
+    body,
+  ].join();
   return DartFormatter(languageVersion: DartFormatter.latestLanguageVersion, pageWidth: 120).format(source);
 }
 
@@ -153,7 +157,7 @@ String _jobServicesOf({
   required List<JobEntry> jobs,
   required ServiceSlots slots,
 }) {
-  final libraries = {for (final job in jobs) job.libraryUri};
+  final libraries = jobs.map((job) => job.libraryUri).toSet();
   final read = [
     for (final service in services)
       if (libraries.contains(service.libraryUri)) service,
@@ -169,7 +173,7 @@ String _jobServicesOf({
 /// library in the order of their URIs, so that the classes of two groups
 /// never meet in the generated file.
 Map<String, String> analytikaPrefixesOf(List<AnalyticsGroupDeclaration> analytics) {
-  final libraries = {for (final group in analytics) group.path}.toList()..sort();
+  final libraries = analytics.map((group) => group.path).toSet().toList()..sort();
   return {for (var index = 0; index < libraries.length; index++) libraries[index]: '\$analytika$index'};
 }
 

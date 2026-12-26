@@ -97,7 +97,7 @@ final class ConverterReader {
     }
     return ConverterCodec(
       converter: '${names.typeOf(type: converter, refuse: refuse)}()',
-      stored: ValueCodec(stored, ownPrefix: ownPrefix),
+      stored: ValueCodec(kind: stored, ownPrefix: ownPrefix),
     );
   }
 }

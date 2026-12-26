@@ -83,7 +83,7 @@ FakeSpec? fakeOf(InterfaceType contract) {
   for (final method in methods.values) {
     if (!fake.addMethod(method)) return null;
   }
-  if (fake.hasSharedParameter) return null;
+  if (fake.isParameterShared) return null;
   final declared = [...typeReferencesOf(contract), ...fake.references];
   return FakeSpec(
     className: className,

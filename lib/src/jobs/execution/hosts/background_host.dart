@@ -42,7 +42,7 @@ import 'package:meta/meta.dart';
 /// `JobWorkers.none()`.
 @internal
 AttemptHost backgroundHost({required JobRegistry registry, required JobsOptions options}) {
-  if (options.workers.isNone) return MainHost(options.concurrency);
+  if (options.workers.isNone) return MainHost(room: options.concurrency);
   return WorkerPool(
     size: options.workers.sizeFor(Platform.numberOfProcessors),
     registry: registry,

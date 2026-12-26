@@ -111,8 +111,8 @@ void main() {
 
       // Act
       await Future.wait([
-        PreferencesStore.load(storage: open, vault: ValueVault(null)),
-        PreferencesStore.load(storage: open, vault: ValueVault(null)),
+        PreferencesStore.load(storage: open, vault: ValueVault(keys: null)),
+        PreferencesStore.load(storage: open, vault: ValueVault(keys: null)),
       ]);
 
       // Assert

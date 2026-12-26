@@ -38,7 +38,7 @@ void main() {
     test('reads null while nothing is kept', () async {
       // Arrange
       await loadPreferences();
-      final originalUrl = PreferenceStringOrNull(key: 'original_url');
+      final originalUrl = PreferenceStringOrNull('original_url');
 
       // Act
       final value = originalUrl.value;
@@ -53,7 +53,7 @@ void main() {
       // Arrange
       final storage = MemoryPreferencesStorage();
       await loadPreferences(storage);
-      final originalUrl = PreferenceStringOrNull(key: 'original_url');
+      final originalUrl = PreferenceStringOrNull('original_url');
       await originalUrl.set('/jobs/42');
 
       // Act
@@ -68,7 +68,7 @@ void main() {
     test('hasValue tells a kept value, even an empty one', () async {
       // Arrange
       await loadPreferences(MemoryPreferencesStorage({'original_url': '""'}));
-      final originalUrl = PreferenceStringOrNull(key: 'original_url');
+      final originalUrl = PreferenceStringOrNull('original_url');
 
       // Act
       final isSet = originalUrl.isSet;

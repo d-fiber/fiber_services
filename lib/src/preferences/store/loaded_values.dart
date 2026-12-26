@@ -54,7 +54,7 @@ final class LoadedValues {
   /// The values of [opened], decoded.
   factory LoadedValues(OpenedValues opened) {
     final json = <PreferenceKey, Object>{};
-    final unread = <PreferenceKey>{for (final key in opened.unread) PreferenceKey(key)};
+    final unread = opened.unread.map(PreferenceKey.new).toSet();
     for (final row in opened.json.entries) {
       final decoded = _decode(row.value);
       if (decoded == null) {
@@ -63,11 +63,7 @@ final class LoadedValues {
         json[PreferenceKey(row.key)] = decoded;
       }
     }
-    return LoadedValues._(
-      json: json,
-      encrypted: {for (final key in opened.encrypted) PreferenceKey(key)},
-      unread: unread,
-    );
+    return LoadedValues._(json: json, encrypted: opened.encrypted.map(PreferenceKey.new).toSet(), unread: unread);
   }
 
   LoadedValues._({required this._json, required this._encrypted, required this._unread});

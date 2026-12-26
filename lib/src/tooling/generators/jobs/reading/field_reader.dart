@@ -144,6 +144,6 @@ final class FieldReader {
       }
       return EnumCodec(names.of(element: enumeration, refuse: refuse));
     }
-    return ValueCodec(ValueKind.of(type) ?? refuseType(), ownPrefix: ownPrefix);
+    return ValueCodec(kind: ValueKind.of(type) ?? refuseType(), ownPrefix: ownPrefix);
   }
 }

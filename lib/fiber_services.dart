@@ -197,7 +197,7 @@ export 'package:fiber_services/src/preferences/store/preferences_store.dart';
 export 'package:fiber_services/src/service/errors/service_setup_error.dart';
 export 'package:fiber_services/src/service/initialize.dart';
 export 'package:fiber_services/src/service/service.dart';
-export 'package:fiber_services/src/service/service_impl.dart';
+export 'package:fiber_services/src/service/service_impl.dart' hide disposeService, initializeService;
 export 'package:fiber_services_analytika/fiber_services_analytika.dart';
 export 'package:fiber_services_blackbox/fiber_services_blackbox.dart';
 export 'package:fiber_services_chrono/fiber_services_chrono.dart';

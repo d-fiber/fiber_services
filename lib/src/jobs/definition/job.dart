@@ -44,7 +44,7 @@ import 'package:meta/meta_meta.dart';
 /// ```dart
 /// part '../../gen/jobs/photos/photo_service.g.dart';
 ///
-/// @Job('upload_photo')
+/// @Job(name: 'upload_photo')
 /// final class UploadPhoto extends JobTask {
 ///   final PhotoId photoId;
 ///
@@ -67,7 +67,7 @@ import 'package:meta/meta_meta.dart';
 /// screens keep drawing while it runs:
 ///
 /// ```dart
-/// @Job('resize_photo', isBackground: true)
+/// @Job(name: 'resize_photo', isBackground: true)
 /// final class ResizePhoto extends JobTask {
 ///   final String path;
 ///   final int width;
@@ -105,7 +105,7 @@ final class Job {
   /// On the web, the task runs next to the screens.
   ///
   /// ```dart
-  /// @Job('hash_file', isBackground: true)
+  /// @Job(name: 'hash_file', isBackground: true)
   /// final class HashFile extends JobTask { ... }
   /// ```
   final bool isBackground;
@@ -115,7 +115,7 @@ final class Job {
   /// renamed:
   ///
   /// ```dart
-  /// @Job('upload_photo', previousNames: ['send_photo'])
+  /// @Job(name: 'upload_photo', previousNames: ['send_photo'])
   /// final class UploadPhoto extends JobTask { ... }
   /// ```
   ///
@@ -129,5 +129,5 @@ final class Job {
   ///
   /// [name] is made of lowercase letters, digits and underscores, starts
   /// with a letter, and is unique in the app.
-  const Job(this.name, {this.isBackground = false, this.previousNames = const []});
+  const Job({required this.name, this.isBackground = false, this.previousNames = const []});
 }

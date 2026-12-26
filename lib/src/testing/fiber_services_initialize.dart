@@ -27,19 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_services/src/testing/fiber_services_test_bed.dart';
 
-/// The generated `FiberServices.initialize`, as a test hands it to
-/// `FiberServicesTestBed.start`.
-typedef FiberServicesInitialize = Future<void> Function({
-  LogOptions log,
-  JobsOptions jobs,
-  CommonDatabase? database,
-  DatabaseKeyStore keys,
-  LogDeviceSource? logDevice,
-  AnalytikaDeviceSource? analytikaDevice,
-  PreferencesStorage? preferences,
-});
+/// Starts the services on the doubles of [FiberServicesTestBed], as the
+/// generated `FiberServices.startForTest` hands it to
+/// `FiberServicesTestBed.start`:
+///
+/// ```dart
+/// initialize: (bed) => FiberServices.initialize(database: bed.database, keys: bed.keys),
+/// ```
+typedef FiberServicesInitialize = Future<void> Function(FiberServicesTestBed bed);
 
 /// The generated `FiberServices.reset`, or a function that wraps it, such
 /// as one that runs it in `tester.runAsync`.

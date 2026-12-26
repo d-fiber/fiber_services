@@ -275,7 +275,7 @@ void main() {
 
     test('stream ends when the preferences are unloaded', () async {
       // Arrange
-      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => MemoryPreferencesStorage(), vault: ValueVault(keys: null));
       final isAccepted = PreferenceBoolean(key: 'legal_conditions_accepted');
       var isDone = false;
       isAccepted.stream.listen(null, onDone: () => isDone = true);
@@ -294,7 +294,7 @@ void main() {
       // Arrange
       final storage = MemoryPreferencesStorage();
       final count = PreferenceInt(key: 'launch_count');
-      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(null));
+      await PreferencesStore.load(storage: () async => storage, vault: ValueVault(keys: null));
       await count.update((value) => value + 1);
       await PreferencesStore.unload();
 

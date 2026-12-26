@@ -53,7 +53,7 @@ final class DevicePeripherals with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value(name: 'hasKeyboard', value: isKeyboardConnected)
-    ..value(name: 'hasMouse', value: isMouseConnected)
-    ..value(name: 'hasGamepad', value: isGamepadConnected);
+    ..value(name: 'isKeyboardConnected', value: isKeyboardConnected)
+    ..value(name: 'isMouseConnected', value: isMouseConnected)
+    ..value(name: 'isGamepadConnected', value: isGamepadConnected);
 }

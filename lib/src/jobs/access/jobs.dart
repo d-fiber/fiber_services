@@ -102,8 +102,6 @@ import 'package:flutter/foundation.dart';
 /// at the next launch.
 // The app has one queue, used from anywhere, so its members are static.
 final class Jobs {
-  const Jobs._();
-
   static Future<void>? _initializing;
   static Future<void>? _disposing;
   static int _generation = 0;
@@ -114,6 +112,13 @@ final class Jobs {
   /// Logan.logs.tag(Jobs.logTag);
   /// ```
   static const LogTag logTag = JobLog.tag;
+
+  /// The name of the function the builder writes in `lib/gen/services.g.dart`
+  /// for the system to run the background jobs.
+  @internal
+  static const String backgroundEntryName = 'fiberBackgroundJobs';
+
+  const Jobs._();
 
   /// Starts the queue with the jobs of [registry], run as [options] says,
   /// their requirements read from [requirements].
@@ -172,11 +177,6 @@ final class Jobs {
     backgroundLibrary: backgroundLibrary,
     diagnostics: diagnostics,
   );
-
-  /// The name of the function the builder writes in `lib/gen/services.g.dart`
-  /// for the system to run the background jobs.
-  @internal
-  static const String backgroundEntryName = 'fiberBackgroundJobs';
 
   /// [initialize], paused until [resume].
   ///
@@ -394,8 +394,8 @@ final class Jobs {
   /// Tells the system side how to run the background jobs, and gives what
   /// the app misses for it, `null` when nothing is missing or the system
   /// side cannot be reached, which is logged.
-  static Future<JobsException?> _connectWakes(
-    JobsWakeScheduler wakes, {
+  static Future<JobsException?> _connectWakes({
+    required JobsWakeScheduler wakes,
     required String library,
     required WakeDiagnostics diagnostics,
   }) async {
@@ -424,7 +424,11 @@ final class Jobs {
       await engine.initialize(isPaused: isPaused);
       CurrentEngine.value = engine;
       if (backgroundLibrary != null && registry.types.any((type) => type.isBackground)) {
-        final problem = await _connectWakes(environment.wakes, library: backgroundLibrary, diagnostics: diagnostics);
+        final problem = await _connectWakes(
+          wakes: environment.wakes,
+          library: backgroundLibrary,
+          diagnostics: diagnostics,
+        );
         if (problem != null && kDebugMode) {
           CurrentEngine.value = null;
           await engine.dispose();
