@@ -36,11 +36,11 @@ import 'package:meta/meta.dart';
 /// The events of one `@Event` class [T]: `events.<folders>.<event>`,
 /// written by the builder.
 ///
-/// Any service listens to it, as to any stream, once from its `init()`:
+/// Any service listens to it, as to any stream, once from its `initialize()`:
 ///
 /// ```dart
 /// @override
-/// void init() => listenToPaymentSucceeded();
+/// Future<void> initialize() async => listenToPaymentSucceeded();
 ///
 /// extension on OrderServiceImpl {
 ///   void listenToPaymentSucceeded() =>
@@ -61,7 +61,7 @@ import 'package:meta/meta.dart';
 /// the others still run; in a debug build, and so in a test, the error is
 /// also thrown where the listener listened. While the services start, the
 /// events are held, and delivered in order once every service ran its
-/// `init()`. The listens are closed when the services stop, as between two
+/// `initialize()`. The listens are closed when the services stop, as between two
 /// tests.
 final class EventStream<T extends Object> extends Stream<T> {
   /// The name of the event, which the logs and the errors give.

@@ -27,8 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:async';
+
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services/src/service/errors/service_setup_error.dart';
 import 'package:fiber_services/src/service/scope/lifecycle_callbacks.dart';
+import 'package:fiber_services/src/service/service_impl.dart';
 import 'package:meta/meta.dart';
 
 /// The place of one service in a `ServiceScope`: empty, holding what
@@ -42,6 +46,10 @@ final class ServiceSlot<T extends Object> {
   /// or when the service is not lazy.
   ServiceCreate<T>? _create;
 
+  /// The service as its class, `null` for a fake of a test, whose
+  /// `isInitialized` turns `false` again once the slot is emptied.
+  ServiceImpl? _implementation;
+
   /// Whether [_create] is running, so that a read during it is a cycle.
   bool _isCreating = false;
 
@@ -52,7 +60,7 @@ final class ServiceSlot<T extends Object> {
 
   /// The service, created now when it is lazy and never read.
   ///
-  /// Throws a [ServicesNotInitializedError] when the slot is empty, which
+  /// Throws a [NotInitializedError] when the slot is empty, which
   /// means `Services.initialize()` has not run, and a [ServiceCycleError]
   /// when creating a lazy service reads it again through the services it
   /// needs.
@@ -72,31 +80,57 @@ final class ServiceSlot<T extends Object> {
     _service = service;
   }
 
-  /// Awaits [init], then fills the slot with [service], so that the slot is
-  /// only read once the service is ready.
+  /// Fills the slot with [service] now, [implementation] being the class
+  /// of a service with no `initialize()` of its own: its `isInitialized`
+  /// turns `true` at once after.
   ///
-  /// When [init] throws, the slot stays empty. Throws a
-  /// [ServiceAlreadyRegisteredError] when the slot was filled meanwhile.
-  Future<void> start({required T service, required ServiceInit init}) async {
-    await init();
+  /// [service] is [implementation], or the class that times its calls.
+  /// Throws a [ServiceAlreadyRegisteredError] when the slot is already
+  /// filled.
+  void fill({required T service, required ServiceImpl implementation}) {
     set(service);
+    _implementation = implementation;
+    unawaited(initializeService(implementation));
   }
 
-  /// Fills the slot with [create], which builds the service the first time
-  /// it is read.
+  /// Runs the `initialize()` of [implementation] once, through [timing]
+  /// when it is timed, then fills the slot with [service], so that the slot
+  /// is only read once the service is ready.
+  ///
+  /// When `initialize()` throws, the slot stays empty. Throws a
+  /// [ServiceAlreadyRegisteredError] when the slot was filled meanwhile.
+  Future<void> start({required T service, required ServiceImpl implementation, ServiceTiming? timing}) async {
+    await (timing == null ? initializeService(implementation) : timing(() => initializeService(implementation)));
+    set(service);
+    _implementation = implementation;
+  }
+
+  /// Fills the slot with [create], which builds the class of the service
+  /// the first time it is read, then [wrap], which turns it into the class
+  /// that times its calls when the service is timed.
   ///
   /// Throws a [ServiceAlreadyRegisteredError] when the slot is already
   /// filled.
-  void setLazy(ServiceCreate<T> create) {
+  void setLazy<I extends ServiceImpl>({required I Function() create, T Function(I implementation)? wrap}) {
     checkEmpty();
-    _create = create;
+    _create = () {
+      final implementation = create();
+      _implementation = implementation;
+      unawaited(initializeService(implementation));
+      return wrap == null ? implementation as T : wrap(implementation);
+    };
   }
 
-  /// Forgets the service and what creates it, without calling anything on
-  /// the service.
+  /// Forgets the service and what creates it: nothing is called on the
+  /// service, whose `isInitialized` turns `false` again.
   void empty() {
+    final implementation = _implementation;
     _service = null;
     _create = null;
+    _implementation = null;
+    if (implementation != null) {
+      unawaited(disposeService(implementation));
+    }
   }
 
   /// Throws a [ServiceAlreadyRegisteredError] when the slot is already
@@ -111,7 +145,10 @@ final class ServiceSlot<T extends Object> {
   T _createService() {
     final create = _create;
     if (create == null) {
-      throw ServicesNotInitializedError(T);
+      throw NotInitializedError(
+        name: '$T',
+        remedy: 'await FiberServices.initialize() in main before runApp, or Services.initialize() in a test, first',
+      );
     }
     if (_isCreating) {
       throw ServiceCycleError(T);

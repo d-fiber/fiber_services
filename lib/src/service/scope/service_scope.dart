@@ -100,7 +100,7 @@ final class ServiceScope {
   }
 
   /// Runs [create] with the events held, so that an event sent from an
-  /// `init()` reaches the services that listen from theirs, and empties the
+  /// `initialize()` reaches the services that listen from theirs, and empties the
   /// slots when it throws.
   Future<void> _initialize(CreateServices create) async {
     try {

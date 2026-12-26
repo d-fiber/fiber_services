@@ -58,11 +58,11 @@ final class JobAttempt with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('number', number)
-    ..value('startedAt', startedAt)
-    ..value('endedAt', endedAt)
-    ..value('result', result)
-    ..value('error', error);
+    ..value(name: 'number', value: number)
+    ..value(name: 'startedAt', value: startedAt)
+    ..value(name: 'endedAt', value: endedAt)
+    ..value(name: 'result', value: result)
+    ..value(name: 'error', value: error);
 
   @override
   String toString() => 'JobAttempt($number, ${result.name})';

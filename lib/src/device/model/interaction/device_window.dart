@@ -49,7 +49,7 @@ final class DeviceWindow with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('isMaximized', isMaximized)
-    ..value('isFullscreen', isFullscreen)
-    ..value('isMinimized', isMinimized);
+    ..value(name: 'isMaximized', value: isMaximized)
+    ..value(name: 'isFullscreen', value: isFullscreen)
+    ..value(name: 'isMinimized', value: isMinimized);
 }

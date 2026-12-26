@@ -78,7 +78,7 @@ final class PeriodicSchedule {
   /// requirement this system does not report: see [JobAdmission].
   void schedule(DateTime now) {
     store.dao.transaction(() {
-      for (final row in store.dao.reads.activePeriodic()) {
+      for (final row in store.dao.reads.periodic.get()) {
         if (!_isScheduled(row)) {
           transitions.end(row: row, state: JobState.cancelled, now: now);
         }

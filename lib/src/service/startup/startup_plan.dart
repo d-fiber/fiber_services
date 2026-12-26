@@ -92,7 +92,7 @@ final class StartupPlan {
   final PreferencesStorage? preferences;
 
   /// The permissions the services use, found by the build, read before the
-  /// first `init()`.
+  /// first `initialize()`.
   final List<PermissionKind> permissions;
 
   /// The plan of one start.

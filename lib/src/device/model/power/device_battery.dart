@@ -73,7 +73,7 @@ final class DeviceBattery with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('level', level)
-    ..value('state', state)
-    ..value('isPowerSaving', isPowerSaving);
+    ..value(name: 'level', value: level)
+    ..value(name: 'state', value: state)
+    ..value(name: 'isPowerSaving', value: isPowerSaving);
 }

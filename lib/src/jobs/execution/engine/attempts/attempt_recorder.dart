@@ -93,10 +93,10 @@ final class AttemptRecorder {
   /// A job another engine still runs, such as a wake of the system while
   /// the app starts, is left to it.
   void recover({required DateTime now, required bool Function(JobRow row) canTake}) {
-    for (final row in store.dao.reads.running()) {
+    for (final row in store.dao.reads.running.get()) {
       if (!canTake(row)) continue;
       store.dao.transaction(() {
-        if (store.dao.reads.find(row.id) case final current?
+        if (store.dao.reads.key(row.id).get() case final current?
             when current.state != JobState.running || current.leaseOwner != row.leaseOwner) {
           return;
         }

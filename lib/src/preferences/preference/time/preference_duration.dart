@@ -43,8 +43,14 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 final class PreferenceDuration extends Preference<Duration> {
   static const PreferenceCodec<Duration> _codec = DurationPreferenceCodec();
 
-  /// The duration kept under [key], [defaultValue] while nothing is, and
-  /// kept encrypted when [isEncrypted] is `true`.
-  PreferenceDuration({required String key, Duration defaultValue = Duration.zero, bool isEncrypted = false})
-    : super(key: key, defaultValue: defaultValue, codec: _codec, isEncrypted: isEncrypted);
+  /// The duration kept under [key], [defaultValue] while nothing is.
+  PreferenceDuration({required String key, Duration defaultValue = Duration.zero})
+    : super(key: key, defaultValue: defaultValue, codec: _codec);
+
+  /// The same preference as [PreferenceDuration.new], kept encrypted with a key
+  /// of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceDuration.encrypted({required String key, Duration defaultValue = Duration.zero})
+    : super.encrypted(key: key, defaultValue: defaultValue, codec: _codec);
 }

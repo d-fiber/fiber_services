@@ -73,7 +73,7 @@ final class ValueVault {
   Future<ValueCipher?> cipher() async {
     final keys = _keys;
     if (_cipher != null || keys == null) return _cipher;
-    final kept = await keys.read();
+    final kept = await keys.get();
     return _cipher = kept == null ? await _newCipher(keys) : ValueCipher(kept);
   }
 
@@ -112,7 +112,7 @@ final class ValueVault {
 
   static Future<ValueCipher> _newCipher(DatabaseKeyStore keys) async {
     final key = DatabaseKey.generate();
-    await keys.write(key);
+    await keys.save(key);
     return ValueCipher(key);
   }
 }
@@ -131,7 +131,7 @@ final class _KeyRead {
   /// One read of [keys].
   static Future<_KeyRead> from(DatabaseKeyStore keys) async {
     try {
-      return _KeyRead(key: await keys.read());
+      return _KeyRead(key: await keys.get());
     } on Object catch (error) {
       return _KeyRead(error: error);
     }

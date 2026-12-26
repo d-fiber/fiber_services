@@ -42,15 +42,18 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 /// rather than throwing.
 ///
 /// ```dart
-/// final PreferenceObjectOrNull<Session> _session = PreferenceObjectOrNull(
-///   key: 'session',
-///   isEncrypted: true,
-/// );
+/// final PreferenceObjectOrNull<Session> _session = PreferenceObjectOrNull.encrypted(key: 'session');
 /// ```
 final class PreferenceObjectOrNull<T extends Object> extends PreferenceNullable<T> {
-  /// The value kept under [key], `null` while nothing is, turned into JSON
-  /// and read back by the model [T], and kept encrypted when [isEncrypted]
-  /// is `true`.
-  PreferenceObjectOrNull({required String key, bool isEncrypted = false})
-    : super(key: key, codec: RegisteredObjectCodec<T>(PreferenceKey(key)), isEncrypted: isEncrypted);
+  /// The value kept under [key], `null` while nothing is, turned into JSON and
+  /// read back by the model [T].
+  PreferenceObjectOrNull({required String key})
+    : super(key: key, codec: RegisteredObjectCodec<T>(PreferenceKey(key)));
+
+  /// The same preference as [PreferenceObjectOrNull.new], kept encrypted with a
+  /// key of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceObjectOrNull.encrypted({required String key})
+    : super.encrypted(key: key, codec: RegisteredObjectCodec<T>(PreferenceKey(key)));
 }

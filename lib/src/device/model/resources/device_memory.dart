@@ -82,7 +82,7 @@ final class DeviceMemory with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('totalBytes', totalBytes)
-    ..value('availableBytes', availableBytes)
-    ..value('pressure', pressure);
+    ..value(name: 'totalBytes', value: totalBytes)
+    ..value(name: 'availableBytes', value: availableBytes)
+    ..value(name: 'pressure', value: pressure);
 }

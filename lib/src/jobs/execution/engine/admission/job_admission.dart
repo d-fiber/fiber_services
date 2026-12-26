@@ -103,7 +103,7 @@ final class JobAdmission {
     final params = jsonEncode(type.encode(request.task).json);
     final id = store.dao.transaction(() {
       if (request.unique case final key?) {
-        if (store.dao.reads.activeWithKey(key) case final existing?) {
+        if (store.dao.reads.active(key).get() case final existing?) {
           _join(existing: existing, request: request, now: now);
           return existing.id;
         }
@@ -141,7 +141,7 @@ final class JobAdmission {
             'failed or was cancelled: retry that job first.',
       );
     }
-    if (row.key case final key? when store.dao.reads.activeWithKey(key) != null) {
+    if (row.key case final key? when store.dao.reads.active(key).get() != null) {
       throw JobsException(
         code: JobsErrorCode.keyInUse,
         message:
@@ -261,7 +261,7 @@ final class JobAdmission {
   List<JobId> _stoppedAmong(List<JobId> after) {
     final stopped = <JobId>[];
     for (final id in after) {
-      final row = store.dao.reads.find(id);
+      final row = store.dao.reads.key(id).get();
       if (row == null) {
         throw JobsException(
           code: JobsErrorCode.jobNotFound,

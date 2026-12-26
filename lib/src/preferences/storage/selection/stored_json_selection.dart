@@ -27,42 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:async';
-
-import 'package:meta/meta.dart';
-
-/// Releases something, such as a service or a part of the app, and may be
-/// asynchronous.
-@internal
-typedef Release = FutureOr<void> Function();
-
-/// Runs every one of [releases], in order, each one awaited, even when one
-/// before it throws, then throws the first error once they all ran.
+/// Every JSON text a `PreferencesStorage` keeps, as its `all` gives them.
 ///
-/// A release that throws must not keep the ones after it from running:
-/// they would hold their timers, subscriptions and leases forever.
-@internal
-Future<void> releaseAll(Iterable<Release> releases) async {
-  _ReleaseFailure? firstFailure;
-  for (final release in releases) {
-    try {
-      await release();
-    } on Object catch (error, stackTrace) {
-      firstFailure ??= _ReleaseFailure(error: error, stackTrace: stackTrace);
-    }
-  }
-  if (firstFailure != null) {
-    Error.throwWithStackTrace(firstFailure.error, firstFailure.stackTrace);
-  }
-}
+/// ```dart
+/// final texts = await storage.all.get(); // {launch_count: 2}
+/// await storage.all.delete();
+/// ```
+abstract interface class StoredJsonSelection {
+  /// The JSON text kept under each key.
+  Future<Map<String, String>> get();
 
-/// An error a release threw, with where it was thrown.
-final class _ReleaseFailure {
-  /// What the release threw.
-  final Object error;
-
-  /// Where the release threw it.
-  final StackTrace stackTrace;
-
-  const _ReleaseFailure({required this.error, required this.stackTrace});
+  /// Forgets every key.
+  Future<void> delete();
 }

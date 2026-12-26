@@ -94,7 +94,7 @@ final class NetworkQuality with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('effectiveType', effectiveType)
-    ..value('httpRtt', httpRtt)
-    ..value('downlinkKbps', downlinkKbps);
+    ..value(name: 'effectiveType', value: effectiveType)
+    ..value(name: 'httpRtt', value: httpRtt)
+    ..value(name: 'downlinkKbps', value: downlinkKbps);
 }

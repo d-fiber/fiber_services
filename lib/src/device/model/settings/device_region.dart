@@ -51,6 +51,6 @@ final class DeviceRegion with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('timeZoneId', timeZoneId)
-    ..value('measurementSystem', measurementSystem);
+    ..value(name: 'timeZoneId', value: timeZoneId)
+    ..value(name: 'measurementSystem', value: measurementSystem);
 }

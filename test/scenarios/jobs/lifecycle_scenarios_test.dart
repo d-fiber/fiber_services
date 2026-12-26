@@ -53,7 +53,7 @@ Future<JobsDao> _holdTables(CommonDatabase database) async {
 /// What a launch killed during the attempt of [id] leaves: the job still
 /// running, its attempt counted and never ended.
 void _killDuringAttempt({required JobsDao dao, required JobId id}) {
-  final row = dao.reads.find(id);
+  final row = dao.reads.key(id).get();
   if (row == null) throw StateError('No job ${id.value} to kill.');
   dao.attempts.start(row: row, now: row.createdAt);
 }

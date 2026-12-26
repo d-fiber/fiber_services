@@ -116,9 +116,9 @@ final class RetryPolicy with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('first', first)
-    ..value('max', max)
-    ..value('attempts', attempts);
+    ..value(name: 'first', value: first)
+    ..value(name: 'max', value: max)
+    ..value(name: 'attempts', value: attempts);
 
   @override
   String toString() => 'RetryPolicy($attempts attempts, $first to $max)';

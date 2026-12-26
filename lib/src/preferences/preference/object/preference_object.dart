@@ -69,14 +69,23 @@ import 'package:fiber_services/src/preferences/preference/preference.dart';
 /// `FiberServices.initialize()`, which registers the model, throws a
 /// `PreferenceCodecMissingError`.
 final class PreferenceObject<T extends Object> extends Preference<T> {
-  /// The value kept under [key], [defaultValue] while nothing is, turned
-  /// into JSON and read back by the model [T], and kept encrypted when
-  /// [isEncrypted] is `true`.
-  PreferenceObject({required String key, required T defaultValue, bool isEncrypted = false})
+  /// The value kept under [key], [defaultValue] while nothing is, turned into
+  /// JSON and read back by the model [T].
+  PreferenceObject({required String key, required T defaultValue})
     : super(
         key: key,
         defaultValue: defaultValue,
         codec: RegisteredObjectCodec<T>(PreferenceKey(key)),
-        isEncrypted: isEncrypted,
+      );
+
+  /// The same preference as [PreferenceObject.new], kept encrypted with a key
+  /// of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceObject.encrypted({required String key, required T defaultValue})
+    : super.encrypted(
+        key: key,
+        defaultValue: defaultValue,
+        codec: RegisteredObjectCodec<T>(PreferenceKey(key)),
       );
 }

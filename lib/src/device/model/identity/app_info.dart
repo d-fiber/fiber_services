@@ -75,10 +75,10 @@ final class AppInfo with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('name', name)
-    ..value('packageName', packageName)
-    ..value('version', version)
-    ..value('buildNumber', buildNumber)
-    ..value('isSandboxed', isSandboxed)
-    ..value('isElevated', isElevated);
+    ..value(name: 'name', value: name)
+    ..value(name: 'packageName', value: packageName)
+    ..value(name: 'version', value: version)
+    ..value(name: 'buildNumber', value: buildNumber)
+    ..value(name: 'isSandboxed', value: isSandboxed)
+    ..value(name: 'isElevated', value: isElevated);
 }

@@ -80,7 +80,7 @@ void main() {
       // Arrange
       await start();
       final plain = PreferenceDouble(key: 'plain');
-      final secret = PreferenceDoubleOrNull(key: 'secret', isEncrypted: true);
+      final secret = PreferenceDoubleOrNull.encrypted(key: 'secret');
 
       // Act
       await plain.set(-0.0); // ignore: prefer_int_literals
@@ -129,7 +129,7 @@ void main() {
       await start();
       const values = [9223372036854775807, -9223372036854775808, _maxSafe + 2, -_maxSafe - 2];
       final preferences = [
-        for (var index = 0; index < values.length; index++) PreferenceInt(key: 'int $index', isEncrypted: index.isOdd),
+        for (var index = 0; index < values.length; index++) index.isOdd ? PreferenceInt.encrypted(key: 'int $index') : PreferenceInt(key: 'int $index'),
       ];
 
       // Act
@@ -219,10 +219,9 @@ void main() {
 
     test('the error of an encrypted preference never shows the value', () {
       // Arrange
-      final error = PreferenceIntPrecisionError(
+      final error = PreferenceIntPrecisionError.encrypted(
         key: const PreferenceKey('pin'),
-        value: _maxSafe + 2,
-        isEncrypted: true,
+        value: _maxSafe + 2
       );
 
       // Act

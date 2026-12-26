@@ -50,10 +50,16 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 final class PreferenceIntOrNull extends PreferenceNullable<int> {
   static const PreferenceCodec<int> _codec = PrimitivePreferenceCodec<int>();
 
-  /// The `int` kept under [key], `null` while nothing is, and kept
-  /// encrypted when [isEncrypted] is `true`.
-  PreferenceIntOrNull({required String key, bool isEncrypted = false})
-    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
+  /// The `int` kept under [key], `null` while nothing is.
+  PreferenceIntOrNull({required String key})
+    : super(key: key, codec: _codec);
+
+  /// The same preference as [PreferenceIntOrNull.new], kept encrypted with a
+  /// key of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceIntOrNull.encrypted({required String key})
+    : super.encrypted(key: key, codec: _codec);
 
   /// [value] as it is kept.
   ///

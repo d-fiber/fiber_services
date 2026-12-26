@@ -213,22 +213,22 @@ final class DeviceState with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('network', network)
-    ..value('battery', battery)
-    ..value('window', window)
-    ..value('storage', storage)
-    ..value('audio', audio)
-    ..value('memory', memory)
-    ..value('dataSaver', isDataSaverOn)
-    ..value('region', region)
-    ..value('hdr', isHdrOn)
-    ..value('peripherals', peripherals)
-    ..value('accessibility', accessibility)
-    ..value('access', access)
-    ..value('cpu', cpu)
-    ..value('thermal', thermal)
-    ..value('app', app)
-    ..value('hardware', hardware);
+    ..value(name: 'network', value: network)
+    ..value(name: 'battery', value: battery)
+    ..value(name: 'window', value: window)
+    ..value(name: 'storage', value: storage)
+    ..value(name: 'audio', value: audio)
+    ..value(name: 'memory', value: memory)
+    ..value(name: 'dataSaver', value: isDataSaverOn)
+    ..value(name: 'region', value: region)
+    ..value(name: 'hdr', value: isHdrOn)
+    ..value(name: 'peripherals', value: peripherals)
+    ..value(name: 'accessibility', value: accessibility)
+    ..value(name: 'access', value: access)
+    ..value(name: 'cpu', value: cpu)
+    ..value(name: 'thermal', value: thermal)
+    ..value(name: 'app', value: app)
+    ..value(name: 'hardware', value: hardware);
 
   @override
   String toString() => 'DeviceState(${changedTopics(null).map((topic) => topic.name).join(', ')})';

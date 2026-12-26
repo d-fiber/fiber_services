@@ -85,13 +85,13 @@ final class ServiceOptions {
 
   /// Throws a [ServiceDeclarationError] when these options contradict
   /// [service]: an internal service with a [name], or a lazy service with
-  /// an `init()` to await or with an [order].
+  /// an `initialize()` to await or with an [order].
   void check(ServiceClass service) {
     final element = service.element;
     if (name case final name? when isInternal) {
       throw NamedInternalServiceError(element: element, name: name);
     }
-    if (isLazy && service.isInitDeclared) {
+    if (isLazy && service.isInitializeDeclared) {
       throw LazyServiceInitError(element);
     }
     if (order case final order? when isLazy) {

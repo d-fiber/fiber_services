@@ -38,5 +38,5 @@ extension LogBookTesting on LogBook {
   ///
   /// expect(Logan.logs.messagesOfCurrentRun, contains('Cart paid.'));
   /// ```
-  List<String> get messagesOfCurrentRun => ofCurrentRun.value.reversed.map((entry) => entry.message).toList();
+  List<String> get messagesOfCurrentRun => currentRun.value.reversed.map((entry) => entry.message).toList();
 }

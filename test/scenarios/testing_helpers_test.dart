@@ -42,7 +42,7 @@ final class _DoorSent extends AnalytikaSent {
 final class _DoorTrack extends AnalytikaTrack<_DoorSent> {
   const _DoorTrack(super.name);
 
-  void call() => send(const _DoorSent(), fields: const {});
+  void call() => send(sent: const _DoorSent(), fields: const {});
 }
 
 const _DoorTrack _opened = _DoorTrack(AnalytikaEventName('door_opened'));

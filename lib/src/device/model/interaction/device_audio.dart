@@ -41,5 +41,5 @@ final class DeviceAudio with Parity {
   const DeviceAudio(this.volume);
 
   @override
-  void props(ParityProps props) => props.value('volume', volume);
+  void props(ParityProps props) => props.value(name: 'volume', value: volume);
 }

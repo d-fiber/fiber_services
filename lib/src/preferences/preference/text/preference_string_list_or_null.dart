@@ -46,10 +46,16 @@ import 'package:fiber_services/src/preferences/preference/preference_nullable.da
 final class PreferenceStringListOrNull extends PreferenceNullable<List<String>> {
   static const PreferenceCodec<List<String>> _codec = StringListPreferenceCodec();
 
-  /// The list kept under [key], `null` while nothing is, and kept
-  /// encrypted when [isEncrypted] is `true`.
-  PreferenceStringListOrNull({required String key, bool isEncrypted = false})
-    : super(key: key, codec: _codec, isEncrypted: isEncrypted);
+  /// The list kept under [key], `null` while nothing is.
+  PreferenceStringListOrNull({required String key})
+    : super(key: key, codec: _codec);
+
+  /// The same preference as [PreferenceStringListOrNull.new], kept encrypted
+  /// with a key of its own, so that it stays unreadable even to whoever can
+  /// open the database. On the web it is kept in plain text,
+  /// like the rest of the database.
+  PreferenceStringListOrNull.encrypted({required String key})
+    : super.encrypted(key: key, codec: _codec);
 
   @override
   List<String>? normalize(List<String>? value) => value == null ? null : List<String>.unmodifiable(value);

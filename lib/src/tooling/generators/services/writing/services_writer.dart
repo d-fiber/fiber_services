@@ -73,7 +73,7 @@ const String _header = '''
 /// `FiberServices.initialize()` registers the `fromJson` and the `toJson`
 /// of [preferenceModels], the models the object preferences of the package
 /// keep, before the preferences load, and reads the statuses of
-/// [permissions], the kinds the services use, before the first `init()`.
+/// [permissions], the kinds the services use, before the first `initialize()`.
 ///
 /// Throws a [ServiceGraphError] when the services cannot be created, and a
 /// [GeneratedNameError] when two getters of a class share a name, a first

@@ -135,21 +135,21 @@ final class JobInfo with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('id', id)
-    ..value('name', name)
-    ..value('state', state)
-    ..value('priority', priority)
-    ..value('attempts', attempts)
-    ..value('maxAttempts', maxAttempts)
-    ..value('nextRunAt', nextRunAt)
-    ..value('requirements', requirements)
-    ..value('key', key)
-    ..value('interval', interval)
-    ..value('error', error)
-    ..value('progress', progress)
-    ..value('createdAt', createdAt)
-    ..value('updatedAt', updatedAt)
-    ..value('finishedAt', finishedAt);
+    ..value(name: 'id', value: id)
+    ..value(name: 'name', value: name)
+    ..value(name: 'state', value: state)
+    ..value(name: 'priority', value: priority)
+    ..value(name: 'attempts', value: attempts)
+    ..value(name: 'maxAttempts', value: maxAttempts)
+    ..value(name: 'nextRunAt', value: nextRunAt)
+    ..value(name: 'requirements', value: requirements)
+    ..value(name: 'key', value: key)
+    ..value(name: 'interval', value: interval)
+    ..value(name: 'error', value: error)
+    ..value(name: 'progress', value: progress)
+    ..value(name: 'createdAt', value: createdAt)
+    ..value(name: 'updatedAt', value: updatedAt)
+    ..value(name: 'finishedAt', value: finishedAt);
 
   @override
   String toString() =>

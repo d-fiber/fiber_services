@@ -69,7 +69,7 @@ abstract final class Preferences {
     @visibleForTesting DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
     @visibleForTesting bool isEncryptingValues = !kIsWeb,
   }) => PreferencesStore.load(
-    open: () async => storage ?? await DatabasePreferencesStorage.open(database: database, keys: keys),
+    storage: () async => storage ?? await _databaseStorage(database: database, keys: keys),
     vault: ValueVault(isEncryptingValues ? keys.named(ValueVault.keyName) : null),
   );
 
@@ -77,10 +77,10 @@ abstract final class Preferences {
   /// kept, the reset of one preference, or the reset of all of them.
   ///
   /// ```dart
-  /// await Preferences.store.clear();
+  /// await Preferences.store.all.delete();
   /// ```
   ///
-  /// Throws a `PreferencesNotInitializedError` before [initialize]
+  /// Throws a `NotInitializedError` before [initialize]
   /// completes and after [dispose].
   static PreferencesStore get store => PreferencesStore.current;
 
@@ -103,7 +103,17 @@ abstract final class Preferences {
   /// Releases the preferences and their access to the database.
   ///
   /// The streams of the preferences end, and a preference read after it
-  /// throws a `PreferencesNotInitializedError` until [initialize] runs
+  /// throws a `NotInitializedError` until [initialize] runs
   /// again.
   static Future<void> dispose() => PreferencesStore.unload();
+
+  /// The storage in the database of the app, set up first.
+  static Future<PreferencesStorage> _databaseStorage({
+    required CommonDatabase? database,
+    required DatabaseKeyStore keys,
+  }) async {
+    final storage = DatabasePreferencesStorage();
+    await storage.initialize(database: database, keys: keys);
+    return storage;
+  }
 }

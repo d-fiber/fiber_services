@@ -47,10 +47,10 @@ final class ServiceGraph {
 
   /// The services `Services.initialize()` creates, lazy ones aside, in
   /// stages: every service of a stage needs only services of the stages
-  /// before it, so the `init()` of a stage run together.
+  /// before it, so the `initialize()` of a stage run together.
   ///
-  /// A stage never mixes two orders, so that every `init()` of a smaller
-  /// order completes before any `init()` of a larger one starts.
+  /// A stage never mixes two orders, so that every `initialize()` of a smaller
+  /// order completes before any `initialize()` of a larger one starts.
   final List<List<ServiceSpec>> stages;
 
   /// The graph of [services].

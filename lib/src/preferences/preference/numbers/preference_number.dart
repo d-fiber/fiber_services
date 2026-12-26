@@ -44,9 +44,8 @@ import 'package:meta/meta.dart';
 abstract base class PreferenceNumber<T extends num> extends Preference<T> {
   final Bounds<T> _bounds;
 
-  /// The number kept under [key], [defaultValue] while nothing is, kept
-  /// between [min] and [max], turned into JSON by [codec], and kept
-  /// encrypted when [isEncrypted] is `true`.
+  /// The number kept under [key], [defaultValue] while nothing is, kept between
+  /// [min] and [max], turned into JSON by [codec].
   ///
   /// Throws a [PreferenceInvalidBoundsError] when a bound is not a number,
   /// [min] is greater than [max], or [defaultValue] is out of them.
@@ -56,13 +55,28 @@ abstract base class PreferenceNumber<T extends num> extends Preference<T> {
     required T? min,
     required T? max,
     required PreferenceCodec<T> codec,
-    required bool isEncrypted,
   }) : this._(
          key: key,
          defaultValue: defaultValue,
          bounds: Bounds(min: min, max: max),
          codec: codec,
-         isEncrypted: isEncrypted,
+       );
+
+  /// The same preference as [PreferenceNumber.new], kept encrypted with a key
+  /// of its own, so that it stays unreadable even to whoever can open the
+  /// database. On the web it is kept in plain text, like the
+  /// rest of the database.
+  PreferenceNumber.encrypted({
+    required String key,
+    required T defaultValue,
+    required T? min,
+    required T? max,
+    required PreferenceCodec<T> codec,
+  }) : this._encrypted(
+         key: key,
+         defaultValue: defaultValue,
+         bounds: Bounds(min: min, max: max),
+         codec: codec,
        );
 
   PreferenceNumber._({
@@ -70,13 +84,23 @@ abstract base class PreferenceNumber<T extends num> extends Preference<T> {
     required T defaultValue,
     required Bounds<T> bounds,
     required PreferenceCodec<T> codec,
-    required bool isEncrypted,
   }) : _bounds = bounds,
        super(
          key: key,
          defaultValue: _checkedDefault(key: key, defaultValue: defaultValue, bounds: bounds),
          codec: codec,
-         isEncrypted: isEncrypted,
+       );
+
+  PreferenceNumber._encrypted({
+    required String key,
+    required T defaultValue,
+    required Bounds<T> bounds,
+    required PreferenceCodec<T> codec,
+  }) : _bounds = bounds,
+       super.encrypted(
+         key: key,
+         defaultValue: _checkedDefault(key: key, defaultValue: defaultValue, bounds: bounds),
+         codec: codec,
        );
 
   /// Whether at least one of the bounds is given.
