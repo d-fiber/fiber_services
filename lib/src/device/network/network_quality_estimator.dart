@@ -29,9 +29,9 @@
 
 import 'dart:math' as math;
 
-import 'package:fiber_services/src/device/models/network/network_quality.dart';
-import 'package:fiber_services/src/device/models/network/network_transport.dart';
-import 'package:fiber_services/src/device/models/network/request_outcome.dart';
+import 'package:fiber_services/src/device/model/network/network_quality.dart';
+import 'package:fiber_services/src/device/model/network/network_transport.dart';
+import 'package:fiber_services/src/device/model/network/requests/request_outcome.dart';
 import 'package:flutter/foundation.dart';
 
 /// Estimates how fast the network is from the requests of the app, the way

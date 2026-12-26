@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/device/models/daemon_topic.dart';
-import 'package:fiber_services/src/device/models/device_state.dart';
+import 'package:fiber_services/src/device/model/daemon_topic.dart';
+import 'package:fiber_services/src/device/model/device_state.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the state of the device comes from: the native code, the browser,

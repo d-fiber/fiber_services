@@ -29,11 +29,11 @@
 
 import 'dart:ui';
 
-import 'package:fiber_services/src/device/models/daemon_topic.dart';
-import 'package:fiber_services/src/device/models/device_state.dart';
-import 'package:fiber_services/src/device/models/identity/app_info.dart';
-import 'package:fiber_services/src/device/models/identity/device_hardware.dart';
-import 'package:fiber_services/src/device/models/settings/device_accessibility.dart';
+import 'package:fiber_services/src/device/model/daemon_topic.dart';
+import 'package:fiber_services/src/device/model/device_state.dart';
+import 'package:fiber_services/src/device/model/identity/app_info.dart';
+import 'package:fiber_services/src/device/model/identity/device_hardware.dart';
+import 'package:fiber_services/src/device/model/settings/device_accessibility.dart';
 import 'package:fiber_services/src/device/sources/device_source.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';

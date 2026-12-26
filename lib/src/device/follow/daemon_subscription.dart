@@ -27,11 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/device/hub/topic_hub.dart';
-import 'package:fiber_services/src/device/hub/topic_listener.dart';
-import 'package:fiber_services/src/device/hub/topic_mask.dart';
-import 'package:fiber_services/src/device/models/daemon_topic.dart';
-import 'package:fiber_services/src/device/models/device_state.dart';
+import 'package:fiber_services/src/device/model/daemon_topic.dart';
+import 'package:fiber_services/src/device/model/device_state.dart';
+import 'package:fiber_services/src/device/topics/topic_hub.dart';
+import 'package:fiber_services/src/device/topics/topic_listener.dart';
+import 'package:fiber_services/src/device/topics/topic_mask.dart';
 import 'package:flutter/foundation.dart';
 
 /// A follower of several topics at once, returned by `Daemon.watch`.

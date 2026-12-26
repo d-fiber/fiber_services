@@ -29,8 +29,8 @@
 
 import 'dart:async';
 
-import 'package:fiber_services/src/events/event_name.dart';
-import 'package:fiber_services/src/events/log/event_log.dart';
+import 'package:fiber_services/src/events/definition/event_name.dart';
+import 'package:fiber_services/src/events/hub/event_log.dart';
 import 'package:flutter/foundation.dart';
 
 /// Delivers the events of the services, in memory: one broadcast

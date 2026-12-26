@@ -29,7 +29,7 @@
 
 import 'dart:async';
 
-import 'package:fiber_services/src/events/event_name.dart';
+import 'package:fiber_services/src/events/definition/event_name.dart';
 import 'package:fiber_services/src/events/hub/event_hub.dart';
 import 'package:meta/meta.dart';
 

@@ -28,10 +28,10 @@
 // in legal action.
 
 import 'package:fiber_services/src/device/follow/daemon_part.dart';
-import 'package:fiber_services/src/device/models/daemon_topic.dart';
-import 'package:fiber_services/src/device/models/device_family.dart';
-import 'package:fiber_services/src/device/models/network/device_network.dart';
-import 'package:fiber_services/src/device/models/network/request_outcome.dart';
+import 'package:fiber_services/src/device/model/daemon_topic.dart';
+import 'package:fiber_services/src/device/model/device_family.dart';
+import 'package:fiber_services/src/device/model/network/device_network.dart';
+import 'package:fiber_services/src/device/model/network/requests/request_outcome.dart';
 import 'package:fiber_services/src/device/network/network_monitor.dart';
 import 'package:flutter/foundation.dart';
 

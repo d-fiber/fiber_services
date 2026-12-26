@@ -38,9 +38,9 @@ import 'package:fiber_services/gen/bridge/daemon/cpu.g.dart';
 import 'package:fiber_services/gen/bridge/daemon/identity.g.dart';
 import 'package:fiber_services/gen/bridge/daemon/memory.g.dart';
 import 'package:fiber_services/gen/bridge/daemon/network.g.dart';
-import 'package:fiber_services/src/device/hub/topic_hub.dart';
-import 'package:fiber_services/src/device/native/pigeon_device_source.dart';
+import 'package:fiber_services/src/device/platforms/native/pigeon_device_source.dart';
 import 'package:fiber_services/src/device/sources/device_source.dart';
+import 'package:fiber_services/src/device/topics/topic_hub.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

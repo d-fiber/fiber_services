@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/device/models/network/request_failure.dart';
-import 'package:fiber_services/src/device/models/network/request_outcome.dart';
+import 'package:fiber_services/src/device/model/network/requests/request_failure.dart';
+import 'package:fiber_services/src/device/model/network/requests/request_outcome.dart';
 import 'package:flutter/foundation.dart';
 
 /// Notices a network that stopped answering, from the requests of the app,

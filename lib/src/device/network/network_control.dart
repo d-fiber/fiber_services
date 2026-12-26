@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/device/models/network/device_network.dart';
+import 'package:fiber_services/src/device/model/network/device_network.dart';
 import 'package:flutter/foundation.dart';
 
 /// What the network monitor asks of the platform: where to send its check,

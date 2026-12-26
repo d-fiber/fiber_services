@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/src/device/daemon.dart';
-import 'package:fiber_services/src/device/models/power/battery_state.dart';
+import 'package:fiber_services/src/device/model/power/battery_state.dart';
 import 'package:fiber_services/src/jobs/definition/requirements/job_requirements.dart';
 import 'package:fiber_services/src/jobs/model/job/job_requirement.dart';
 import 'package:flutter/foundation.dart';

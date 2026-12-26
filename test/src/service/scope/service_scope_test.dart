@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/src/events/event_name.dart';
+import 'package:fiber_services/src/events/definition/event_name.dart';
 import 'package:fiber_services/src/events/event_stream.dart';
 import 'package:fiber_services/src/service/errors/service_setup_error.dart';
 import 'package:fiber_services/src/service/scope/service_scope.dart';

@@ -30,7 +30,7 @@
 import 'dart:async';
 
 import 'package:fiber_services/gen/bridge/permissions/permissions.g.dart';
-import 'package:fiber_services/src/device/native/platform_call.dart';
+import 'package:fiber_services/src/device/platforms/native/channel/platform_call.dart';
 import 'package:fiber_services/src/permissions/models/location_precision.dart';
 import 'package:fiber_services/src/permissions/models/permission_kind.dart';
 import 'package:fiber_services/src/permissions/models/permission_status.dart';
